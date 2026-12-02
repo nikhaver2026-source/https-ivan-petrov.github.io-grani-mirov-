@@ -1168,7 +1168,7 @@ function cmdItems() {
   return items;
 }
 function cmdMenu() {
-  var b_ = function () { return cmdItems().concat(back()); };
+  var b_ = function () { return cmdItems().concat([{label:LAB.fogTrace.tr("drone"),fn:LAB.fogTrace.droneCommand}],back()); };
   menu("Дрон-спутник", b_(), { keep: true, rebuild: b_ });
 }
 function stockIds() {

@@ -851,21 +851,26 @@ function tick() {
    струнная турель бьёт звуком, поливальная — жаром (прежде всё, кроме энергии, било «ударом») */
 var ADT_DT = { phys: "kinetic", energy: "energy", shock: "shock", therm: "thermo", chem: "bio", sonic: "sonic", field: "phase" };
 function allyTick(f) {
+  var owned = LAB.fogTrace && LAB.fogTrace.owned(f);
+  if (owned && G().x===f.x && G().y===f.y) return;
+  var fw=owned && LAB.fogTrace.turretStats();
   f.at++;
-  if (f.at < f.acd) return;
+  if (f.at < Math.max(1,f.acd-(fw?fw.cycle:0))) return;
   var best = null, bd = 99;
   foes.forEach(function (o) {
     if (o === f || !hostile(o) || o.burrowed || o.phased) return;
-    if (has(f, "turret") && !(o.x === f.x || o.y === f.y)) return;
+    if (has(f, "turret") && !(fw && fw.path==="pivot") && !(o.x === f.x || o.y === f.y)) return;
     var d = dist(o, f);
-    if (d > f.rng || d >= bd) return;
+    if (d > f.rng+(fw?fw.range:0) || d >= bd) return;
     if (!LAB.los(CUR().fl, CUR().fs, f.x, f.y, o.x, o.y)) return;
     best = o; bd = d;
   });
   if (!best) return;
   f.at = 0;
   A("foeSound", f, "shoot");
-  damageFoe(best, f.dmg * (f.shots ? 1.4 : 1), ADT_DT[f.adt] || "kinetic", { quiet: true, ally: true });
+  var arc=fw && fw.path==="arc" && best.kind==="mech";
+  damageFoe(best, f.dmg * (f.shots ? 1.4 : 1)+(fw?fw.power:0), arc?"emp":ADT_DT[f.adt] || "kinetic", {quiet:true,ally:true,stunMech:arc?2:0});
+  if(fw && fw.path==="brake" && !best.dead && !best.boss)best.slowT=Math.max(best.slowT||0,3);
   if (f.shots) {
     f.shots--;
     if (f.shots <= 0) { f.dead = true; CUR().fs.foes[f.id] = { dead: true }; A("play", "craft_off"); sayq("Переносная турель разрядилась и сложилась."); }
@@ -1901,6 +1906,7 @@ function spawnFoe(type, x, y, extra) {
   if (extra) for (var k in extra) def[k] = extra[k];
   /* (проверка перед сборкой) hpK — доля здоровья (половинки распавшейся твари) — в самой записи этажа:
      прежде она была только у живого врага, и после выхода с этажа или загрузки половинки вставали целыми */
+  if (def.ally && def.shots && def.deployFactor) def.dmg=Math.max(1,Math.round(def.dmg*def.deployFactor));
   if (def.hpK) { def.hp = def.maxhp = Math.max(4, Math.round(def.maxhp * def.hpK)); delete def.hpK; }
   if (def.aff && def.aff.indexOf("armored") >= 0) def.arm = Math.round(def.arm * 1.6) + 3; /* как у машин этажа (world.js) */
   fs.spawned.push(def);
@@ -3184,11 +3190,10 @@ function dismiss(f) { if (!f || f.dead || f.boss || (f.carry && f.carry.length) 
 function deployTurret(shots, k) {
   var g = G(), v = DIRV[g.face] || DIRV.N, x = g.x + v[0], y = g.y + v[1];
   if (!canStand(ALLY, x, y) || CUR().fl.t[idx(x, y)] === LAB.T.DOOR) { var c = freeCellNear(g.x, g.y, ALLY); if (!c) return false; x = c[0]; y = c[1]; }
-  var t = spawnFoe("miniturret", x, y, { ally: true, shots: shots || 30 });
+  var t = spawnFoe("miniturret", x, y, { ally: true, shots: shots || 30, deployFactor: k || 1 });
   if (!t) return false;
   unhide("Турель выдала вас: укрытия больше нет.");
   t.ally = true; t.shots = shots || 30; t.state = "hunt";
-  if (k && k !== 1) t.dmg = Math.round(t.dmg * k);
   A("play", "craft");
   return { x: x, y: y };
 }

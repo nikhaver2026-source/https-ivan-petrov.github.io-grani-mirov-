@@ -1324,6 +1324,9 @@ function tryMove(dir, run) {
   /* (1.5) ходьба с удержанием останавливается перед известной ловушкой; отдельный шаг — наступаете */
   if (run && LAB.traps) { var kt = LAB.traps.knownAt(nx, ny); if (kt) { LAB.say("Стоп: впереди " + LAB.traps.nameOf(kt) + ". Шагните отдельно, если хотите на неё наступить.", { prio: "urgent" }); return false; } }
   var f = foeAt(nx, ny);
+  if (LAB.fogTrace && LAB.fogTrace.owned(f)) {
+    LAB.fogTrace.sfx("fold"); sayOnce("turretPass",LAB.fogTrace.tr("pass"),1600); f=null;
+  }
   /* ящик-ловушка раскрывается, если в него упереться */
   if (f && f.disguised && LAB.combat.unmask) { LAB.combat.unmask(f); return false; }
   /* спокойная машина (перепрошитая, ваша, уборщик) уступает дорогу: меняетесь местами */
@@ -1736,10 +1739,12 @@ function adjacentTargets() {
       if (dr.lock && dr.lock.type === "secret" && !secretFound(dr)) out.push({ type: "secret", ref: dr, dir: k });
       else out.push({ type: "door", ref: dr, dir: k });
     }
-    if (f) out.push({ type: "foe", ref: f, dir: k });
+    if (f) out.push({ type: LAB.fogTrace && LAB.fogTrace.owned(f) ? "portable" : "foe", ref: f, dir: k });
     /* (1.5) ловушки вплотную */
     if (LAB.traps) LAB.traps.adjacent(x, y, k).forEach(function (q) { if (!out.some(function (o) { return o.ref === q.ref; })) out.push(q); });
   });
+  var under=foeAt(G.x,G.y);
+  if (LAB.fogTrace && LAB.fogTrace.owned(under)) out.push({type:"portable",ref:under,dir:null});
   /* и под ногами: только что поставленная ловушка ждёт, когда вы отойдёте */
   if (LAB.traps) LAB.traps.adjacent(G.x, G.y, null).forEach(function (q) { if (!out.some(function (o) { return o.ref === q.ref; })) out.push(q); });
   return out;
@@ -1750,6 +1755,7 @@ function targetName(t) {
   if (t.type === "npc") return npcName(t.ref);
   if (t.type === "door") return "Дверь: " + lockText(t.ref) + (doorOpen(t.ref) ? ", открыта" : "");
   if (t.type === "secret") return "Стена со сквозняком";
+  if (t.type === "portable") return LAB.fogTrace.tr("own");
   if (t.type === "foe") return t.ref.name;
   if (t.type === "trap") return LAB.traps.targetName(t.ref);
   if (t.type === "turret") return t.ref.name + (t.ref.cut ? ", кабель перерезан" : t.ref.mine ? ", признала вас по ключу" : t.ref.ally ? ", перехвачена" : t.ref.calm ? ", обесточена" : ", под током");
@@ -1939,6 +1945,7 @@ function openTarget(q) {
   else if (q.type === "secret") secretMenu(q.ref);
   else if (q.type === "obj") objMenu(q.ref);
   else if (q.type === "npc") npcMenu(q.ref);
+  else if (q.type === "portable") LAB.fogTrace.turretMenu(q.ref);
   else if (q.type === "turret") turretSabotage(q.ref);
   else if (q.type === "camera") cameraSabotage(q.ref);
   else if (q.type === "trap" && LAB.traps) LAB.traps.trapMenu(q.ref);

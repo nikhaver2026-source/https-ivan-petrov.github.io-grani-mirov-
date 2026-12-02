@@ -3692,3 +3692,21 @@ BSD 3-Clause (Freedoom) и общественное достояние (част
 - CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 - Freedoom (BSD 3-Clause): Copyright © 2001–2024 Contributors to the Freedoom project. All rights reserved. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met: redistributions must retain the above copyright notice, this list of conditions and the disclaimer; neither the name of the Freedoom project nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES ARE DISCLAIMED.
 - Endless Sky: используются только записи, которые файл copyright проекта относит к общественному достоянию.
+
+## Расширение «След тумана»
+
+Эффекты в каталоге fog — монтаж игровых фонограмм из каталога fx. Авторство и лицензии исходных записей приведены выше. Для каждого эффекта перечислены использованные дорожки.
+
+- kinetic.ogg — locker_close_2 + ev_metal_groan_4
+- pulse.ogg — wire_snap_2 + globe_pin_1 + ev_vent_rattle_3
+- mind.ogg — ev_glass_1 + aqua_swish_2
+- guard.ogg — aqua_swish_1 + shield_up_1
+- build.ogg — work_file_2 + work_ratchet_2 + globe_pin_3
+- fit.ogg — globe_pin_2 + work_ratchet_1
+- fold.ogg — turret_servo_2 + locker_close_1
+- learn.ogg — ev_rift_pulse_1 + ev_glass_2
+- record.ogg — work_study_1 + globe_pin_2
+- drone.ogg — ev_servo_1 + drone_ping_2
+- plate.ogg — locker_close_3 + ev_metal_groan_6
+- click.ogg — work_ratchet_1 + globe_pin_3
+- pause.ogg — ev_vent_rattle_1 + aqua_swish_2

@@ -645,6 +645,7 @@ function settingsMenu() {
     [{ v: "auto", label: "Автоматически: голос чтеца экрана или установленный русский синтезатор" }, { v: "system", label: "Голос компьютера, выбранный в списке голосов" }, { v: "espeak", label: "Встроенный eSpeak" }] :
     [{ v: "auto", label: "Автоматически: голос " + dev + ", если он говорит по-русски" }, { v: "system", label: "Системный синтезатор " + dev }, { v: "espeak", label: "Встроенный eSpeak" }];
   var items = [
+    !LAB.i18n && {label:LAB.fogTrace.tr("language"),fn:LAB.fogTrace.languages},
     { kind: "choice", label: "Синтезатор речи", options: ttsOpts, get: function () { return S.tts; }, set: function (v) { S.tts = v; LAB.saveSettings(); Sp.choose(); } },
     { label: function () { return "Голос синтезатора: " + (S.tts === "espeak" ? "встроенный eSpeak" : S.voice ? voiceTitle(S.voice) : autoVoiceName()); }, fn: voiceMenu },
     /* (голос ОКО) okovoice.js: выбранный голос сразу звучит образцом; (3.7) пока записаны не все
@@ -819,6 +820,7 @@ function characterItems() {
   } });
   /* (после 4.6) характеристики: очки за уровень и практика (stats.js) */
   if (LAB.stats && LAB.stats.S()) items.push({ label: "Характеристики" + (LAB.stats.S().pts ? ": очков для распределения " + LAB.stats.S().pts : ": сила, ловкость, телосложение, интеллект, харизма"), fn: function () { LAB.stats.menu(); } });
+  items.push({label:LAB.fogTrace.tr("title"),fn:LAB.fogTrace.open});
   items.push({ label: "Сохранить игру", fn: saveMenu });
   items.push({ label: "Настройки", fn: settingsMenu });
   items.push({ label: "Руководство", fn: function () { if (LAB.guide) LAB.guide.open(); } });

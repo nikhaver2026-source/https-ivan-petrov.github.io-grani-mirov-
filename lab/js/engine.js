@@ -67,7 +67,7 @@ LAB.restartRun = (function () {
 var DEF = {
   speech: 1, effects: 1, music: 1, ambience: 1, subtitles: 1, haptics: 1,
   rate: 1, ratePct: 50, voiceVol: 1, fxVol: 1, musicVol: 0.6, ambVol: 0.8, beaconVol: 1,
-  voice: "", tts: "auto", robotVoice: 1,
+  language: "ru", voice: "", tts: "auto", robotVoice: 1,
   difficulty: 1, turnBased: 0, autoDoors: 0, autoRead: 1, beacons: 1, verbose: 1, doorsV: 2, musV: 2,
   /* микшер: каналы интерфейса, оружия, противников, тревог, пространственных
      эффектов (отзвук); низкие частоты в дБ (0 — как записано); динамический
@@ -686,6 +686,14 @@ function keysSpoken(t) {
     .replace(/(^|[^A-Za-z0-9])([A-Z])(?![A-Za-z0-9])/g, function (m, a, b) { return a + LAT_SAY[b]; });
 }
 LAB.keysSpoken = keysSpoken;
+function fogSpeechLocale(text){
+  if(LAB.i18n && LAB.i18n.speechCode)return LAB.i18n.speechCode(text);
+  var lang=settings.language;
+  if(lang==="zh" && /[一-鿿]/.test(text))return lang;
+  if(lang==="en" && /[A-Za-z]{2}/.test(text))return lang;
+  if(lang==="uk" && !/[ыъэё]/i.test(text))return lang;
+  return "ru";
+}
 var Speech = {
   backend: "none", queue: [], speaking: false, cur: null, seq: 0, timer: null, keepAlive: null,
   reading: false, noteReading: false, later: [], userUntil: 0, held: [], heldTimer: null, lastUser: 0,
@@ -782,6 +790,7 @@ var Speech = {
       } catch (e) { self.espSt = "failed"; self._pump(); }
     };
     add("espeak/espeak-ru-data.js", function () {
+      add("espeak/fog-voices.js", function () {
       add("espeak/espeak-ng.js", function () {
         try {
           var D = window.GRANI_ESPEAK_DATA, buf = new Uint8Array(D.size);
@@ -789,6 +798,11 @@ var Speech = {
           for (var i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
           var o = 0;
           D.parts.forEach(function (p) { buf.set(bin.subarray(o, o + (p[1] - p[0])), p[0]); o += p[1] - p[0]; });
+          (window.LAB_FOG_DICTS||[]).forEach(function(p){
+            var bytes=atob(p[1]);
+            for(var j=0;j<bytes.length;j++)buf[p[0]+j]=bytes.charCodeAt(j);
+          });
+          window.LAB_FOG_DICTS=null;
           try { D.b64 = ""; } catch (e) { /* */ }
           window.GraniESpeakModule({ getPreloadedPackage: function () { return buf.buffer; } }).then(function (M) {
             var w = new M.eSpeakNGWorker(); w.set_voice("ru"); self.esp = w; self.espSt = "ready";
@@ -796,9 +810,11 @@ var Speech = {
           }).catch(function () { self.espSt = "failed"; self._pump(); });
         } catch (e) { self.espSt = "failed"; self._pump(); }
       });
+      });
     });
   },
   espClean: function (t) {
+    if(fogSpeechLocale(t)!=="ru")return String(t||"");
     t = String(t == null ? "" : t);
     t = t.replace(/[«»“”„"]/g, "").replace(/[—–]/g, ", ").replace(/×/g, " на ").replace(/№/g, "номер ");
     t = t.replace(/[^\x20-\x7EА-яЁё\n.,!?:;()-]/g, " ");
@@ -811,6 +827,7 @@ var Speech = {
   espBuffer: function (text, robot) {
     var w = this.esp; if (!w || !AE.ensure()) return null;
     try {
+      var locale=fogSpeechLocale(text); w.set_voice(locale==="zh"?"cmn":locale);
       w.set_rate(Math.max(80, Math.min(530, Math.round(175 * (+settings.rate || 1)))));
       try { w.set_pitch(robot ? 30 : 50); } catch (e) { /* */ }
       var parts = [], n = 0;
@@ -823,7 +840,7 @@ var Speech = {
     } catch (e) { return null; }
   },
   _chunk: function (text) {
-    text = keysSpoken(String(text == null ? "" : text)).replace(/\s+/g, " ").trim();
+    text = (fogSpeechLocale(text)==="ru"?keysSpoken(String(text == null ? "" : text)):String(text)).replace(/\s+/g, " ").trim();
     if (!text) return [];
     var sents = text.match(/[^.!?…]+[.!?…]*/g) || [text], out = [];
     sents.forEach(function (s) {
@@ -1097,7 +1114,8 @@ var Speech = {
        при запуске, и до перезапуска машины говорили обычным голосом. Эта фраза — обычным, следующие — роботом */
     if (item.robot && settings.robotVoice && this.espSt === "off") this.loadESpeak();
     var useClip = !!item.clip;
-    var useEsp = !useClip && (this.backend === "espeak" || (item.robot && settings.robotVoice && this.espSt === "ready") || (item.viaEsp && this.backend !== "test"));
+    var foreignSpeech=fogSpeechLocale(item.text)!=="ru" && this.backend!=="test";
+    var useEsp = !useClip && (foreignSpeech || this.backend === "espeak" || (item.robot && settings.robotVoice && this.espSt === "ready") || (item.viaEsp && this.backend !== "test"));
     if (useEsp && this.espSt !== "ready") {
       if (this.espSt === "failed") {
         if (this.backend === "espeak") { this.backend = this.hasWeb() && !this.webBad ? "web" : this.hasBridge() && !this.bridgeBad ? "android" : "none"; }
@@ -1106,7 +1124,7 @@ var Speech = {
       } else {
         this.loadESpeak();
         /* голос робота, пока eSpeak грузится, — обычным голосом; остальное ждёт загрузки (и проверяем снова) */
-        if (this.backend !== "espeak" && !item.viaEsp) useEsp = false;
+        if (!foreignSpeech && this.backend !== "espeak" && !item.viaEsp) useEsp = false;
         else { clearTimeout(this.espWait); this.espWait = setTimeout(function () { self._pump(); }, 600); return; }
       }
     }

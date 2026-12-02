@@ -952,11 +952,13 @@ function roomOf() { var c = CUR(); if (!c || !c.fl || !G()) return null; var r =
 function vented(rm) { return !!(LAB.zones && LAB.zones.vented && LAB.zones.vented(rm)); } /* одна проверка на газ и туман — zones.js */
 /* (3.6) щелочной аэрозоль: туман осел — на время его в помещении нет (fs.fogOff) */
 function fogOffAt(rm) { var c = CUR(), fs = c && c.fs; return !!(fs && fs.fogOff && rm && fs.fogOff[rm.id] > nowMin()); }
-function fogHere() { var rm = roomOf(); return rm && rm.fog && !vented(rm) && !fogOffAt(rm) ? rm.fog : 0; }
+function activeFog(rm) {return rm && rm.fog && !vented(rm) && !fogOffAt(rm) ? rm.fog : 0;}
+function fogHere() {return activeFog(roomOf());}
+function activeFogAt(x,y) {return activeFog(gm().roomAt(x,y));}
 function armorChem() { var a = G().armor, d = a ? LAB.ARMORS[a.base] : null; return (d && d.res && d.res.chem) || 0; }
 function fogK() {
   var g = G();
-  if (g.st.antitox > 0 || g.st.fogImm > 0) return 0;
+  if (g.st.antitox > 0 || g.st.fogImm > 0 || g.st.mutImm > 0) return 0;
   var c = armorChem();
   if (c >= 0.4) return 0;
   var k = 1 - c * 1.6;
@@ -992,7 +994,7 @@ function tick() {
   /* туман */
   var rm = roomOf();
   fogCheck(rm);
-  var fg = fogHere();
+  var fg = fogHere(), beforeFog = mut();
   if (fg) {
     var k = fogK();
     if (k > 0) addMut(FOG_K[fg] * k, "туман");
@@ -1002,6 +1004,7 @@ function tick() {
     var fade = dk().mutFade == null ? 25 : dk().mutFade, ft = dk().mutFadeT || 100;
     if (fade && (b.mut || 0) > 0 && b.mut < fade && tickN % ft === 0) b.mut = Math.max(0, b.mut - 1);
   }
+  if (LAB.fogTrace) LAB.fogTrace.tick(fg ? Math.max(0,mut()-beforeFog) : 0);
   /* стадии мутации */
   var s = stage();
   if (s >= 1 && tickN % 20 === 0 && b.food != null) b.food = Math.max(0, b.food - 0.06);
@@ -1523,7 +1526,7 @@ LAB.chem = {
   safeGrenades: safeGrenades, radiusBonus: radiusBonus, grenHit: grenHit, onBite: onBite,
   healK: healK, noOverdose: noOverdose, potK: potK, line: line, invMenu: invMenu, matCount: matCount, noteText: noteText, fromNote: fromNote,
   thermiteOk: thermiteOk, burnDoor: burnDoor, burnSafe: burnSafe, capsuleSleep: capsuleSleep, decon: decon, blastOk: blastOk, useBlast: useBlast,
-  mut: mut, stage: stage, addMut: addMut, cutMut: cutMut, mutLine: mutLine, fogHere: fogHere, fogPlan: fogPlan, matId: matId, prodId: prodId, gradeAt: gradeAt,
+  mut: mut, stage: stage, addMut: addMut, cutMut: cutMut, mutLine: mutLine, fogHere: fogHere, activeFogAt: activeFogAt, fogPlan: fogPlan, matId: matId, prodId: prodId, gradeAt: gradeAt,
   level: level, brLv: brLv, gain: gain, spec: spec, rank: rank, known: known, learn: learn, station: station,
   brew: function (id, o) { return brew(RCBY[id], o || null); }, forecast: function (id, o) { return forecast(RCBY[id], o ? station(o) : null); }, why: function (id, o) { return why(RCBY[id], o ? station(o) : null); },
   opt: function () { return ch().opt; },

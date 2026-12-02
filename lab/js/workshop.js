@@ -1451,6 +1451,7 @@ function rootItems(b) {
   if (et >= 4) items.push({ label: et >= 5 ? "Модернизация и перековка оружия и брони" : "Модернизация оружия и брони под глубину", fn: upgMenu });
   if (et >= 6) items.push({ label: "Оснастка глубин: " + ["расточка гнезда"].concat(et >= 7 ? ["закалка звуком"] : [], et >= 9 ? ["перековка редкости"] : [], et >= 10 ? ["ковка на звук"] : []).join(", "), fn: deepMenu }); /* (после 4.1) */
   if (LAB.implants) items.push({ label: "Работа с имплантами: " + (et >= 2 ? "калибровка, настройка, извлечение, " : "") + "разбор чипов", fn: function () { LAB.implants.benchMenu(et); } });
+  items.push({label:LAB.fogTrace.tr("shop"),fn:LAB.fogTrace.shop});
   items.push({ label: "Разбор предметов на детали", fn: salvMenu });
   items.push({ label: "Исследование схем" + (et < 2 ? ": нужны станки" : ""), fn: researchMenu });
   if (b.dmg) items.push({ label: "Починить верстак: " + costText(fixCost(b)) + (g.inv.engkit > 0 ? ", или инженерным ремкомплектом — из инвентаря" : ""), keep: true, fn: function () { fixBench(b); } });
@@ -1637,7 +1638,7 @@ function partsGuide() {
 
 LAB.workshop = {
   salvText: salvText, /* (3.5) что вернёт разбор вещи — словами */
-  open: open, bench: bench, effTier: effTier, benchLine: benchLine, check: check, clsOf: clsOf, known: known, learn: learn, unknownPick: unknownPick,
+  nearBench:nearBench, open: open, bench: bench, effTier: effTier, benchLine: benchLine, check: check, clsOf: clsOf, known: known, learn: learn, unknownPick: unknownPick,
   fromDoc: fromDoc, npcTip: npcTip, isEng: isEng, depthFind: depthFind, needText: needText, afterCraft: afterCraft,
   beforeShot: beforeShot, afterShot: afterShot, accBonus: accBonus, dmgK: dmgK, pierce: pierce, reloadK: reloadK, gapK: gapK, loud: loud,
   cond: cond, compat: compat, install: install, uninstall: uninstall, slots: slots, used: used, modsLine: modsLine, profile: profile,

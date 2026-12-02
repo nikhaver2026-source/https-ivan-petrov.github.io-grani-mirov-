@@ -522,6 +522,7 @@ function open() {
   var items = SEC.map(function (s) {
     return { label: s.ctl ? (LAB.kb() ? "Управление: клавиатура" : "Управление: жесты") : s.t, fn: function () { section(s); } };
   });
+  items.push({label:LAB.fogTrace.tr("guide"),fn:LAB.fogTrace.guide});
   LAB.ui.menu("Руководство", items.concat([
     { label: "Справочники: бестиарий, гербарий, оружие, броня", fn: refs },
     { label: "Что нового?", fn: function () { if (LAB.news) LAB.news.open(open); } },
