@@ -4,8 +4,8 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
 for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-labbooks-ark.js"])
  vm.runInContext(fs.readFileSync(path.join(root,"js",f),"utf8"),ctx,{filename:f});
-const entries=lab.LIB.items.filter(q=>/^ks_07[34578]$/.test(q.id)),snap=JSON.stringify(entries);
-assert.equal(entries.length,5);
+const entries=lab.LIB.items.filter(q=>q.kind==="labbook"&&/^ks_/.test(q.id)),snap=JSON.stringify(entries);
+assert.equal(entries.length,10);
 for(const lang of ["en","uk","zh","ru"]){
  lab.settings.language=lang;
  const checks={
@@ -14,19 +14,30 @@ for(const lang of ["en","uk","zh","ru"]){
   zh:[/三点整.*四秒/,/四秒半/,/低了半音/,/RU-4/,/七号受试者/,/方案四/],
   ru:[/ноль три ноль-ноль.*четыре секунды/i,/четыре с половиной секунды/,/полтона ниже/,/РУ-4/,/номер семь/,/Вариант четвёртый/]
  }[lang];
- const [range,robot,power,silence,echo]=entries;
+ const [growth,tank,music,hydra,range,robot,power,sleep,silence,echo]=entries;
  [power.x,power.x,power.x,robot.x,echo.x,echo.x].forEach((key,i)=>assert.match(lab.i18n.text(key),checks[i]));
  assert.match(lab.i18n.text(silence.x),checks[0]);
+ const cohort={
+  en:[/Tank Five.*White, eyeless/s,/forty per cent taller/,/perfect fourth/,/Pod Seven.*Level One/s,/There’s a river/],
+  uk:[/п’ятому резервуарі.*Білі, безокі/s,/сорок відсотків/,/чисту кварту/,/Капсула номер сім.*на першому рівні/s,/Там річка/],
+  zh:[/五号罐.*白色，无眼/s,/高四成/,/纯四度/,/七号舱.*第一级/s,/那儿有条河/],
+  ru:[/пятом баке.*Белые, без глаз/s,/сорок процентов/,/чистую кварту/,/Капсула номер семь.*на первом уровне/s,/Там река/]
+ }[lang];
+ [tank.x,growth.x,hydra.x,sleep.x,sleep.x].forEach((raw,i)=>assert.match(lab.i18n.text(raw),cohort[i]));
+ const cyro=lab.LIB.items.find(q=>q.id==="ks_043"),greenhouse=lab.LIB.items.find(q=>q.id==="ks_037");
+ assert.match(lab.i18n.text(cyro.pages[1]),cohort[4]);
+ assert.match(lab.i18n.text(greenhouse.pages[3]),lang==="en"?/eyeless fish.*tank five/i:
+  ({uk:/п’ятому резервуарі.*білі безокі риби/,zh:/五号罐.*白色的无眼鱼/,ru:/пятом баке.*белые рыбы без глаз/})[lang]);
  for(const r of entries){
   for(const k of [r.t,r.a,r.x]){
    assert.ok(lab.i18n.hasExact(k));
-   if(lang==="ru")assert.equal(lab.i18n.text(k),k);else assert.notEqual(lab.i18n.text(k),k);
+   if(lang==="ru")assert.equal(lab.i18n.text(k),k);else if(lang!=="uk"||k!==r.a)assert.notEqual(lab.i18n.text(k),k);
   }
   assert.equal(lab.i18n.text(r.x).split("\n\n").length,r.x.split("\n\n").length);
  }
 }
 assert.equal(JSON.stringify(entries),snap);
-console.log("OK: five complete logs, exact figures, voice options and intact source");
+console.log("OK: all ten original Ark lab logs, concordance with diaries and intact source");
 
 if(process.env.CHROMIUM_PATH)(async function(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -45,14 +56,21 @@ if(process.env.CHROMIUM_PATH)(async function(){
   await p.goto("http://127.0.0.1:"+server.address().port+"/index.html");
   await p.waitForFunction(()=>window.LAB_READY===true);await p.keyboard.press("Space");
   await p.evaluate(()=>{
-   LAB.game.newGame();LAB.Speech.hush();window.LABBOOK_AUDIO=[];
-   const original=LAB.Speech.espBuffer;
-   LAB.Speech.espBuffer=function(text,robot){
-    const buffer=original.call(this,text,robot);
-    LABBOOK_AUDIO.push({text,language:LAB.i18n.speechCode(text),len:buffer&&buffer.length});
-    return buffer;
+   LAB.game.newGame();LAB.Speech.hush();window.LABBOOK_SPEECH=[];
+   const original=LAB.Speech._items;
+   LAB.Speech._items=function(request,now,ttl){
+    const items=original.call(this,request,now,ttl);
+    LABBOOK_SPEECH.push(...items.map(item=>item.text));
+    return items;
    };
+   LAB.Speech.loadESpeak();
    const g=LAB.game,q=LAB.library.byId("ks_077");
+   const seed=g.G.seed;
+   // Exercise the earned-formula suffix as well as the document. A single
+   // untranslated suffix used to make the whole English note sound Russian.
+   let i=0;
+   while((LAB.hash32("lab:"+q.id+":"+g.G.seed)>>>0)%100>=45)g.G.seed=String(seed)+":"+i++;
+   const learn=LAB.chem.learn;LAB.chem.learn=()=>true;
    const desk={id:"loc-labbook-desk",room:0,x:g.G.x,y:g.G.y};
    g.objState(desk).lib_labbook=[q.id];LAB.library.act(desk,{},"lib",{lib:"labbook"});
    const menu=LAB.ui.top();
@@ -60,16 +78,31 @@ if(process.env.CHROMIUM_PATH)(async function(){
    menu.i=menu.items.findIndex(x=>x.label.includes("Anechoic Chamber Log"));
    if(menu.i<0)throw Error("missing localized title");
    LAB.Speech.hush(); // Skip the fixture menu announcement before reading the document.
-   LAB.ui.activate();
+   try{LAB.ui.activate();}finally{LAB.chem.learn=learn;g.G.seed=seed;}
   });
-  await p.waitForFunction(()=>{
-   const spoken=LABBOOK_AUDIO.filter(a=>a.len>500&&a.language==="en"&&!/[А-Яа-яЁё]/.test(a.text)).map(a=>a.text).join(" ");
-   return /Anechoic Chamber Log.*Fedoseyeva/.test(spoken);
-  },null,{timeout:22000});
+  await p.waitForFunction(()=>LAB.Speech.espSt==="ready",null,{timeout:22000});
+  const voice=await p.evaluate(()=>{
+   const first=LABBOOK_SPEECH.find(t=>/Anechoic Chamber Log.*Fedoseyeva/.test(t));
+   if(!first)throw Error("Opening did not queue the translated byline: "+LABBOOK_SPEECH.join(" / "));
+   const buffer=LAB.Speech.espBuffer(first,false);
+   return {first,size:buffer&&buffer.length,language:LAB.i18n.speechCode(first),bonus:LABBOOK_SPEECH.join(" ")};
+  });
+  assert.equal(voice.language,"en",JSON.stringify(voice));
+  assert.doesNotMatch(voice.first,/[А-Яа-яЁё]/);
+  assert.match(voice.bonus,/formula in Echo’s chemistry journal/);
+  assert.ok(voice.size>500,"The game's own eSpeak must produce speech for the queued line");
   const r=await p.evaluate(()=>{
    const g=LAB.game,u=LAB.ui;
    const n=()=>g.G.noteList.find(x=>x.src&&x.src.lib==="ks_077");
    const before=JSON.stringify([n().src,g.noteFull(n())]);
+   const sleep=LAB.library.byId("ks_076"),desk={id:"loc-labbook-sleep",room:0,x:g.G.x,y:g.G.y};
+   u.closeAll();g.objState(desk).lib_labbook=[sleep.id];
+   LAB.settings.language="uk";LAB.i18n.apply();
+   LAB.library.act(desk,{},"lib",{lib:"labbook"});
+   const menu=u.top();menu.i=menu.items.findIndex(x=>x.label.includes("Журнал програми тривалого сну"));
+   if(menu.i<0)throw Error("missing sleep log");
+   LAB.Speech.hush();u.activate();
+   const sleepLive=u.top().items.map(x=>x.label).join(" ");
    u.closeAll();if(!g.saveSlot(1)||!g.loadSlot(1))throw Error("save reload failed");
    const after=JSON.stringify([n().src,g.noteFull(n())]);
    LAB.settings.language="zh";LAB.i18n.apply();u.inventory();
@@ -79,12 +112,17 @@ if(process.env.CHROMIUM_PATH)(async function(){
    };
    take(x=>x.label.startsWith("Архив документов"));take(x=>x.id==="archive-all");
    take(x=>x.label.includes("消声室日志")||x.label.includes("Журнал безэховой камеры"));
-   return {before,after,title:document.getElementById("winTitle").textContent,read:u.top().items.map(x=>x.label).join(" ")};
+   const title=document.getElementById("winTitle").textContent,read=u.top().items.map(x=>x.label).join(" ");
+   u.closeAll();u.inventory();take(x=>x.label.startsWith("Архив документов"));take(x=>x.id==="archive-all");
+   take(x=>x.label.includes("长眠项目日志")||x.label.includes("Журнал программы длительного сна"));
+   return {before,after,title,read,sleepLive,sleepArchive:u.top().items.map(x=>x.label).join(" ")};
   });
   assert.equal(r.before,r.after);
   assert.match(r.title,/消声室日志/);
   assert.match(r.read,/凌晨三点整/);
   assert.match(r.read,/消失了四秒/);
+  assert.match(r.sleepLive,/Там річка/);
+  assert.match(r.sleepArchive,/凌晨四点.*那儿有条河/);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: translated page and count, real English eSpeak audio, Chinese archive and unchanged saves");
  }finally{if(browser)await browser.close();server.close();}
