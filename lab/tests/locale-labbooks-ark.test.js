@@ -125,6 +125,31 @@ for(const lang of ["en","uk","zh","ru"]){
  }
 }
 assert.equal(JSON.stringify(foothills),preservedSource);
+const rest=lab.LIB.items.filter(q=>/^rp_l0[123478]$/.test(q.id));
+assert.equal(rest.length,6);
+assert.equal(lab.LIB.items.filter(q=>q.kind==="labbook"&&/^(p_l|rp_l)/.test(q.id)).length,foothills.length+rest.length);
+for (const lang of ["en","uk","zh","ru"]) {
+ lab.settings.language=lang;
+ const ink=rest.filter(q=>q.hid);
+ assert.equal(ink.length,2);
+ for(const q of rest){
+  for(const key of [q.t,q.a,q.x,...(q.hid?[q.hid]:[])])assert.ok(lab.i18n.hasExact(key),q.id);
+  const body=lab.i18n.text(q.x), secret=q.hid&&lab.i18n.text(q.hid);
+  assert.equal(body,q.x.split("\n\n").map(x=>lab.i18n.text(x)).join("\n\n"));
+  if(secret)assert.ok(!body.includes(secret));
+  if(lang==="ru")assert.equal(body,q.x);
+  if(lang==="en"||lang==="zh")assert.doesNotMatch(body+(secret||""),/[А-Яа-яЁё]/);
+ }
+ const [vivarium,wake,eye,vetrov,clinic,hearing]=rest;
+ const clue={
+  en:[/Twenty-Seven woke a minute earlier/,/02:59.*03:00.*All twelve/s,/Line Six in time.*EYE-0/s,/sixty-four.*sixty.*03:00/s,/one to forty/,/three short, three long, three short/,/Belka.*two months ahead/s,/Room Six.*Number Nine/s],
+  uk:[/двадцять сім прокинувся на хвилину раніше/,/02:59.*03:00.*Усі дванадцятеро/s,/Лінія шість — у такт.*Око-0/s,/шістдесят чотири.*шістдесят.*03:00/s,/від першої до сорокової/,/три короткі, три довгі, три короткі/,/Білка.*два місяці раніше/s,/шосту кімнату.*Дев’ятий/s],
+  zh:[/二十七号早了一分钟/,/02:59.*03:00.*十二人/s,/六号线路与传感器串同步.*监控之眼-0/s,/六十四.*六十.*03:00/s,/一到四十号/,/三短、三长、三短/,/别尔卡.*早了两个月/s,/宿舍六号房.*九号/s],
+  ru:[/двадцать седьмой проснулся на минуту раньше/,/Два пятьдесят девять.*Три ноль ноль.*Все двенадцать/s,/Линия шесть — в такт.*Око-0/s,/шестьдесят четыре.*шестьдесят.*три ноль ноль/s,/с первого по сороковой/,/три коротких, три длинных, три коротких/,/Белка.*два месяца раньше/s,/комнату шесть.*Номер девять/s]
+ }[lang];
+ [vivarium.x,wake.x,eye.x,vetrov.x,clinic.x,hearing.x,vivarium.hid,eye.hid].forEach((x,i)=>assert.match(lab.i18n.text(x),clue[i]));
+}
+console.log("OK: all thirteen Foothills logs, with two separate hidden entries");
 console.log("OK: seven Foothills logs, consistent names, timings and depth marks");
 console.log("OK: all ten original Ark lab logs, concordance with diaries and intact source");
 
@@ -321,6 +346,33 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.match(strata.en,/At 7,400.*forty-one seconds later/);
   assert.match(strata.ru,/семь тысяч четыреста.*сорок одну секунду/);
   assert.equal(strata.snapshot,strata.same);
+  const footInk=await p.evaluate(()=>{
+   const g=LAB.game,u=LAB.ui,q=LAB.library.byId("rp_l01");
+   u.closeAll();LAB.settings.language="en";LAB.i18n.apply();LABBOOK_SPEECH.length=0;
+   const desk={id:"loc-foothills-secret",room:0,x:g.G.x,y:g.G.y};
+   g.objState(desk).lib_labbook=[q.id];
+   LAB.library.act(desk,{}, "lib",{lib:"labbook"});
+   let m=u.top();m.i=m.items.findIndex(x=>x.label.includes("Core Samples Series"));
+   if(m.i<0)throw Error("missing Foothills vivarium log");
+   LAB.Speech.hush();u.activate();
+   const opening=LABBOOK_SPEECH.join(" ");
+   const n=g.G.noteList.find(x=>x.src&&x.src.lib===q.id);
+   const before=g.archivedNoteForDisplay(n).x;
+   u.closeAll();LAB.settings.language="zh";LAB.i18n.apply();
+   g.G.inv.c_reveal=1;LAB.chemlab.revealMenu("item","c_reveal");
+   m=u.top();m.i=m.items.findIndex(x=>x.label.includes("柜边的笼子"));
+   if(m.i<0)throw Error("missing translated Foothills reveal action");
+   LAB.Speech.hush();u.activate();
+   const revealed=u.top().items.map(x=>x.label).join(" ");
+   LAB.settings.language="uk";LAB.i18n.apply();
+   const after=g.archivedNoteForDisplay(n).x;
+   return {opening,before,revealed,after};
+  });
+  assert.match(footInk.opening,/There are faint marks/);
+  assert.match(footInk.before,/hasn’t been revealed/);
+  assert.doesNotMatch(footInk.opening+footInk.before,/Belka|Stuzhin wrote/);
+  assert.match(footInk.revealed,/别尔卡睡觉时头朝着我/);
+  assert.match(footInk.after,/Тайнопис між рядками:.*Білка спала головою до мене/);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: translated page and count, real English eSpeak audio, Chinese archive, hidden writing gated and unchanged saves");
  }finally{if(browser)await browser.close();server.close();}
