@@ -262,7 +262,12 @@ game.objName = objName;
 function stairBlocked(o) { return !!(o && o.blocked) && (!LAB.rubble || LAB.rubble.blocked(o)); }
 game.stairBlocked = stairBlocked;
 /* (3.7, нелогичность) профессия — в роде жителя: «Певчая Хора Нина Соколова» (LAB.profName, data.js) */
-function npcName(n) { return n.robot ? n.n : (LAB.profName ? LAB.profName(n) : n.prof) + " " + n.n; }
+function npcRole(n) { return LAB.i18n.text(LAB.profName ? LAB.profName(n) : n.prof); }
+function npcName(n) {
+  var name = LAB.residentLocale.displayName(n);
+  if (n.robot) return name;
+  return LAB.i18n.code() === "zh" ? npcRole(n) + "，" + name : npcRole(n) + " " + name;
+}
 game.npcName = npcName;
 
 function lockText(d) {
@@ -3476,7 +3481,11 @@ function npcMem(n) {
 /* реплика жителя: род ([м|ж]) и своё имя ({имя}, {фамилия} — «Меня зовут… {имя}») */
 function npcLine(s, n) {
   var parts = String(n.n || "").split(" ");
-  return gx(s, n.female).replace(/\{имя\}/g, n.first || parts[0] || "").replace(/\{фамилия\}/g, n.last || parts.slice(1).join(" "));
+  var translated = LAB.residentLocale.line(s), local = translated !== s;
+  var first = n.first || parts[0] || "", last = n.last || parts.slice(1).join(" ");
+  return gx(translated, n.female)
+    .replace(/\{имя\}/g, local ? LAB.residentLocale.name(first) : first)
+    .replace(/\{фамилия\}/g, local ? LAB.residentLocale.name(last) : last);
 }
 /* название профессии в середине фразы: строчная — только первая буква («боец «Альфы»», «лекарь смены В») */
 function lowFirst(s) { s = String(s || ""); return s.charAt(0).toLowerCase() + s.slice(1); }
@@ -3484,8 +3493,9 @@ game.lowFirst = lowFirst;
 /* архивариус хранит опись образцов (texts.js) — и рассказывает о ней */
 function sampleTalk() {
   var have = Object.keys(G.samples || {}).length, it = CUR.fl.items.filter(function (x) { return x.kind === "sample"; })[0];
-  var here = !it ? "" : (G.samples || {})[it.sid] ? " Образец этого этажа уже у вас." : CUR.fl.room[idx(it.x, it.y)] === CUR.fl.secret ? " Образец этого этажа — в тайной комнате: ищите потайной ход." : " Образец этого этажа ещё не найден.";
-  return "Опись образцов. Вами найдено: " + have + "." + here;
+  var here = !it ? "" : (G.samples || {})[it.sid] ? "Образец этого этажа уже у вас." : CUR.fl.room[idx(it.x, it.y)] === CUR.fl.secret ? "Образец этого этажа — в тайной комнате: ищите потайной ход." : "Образец этого этажа ещё не найден.";
+  var summary = LAB.residentLocale.label("Опись образцов. Вами найдено: {count}.", {count: have});
+  return here ? summary + (LAB.i18n.code() === "zh" ? "" : " ") + LAB.i18n.text(here) : summary;
 }
 function npcMenu(n) {
   var items = [], mem = npcMem(n);
@@ -3495,7 +3505,7 @@ function npcMenu(n) {
     var rd = LAB.ROBOT_NPC[n.type] || {}, lines = LAB.ROBOT_LINES[n.type] || ["..."];
     /* (2.6) живые целители (улей, отражение) говорят не голосом машины; (3.7, нелогичность) реплики —
        по кругу, без повторов подряд: прежде случайные, и улей трижды подряд говорил одно и то же */
-    items.push({ label: "Поговорить", fn: function () { var ti = (mem.t || 0) % lines.length; mem.t = (ti + 1) % lines.length; say(lines[ti], { robot: !rd.alive }); } });
+    items.push({ label: "Поговорить", fn: function () { var ti = (mem.t || 0) % lines.length; mem.t = (ti + 1) % lines.length; say(LAB.residentLocale.line(lines[ti]), { robot: !rd.alive }); } });
     /* (3.7, нелогичность) описание робота прежде не звучало нигде — теперь его можно осмотреть */
     if (rd.desc) items.push({ label: "Осмотреть", fn: function () { say(rd.desc); } });
     var tr = rd.trade, heals = !!(LAB.medic && LAB.medic.profileOf(n));
@@ -3510,16 +3520,27 @@ function npcMenu(n) {
       var lines = LAB.STORIES[n.prof] || ["..."], ti = (mem.t != null ? mem.t : n.talk || 0) % lines.length;
       mem.t = n.talk = (ti + 1) % lines.length; /* следующая строка: первой звучит вступление */
       var line = npcLine(lines[ti], n);
-      say(n.n + ": " + line, { resident: LAB.residentVoice(n, line) });
+      var lang = LAB.i18n.code(), name = LAB.residentLocale.displayName(n);
+      say(name + (lang === "zh" ? "：" : ": ") + line, { resident: lang === "ru" ? LAB.residentVoice(n, line) : null });
     } });
     items.push({ label: "Спросить о себе", fn: function () {
       var Bk = G.L > 10 ? LAB.blockData(G.L) : null, life = Bk && Bk.life && Bk.life.length ? Bk.life : LAB.LIFE, view = Bk && Bk.view && Bk.view.length ? Bk.view : LAB.VIEW;
-      say(n.n + ", " + lowFirst(LAB.profName ? LAB.profName(n) : n.prof) + ". " + capital(gx(life[n.life % life.length], n.female)) + ". «" + gx(view[n.view % view.length], n.female) + "»");
+      var name = LAB.residentLocale.displayName(n), role = lowFirst(npcRole(n)), lang = LAB.i18n.code();
+      var past = capital(npcLine(life[n.life % life.length], n));
+      var opinion = npcLine(view[n.view % view.length], n);
+      if (lang === "zh") say(name + "，" + role + "。" + past + "。 “" + opinion + "”");
+      else say(name + ", " + role + ". " + past + ". " + (lang === "en" ? "“" + opinion + "”" : "«" + opinion + "»"));
     } });
     var q = G.quests.filter(function (qq) { return qq.giver === n.key && !qq.done; })[0];
     if (!q) items.push({ label: "Спросить о задании", fn: function () { takeQuest(n); } });
     /* (3.6) пока не сделано — как продвигается; сделано — сдать */
-    else items.push({ label: (Q() && !Q().ready(q) ? "Поручение: " + q.short + " — " + Q().progress(q) : "Сдать задание: " + q.short), fn: function () { completeQuest(q, n); } });
+    else {
+      var active = Q() && !Q().ready(q);
+      var questLabel = LAB.residentLocale.label(active ? "Поручение: {job} — {progress}" : "Сдать задание: {job}", {
+        job: LAB.i18n.text(q.short), progress: active ? LAB.i18n.text(Q().progress(q)) : ""
+      });
+      items.push({ label: questLabel, fn: function () { completeQuest(q, n); } });
+    }
     courierItems(n).forEach(function (ci) { items.push(ci); }); /* (3.5) весточки сверху */
     var tr2 = LAB.PROFS[n.prof] && LAB.PROFS[n.prof].trade;
     /* (2.6) медики и целители глубин лечат: за кредиты и по-своему; (3.7, нелогичность) — только те, кто
