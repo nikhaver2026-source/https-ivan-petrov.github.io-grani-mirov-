@@ -99,8 +99,8 @@ for(const language of ["en","uk","zh","ru"]){
  assert.ok(lab.i18n.text(inscription.x).includes(name));
 }
 assert.equal(JSON.stringify(cradle),cradleSource);
-const reflection=lab.LIB.items.filter(q=>["o_y01","o_y02","o_y03","o_y04"].includes(q.id));
-assert.deepEqual(Array.from(reflection,q=>q.pages.length),[7,7,7,7]);
+const reflection=lab.LIB.items.filter(q=>q.kind==="diary"&&q.era==="O");
+assert.deepEqual(Array.from(reflection,q=>q.pages.length),[7,7,7,7,7,7]);
 const rawReflection=JSON.stringify(reflection);
 for(const language of ["en","uk","zh","ru"]){
  lab.settings.language=language;
@@ -134,9 +134,22 @@ for(const language of ["en","uk","zh","ru"]){
  assert.match(lab.i18n.text(matvey.pages[1]),concordance[1]);
  assert.match(lab.i18n.text(roman.pages[2]),concordance[1]);
  assert.match(lab.i18n.text(tikhon.pages[4]),concordance[2]);
+ const [,,,,mark,projectionist]=reflection;
+ const calls={
+  en:[/Goldfinch to Nest/,/Parrot/,/Forty seconds/i,/going backwards/],
+  uk:[/Щиглик — Гнізду/,/Папуга/,/Сорок секунд/i,/іде назад/],
+  zh:[/金翅雀呼叫鸟巢/,/鹦鹉/,/四十秒/,/倒走/],
+  ru:[/Щегол — Гнезду/,/Попугай/,/Сорок секунд/i,/идут назад/]
+ }[language];
+ assert.match(lab.i18n.text(mark.pages[2]),calls[0]);
+ assert.match(lab.i18n.text(mark.pages[2]),calls[1]);
+ assert.match(lab.i18n.text(mark.pages[0]),calls[2]);
+ assert.match(lab.i18n.text(projectionist.pages[3]),calls[3]);
+ assert.equal(projectionist.pages[0],projectionist.pages[6]);
+ assert.equal(lab.i18n.text(projectionist.pages[0]),lab.i18n.text(projectionist.pages[6]));
 }
 assert.equal(JSON.stringify(reflection),rawReflection);
-console.log("OK: 22 diaries, 152 entries, dates, repeated bars and knock order intact");
+console.log("OK: 24 diaries, 166 entries, dates, repeat loops, signals and call signs intact");
 
 if(process.env.CHROMIUM_PATH)(async function(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -339,7 +352,8 @@ if(process.env.CHROMIUM_PATH)(async function(){
    const vera=LAB.library.byId("o_y01"),matvey=LAB.library.byId("o_y02");
    const desk={id:"loc-reflection-desk",room:0,x:g.G.x,y:g.G.y};
    const tikhon=LAB.library.byId("o_y03"),roman=LAB.library.byId("o_y04");
-   g.objState(desk).lib_diary=[vera.id,matvey.id,tikhon.id,roman.id];
+   const mark=LAB.library.byId("o_y05"),projectionist=LAB.library.byId("o_y06");
+   g.objState(desk).lib_diary=[vera.id,matvey.id,tikhon.id,roman.id,mark.id,projectionist.id];
    const locale=l=>{LAB.settings.language=l;LAB.i18n.apply();};
    function take(test){
     const w=u.top();w.i=w.items.findIndex(test);
@@ -356,6 +370,9 @@ if(process.env.CHROMIUM_PATH)(async function(){
    open(matvey,"en");take(it=>it.id==="diary-read-all");
    open(tikhon,"en");take(it=>it.id==="diary-entry-4");const tikhonEntry=body();
    open(roman,"zh");take(it=>it.id==="diary-read-all");
+   open(mark,"en");take(it=>it.id==="diary-entry-2");const radio=body();
+   open(projectionist,"zh");take(it=>it.id==="diary-entry-6");const loopEntry=body();
+   open(projectionist,"zh");take(it=>it.id==="diary-read-all");
    u.closeAll();if(!g.saveSlot(3)||!g.loadSlot(3))throw Error("failed to reload Reflection save");
    locale("uk");u.inventory();
    take(it=>it.label.startsWith("Архив документов"));take(it=>it.id==="archive-all");
@@ -364,13 +381,22 @@ if(process.env.CHROMIUM_PATH)(async function(){
    u.closeAll();u.inventory();
    take(it=>it.label.startsWith("Архив документов"));take(it=>it.id==="archive-all");
    take(it=>it.label.includes(roman.t)||it.label.includes(LAB.i18n.text(roman.t)));
-   return {bars,knocks,archive,tikhonEntry,romanArchive:body(),L:g.G.L};
+   const romanArchive=body();
+   u.closeAll();u.inventory();
+   take(it=>it.label.startsWith("Архив документов"));take(it=>it.id==="archive-all");
+   take(it=>it.label.includes(projectionist.t)||it.label.includes(LAB.i18n.text(projectionist.t)));
+   const loop=LAB.i18n.text(projectionist.pages[0]).replace(/\s/g,"");
+   const occurrences=body().replace(/\s/g,"").split(loop).length-1;
+   return {bars,knocks,archive,tikhonEntry,romanArchive,radio,loopEntry,occurrences,L:g.G.L};
   });
   assert.match(ref.bars,/At the twelfth bar he took my hand/);
   assert.match(ref.knocks,/敲三下.*回两下.*回一下/);
   assert.match(ref.archive,/стукайте тричі.*Двічі.*Один раз/);
   assert.match(ref.tikhonEntry,/it never speaks first/);
   assert.match(ref.romanArchive,/три удари в стіну/i);
+  assert.match(ref.radio,/Goldfinch to Nest/);
+  assert.match(ref.loopEntry,/星期二。在俱乐部放了那部讲邮递员的喜剧/);
+  assert.equal(ref.occurrences,2);
   assert.equal(ref.L,41);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: entries, progress through save and locale change, read all, archive reread, no duplicate reward");
