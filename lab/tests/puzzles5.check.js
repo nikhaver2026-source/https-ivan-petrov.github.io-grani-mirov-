@@ -32,6 +32,15 @@ const ROOT = path.resolve(__dirname, "..");
 const SEEDS = Math.max(30, Number(process.argv[2]) || 60);
 const COUNT = Math.max(1000, Number(process.argv[3]) || 1000);
 const CAPN = 999;
+/* Зёрна стендов в игре лежат в 1…99 999; после провала к ним
+   прибавляется 7 919. Отдельный проход проверяет весь диапазон, а не
+   только малые числа. При запуске без переменной прежняя серия неизменна. */
+const LIVE_SEEDS = process.env.LAB_PUZZLE_LIVE_SEEDS === "1";
+function seedAt(i) {
+  if (!LIVE_SEEDS) return i;
+  if (i <= 4) return [1, 99999, 7920, 107918][i - 1];
+  return 1 + (i * 31337) % 99999 + 7919 * (Math.floor(i / 17) % 6);
+}
 const timers = [];
 const ctx = { console, Math, JSON, Object, Array, String, Number, Uint8Array, Int8Array, Int16Array, Int32Array, Float64Array, Error, Date, RegExp,
   setTimeout: fn => { timers.push(fn); return timers.length; }, clearTimeout: () => {} };
@@ -591,7 +600,8 @@ for (const kind of P5.kinds) {
   const nm = LAB.puzzles.nameOf(kind);
   if (!/^[а-яё ]+$/.test(nm)) err(kind + ": название «" + nm + "» не строчное русское");
   for (let d = 0; d <= 2; d++) {
-    for (let seed = 1; seed <= SEEDS; seed++) {
+    for (let iSeed = 1; iSeed <= SEEDS; iSeed++) {
+      const seed = seedAt(iSeed);
       const at = kind + "/" + d + "/" + seed;
       try {
         const title = seed % 37 === 0 ? "Стенд испытаний" : null;
@@ -762,6 +772,7 @@ for (const kind of P5.kinds) {
 if (total < 20000) err("всего разных задач " + total + " — меньше 20 000");
 
 const mean = a => a && a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+console.log("серия зёрен: " + (LIVE_SEEDS ? "игровые стенды, включая повторы" : "последовательные"));
 console.log("видов: " + P5.kinds.length + ", зёрен на прохождение: " + SEEDS + ", решено планом: " + counts.solved + " из " + P5.kinds.length * 3 * SEEDS +
   ", запасных решений принято: " + counts.alts + " (из них не образцовых: " + counts.notBest + "), неверных путей до провала: " + counts.wrong + ", сбросов: " + counts.reset +
   ", составных по этапам: " + counts.stages + ", уходов между этапами: " + counts.midLeave + ", уходов: " + counts.leave + ", случайных прогулок: " + counts.fuzz + ", с заголовком стенда: " + counts.titled +

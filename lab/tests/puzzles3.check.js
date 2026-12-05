@@ -17,6 +17,15 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
 const SEEDS = Math.max(150, Number(process.argv[2]) || 150);
+/* Зёрна стендов в игре лежат в 1…99 999; после провала к ним
+   прибавляется 7 919. Отдельный проход проверяет весь диапазон, а не
+   только малые числа. При запуске без переменной прежняя серия неизменна. */
+const LIVE_SEEDS = process.env.LAB_PUZZLE_LIVE_SEEDS === "1";
+function seedAt(i) {
+  if (!LIVE_SEEDS) return i;
+  if (i <= 4) return [1, 99999, 7920, 107918][i - 1];
+  return 1 + (i * 31337) % 99999 + 7919 * (Math.floor(i / 17) % 6);
+}
 const timers = [];
 const ctx = { console, Math, JSON, Object, Array, String, Number, Uint8Array, Int8Array, Int16Array, Int32Array, Float64Array, Error, Date, RegExp,
   setTimeout: fn => { timers.push(fn); return timers.length; }, clearTimeout: () => {} };
@@ -257,7 +266,8 @@ for (const kind of P3.kinds) {
   if (!/^[а-яё ]+$/.test(nm)) err(kind + ": название «" + nm + "» не строчное русское");
   for (let d = 0; d <= 2; d++) {
     const conds = new Set();
-    for (let seed = 1; seed <= SEEDS; seed++) {
+    for (let iSeed = 1; iSeed <= SEEDS; iSeed++) {
+      const seed = seedAt(iSeed);
       const at = kind + "/" + d + "/" + seed;
       try {
         const title = seed % 37 === 0 ? "Стенд испытаний" : null;
@@ -336,6 +346,26 @@ for (const len of Object.keys(P3._words)) {
   ws.forEach(w => { if (w.length !== +len || /[^а-я]/.test(w) || /ё/.test(w)) err("взлом: слово «" + w + "» не той длины или не из строчного алфавита без ё"); });
   if (ws.length < 12) err("взлом: мало слов длины " + len);
 }
+/* Сдвиг −1/−2 для «пароль», сдвиг −3 для «датчик»: в игровом
+   словаре есть буквы без слова-носителя. Заставляем перебор 120 раз
+   возвращать это слово: должна открыться полная разрешимая записка. */
+{
+  const oldRng = LAB.puzzles.util.rng;
+  try {
+    for (const [shift, bad] of [[1, "пароль"], [2, "пароль"], [3, "датчик"]]) {
+      LAB.puzzles.util.rng = () => ({
+        int(a, b) { return a === 1 && b === 3 ? shift : a; },
+        pick(words) { return words.includes(bad) ? bad : words[0]; },
+        shuffle(words) { return words; }
+      });
+      const where = "acrostic/fallback/" + shift, o = openPuzzle("acrostic", 1, 2);
+      if (o.last.data.pass === bad || o.last.data.lines.length !== o.last.data.L) err(where + ": пустая записка");
+      independent("acrostic", 2, o.last, 1);
+      follow(o, o.last.plan, where);
+      if (o.res.length !== 1 || o.res[0] !== true || o.last.st.tries !== 0) err(where + ": запасной план не работает");
+    }
+  } finally { LAB.puzzles.util.rng = oldRng; }
+}
 /* звуки — только существующие записи */
 const badSnd = [...new Set(played)].filter(id => !SND[id]);
 if (badSnd.length) err("нет таких звуков в sounds.js: " + badSnd.join(", "));
@@ -348,6 +378,7 @@ for (const kind of P3.kinds) {
   if (!(ms[0] < ms[1] && ms[1] < ms[2])) err(kind + ": размер задачи не растёт со сложностью: " + ms.join(", "));
 }
 const ms = Date.now() - t0;
+console.log("серия зёрен: " + (LIVE_SEEDS ? "игровые стенды, включая повторы" : "последовательные"));
 console.log("видов: " + P3.kinds.length + ", зёрен на сложность: " + SEEDS + ", решено планом: " + counts.solved + " из " + P3.kinds.length * 3 * SEEDS +
   ", неверных путей до провала: " + counts.wrong + ", уходов: " + counts.leave + ", случайных прогулок: " + counts.fuzz + ", с заголовком стенда: " + counts.titled + ", время: " + ms + " мс");
 console.log("размер (простая/средняя/сложная): " + report.join("; "));

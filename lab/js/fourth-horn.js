@@ -46,6 +46,8 @@ var rows={
  endMercy:["Финал: живая перекличка. Имена читают только после ответа. В конце оставляют пустую строку; если кто-нибудь выйдет из темноты, его будет куда вписать.","Ending: the living roll call. Each name is entered only after an answer. There is a blank line at the bottom, in case someone still comes out of the dark.","Фінал: жива перекличка. Імена записують лише після відповіді. Унизу лишають порожній рядок: якщо хтось іще вийде з темряви, буде куди його вписати.","结局：活人的点名。只有听到应答，才会记下名字。表格末尾留了一行空白，等着仍可能从黑暗里走出来的人。"],
  endTruth:["Финал: свидетельская катушка. В архив уйдут и шум, и доказательства. Никто больше не сможет вырезать ту минуту и сказать, что в ней ничего не было.","Ending: the witness reel. Both the noise and the evidence go into the archive. No one can cut out that minute again and claim it never happened.","Фінал: котушка свідчень. До архіву підуть і шум, і докази. Вирізати ту хвилину й сказати, що нічого не сталося, більше не вийде.","结局：证词录音带。噪声与证据一起收入档案。再也没人能剪掉那一分钟，然后声称什么也没发生。"],
  endDuty:["Финал: отрезанная линия. Шина обрывается до последнего слога. Первый раз за много смен на посту слышны только свои шаги.","Ending: the severed line. The circuit cuts out before the last syllable. For the first time in many shifts, the station holds only the sound of your own steps.","Фінал: відсічена лінія. Шина обривається до останнього складу. Уперше за багато змін на посту чути лише власні кроки.","结局：切断的线路。总线在最后一个音节响起前断开。许多个班次以来，岗位第一次只剩下你自己的脚步声。"],
+ rhythmTouch:["Слушайте короткие низкие удары и касайтесь экрана в такт. Нужно три удачных касания подряд. После трёх промахов можно попробовать снова.","Listen for the short, low beats and tap in time. Match three beats in a row. You can try again after three misses.","Слухайте короткі низькі удари й торкайтеся екрана в такт. Потрібно три влучні дотики поспіль. Після трьох промахів можна спробувати знову.","听短促的低音节拍，跟着节拍轻触屏幕。连续击中三次即可通过。三次失误后可以重试。"],
+ rhythmKeys:["Слушайте короткие низкие удары и нажимайте пробел в такт. Нужно три удачных нажатия подряд. После трёх промахов можно попробовать снова.","Listen for the short, low beats and press Space in time. Match three beats in a row. You can try again after three misses.","Слухайте короткі низькі удари й натискайте пробіл у такт. Потрібно три влучні натискання поспіль. Після трьох промахів можна спробувати знову.","听短促的低音节拍，跟着节拍按空格。连续击中三次即可通过。三次失误后可以重试。"],
  rhythmAlt:["Сверить ритм по тексту","Check the pattern in text","Звірити ритм за текстом","用文字核对节奏"],
  rhythmText:["На ленте четыре метки: длинная, короткая, короткая, длинная. Контакт срабатывает на первой и последней метках. Какие позиции замкнуть?","The tape has four marks: long, short, short, long. The contact closes on the first and last marks. Which positions make contact?","На стрічці чотири позначки: довга, коротка, коротка, довга. Контакт спрацьовує на першій і останній. Які позиції замкнути?","带上有四个标记：长、短、短、长。触点在首尾两个标记闭合。应闭合哪两个位置？"],
  firstLast:["Первую и четвёртую","First and fourth","Першу й четверту","第一和第四"],
@@ -246,7 +248,7 @@ function runMini(ep,p,s,k){
   if(game().session!==sess||!checkHistory(ep,p,s))return;
   if(ok)pass(ep,p,s,result);else scene(ep);
  };
- if(k==="rhythm")L.mini.rhythm(3,done,{title:local(s.title)});
+ if(k==="rhythm")L.mini.rhythm(3,done,{title:local(s.title),intro:local(s.title)+". "+L.K(t("rhythmTouch"),t("rhythmKeys"))});
  else L.mini.sortTones(5,done,{orderMode:k,boardId:ident,word:s.puzzle.word||undefined});
 }
 function evidence(ep,p,s){
