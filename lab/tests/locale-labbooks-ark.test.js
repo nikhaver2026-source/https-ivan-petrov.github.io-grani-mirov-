@@ -2,7 +2,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
-for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-labbooks-ark.js"])
+for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js"])
  vm.runInContext(fs.readFileSync(path.join(root,"js",f),"utf8"),ctx,{filename:f});
 const entries=lab.LIB.items.filter(q=>q.kind==="labbook"&&/^ks_/.test(q.id)),snap=JSON.stringify(entries);
 assert.equal(entries.length,10);
@@ -96,6 +96,36 @@ for(const lang of ["en","uk","zh","ru"]){
 console.log("OK: six vivarium logs, character names and acoustic clues");
 console.log("OK: six medical logs, consistent clues and original text");
 
+const foothills=lab.LIB.items.filter(q=>/^p_l0[1-5]$|^rp_l0[56]$/.test(q.id));
+const preservedSource=JSON.stringify(foothills);
+assert.equal(foothills.length,7);
+for(const lang of ["en","uk","zh","ru"]){
+ lab.settings.language=lang;
+ const [core,rail,mud,lake,shaft,fish,sample]=foothills;
+ const check={
+  en:[/forty-one seconds/,/forty-one-second wave.*four minutes/s,/Twelve forty-five.*clockwise/,/Thirty-seven degrees.*Tikhonova’s note/s,/7,200 to 7,390.*7,400.*forty-one seconds/s,/thirty-seven degrees.*Fish Four/s,/Sample Twenty-Three.*six weeks/s],
+  uk:[/сорок одну секунду/,/сорок одну секунду.*чотири хвилини/s,/За чверть перша.*за годинниковою стрілкою/,/тридцять сім градусів.*Тихонової/s,/7200 до 7390.*7400.*сорок одну секунду/s,/тридцять сім градусів.*Четверта особина/s,/зразка двадцять три.*шість тижнів/s],
+  zh:[/四十一秒/,/四十一秒.*早四分钟/s,/零点四十五分.*顺时针/,/三十七度.*季霍诺娃批注/s,/7200 到 7390.*7400.*四十一秒/s,/三十七度.*四号鱼/s,/二十三号样品.*六周/s],
+  ru:[/сорок одну секунду/,/сорок одну секунду.*четыре минуты/s,/Ноль сорок пять.*по часовой стрелке/,/тридцать семь градусов.*Пометка Тихоновой/s,/семи тысяч двухсот до семи тысяч трёхсот девяноста.*семь тысяч четыреста.*сорок одну секунду/s,/тридцать семь градусов.*Особь номер четыре/s,/образца двадцать три.*шесть недель/s]
+ }[lang];
+ [core,rail,mud,lake,shaft,fish,sample].forEach((q,i)=>{
+  for(const key of [q.t,q.a,q.x])assert.ok(lab.i18n.hasExact(key),q.id);
+  const body=lab.i18n.text(q.x);
+  assert.equal(body,q.x.split("\n\n").map(x=>lab.i18n.text(x)).join("\n\n"));
+  assert.match(body,check[i]);
+  if(lang==="ru")assert.equal(body,q.x);
+  if(lang==="en"||lang==="zh")assert.doesNotMatch(body,/[А-Яа-яЁё]/);
+ });
+ assert.ok(lab.i18n.text(core.a).includes(lab.i18n.text("Нина Рудая")));
+ const diary=lab.LIB.items.find(q=>q.kind==="diary"&&q.pages.some(page=>page.startsWith("Седьмое декабря. Ветров меняется")));
+ const page=diary.pages.find(x=>x.startsWith("Седьмое декабря. Ветров меняется"));
+ for(const name of {en:["Melnychuk","Vetrov"],uk:["Мельничук","Вєтров"],zh:["梅利尼丘克","韦特罗夫"],ru:["Мельничук","Ветров"]}[lang]){
+  assert.ok(lab.i18n.text(page).includes(name));
+  assert.ok(lab.i18n.text(rail.a).includes(name));
+ }
+}
+assert.equal(JSON.stringify(foothills),preservedSource);
+console.log("OK: seven Foothills logs, consistent names, timings and depth marks");
 console.log("OK: all ten original Ark lab logs, concordance with diaries and intact source");
 
 if(process.env.CHROMIUM_PATH)(async function(){
@@ -265,6 +295,32 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.match(feeder.en,/Sound saved for calibration/);
   assert.match(feeder.zh,/声音判定为歌唱/);
   assert.match(feeder.raw,/Звук записан для настройки/);
+  const strata=await p.evaluate(()=>{
+   const g=LAB.game,u=LAB.ui,q=LAB.library.byId("p_l05");
+   u.closeAll();LAB.settings.language="zh";LAB.i18n.apply();LABBOOK_SPEECH.length=0;
+   const desk={id:"loc-stratum-shaft",room:0,x:g.G.x,y:g.G.y};
+   g.objState(desk).lib_labbook=[q.id];LAB.library.act(desk,{}, "lib",{lib:"labbook"});
+   const menu=u.top();
+   menu.i=menu.items.findIndex(x=>x.label.includes("竖井声波测井"));
+   if(menu.i<0)throw Error("missing Chinese Foothills log");
+   LAB.Speech.hush();u.activate();
+   const opened=u.top().items.map(x=>x.label).join(" ");
+   const spoken=LABBOOK_SPEECH.find(x=>x.includes("地球物理勘测队"));
+   if(!spoken)throw Error("missing Chinese Foothills byline");
+   const selected=LAB.i18n.speechCode(spoken);
+   const n=g.G.noteList.find(x=>x.src&&x.src.lib===q.id);
+   const snapshot=JSON.stringify(n.src);
+   LAB.settings.language="en";LAB.i18n.apply();
+   const en=g.archivedNoteForDisplay(n).x;
+   LAB.settings.language="ru";LAB.i18n.apply();
+   const ru=g.archivedNoteForDisplay(n).x;
+   return {opened,selected,en,ru,snapshot,same:JSON.stringify(n.src)};
+  });
+  assert.equal(strata.selected,"zh");
+  assert.match(strata.opened,/7400 刻度.*四十一秒后/);
+  assert.match(strata.en,/At 7,400.*forty-one seconds later/);
+  assert.match(strata.ru,/семь тысяч четыреста.*сорок одну секунду/);
+  assert.equal(strata.snapshot,strata.same);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: translated page and count, real English eSpeak audio, Chinese archive, hidden writing gated and unchanged saves");
  }finally{if(browser)await browser.close();server.close();}
