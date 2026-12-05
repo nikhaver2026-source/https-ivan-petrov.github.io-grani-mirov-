@@ -173,9 +173,9 @@ for(const language of ["en","uk","zh","ru"]){
  assert.match(lab.i18n.text(exhibit.x),terms[4]);
 }
 assert.equal(JSON.stringify(memory),memorySource);
-const wells=lab.LIB.items.filter(q=>["i_y01","i_y02","i_y03"].includes(q.id));
+const wells=lab.LIB.items.filter(q=>q.kind==="diary"&&q.era==="I");
 const wellSource=JSON.stringify(wells);
-assert.deepEqual(Array.from(wells,q=>q.pages.length),[7,7,6]);
+assert.deepEqual(Array.from(wells,q=>q.pages.length),[7,7,6,6,6,6]);
 for(const language of ["en","uk","zh","ru"]){
  lab.settings.language=language;
  for(const q of wells){
@@ -196,9 +196,22 @@ for(const language of ["en","uk","zh","ru"]){
  assert.match(lab.i18n.text(rakitin.pages[6]),terms[1]);
  assert.match(lab.i18n.text(agniya.pages[1]),terms[2]);
  assert.match(lab.i18n.text(academic.pages[4]),terms[2]);
+ const [,,,tisha,vetrov,thyme]=wells;
+ const shared={
+  en:[/eight harvests/i,/to ninety/,/Forty-one seconds/,/Elm.*Maple.*Alder.*Rowan/],
+  uk:[/вісім урожаїв/i,/до дев’яноста/,/Сорок одна секунда/,/В’яз.*Клен.*Вільха.*Горобина/],
+  zh:[/八[次回]收成/,/数到九十/,/四十一秒/,/榆树.*枫树.*桤木.*花楸/],
+  ru:[/восемь урожаев/i,/до девяноста/,/Сорок одна секунда/,/Вяз.*Клён.*Ольха.*Рябина/]
+ }[language];
+ assert.match(lab.i18n.text(agniya.pages[0]),shared[0]);assert.match(lab.i18n.text(tisha.a),shared[0]);
+ assert.match(lab.i18n.text(tisha.pages[3]),shared[1]);assert.match(lab.i18n.text(vetrov.pages[2]),shared[2]);
+ assert.match(lab.i18n.text(agniya.pages[5]),shared[3]);assert.match(lab.i18n.text(thyme.pages[3]),shared[3]);
 }
 assert.equal(JSON.stringify(wells),wellSource);
-console.log("OK: 30 diaries, 204 entries, Wellspring dates and stitch interval intact");
+const catalog=lab.LIB.items.filter(q=>q.kind==="diary");
+assert.equal(catalog.length,33);assert.equal(catalog.reduce((sum,q)=>sum+q.pages.length,0),222);
+for(const q of catalog)for(const raw of [q.t,q.a,...q.pages])assert.ok(lab.i18n.hasExact(raw),q.id);
+console.log("OK: all 33 diaries and 222 entries, shared clues intact");
 
 if(process.env.CHROMIUM_PATH)(async function(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -480,7 +493,8 @@ if(process.env.CHROMIUM_PATH)(async function(){
    const g=LAB.game,u=LAB.ui;u.closeAll();g.newGame();g.enterFloor(81,1,"down",true);
    const rakitin=LAB.library.byId("i_y01"),agniya=LAB.library.byId("i_y02"),academic=LAB.library.byId("i_y03");
    const desk={id:"loc-wellspring-desk",room:0,x:g.G.x,y:g.G.y};
-   g.objState(desk).lib_diary=[rakitin.id,agniya.id,academic.id];
+   const tisha=LAB.library.byId("i_y04"),vetrov=LAB.library.byId("i_y05"),thyme=LAB.library.byId("i_y06");
+   g.objState(desk).lib_diary=[rakitin.id,agniya.id,academic.id,tisha.id,vetrov.id,thyme.id];
    function take(test){
     const w=u.top();w.i=w.items.findIndex(test);
     if(w.i<0)throw Error("missing Wellspring item: "+w.items.map(it=>it.label).join(" / "));
@@ -495,15 +509,25 @@ if(process.env.CHROMIUM_PATH)(async function(){
    open(rakitin,"en");take(it=>it.id==="diary-entry-6");const count=body();
    open(agniya,"zh");take(it=>it.id==="diary-entry-1");const rhythm=body();
    open(academic,"zh");take(it=>it.id==="diary-read-all");
+   open(tisha,"zh");take(it=>it.id==="diary-entry-3");const countChild=body();
+   open(vetrov,"en");take(it=>it.id==="diary-entry-2");const key=body();
+   open(thyme,"en");take(it=>it.id==="diary-read-all");
    u.closeAll();if(!g.saveSlot(3)||!g.loadSlot(3))throw Error("failed to reload Wellspring save");
    locale("uk");u.inventory();
    take(it=>it.label.startsWith("Архив документов"));take(it=>it.id==="archive-all");
    take(it=>it.label.includes(academic.t)||it.label.includes(LAB.i18n.text(academic.t)));
-   return {count,rhythm,archive:body(),L:g.G.L};
+   const archive=body();
+   u.closeAll();u.inventory();
+   take(it=>it.label.startsWith("Архив документов"));take(it=>it.id==="archive-all");
+   take(it=>it.label.includes(thyme.t)||it.label.includes(LAB.i18n.text(thyme.t)));
+   return {count,rhythm,archive,countChild,key,thymeArchive:body(),L:g.G.L};
   });
   assert.match(well.count,/Forty years and three days/);
   assert.match(well.rhythm,/九十秒/);
   assert.match(well.archive,/дев’яносто секунд між стібками/);
+  assert.match(well.countChild,/数到九十/);
+  assert.match(well.key,/Forty-one seconds/);
+  assert.match(well.thymeArchive,/Кіт — сусід/);
   assert.equal(well.L,81);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: entries, progress through save and locale change, read all, archive reread, no duplicate reward");
