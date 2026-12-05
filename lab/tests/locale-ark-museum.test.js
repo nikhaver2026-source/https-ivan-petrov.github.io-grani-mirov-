@@ -5,9 +5,9 @@ const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.cr
 for(const f of ["library_texts.js","texts.js","locales.js","locale-clues.js","locale-library-legacy.js","locale-ark-museum.js","locale-depth-museums.js"]){
  vm.runInContext(fs.readFileSync(path.join(root,"js",f),"utf8"),ctx,{filename:f});
 }
-const list=lab.LIB.items.filter(q=>q.kind==="exhibit"&&["K","O","M"].includes(q.era)),src=JSON.stringify(list);
-assert.equal(list.length,30);
-assert.deepEqual(["K","O","M"].map(era=>list.filter(q=>q.era===era).length),[16,6,8]);
+const list=lab.LIB.items.filter(q=>q.kind==="exhibit"),src=JSON.stringify(list);
+assert.equal(list.length,54);
+assert.deepEqual(["ks","p","c","o","m","i"].map(group=>list.filter(q=>q.id.startsWith(group+"_")).length),[16,8,8,6,8,8]);
 for(const lang of ["en","uk","zh","ru"]){
  lab.settings.language=lang;
  for(const q of list){
@@ -17,7 +17,7 @@ for(const lang of ["en","uk","zh","ru"]){
    assert.ok(lab.i18n.hasExact(key),key);
    if(lang==="ru")assert.equal(shown,key);
    else{
-    if(lang!=="uk"||key!=="Гармонь")assert.notEqual(shown,key);
+    if(lang!=="uk"||!["Гармонь","Миска пса Бура"].includes(key))assert.notEqual(shown,key);
     if(lang==="en")assert.doesNotMatch(shown,/[А-Яа-яЁё]/);
     if(lang==="zh")assert.match(shown,/[\u3400-\u9fff]/);
    }
@@ -27,7 +27,7 @@ for(const lang of ["en","uk","zh","ru"]){
  assert.match(summary,/16/);assert.match(summary,/5/);assert.doesNotMatch(summary,/\{/);
 }
 assert.equal(src,JSON.stringify(list));
-console.log("OK: all 30 Ark, Reflection and Memory Stores museum records, original records unchanged");
+console.log("OK: all 54 museum records across six collections, original records unchanged");
 
 if(process.env.CHROMIUM_PATH)(async function browserTest(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -46,7 +46,10 @@ if(process.env.CHROMIUM_PATH)(async function browserTest(){
   await p.goto("http://127.0.0.1:"+server.address().port+"/index.html");
   await p.waitForFunction(()=>window.LAB_READY===true);await p.keyboard.press("Space");
   const results=[];
-  const cases=[["ks_053",1,"第一口竖井的钻头"],["o_e01",41,"走向凌晨三点的闹钟"],["m_e02",61,"独耳兔"]];
+  const cases=[
+   ["ks_053",1,"第一口竖井的钻头"],["p_e01",11,"钻孔第一米的岩芯"],["c_e01",21,"聚落的第一盏灯"],
+   ["o_e01",41,"走向凌晨三点的闹钟"],["m_e02",61,"独耳兔"],["i_e01",81,"第一株幼苗"]
+  ];
   for(const setup of cases)results.push(await p.evaluate(([id,depth,chinese])=>{
    const g=LAB.game,u=LAB.ui;g.newGame();LAB.Speech.hush();
    const q=LAB.library.byId(id);
@@ -101,6 +104,6 @@ if(process.env.CHROMIUM_PATH)(async function browserTest(){
   assert.equal(result.rawAfter,result.raw);assert.equal(result.refAfter,result.ref);
   }
   assert.deepEqual(errors,[]);
-  console.log("OK Chromium: three depth collections via vitrine, Chinese paragraph navigation, localized initials, and archive reread after save/reload");
+  console.log("OK Chromium: six depth collections via vitrine, Chinese paragraph navigation, localized initials, and archive reread after save/reload");
  }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
