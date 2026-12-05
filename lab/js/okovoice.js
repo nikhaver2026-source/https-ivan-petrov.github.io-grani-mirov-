@@ -31,7 +31,7 @@ var R = Math.random;
    новая игра о голосе не спрашивает, а сборки не берут записи — голос ОКО входит
    в игру только целиком. */
 function ready() { return !!(LAB.OKO_VOICED && LAB.OKO_VOICED.ready); }
-function voice() { if (!ready()) return "tts"; var v = S().okoVoice; return v === "f" || v === "tts" ? v : "m"; }
+function voice() { if ((LAB.i18n && LAB.i18n.code() !== "ru") || !ready()) return "tts"; var v = S().okoVoice; return v === "f" || v === "tts" ? v : "m"; }
 function norm(t) { return String(t == null ? "" : t).replace(/\s+/g, " ").trim(); }
 function key(t) {
   t = norm(t);

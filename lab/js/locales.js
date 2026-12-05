@@ -1,0 +1,181 @@
+/* Translation catalogue for player-facing strings. Keep original strings and
+   game identifiers unchanged; uncovered content falls back to Russian. */
+(function(L){
+"use strict";
+var codes=["ru","en","uk","zh"],tags=["ru-RU","en-GB","uk-UA","zh-CN"];
+var names=["Русский","English","Українська","简体中文"];
+var prompt="Which language would you like to play in?";
+var dict=Object.create(null), preview=false;
+[
+  ["Подземная лаборатория", "Underground Laboratory", "Підземна лабораторія", "地下实验室"],
+  ["Объект «Ковчег»", "The Ark Facility", "Об’єкт «Ковчег»", "方舟设施"],
+  ["Главное меню", "Main menu", "Головне меню", "主菜单"],
+  ["Начать игру", "Start game", "Почати гру", "开始游戏"],
+  ["Пролог", "Prologue", "Пролог", "序章"],
+  ["Загрузить игру", "Load game", "Завантажити гру", "载入游戏"],
+  ["Руководство", "Game guide", "Посібник", "游戏指南"],
+  ["Что нового?", "What’s new?", "Що нового?", "更新内容"],
+  ["Настройки", "Settings", "Налаштування", "设置"],
+  ["Выход", "Quit", "Вихід", "退出游戏"],
+  ["Назад", "Back", "Назад", "返回"],
+  ["Закрыть", "Close", "Закрити", "关闭"],
+  ["Языки", "Language", "Мова", "语言"],
+  ["Недоступно", "Unavailable", "Недоступно", "不可用"],
+  ["включено", "On", "Увімкнено", "开启"],
+  ["выключено", "Off", "Вимкнено", "关闭"],
+  ["Да", "Yes", "Так", "是"],
+  ["Нет", "No", "Ні", "否"],
+  ["Журнал", "Journal", "Журнал", "日志"],
+  ["Рюкзак", "Backpack", "Наплічник", "背包"],
+  ["Персонаж", "Character", "Персонаж", "角色"],
+  ["Пауза", "Pause", "Пауза", "暂停"],
+  ["Продолжить игру", "Resume game", "Продовжити гру", "继续游戏"],
+  ["Сохранить игру", "Save game", "Зберегти гру", "保存游戏"],
+  ["Игра", "Game", "Гра", "游戏"],
+  ["Север", "North", "Північ", "北"],
+  ["Юг", "South", "Південь", "南"],
+  ["Запад", "West", "Захід", "西"],
+  ["Восток", "East", "Схід", "东"],
+  ["Новая игра", "New game", "Нова гра", "新游戏"],
+  ["режим сложности", "difficulty", "рівень складності", "难度"],
+  ["голос ОКО", "EYE voice", "голос ОКА", "监控之眼语音"],
+  ["Синтезатор речи", "Speech engine", "Синтезатор мовлення", "语音合成引擎"],
+  ["Скорость речи", "Speech rate", "Швидкість мовлення", "语速"],
+  ["Голос синтезатора", "Speech voice", "Голос синтезатора", "合成语音"],
+  ["Микшер", "Audio mixer", "Мікшер", "混音器"],
+  ["Управление: жесты и чувствительность касаний", "Controls: gestures and touch sensitivity", "Керування: жести й чутливість дотиків", "操作：手势与触摸灵敏度"],
+  ["Микшер: каналы звука, низкие частоты, диапазон громкости", "Audio mixer: channels, bass, and dynamic range", "Аудіомікшер: канали звуку, низькі частоти й динамічний діапазон", "混音器：音频通道、低音与动态范围"],
+  ["Частота подсказок", "Hint frequency", "Частота підказок", "提示频率"],
+  ["Режим навигатора", "Navigator mode", "Режим навігатора", "导航模式"],
+  ["Приглушать звук в фоне", "Lower audio when the game is in the background", "Приглушувати звук гри у фоновому режимі", "游戏在后台时降低音量"],
+  ["Уведомление об автозаписи", "Autosave notification", "Сповіщення про автозбереження", "自动保存提示"],
+  ["звук и голос", "Chime and voice", "Сигнал і голос", "提示音与语音"],
+  ["мягкий звук", "Soft chime", "Тихий сигнал", "轻柔提示音"],
+  ["без уведомления", "No notification", "Без сповіщення", "不提示"],
+  ["только по запросу", "On request only", "Лише за запитом", "仅在请求时"],
+  ["редко", "Rarely", "Рідко", "较少"],
+  ["обычно", "Normal", "Зазвичай", "正常"],
+  ["часто", "Often", "Часто", "经常"],
+  ["Свайп вправо и влево — пункты, двойное касание — выбрать, два пальца вниз — закрыть.", "Swipe left or right to browse, double-tap to select, and swipe down with two fingers to close.", "Гортайте ліворуч або праворуч. Подвійний дотик обирає пункт, рух двома пальцями вниз закриває меню.", "左右轻扫浏览，轻点两下选择，双指下扫关闭。"],
+  ["Стрелки вверх и вниз — пункты, Enter — выбрать, Escape — закрыть.", "Use the up and down arrows to browse, Enter to select and Escape to close.", "Стрілки вгору й униз перемикають пункти, Enter обирає, Escape закриває.", "上下方向键浏览，回车选择，Esc 关闭。"],
+  ["Свайп вверх и вниз меняет значение.", "Swipe up or down to change the value.", "Гортайте вгору або вниз, щоб змінити значення.", "上下轻扫可更改设置。"],
+  ["Стрелки вправо и влево меняют значение.", "Use the left or right arrow to change the value.", "Стрілки праворуч і ліворуч змінюють значення.", "左右方向键可更改设置。"],
+  ["Коснитесь экрана, чтобы начать.", "Tap the screen to begin.", "Торкніться екрана, щоб почати.", "轻触屏幕开始。"],
+  ["Нажмите любую клавишу, чтобы начать.", "Press any key to begin.", "Натисніть будь-яку клавішу, щоб почати.", "按任意键开始。"],
+  ["Игра для незрячих и для тех, кто играет на слух.", "An audio game for blind players and anyone who plays by sound.", "Звукова гра для незрячих гравців і всіх, хто грає на слух.", "一款为盲人玩家及所有喜欢听声游玩的玩家打造的音频游戏。"],
+  ["Операции комплекса", "Facility operations", "Операції комплексу", "设施任务"],
+  ["Громкость речи", "Speech volume", "Гучність мовлення", "语音音量"],
+  ["Громкость музыки", "Music volume", "Гучність музики", "音乐音量"],
+  ["Громкость эффектов", "Effects volume", "Гучність ефектів", "音效音量"],
+  ["Звуковые эффекты", "Sound effects", "Звукові ефекти", "音效"],
+  ["Субтитры", "Subtitles", "Субтитри", "字幕"],
+  ["Встроенный eSpeak", "Built-in eSpeak", "Вбудований eSpeak", "内置 eSpeak"],
+  ["Пусто", "Empty", "Порожньо", "空"],
+  ["Загрузка…", "Loading…", "Завантаження…", "正在加载…"],
+  ["Язык синтезатора", "Speech language", "Мова синтезатора", "语音语言"],
+  ["Назад в игру", "Return to game", "Повернутися до гри", "返回游戏"],
+  ["Дальше", "Continue", "Далі", "继续"],
+  ["Отмена", "Cancel", "Скасувати", "取消"],
+  ["Выйти", "Exit", "Вийти", "退出"],
+  ["Игровое поле: жесты и клавиши", "Game area: touch gestures and keyboard", "Ігрове поле: жести й клавіші", "游戏区域：触摸手势与键盘"],
+  ["Свайп вправо — дальше, влево — назад, вверх — пропустить.", "Swipe right to continue, left to go back, or up to skip.", "Гортайте праворуч, щоб продовжити, ліворуч, щоб повернутися, або вгору, щоб пропустити.", "右扫继续，左扫返回，上扫跳过。"],
+  ["Стрелка вправо или Enter — дальше, влево — назад, Escape — пропустить.", "Press Right Arrow or Enter to continue, Left Arrow to go back, or Escape to skip.", "Стрілка праворуч або Enter продовжує, стрілка ліворуч повертає, Escape пропускає.", "右方向键或回车继续，左方向键返回，Esc 跳过。"],
+  ["Свайп вправо — дальше в игру.", "Swipe right to enter the game.", "Гортайте праворуч, щоб увійти в гру.", "右扫进入游戏。"],
+  ["Стрелка вправо или Enter — дальше в игру.", "Press Right Arrow or Enter to enter the game.", "Натисніть стрілку праворуч або Enter, щоб увійти в гру.", "按右方向键或回车进入游戏。"],
+  ["Автоматически: голос чтеца экрана или установленный русский синтезатор", "Automatic: screen reader or installed Russian speech engine", "Автоматично: голос програми екранного доступу або встановлений російський синтезатор", "自动：屏幕阅读器或已安装的俄语合成引擎"],
+  ["Голос компьютера, выбранный в списке голосов", "Computer voice selected in the voice list", "Голос комп’ютера, вибраний у списку", "语音列表中选定的电脑语音"],
+  ["Громкость звуков", "Sound effects volume", "Гучність звукових ефектів", "音效音量"],
+  ["Громкость атмосферы", "Ambient sound volume", "Гучність звуків оточення", "环境音量"],
+  ["Громкость маяков", "Beacon volume", "Гучність маяків", "信标音量"],
+  ["Вибрация", "Vibration", "Вібрація", "振动"],
+  ["Двери без замка открываются сами", "Open unlocked doors automatically", "Автоматично відчиняти незамкнені двері", "自动打开未锁的门"],
+  ["Читать записки сразу", "Read notes automatically", "Одразу читати записки", "自动朗读笔记"],
+  ["Голос робота у машин", "Robotic voice for machines", "Роботизований голос машин", "为机器使用机器人语音"],
+  ["Подсказки об управлении в окнах", "Menu control hints", "Підказки з керування в меню", "菜单操作提示"],
+  ["Субтитры звуков на экране", "On-screen sound captions", "Екранні субтитри звуків", "屏幕音效字幕"],
+  ["Облегчённый режим для слабых компьютеров", "Low-performance mode for computers", "Полегшений режим для слабких комп’ютерів", "低配置电脑模式"],
+  ["Облегчённый режим для слабых телефонов", "Low-performance mode for phones", "Полегшений режим для слабких телефонів", "低配置手机模式"],
+  ["подробный: путь и повороты по шагам", "Detailed: step-by-step directions and turns", "Докладний: маршрут і повороти покроково", "详细：逐步播报路线与转弯"],
+  ["краткий: сколько шагов и куда сначала", "Brief: distance and first turn", "Стислий: скільки кроків і куди спочатку", "简洁：步数与起始方向"],
+  ["по звуку: маяк навигатора впереди на пути", "Audio: a guiding beacon ahead", "Звуковий: маяк попереду на маршруті", "听声：前方导航信标"],
+  ["свободный: путь только по запросу", "Manual: directions on request", "Вільний: маршрут лише за запитом", "手动：仅在请求时导航"],
+  ["Обучение: подсказки шагов", "Tutorial hints", "Навчальні підказки", "教学提示"],
+  ["Обучение: повторить последнюю подсказку", "Tutorial: repeat the last hint", "Навчання: повторити останню підказку", "教学：重复上一条提示"],
+  ["Обучение: начать заново", "Restart the tutorial", "Почати навчання заново", "重新开始教学"],
+  ["включён", "On", "Увімкнено", "开启"],
+  ["выключен", "Off", "Вимкнено", "关闭"],
+  ["недоступно", "Unavailable", "Недоступно", "不可用"],
+  ["Голос ОКО", "EYE voice", "Голос ОКА", "监控之眼语音"],
+  ["Сбои и шёпот в голосе ОКО", "Glitches and whispers in EYE’s voice", "Збої та шепіт у голосі ОКА", "监控之眼语音中的故障与低语"],
+  ["ОКО", "EYE", "ОКО", "监控之眼"],
+  ["Эхо", "Echo", "Відлуння", "回声"],
+  ["Пошаговый или обычный бой выбирают в начале новой игры, вместе с режимом сложности", "Choose turn-based or real-time combat when starting a new game, along with difficulty", "Покроковий бій або бій у реальному часі обирають на початку нової гри разом із рівнем складності", "开始新游戏时，可同时选择难度以及回合制或即时战斗"],
+  ["Режим сложности выбирают в начале новой игры: «Начать игру» в главном меню", "Choose the difficulty when you select Start game from the main menu", "Рівень складності обирають у головному меню після вибору «Почати гру»", "在主菜单选择开始游戏时设定难度"],
+  ["Синтезатор для выбранного языка", "Speech engine for the selected language", "Синтезатор для обраної мови", "所选语言的语音引擎"],
+  ["Свайп вправо — дальше, влево — назад, вверх — пропустить пролог.","Swipe right to continue, left to go back, or up to skip the prologue.","Гортайте праворуч, щоб продовжити, ліворуч, щоб повернутися, або вгору, щоб пропустити пролог.","右扫继续，左扫返回，上扫跳过序章。"],
+  ["Стрелка вправо или Enter — дальше, влево — назад, Escape — пропустить пролог.","Press Right Arrow or Enter to continue, Left Arrow to go back, or Escape to skip the prologue.","Стрілка праворуч або Enter продовжує, стрілка ліворуч повертає, Escape пропускає пролог.","右方向键或回车继续，左方向键返回，Esc 跳过序章。"],
+  ["Свайп вправо — начать игру.","Swipe right to start the game.","Гортайте праворуч, щоб почати гру.","右扫开始游戏。"],
+  ["Стрелка вправо или Enter — начать игру.","Press Right Arrow or Enter to start the game.","Натисніть стрілку праворуч або Enter, щоб почати гру.","按右方向键或回车开始游戏。"],
+  ["Свайп вправо — в главное меню.","Swipe right to return to the main menu.","Гортайте праворуч, щоб повернутися до головного меню.","右扫返回主菜单。"],
+  ["Стрелка вправо или Enter — в главное меню.","Press Right Arrow or Enter to return to the main menu.","Натисніть стрілку праворуч або Enter, щоб повернутися до головного меню.","按右方向键或回车返回主菜单。"],
+].forEach(function(row){dict[row[0]]=row;});
+function code(){
+ var c=preview?"en":L.settings.language;
+ return codes.indexOf(c)<0?"ru":c;
+}
+function tag(){return tags[codes.indexOf(code())];}
+function line(s){
+ var i=codes.indexOf(code());
+ if(dict[s])return dict[s][i]||s;
+ var end=/([.!?…])$/.exec(s);
+ if(end && dict[s.slice(0,-1)]){
+  var bare=dict[s.slice(0,-1)][i];
+  return bare+(i===3?({".":"。","!":"！","?":"？","…":"…"}[end[1]]):end[1]);
+ }
+ if(end && dict[s.slice(0,-1)+"."])return dict[s.slice(0,-1)+"."][i];
+ return s;
+}
+function text(s){
+ if(typeof s!=="string"||code()==="ru"||!s)return s;
+ if(dict[s])return line(s);
+ return s.split(/([.!?…]\s+|\n+|: | — )/).map(function(x,i,a){
+  if(i%2)return x;
+  var v=line(x);
+  if(v===x && i+1<a.length && /^[.!?…]/.test(a[i+1]) && dict[x+a[i+1][0]]){
+   v=line(x+a[i+1][0]).replace(/[.!?…。！？]$/,"");
+  }
+  return v;
+ }).join("");
+}
+function speechCode(s){
+ var key=String(s||"").trim().replace(/[.!?…。！？]$/,"");
+ var label=names.indexOf(key);
+ if(label>=0)return codes[label];
+ var c=code();
+ if((c==="en"||c==="zh")&&/[А-Яа-яЁё]{2}/.test(s)&&!/[一-鿿]/.test(s))return "ru";
+ if(c==="uk"&&/[ъыэё]/i.test(s))return "ru";
+ return c;
+}
+function apply(){
+ document.documentElement.lang=tag(); document.title=text(L.TITLE);
+ var pad=document.getElementById("pad");
+ if(pad)pad.setAttribute("aria-label",L.desktop?text(L.TITLE):text("Игровое поле: жесты и клавиши"));
+}
+function choose(i,first){
+ L.Speech.hush();
+ if(L.okoVoice && L.okoVoice.stop)L.okoVoice.stop();
+ L.settings.language=codes[i]; L.settings.languageChosen=1;
+ preview=false; apply(); L.saveSettings();
+ if(first)L.ui.mainMenu();
+ else {L.ui.closeTop(true); L.ui.settings();}
+}
+function picker(first){
+ if(first){preview=true;apply();L.ui.setScreen("menu");}
+ L.ui.menu(first?prompt:"Языки",names.map(function(n,i){
+  return {id:codes[i],label:n,lang:tags[i],fn:function(){choose(i,first);}};
+ }),{root:!!first,focus:first?1:codes.indexOf(code()),noHint:!!first,
+   intro:first?L.K("Swipe left or right, then double-tap to choose.","Use the up and down arrows, then press Enter."):""});
+}
+L.i18n={text:text,code:code,tag:tag,speechCode:speechCode,apply:apply,
+ first:function(){return !L.settings.languageChosen;},prompt:prompt,picker:picker};
+})(window.LAB);

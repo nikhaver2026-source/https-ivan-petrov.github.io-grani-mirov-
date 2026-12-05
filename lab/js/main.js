@@ -24,7 +24,8 @@ function start(e) {
   LAB.Sound.preload(LAB.SOUND_CORE || []);
   setTimeout(function () { LAB.Sound.preload(LAB.SOUND_ALL || []); }, 4000);
   /* пролог звучит в начале новой игры («Начать игру»); сначала — главное меню */
-  LAB.ui.mainMenu();
+  if(LAB.i18n.first())LAB.i18n.picker(true);
+  else {LAB.i18n.apply();LAB.ui.mainMenu();}
 }
 
 window.addEventListener("error", function (e) {
@@ -36,14 +37,17 @@ function boot() {
   LAB.input.init();
   LAB.ui.setScreen("boot");
   var t = document.getElementById("pageTitle"), x = document.getElementById("pageText"), h = document.getElementById("pageHint");
-  if (t) t.textContent = LAB.TITLE;
-  if (x) x.textContent = LAB.SUBTITLE + ". Игра для незрячих и для тех, кто играет на слух.";
-  if (h) h.textContent = LAB.K("Коснитесь экрана, чтобы начать.", "Нажмите любую клавишу, чтобы начать.");
+  var first=LAB.i18n.first(),tx=LAB.i18n.text;
+  if (t) t.textContent = first?LAB.i18n.prompt:tx(LAB.TITLE);
+  if (x) x.textContent = first?"Русский · English · Українська · 简体中文":tx(LAB.SUBTITLE+". Игра для незрячих и для тех, кто играет на слух.");
+  if (h) h.textContent = first?LAB.K("Tap the screen to begin.","Press any key to begin."):tx(LAB.K("Коснитесь экрана, чтобы начать.", "Нажмите любую клавишу, чтобы начать."));
+  if(first)document.documentElement.lang="en-GB";
+  else LAB.i18n.apply();
   var pad = document.getElementById("pad");
   if (pad) pad.addEventListener("pointerdown", start, { once: true });
   document.addEventListener("keydown", function kd(e) { document.removeEventListener("keydown", kd); start(e); });
   /* телефон говорит и без касания — подскажем, что делать */
-  setTimeout(function () { if (!started) LAB.say(LAB.TITLE + ". " + LAB.K("Коснитесь экрана, чтобы начать.", "Нажмите любую клавишу, чтобы начать.")); }, 900);
+  setTimeout(function () { if (!started && !LAB.i18n.first()) LAB.say(LAB.TITLE + ". " + LAB.K("Коснитесь экрана, чтобы начать.", "Нажмите любую клавишу, чтобы начать.")); }, 900);
   /* компьютер: звук разрешён приложением — игра начинается сама */
   if (LAB.desktop) setTimeout(function () { start(null); }, 500);
   /* Уход в фон — звонок, свёрнутое окно, (2.2) другое окно или приложение:

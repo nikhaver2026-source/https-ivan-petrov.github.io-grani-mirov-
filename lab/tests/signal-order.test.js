@@ -28,13 +28,20 @@ const server=http.createServer((req,res)=>{
       LAB.Speech.busy=()=>false;
     });
     await page.keyboard.press("Space");
-    await page.waitForFunction(()=>LAB.ui.screen()==="menu");
+    await page.waitForFunction(()=>LAB.ui.top() && LAB.ui.top().title==="Which language would you like to play in?");
+    assert.equal(await page.locator("#winTitle").textContent(),"Which language would you like to play in?");
+    assert.ok(await page.evaluate(()=>spoken.some(t=>t.startsWith("Which language would you like to play in?"))));
+    assert.deepEqual(await page.locator("#winList li").allTextContents(),["Русский","English","Українська","简体中文"]);
+    assert.equal(await page.locator("html").getAttribute("lang"),"en-GB");
     const clickMenu=(desc)=>page.evaluate(desc=>{
       const w=LAB.ui.top();
       const i=w.items.findIndex(x=>x.label===desc);
       if(i<0)throw new Error("Missing "+desc+" in "+w.title);
       w.i=i;
     },desc).then(()=>page.keyboard.press("Enter"));
+    await clickMenu("Русский");
+    assert.equal(await page.locator("html").getAttribute("lang"),"ru-RU");
+    assert.ok(await page.evaluate(()=>LAB.settings.languageChosen===1));
     const gest=(kind,dir,n=1)=>page.evaluate(g=>LAB.input.dispatch(g),{kind,dir,n});
     const getBoard=()=>page.evaluate(()=>{const c=LAB.mini._cur();return c?{mode:c.board.mode,goal:c.board.goal,arr:c.arr,pos:c.pos,swaps:c.swaps,prompt:c.board.prompt}:null;});
     const abcs={ru:"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ",en:"ABCDEFGHIJKLMNOPQRSTUVWXYZ",uk:"АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ",zh:"ABCDEFGHIJKLMNOPQRSTUVWXYZ"};
@@ -46,11 +53,12 @@ const server=http.createServer((req,res)=>{
     };
     const selectLang=async(lang)=>{
       await clickMenu("Настройки");
-      const languageItem=await page.evaluate(()=>LAB.fogTrace.tr("language"));
-      await clickMenu(languageItem);
+      await clickMenu("Языки");
+      assert.deepEqual(await page.locator("#winList li").allTextContents(),["Русский","English","Українська","简体中文"]);
       await clickMenu({ru:"Русский",en:"English",uk:"Українська",zh:"简体中文"}[lang]);
       await page.waitForFunction(l=>LAB.settings.language===l,lang);
       await page.keyboard.press("Escape");
+      assert.equal(await page.locator("html").getAttribute("lang"),{ru:"ru-RU",en:"en-GB",uk:"uk-UA",zh:"zh-CN"}[lang]);
     };
     const solve=async(send)=>{
       const c=await getBoard();let pos=c.pos;
@@ -72,6 +80,14 @@ const server=http.createServer((req,res)=>{
     const swipe=d=>d==="check"?gest("dtap"):gest("swipe",d);
     for(const lang of Object.keys(abcs)){
       await selectLang(lang);
+      assert.ok((await page.locator("#winList li").allTextContents()).includes({ru:"Начать игру",en:"Start game",uk:"Почати гру",zh:"开始游戏"}[lang]));
+      await clickMenu("Пролог");
+      const prologue=await page.evaluate(()=>LAB.PROLOGUE_LOCALE[LAB.i18n.code()]||LAB.PROLOGUE);
+      for(const expected of prologue){
+        assert.equal(await page.locator("#pageText").textContent(),expected);
+        await gest("swipe","R");
+      }
+      assert.equal(await page.evaluate(()=>LAB.ui.screen()),"menu");
       await clickMenu("Руководство");
       const practice=await page.evaluate(()=>LAB.signalOrder.tr("practice"));
       await clickMenu(practice);
@@ -135,7 +151,19 @@ const server=http.createServer((req,res)=>{
     assert.ok(await page.evaluate(x=>LAB.game.G.xp!==x,xp));
     const final=await page.evaluate(()=>{const g=LAB.game;const p=[g.G.xp,g.G.credits];g.interact();return [p,[g.G.xp,g.G.credits]];});
     assert.deepEqual(final[0],final[1],"a solved stand must not pay twice");
+    await page.evaluate(()=>LAB.ui.settings());
+    await clickMenu("Языки");await clickMenu("Українська");
+    assert.equal(await page.evaluate(()=>LAB.ui.screen()),"game");
+    assert.equal(await page.evaluate(()=>LAB.game.G.xp),final[0][0]);
+    assert.equal(await page.evaluate(id=>LAB.game.CUR.fs.objs[id].solved,ids),true);
+    await page.reload();
+    await page.waitForFunction(()=>window.LAB_READY===true);
+    await page.keyboard.press("Space");
+    await page.waitForFunction(()=>LAB.ui.top() && LAB.ui.top().title.endsWith("Главное меню"));
+    assert.equal(await page.locator("html").getAttribute("lang"),"uk-UA");
+    assert.equal(await page.evaluate(()=>LAB.settings.language),"uk");
     assert.deepEqual(errors,[]);
+    console.log("OK first-run question, language selection, all prologue pages and persistent locale");
     console.log("OK world stand, same row after cancellation and one-time reward");
   } finally { if(browser)await browser.close();server.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

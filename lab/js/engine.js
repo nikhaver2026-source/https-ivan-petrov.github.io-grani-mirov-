@@ -67,7 +67,7 @@ LAB.restartRun = (function () {
 var DEF = {
   speech: 1, effects: 1, music: 1, ambience: 1, subtitles: 1, haptics: 1,
   rate: 1, ratePct: 50, voiceVol: 1, fxVol: 1, musicVol: 0.6, ambVol: 0.8, beaconVol: 1,
-  language: "ru", voice: "", tts: "auto", robotVoice: 1,
+  language: "ru", languageChosen: 0, voice: "", tts: "auto", robotVoice: 1,
   difficulty: 1, turnBased: 0, autoDoors: 0, autoRead: 1, beacons: 1, verbose: 1, doorsV: 2, musV: 2,
   /* микшер: каналы интерфейса, оружия, противников, тревог, пространственных
      эффектов (отзвук); низкие частоты в дБ (0 — как записано); динамический
@@ -101,6 +101,8 @@ var settings = {};
 var k0;
 for (k0 in DEF) settings[k0] = DEF[k0];
 for (k0 in saved) if (Object.prototype.hasOwnProperty.call(DEF, k0)) settings[k0] = saved[k0];
+/* Existing installs keep their language and skip the first-launch choice. */
+if (saved.languageChosen == null && Object.keys(saved).length) settings.languageChosen = 1;
 /* Скорость речи — в процентах от 0 до 100: 0 — вдвое медленнее обычного,
    50 — обычная, 100 — втрое быстрее. Темп синтезатора считается из процентов. */
 LAB.rateFromPct = function (p) { p = Math.max(0, Math.min(100, +p || 0)); return p <= 50 ? 0.5 + p / 100 : 1 + (p - 50) / 25; };
@@ -951,6 +953,7 @@ var Speech = {
   say: function (text, opts) {
     opts = opts || {};
     text = String(text == null ? "" : text);
+    if (LAB.i18n && !opts.recorded) text = LAB.i18n.text(text);
     if (!text.replace(/\s+/g, "")) return;
     this.sayN = (this.sayN || 0) + 1;
     var P = this.PRIO, prio = this._prio(opts), user = this.isUser();
@@ -959,7 +962,7 @@ var Speech = {
     /* (голос ОКО) реплику ОКО говорит его записанный голос (okovoice.js): здесь — только история
        объявлений и субтитры, без синтезатора и без живой области чтеца экрана */
     if (opts.recorded) { if (LAB.showCaption) LAB.showCaption(text); return; }
-    var request = { text: text, robot: !!opts.robot, prio: prio, keep: !!opts.keep, key: opts.key || "", resident: opts.resident };
+    var request = { text: text, robot: !!opts.robot, prio: prio, keep: !!opts.keep, key: opts.key || "", resident: !LAB.i18n || LAB.i18n.code() === "ru" ? opts.resident : null };
     var noteOn = this.noteBusy() && !opts.note;
     var readOn = this.reading && (this.speaking || this.queue.length > 0) && !user && prio < P.urgent && !opts.note;
     if (noteOn || readOn) {
@@ -1171,7 +1174,10 @@ var Speech = {
       try {
         this.webUsed = true;
         var u = new SpeechSynthesisUtterance(item.text);
-        if (this.webVoice) { u.voice = this.webVoice; u.lang = this.webVoice.lang; } else u.lang = "ru-RU";
+        var locale=fogSpeechLocale(item.text);
+        var voice=locale==="ru"?this.webVoice:(this.webVoices||[]).filter(function(v){return v.lang.toLowerCase().split("-")[0]===locale;})[0];
+        if(voice){u.voice=voice;u.lang=voice.lang;}
+        else u.lang=({ru:"ru-RU",en:"en-GB",uk:"uk-UA",zh:"zh-CN"})[locale]||"ru-RU";
         u.rate = +settings.rate || 1; u.volume = Math.min(1, +settings.voiceVol);
         u.onstart = function () { self._keepAliveOn(); self._started(id); };
         u.onend = function () { if (self.cur && self.cur.id === id) self._done(); };

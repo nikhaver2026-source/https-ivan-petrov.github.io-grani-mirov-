@@ -13,7 +13,8 @@
 (function () {
 "use strict";
 var LAB = window.LAB, S = LAB.settings;
-function say(t, o) { LAB.say(t, o); }
+function loc(t) { return LAB.i18n.text(t); }
+function say(t, o) { LAB.say(loc(t), o); }
 function sayq(t) { LAB.say(t, { interrupt: false }); }
 /* (3.7, нелогичность) склейка фраз: точка — только если на конце ещё нет знака (LAB.dot, engine.js) */
 function dot(s) { return LAB.dot(s); }
@@ -127,7 +128,7 @@ function menu(title, items, opts) {
   var hl = LAB.tutor ? LAB.tutor.level() : 2, inGame = !!(gm() && gm().entered);
   if (!w.silentOpen) {
     /* (3.7, нелогичность) без двойных знаков: «Что нового?. …», «Здоровье 100 из 100.. Стрелки…» */
-    var hint = S.verbose && hl >= 1 && (hl >= 3 || (inGame ? !G().tut.win : !menuHint));
+    var hint = !opts.noHint && S.verbose && hl >= 1 && (hl >= 3 || (inGame ? !G().tut.win : !menuHint));
     var said = dot(title) + " " + (w.intro ? dot(w.intro) + " " : "") + itemText(w.items[w.i]);
     say(hint ? dot(said) + LAB.K(" Свайп вправо и влево — пункты, двойное касание — выбрать, два пальца вниз — закрыть.", " Стрелки вверх и вниз — пункты, Enter — выбрать, Escape — закрыть.") : said);
     if (inGame) G().tut.win = 1; else if (hint) menuHint = true;
@@ -279,13 +280,14 @@ function render() {
   var w = top();
   if (!w) { if (!box.hidden) box.hidden = true; shown.w = null; return; }
   if (box.hidden) box.hidden = false;
-  setText(tt, w.title);
-  var texts = w.items.map(function (it) { return itemText(it) + (it.disabled ? "\u0001" : ""); }), key = w.title + "\u0002" + texts.join("\u0003");
+  setText(tt, loc(w.title));
+  var texts = w.items.map(function (it) { return loc(itemText(it)) + (it.disabled ? "\u0001" : ""); }), key = w.title + "\u0002" + texts.join("\u0003");
   if (shown.w !== w || shown.key !== key || list.children.length !== w.items.length) {
     list.innerHTML = "";
     w.items.forEach(function (it, i) {
       var li = document.createElement("li");
-      li.textContent = itemText(it);
+      li.textContent = loc(itemText(it));
+      if (it.lang) li.lang=it.lang;
       if (it.disabled) li.className = "off";
       li.addEventListener("click", function () { w.i = i; render(); activate(); });
       list.appendChild(li);
@@ -371,10 +373,10 @@ function showGame() {
 /* Листаемые страницы. */
 function showPage(pages, i, opts) {
   page = { pages: pages, i: i, opts: opts || {} };
-  var p = pages[i];
-  $("pageTitle").textContent = page.opts.title || "";
+  var p = loc(pages[i]);
+  $("pageTitle").textContent = loc(page.opts.title || "");
   $("pageText").textContent = p;
-  $("pageHint").textContent = page.opts.hint || "";
+  $("pageHint").textContent = loc(page.opts.hint || "");
   say((i === 0 && page.opts.title ? page.opts.title + ". " : "") + p + (i === pages.length - 1 && page.opts.lastHint ? " " + page.opts.lastHint : ""));
 }
 function pageGesture(g) {
@@ -402,7 +404,7 @@ function prologue(mode) {
   render();
   setScreen("prologue");
   A("music", "prologue");
-  showPage(LAB.PROLOGUE, 0, {
+  showPage(LAB.PROLOGUE_LOCALE[LAB.i18n.code()] || LAB.PROLOGUE, 0, {
     title: LAB.TITLE + ". Пролог",
     hint: LAB.K("Свайп вправо — дальше, влево — назад, вверх — пропустить.", "Стрелка вправо или Enter — дальше, влево — назад, Escape — пропустить."),
     lastHint: startNew ? LAB.K("Свайп вправо — начать игру.", "Стрелка вправо или Enter — начать игру.") : LAB.K("Свайп вправо — в главное меню.", "Стрелка вправо или Enter — в главное меню."),
@@ -494,7 +496,7 @@ function liteSet(v) {
   S.lite = v ? 1 : 0; LAB.saveSettings();
   if (LAB.AE.applyLite) LAB.AE.applyLite();
 }
-function okoOn() { return !!(LAB.okoVoice && LAB.okoVoice.ready && LAB.okoVoice.ready()); }
+function okoOn() { return LAB.i18n.code() === "ru" && !!(LAB.okoVoice && LAB.okoVoice.ready && LAB.okoVoice.ready()); }
 function okoVoiceDesc(v) {
   if (v === "tts") return "Слова ОКО читает синтезатор игры, как и всё остальное.";
   return (v === "f" ? "ОКО говорит записанным женским голосом и о себе — в женском роде." : "ОКО говорит записанным мужским голосом.") +
@@ -645,7 +647,7 @@ function settingsMenu() {
     [{ v: "auto", label: "Автоматически: голос чтеца экрана или установленный русский синтезатор" }, { v: "system", label: "Голос компьютера, выбранный в списке голосов" }, { v: "espeak", label: "Встроенный eSpeak" }] :
     [{ v: "auto", label: "Автоматически: голос " + dev + ", если он говорит по-русски" }, { v: "system", label: "Системный синтезатор " + dev }, { v: "espeak", label: "Встроенный eSpeak" }];
   var items = [
-    !LAB.i18n && {label:LAB.fogTrace.tr("language"),fn:LAB.fogTrace.languages},
+    {id:"language",label:"Языки",fn:function(){LAB.i18n.picker(false);}},
     { kind: "choice", label: "Синтезатор речи", options: ttsOpts, get: function () { return S.tts; }, set: function (v) { S.tts = v; LAB.saveSettings(); Sp.choose(); } },
     { label: function () { return "Голос синтезатора: " + (S.tts === "espeak" ? "встроенный eSpeak" : S.voice ? voiceTitle(S.voice) : autoVoiceName()); }, fn: voiceMenu },
     /* (голос ОКО) okovoice.js: выбранный голос сразу звучит образцом; (3.7) пока записаны не все
