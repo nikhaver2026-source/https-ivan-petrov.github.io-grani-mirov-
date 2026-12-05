@@ -2,11 +2,12 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
-for(const f of ["library_texts.js","texts.js","locales.js","locale-clues.js","locale-library-legacy.js","locale-ark-museum.js"]){
+for(const f of ["library_texts.js","texts.js","locales.js","locale-clues.js","locale-library-legacy.js","locale-ark-museum.js","locale-depth-museums.js"]){
  vm.runInContext(fs.readFileSync(path.join(root,"js",f),"utf8"),ctx,{filename:f});
 }
-const list=lab.LIB.items.filter(q=>q.kind==="exhibit"&&q.era==="K"),src=JSON.stringify(list);
-assert.equal(list.length,16);
+const list=lab.LIB.items.filter(q=>q.kind==="exhibit"&&["K","O","M"].includes(q.era)),src=JSON.stringify(list);
+assert.equal(list.length,30);
+assert.deepEqual(["K","O","M"].map(era=>list.filter(q=>q.era===era).length),[16,6,8]);
 for(const lang of ["en","uk","zh","ru"]){
  lab.settings.language=lang;
  for(const q of list){
@@ -16,7 +17,7 @@ for(const lang of ["en","uk","zh","ru"]){
    assert.ok(lab.i18n.hasExact(key),key);
    if(lang==="ru")assert.equal(shown,key);
    else{
-    assert.notEqual(shown,key);
+    if(lang!=="uk"||key!=="Гармонь")assert.notEqual(shown,key);
     if(lang==="en")assert.doesNotMatch(shown,/[А-Яа-яЁё]/);
     if(lang==="zh")assert.match(shown,/[\u3400-\u9fff]/);
    }
@@ -26,7 +27,7 @@ for(const lang of ["en","uk","zh","ru"]){
  assert.match(summary,/16/);assert.match(summary,/5/);assert.doesNotMatch(summary,/\{/);
 }
 assert.equal(src,JSON.stringify(list));
-console.log("OK: all 16 Ark museum records, exact titles/bylines/texts, original records unchanged");
+console.log("OK: all 30 Ark, Reflection and Memory Stores museum records, original records unchanged");
 
 if(process.env.CHROMIUM_PATH)(async function browserTest(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -44,9 +45,12 @@ if(process.env.CHROMIUM_PATH)(async function browserTest(){
   await p.addInitScript(()=>localStorage.setItem("lab_settings",JSON.stringify({language:"ru",languageChosen:1,turnBased:1})));
   await p.goto("http://127.0.0.1:"+server.address().port+"/index.html");
   await p.waitForFunction(()=>window.LAB_READY===true);await p.keyboard.press("Space");
-  const result=await p.evaluate(()=>{
+  const results=[];
+  const cases=[["ks_053",1,"第一口竖井的钻头"],["o_e01",41,"走向凌晨三点的闹钟"],["m_e02",61,"独耳兔"]];
+  for(const setup of cases)results.push(await p.evaluate(([id,depth,chinese])=>{
    const g=LAB.game,u=LAB.ui;g.newGame();LAB.Speech.hush();
-   const q=LAB.library.byId("ks_053");
+   const q=LAB.library.byId(id);
+   if(depth>1)g.enterFloor(depth,1,"down",true);
    const obj={id:"museum-locale-case",x:g.G.x,y:g.G.y,room:0};
    const opts={lib:"exhibit"};
    g.objState(obj).lib_exhibit=[q.id]; // Representative vitrine through the real menu entry point.
@@ -64,7 +68,7 @@ if(process.env.CHROMIUM_PATH)(async function browserTest(){
    locale("zh");
    LAB.library.act(obj,{},"lib",opts);
    const unseen=u.top().items.map(x=>x.label).join(" ");
-   activate(label("展品：第一口竖井的钻头"));
+   activate(label("展品："+chinese));
    const live={body:content(),title:title()};
    const raw=JSON.stringify(g.noteFull(note())),ref=JSON.stringify(note().src);
    u.closeAll();
@@ -81,11 +85,12 @@ if(process.env.CHROMIUM_PATH)(async function browserTest(){
     activate((it,t)=>t.includes(q.t)||t.includes(expected));
     archived.push({language,title:title(),body:content().join(" "),expected,text:LAB.i18n.text(q.x),source:LAB.i18n.text(q.a)});
    }
-   return {unseen,seen,live,archived,rawAfter:JSON.stringify(g.noteFull(note())),refAfter:JSON.stringify(note().src),raw,ref};
-  });
+   return {chinese,unseen,seen,live,archived,rawAfter:JSON.stringify(g.noteFull(note())),refAfter:JSON.stringify(note().src),raw,ref};
+  }, setup));
+  for(const result of results){
   assert.match(result.unseen,/展品：1 件，已读 0 件/);
   assert.match(result.seen,/展品：1 件，已读 1 件/);
-  assert.match(result.live.title,/第一口竖井的钻头/);
+  assert.ok(result.live.title.includes(result.chinese),result.live.title);
   assert.ok(result.live.body.length>1,"Chinese sentences must allow navigation between chunks");
   for(const x of result.archived){
    assert.ok(x.title.includes(x.expected),x.title);
@@ -94,7 +99,8 @@ if(process.env.CHROMIUM_PATH)(async function browserTest(){
    assert.ok(norm(x.body).includes(norm(x.text)),x.body);
   }
   assert.equal(result.rawAfter,result.raw);assert.equal(result.refAfter,result.ref);
+  }
   assert.deepEqual(errors,[]);
-  console.log("OK Chromium: vitrine, Chinese paragraph navigation, localized initials, and archive reread after save/reload");
+  console.log("OK Chromium: three depth collections via vitrine, Chinese paragraph navigation, localized initials, and archive reread after save/reload");
  }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
