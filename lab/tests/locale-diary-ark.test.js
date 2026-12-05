@@ -2,7 +2,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
-for(const file of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js"])
+for(const file of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-depth-museums.js","locale-diary-cradle.js"])
  vm.runInContext(fs.readFileSync(path.join(root,"js",file),"utf8"),ctx,{filename:file});
 const selected=lab.LIB.items.filter(q=>q.kind==="diary"&&q.era==="K");
 assert.equal(selected.length,8);
@@ -72,7 +72,34 @@ for(const language of ["en","uk","zh","ru"]){
  [byId("p_y02").pages[5],byId("p_y04").pages[6],byId("p_y05").pages[1]].forEach((raw,i)=>assert.match(lab.i18n.text(raw),hints[i]));
 }
 assert.equal(JSON.stringify(foothills),source);
-console.log("OK: eight Ark diaries and five Foothills diaries, 93 entries, shared dates and raw data intact");
+const cradle=lab.LIB.items.filter(q=>q.kind==="diary"&&q.era==="C");
+const cradleSource=JSON.stringify(cradle);
+assert.deepEqual(Array.from(cradle,q=>q.pages.length),[6,6,7,6,6]);
+for(const language of ["en","uk","zh","ru"]){
+ lab.settings.language=language;
+ for(const q of cradle){
+  for(const raw of [q.t,q.a,...q.pages]){
+   assert.ok(lab.i18n.hasExact(raw),q.id+": missing text");
+   const translated=lab.i18n.text(raw);
+   if(language==="ru")assert.equal(translated,raw);else assert.notEqual(translated,raw);
+  }
+ }
+ const time={
+  ru:[/Сон пятнадцатый/,/три коротких и один долгий/,/десять дней/],
+  en:[/Fifteenth sleep/,/three short and one long/,/ten days/],
+  uk:[/П’ятнадцятий сон/,/три короткі й одне довге/,/десять днів/],
+  zh:[/第十五次入梦/,/三短一长/,/十天/]
+ }[language];
+ const [cook,bumblebee,dasha,listeners,clock]=cradle;
+ assert.match(lab.i18n.text(cook.pages[3]),time[0]);assert.match(lab.i18n.text(dasha.pages[6]),time[0]);
+ assert.match(lab.i18n.text(listeners.pages[4]),time[1]);assert.match(lab.i18n.text(clock.pages[5]),time[2]);
+ const inscription=lab.LIB.items.find(q=>q.id==="c_e08");
+ const name={en:"Alyona Stupina",uk:"Альона Ступіна",zh:"阿廖娜·斯图皮娜",ru:"Алёна Ступина"}[language];
+ assert.equal(lab.i18n.text(cook.a),name);
+ assert.ok(lab.i18n.text(inscription.x).includes(name));
+}
+assert.equal(JSON.stringify(cradle),cradleSource);
+console.log("OK: 18 Ark, Foothills and Cradle diaries, 124 entries, shared dates and raw data intact");
 
 if(process.env.CHROMIUM_PATH)(async function(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -237,6 +264,39 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.match(foot.ring,/Keep this for Galya/);
   assert.match(foot.tapeArchive,/Вдих номер один/);
   assert.equal(foot.L,11);
+  const deep=await p.evaluate(()=>{
+   const g=LAB.game,u=LAB.ui;u.closeAll();g.newGame();g.enterFloor(21,1,"down",true);
+   const cook=LAB.library.byId("c_y01"), listeners=LAB.library.byId("c_y04"), clock=LAB.library.byId("c_y05");
+   const desk={id:"loc-cradle-desk",room:0,x:g.G.x,y:g.G.y};
+   g.objState(desk).lib_diary=[cook.id,listeners.id,clock.id];
+   const locale=l=>{LAB.settings.language=l;LAB.i18n.apply();};
+   function take(test){
+    const w=u.top();
+    w.i=w.items.findIndex(test);
+    if(w.i<0)throw Error("missing Cradle menu item: "+w.items.map(it=>it.label).join(" / "));
+    u.activate();
+   }
+   function open(q,language){
+    locale(language);u.closeAll();LAB.library.act(desk,{},"lib",{lib:"diary"});
+    take(it=>it.label.includes(LAB.i18n.text(q.t)));
+   }
+   const body=()=>u.top().items.map(it=>it.label).join(" ");
+   open(cook,"zh");
+   const preview=u.top().items.find(it=>it.id==="diary-entry-3").label;
+   take(it=>it.id==="diary-entry-3");const bread=body();
+   open(listeners,"en");take(it=>it.id==="diary-entry-4");const clue=body();
+   open(clock,"en");take(it=>it.id==="diary-read-all");
+   u.closeAll();if(!g.saveSlot(3)||!g.loadSlot(3))throw Error("failed to reload Cradle save");
+   locale("uk");u.inventory();
+   take(it=>it.label.startsWith("Архив документов"));take(it=>it.id==="archive-all");
+   take(it=>it.label.includes(clock.t)||it.label.includes(LAB.i18n.text(clock.t)));
+   return {preview,bread,clue,archive:body(),L:g.G.L};
+  });
+  assert.match(deep.preview,/第 4 条：第十五次入梦/);
+  assert.match(deep.bread,/四十块面包皮/);
+  assert.match(deep.clue,/three short and one long/);
+  assert.match(deep.archive,/десять днів/);
+  assert.equal(deep.L,21);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: entries, progress through save and locale change, read all, archive reread, no duplicate reward");
  }finally{if(browser)await browser.close();server.close();}
