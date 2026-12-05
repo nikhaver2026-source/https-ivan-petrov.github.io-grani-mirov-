@@ -4,9 +4,9 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
 for(const file of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js"])
  vm.runInContext(fs.readFileSync(path.join(root,"js",file),"utf8"),ctx,{filename:file});
-const selected=lab.LIB.items.filter(q=>["ks_037","ks_040","ks_041"].includes(q.id));
-assert.equal(selected.length,3);
-assert.equal(selected.reduce((sum,q)=>sum+q.pages.length,0),21);
+const selected=lab.LIB.items.filter(q=>["ks_037","ks_038","ks_039","ks_040","ks_041"].includes(q.id));
+assert.equal(selected.length,5);
+assert.equal(selected.reduce((sum,q)=>sum+q.pages.length,0),36);
 const snapshot=JSON.stringify(selected);
 for(const language of ["en","uk","zh","ru"]){
  lab.settings.language=language;
@@ -19,11 +19,19 @@ for(const language of ["en","uk","zh","ru"]){
    if(language==="zh")assert.match(shown,/[\u3400-\u9fff]/);
   }
  }
+ const guard=selected.find(q=>q.id==="ks_038"), cook=selected.find(q=>q.id==="ks_039");
+ const checks={
+  ru:[/сорок человек.*каждые полторы минуты/,/карту на второй уровень/,/сорок сухих пайков на тридцать суток.*смена В.*в Ядро/,/без двадцати полночь/],
+  en:[/Forty people.*ninety seconds/,/keycard to Level Two/,/forty field rations, enough for thirty days.*Shift C.*the Core/,/twenty to midnight/],
+  uk:[/сорок людей.*кожні півтори хвилини/,/Картку на другий рівень/,/сорок сухих пайків на тридцять діб.*зміна В.*до Ядра/,/за двадцять хвилин північ/],
+  zh:[/四十个人.*一分半钟/,/第二级的门卡/,/四十份干粮.*三十天.*丙班.*核心区/,/二十三点四十分/]
+ }[language];
+ [guard.pages[1],guard.pages[6],cook.pages[1],cook.pages[3]].forEach((raw,i)=>assert.match(lab.i18n.text(raw),checks[i]));
  const sonya=selected.find(q=>q.id==="ks_040");
  assert.match(lab.i18n.text(sonya.pages[6]),({ru:/втором уровне.*зелёной полосе/,en:/Level Two.*green stripe/,uk:/другому рівні.*зеленої смуги/,zh:/二级.*绿色的线/})[language]);
 }
 assert.equal(JSON.stringify(selected),snapshot);
-console.log("OK: three diaries, 21 complete entries, preserved navigation hints and raw data");
+console.log("OK: five diaries, 36 complete entries, preserved chronology, clues and raw data");
 
 if(process.env.CHROMIUM_PATH)(async function(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -45,8 +53,9 @@ if(process.env.CHROMIUM_PATH)(async function(){
    const g=LAB.game,u=LAB.ui;
    g.newGame();LAB.Speech.hush();
    const q=LAB.library.byId("ks_040"), father=LAB.library.byId("ks_041");
+   const guard=LAB.library.byId("ks_038"), cook=LAB.library.byId("ks_039");
    const obj={id:"loc-diary-desk",room:0,x:g.G.x,y:g.G.y};
-   g.objState(obj).lib_diary=[q.id,father.id];
+   g.objState(obj).lib_diary=[q.id,father.id,guard.id,cook.id];
    const loc=s=>LAB.i18n.text(s), locale=language=>{LAB.settings.language=language;LAB.i18n.apply();};
    function activate(pred){
     const w=u.top();
@@ -82,6 +91,10 @@ if(process.env.CHROMIUM_PATH)(async function(){
    open(q);byId("diary-entry-6");const repeatDidNotAward=g.G.stats.notes===n0;
    open(father);byId("diary-read-all");const fatherFull=chunks();
    if(!record(father))throw Error("read all did not archive diary");
+   locale("en");open(guard);byId("diary-entry-6");const guardPage=chunks();
+   open(guard);byId("diary-read-all");
+   locale("zh");open(cook);byId("diary-entry-3");const cookPage=chunks();
+   open(cook);byId("diary-read-all");
    u.closeAll();
    if(!g.saveSlot(1)||!g.loadSlot(1))throw Error("archive reload failed");
    const after=JSON.stringify(g.noteFull(record(q))),afterId=JSON.stringify(record(q).src);
@@ -92,7 +105,11 @@ if(process.env.CHROMIUM_PATH)(async function(){
     activate((it,t)=>t.includes(q.t)||t.includes(loc(q.t)));
     archived.push({language,title:title(),body:chunks(),expectedTitle:loc(q.t),expected:q.pages.map(loc)});
    }
-   return {enPreview,enPage,partialBefore,partialAfter,carried,ukPage,zhPreview,zhPage,repeatDidNotAward,fatherFull,raw,rawId,after,afterId,archived};
+   locale("uk");u.closeAll();u.inventory();
+   activate((it,t)=>t.startsWith("Архив документов"));byId("archive-all");
+   activate((it,t)=>t.includes(cook.t)||t.includes(loc(cook.t)));
+   const cookArchive=chunks();
+   return {enPreview,enPage,partialBefore,partialAfter,carried,ukPage,zhPreview,zhPage,repeatDidNotAward,fatherFull,raw,rawId,after,afterId,archived,guardPage,cookPage,cookArchive};
   });
   assert.match(r.enPreview,/Entry 1: Monday/);
   assert.match(r.enPage.title,/Sonya’s Notebook.*entry 1/);
@@ -104,6 +121,9 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.equal(r.partialBefore,false);assert.equal(r.partialAfter,false);
   assert.equal(r.carried,true);assert.equal(r.repeatDidNotAward,true);
   assert.match(r.fatherFull,/我女儿索尼娅/);
+  assert.match(r.guardPage,/keycard to Level Two/);
+  assert.match(r.cookPage,/二十三点四十分/);
+  assert.match(r.cookArchive,/сорок сухих пайків/);
   assert.equal(r.raw,r.after);assert.equal(r.rawId,r.afterId);
   for(const a of r.archived){
    assert.ok(a.title.includes(a.expectedTitle),a.title);
