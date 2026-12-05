@@ -37,6 +37,33 @@ for(const lang of ["en","uk","zh","ru"]){
  }
 }
 assert.equal(JSON.stringify(entries),snap);
+const medical=lab.LIB.items.filter(q=>q.kind==="labbook"&&/^rkb_l0[3-8]$/.test(q.id)),medicalSnap=JSON.stringify(medical);
+assert.equal(medical.length,6);
+for(const lang of ["en","uk","zh","ru"]){
+ lab.settings.language=lang;
+ const checks={
+  en:[/Subject Seven.*step seven/s,/Subject One, Omega/,/Room Three is empty.*Venya/,/seventy-six, ninety-two/,/Shift C/,/Room Three.*Venya/s],
+  uk:[/номер сім.*На сьомому/s,/номер один.*«Омега»/,/Третій бокс порожній.*Веня/,/сімдесят шість.*дев’яносто два/,/зміну В/,/третій бокс.*Веня/s],
+  zh:[/七号受试者.*第七步/s,/一号受试者，欧米伽/,/三号室是空的.*韦尼亚/,/七十六.*九十二/,/丙班/,/三号隔离室.*韦尼亚/s],
+  ru:[/номер семь.*на седьмом/s,/номер один.*«Омега»/,/Бокс три пустой.*Веня/s,/семьдесят шесть.*девяносто два/,/смену В/,/бокс три.*Веня/s]
+ }[lang];
+ medical.forEach((q,i)=>{
+  assert.ok(!q.tpl&&!q.hid);
+  for(const k of [q.t,q.a,q.x]) {
+   assert.ok(lab.i18n.hasExact(k),q.id+" missing translation");
+   if(lang==="ru")assert.equal(lab.i18n.text(k),k);
+   else assert.notEqual(lab.i18n.text(k),k);
+  }
+  const paragraphs=q.x.split("\n\n");
+  const translated=lab.i18n.text(q.x);
+  assert.equal(translated,paragraphs.map(x=>lab.i18n.text(x)).join("\n\n"));
+  assert.match(translated,checks[i]);
+  if(lang==="en"||lang==="zh")assert.doesNotMatch(translated,/[А-Яа-яЁё]/);
+ });
+}
+assert.equal(JSON.stringify(medical),medicalSnap);
+console.log("OK: six medical logs, consistent clues and original text");
+
 console.log("OK: all ten original Ark lab logs, concordance with diaries and intact source");
 
 if(process.env.CHROMIUM_PATH)(async function(){
@@ -103,6 +130,15 @@ if(process.env.CHROMIUM_PATH)(async function(){
    if(menu.i<0)throw Error("missing sleep log");
    LAB.Speech.hush();u.activate();
    const sleepLive=u.top().items.map(x=>x.label).join(" ");
+   u.closeAll();
+   const roll=LAB.library.byId("rkb_l05"),post={id:"loc-medical-roll-call",room:0,x:g.G.x,y:g.G.y};
+   g.objState(post).lib_labbook=[roll.id];
+   LAB.library.act(post,{}, "lib",{lib:"labbook"});
+   const rollMenu=u.top();
+   rollMenu.i=rollMenu.items.findIndex(x=>x.label.includes("п’ята доба карантину"));
+   if(rollMenu.i<0)throw Error("missing Ukrainian quarantine log");
+   LAB.Speech.hush();u.activate();
+   const rollLive=u.top().items.map(x=>x.label).join(" ");
    u.closeAll();if(!g.saveSlot(1)||!g.loadSlot(1))throw Error("save reload failed");
    const after=JSON.stringify([n().src,g.noteFull(n())]);
    LAB.settings.language="zh";LAB.i18n.apply();u.inventory();
@@ -115,7 +151,11 @@ if(process.env.CHROMIUM_PATH)(async function(){
    const title=document.getElementById("winTitle").textContent,read=u.top().items.map(x=>x.label).join(" ");
    u.closeAll();u.inventory();take(x=>x.label.startsWith("Архив документов"));take(x=>x.id==="archive-all");
    take(x=>x.label.includes("长眠项目日志")||x.label.includes("Журнал программы длительного сна"));
-   return {before,after,title,read,sleepLive,sleepArchive:u.top().items.map(x=>x.label).join(" ")};
+   const sleepArchive=u.top().items.map(x=>x.label).join(" ");
+   u.closeAll();u.inventory();take(x=>x.label.startsWith("Архив документов"));take(x=>x.id==="archive-all");
+   take(x=>x.label.includes("隔离第五天")||x.label.includes("перекличка, пятые сутки"));
+   const rollArchive=u.top().items.map(x=>x.label).join(" ");
+   return {before,after,title,read,sleepLive,sleepArchive,rollLive,rollArchive};
   });
   assert.equal(r.before,r.after);
   assert.match(r.title,/消声室日志/);
@@ -123,6 +163,8 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.match(r.read,/消失了四秒/);
   assert.match(r.sleepLive,/Там річка/);
   assert.match(r.sleepArchive,/凌晨四点.*那儿有条河/);
+  assert.match(r.rollLive,/Моїм голосом/);
+  assert.match(r.rollArchive,/三号室是空的.*韦尼亚/);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: translated page and count, real English eSpeak audio, Chinese archive and unchanged saves");
  }finally{if(browser)await browser.close();server.close();}
