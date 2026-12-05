@@ -1149,7 +1149,8 @@ function docLabel(n, d) {
 function openDoc(n, back) {
   var d = gm().docInfo(n), links = docLinks(n, d);
   G().lastDoc = n.id;
-  note(d.t, (d.a ? d.a.charAt(0).toUpperCase() + d.a.slice(1) + ". " : "") + d.x + (links.length ? " Связанных документов в архиве: " + links.length + "." : ""), back, {
+  var author = d.a ? loc(d.a) : "";
+  note(loc(d.t), (author ? author.charAt(0).toUpperCase() + author.slice(1) + ". " : "") + loc(d.x) + (links.length ? " " + loc("Связанных документов в архиве") + ": " + links.length + "." : ""), back, {
     extra: links.map(function (l) { return { label: "Связано: «" + l.d.t + "»" + (l.d.a ? ", " + l.d.a : ""), fn: function () { LAB.Speech.endNote(); openDoc(l.n, back); } }; })
   });
 }

@@ -1282,7 +1282,8 @@ function autoPickup() {
   /* Записка открывается окном: мир ждёт, текст дочитывается до конца. */
   if (notes.length && S.autoRead && !(LAB.combat && LAB.combat.danger())) {
     var nt = noteText(notes[0]);
-    UIx("note", "«" + nt.t + "»", (nt.a ? nt.a + ". " : "") + nt.x + (notes.length > 1 ? " Остальные записки — в инвентаре, «Архив документов»." : ""), null, { queue: true });
+    var tr = LAB.i18n.text;
+    UIx("note", "«" + tr(nt.t) + "»", (nt.a ? tr(nt.a) + ". " : "") + tr(nt.x) + (notes.length > 1 ? " " + tr("Остальные записки — в инвентаре, «Архив документов».") : ""), null, { queue: true });
   } else if (notes.length) sayq("Прочитать записку — инвентарь, «Архив документов».");
   checkQuests();
   UIx("refresh");
@@ -2971,7 +2972,7 @@ function terminalLogs(o) {
   if (!story && !o.codeFor && src.sr == null) { var b = G.L > 10 ? LAB.blockOf(G.L) : 0, sp = staffPool(b); src.sp = b + "." + (LAB.hash32(o.id + key) % sp.length); }
   var nm = objName(o);
   if (o.sub && TERM_N[o.sub] === nm) src.u = o.sub; else if (nm !== "Терминал") src.a = nm;
-  var tx = termText(src, G.L, G.F);
+  var tx = termText(src, G.L, G.F, LAB.i18n.text);
   A("play", "term_beep");
   archiveRef("term:" + key + ":" + o.id, src);
   UIx("note", "Журналы терминала", tx ? tx.x : "Журнал пуст.");
@@ -2980,13 +2981,14 @@ var TERM_N = { sec: "Терминал безопасности", sci: "Науч�
 /* Журналы терминала по ссылке: s — этаж с историей, c и cr — код двери и её помещение,
    sr — помещение, где сквозит из стены, sp — записка персонала («блок.номер»), u — вид
    терминала (a — его название, если оно другое). */
-function termText(s, L, F) {
+function termText(s, L, F, translate) {
+  var tr = translate || function(x){return x;};
   var t = [], story = s.s ? (LAB.storyAt ? LAB.storyAt(+String(s.s).split("-")[0], +String(s.s).split("-")[1]) : LAB.STORY[s.s]) : null;
   if (s.s && !story) return null;
-  if (story) t.push("Запись: «" + story.t + "». " + story.x);
+  if (story) t.push(tr("Запись") + ": «" + tr(story.t) + "». " + tr(story.x));
   if (s.c) t.push("Служебная запись: код двери «" + s.cr + "» — " + String(s.c).split("").join(" ") + ".");
   if (s.sr != null) t.push("Заявка на ремонт: «В помещении " + s.sr + " сквозит из стены. Проверить». Заявка не выполнена.");
-  if (s.sp != null) { var p = String(s.sp).split("."), q = staffPool(+p[0])[+p[1]]; if (!q) return null; t.push(q.x); }
+  if (s.sp != null) { var p = String(s.sp).split("."), q = staffPool(+p[0])[+p[1]]; if (!q) return null; t.push(tr(q.x)); }
   return { t: "Журналы терминала, уровень " + (L || G.L) + ", этаж " + (F || G.F), x: t.join(" "), a: s.a || TERM_N[s.u] || "Терминал", cat: "Журналы терминалов" };
 }
 /* одинаковый текст — те же части; название терминала и место не в счёт */

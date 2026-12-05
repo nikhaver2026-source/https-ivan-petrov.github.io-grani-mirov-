@@ -488,7 +488,7 @@ SEC.forEach(function (s) { (s.ch || []).forEach(function (c) { CH.push(c); }); }
 TOUCH.forEach(function (c) { CH.push({ t: c.t, x: c.x, touch: true }); });
 
 function paras(c) { return (c.xf ? c.xf() : c.x).filter(function (p) { return !(p && p.desk) || LAB.desktop; }); }
-function txt(c) { return paras(c).map(function (p) { return typeof p === "string" ? p : p.desk ? p.x : LAB.K(p[0], p[1]); }).join(" "); }
+function txt(c) { return paras(c).map(function (p) { return LAB.i18n.text(typeof p === "string" ? p : p.desk ? p.x : LAB.K(p[0], p[1])); }).join(" "); }
 /* Главы раздела: «Управление» — жесты или клавиши; прочие — кроме ещё закрытых. */
 function chaptersOf(s) {
   if (s.ctl) return LAB.kb() ? KB.filter(function (c) { return !c.desk || LAB.desktop; }) : TOUCH;

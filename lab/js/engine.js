@@ -849,7 +849,7 @@ var Speech = {
   _chunk: function (text) {
     text = (fogSpeechLocale(text)==="ru"?keysSpoken(String(text == null ? "" : text)):String(text)).replace(/\s+/g, " ").trim();
     if (!text) return [];
-    var sents = text.match(/[^.!?…]+[.!?…]*/g) || [text], out = [];
+    var sents = text.match(/[^.!?…。！？]+[.!?…。！？]*/g) || [text], out = [];
     sents.forEach(function (s) {
       s = s.trim(); if (!s) return;
       while (s.length > 200) {

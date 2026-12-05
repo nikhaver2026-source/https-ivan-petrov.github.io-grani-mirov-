@@ -6,6 +6,15 @@ var codes=["ru","en","uk","zh"],tags=["ru-RU","en-GB","uk-UA","zh-CN"];
 var names=["Русский","English","Українська","简体中文"];
 var prompt="Which language would you like to play in?";
 var dict=Object.create(null), preview=false;
+function addRows(rows){
+ if(!Array.isArray(rows))return;
+ rows.forEach(function(row){
+  if(!Array.isArray(row)||row.length!==4||row.some(function(v){return typeof v!=="string"||!v.trim();}))return;
+  dict[row[0]]=row;
+  if(row[0]!==row[0].trim())dict[row[0].trim()]=row;
+ });
+}
+L.addLocaleRows=addRows;
 [
   ["Подземная лаборатория", "Underground Laboratory", "Підземна лабораторія", "地下实验室"],
   ["Объект «Ковчег»", "The Ark Facility", "Об’єкт «Ковчег»", "方舟设施"],
@@ -135,17 +144,93 @@ function line(s){
  if(end && dict[s.slice(0,-1)+"."])return dict[s.slice(0,-1)+"."][i];
  return s;
 }
-function text(s){
- if(typeof s!=="string"||code()==="ru"||!s)return s;
- if(dict[s])return line(s);
- return s.split(/([.!?…]\s+|\n+|: | — )/).map(function(x,i,a){
-  if(i%2)return x;
-  var v=line(x);
-  if(v===x && i+1<a.length && /^[.!?…]/.test(a[i+1]) && dict[x+a[i+1][0]]){
-   v=line(x+a[i+1][0]).replace(/[.!?…。！？]$/,"");
+function steps(n,locale){
+ if(locale==="en")return n+(+n===1?" step":" steps");
+ if(locale==="zh")return n+" 步";
+ if(locale==="uk"){
+  var last=+n%10, teen=+n%100;
+  return n+(teen>=11&&teen<=14?" кроків":last===1?" крок":last>=2&&last<=4?" кроки":" кроків");
+ }
+ return n+" шагов";
+}
+var routeDirections={
+ "вперёд":["forward","уперед","向前"],"назад":["back","назад","向后"],
+ "влево":["left","ліворуч","向左"],"вправо":["right","праворуч","向右"],
+ "на север":["north","на північ","向北"],"на юг":["south","на південь","向南"],
+ "на восток":["east","на схід","向东"],"на запад":["west","на захід","向西"]
+};
+function numeric(s,locale){
+ var i=codes.indexOf(locale)-1;
+ var nav=/^(До этой двери )?всего (\d+) (?:шаг|шага|шагов): (.+)\.$/i.exec(s);
+ if(nav){
+  var tail=nav[3], more=/, и дальше$/.test(tail);
+  if(more)tail=tail.slice(0,-10);
+  var segments=tail.split(", затем "), out=[];
+  for(var k=0;k<segments.length;k++){
+   var seg=/^(\d+) (?:шаг|шага|шагов) (.+)$/.exec(segments[k]);
+   if(!seg||!routeDirections[seg[2]])return s;
+   out.push(locale==="zh"?routeDirections[seg[2]][i]+steps(seg[1],locale):steps(seg[1],locale)+" "+routeDirections[seg[2]][i]);
   }
-  return v;
- }).join("");
+  var lead=nav[1]?["To this door: ","До цих дверей: ","到这扇门共 "]:["Total: ","Усього: ","共 "];
+  return lead[i]+steps(nav[2],locale)+": "+out.join([", then ",", потім ","，然后"][i])+(more?[", and then continue",", далі йдіть за маршрутом","，再继续前进"][i]:"")+(locale==="zh"?"。":".");
+ }
+ var a=/^Здоровье (полное: )?(\d+) из (\d+)([.!]?)$/.exec(s);
+ if(a){
+  if(locale==="zh")return (a[1]?"生命值已满：":"生命值：")+a[2]+" / "+a[3]+(a[4]?"。":"");
+  return (a[1]?["Health is full: ","Здоров’я повне: "][i]:["Health: ","Здоров’я: "][i])+a[2]+" "+["of","із"][i]+" "+a[3]+a[4];
+ }
+ var b=/^(\d+(?:[.,]\d+)?) процент(?:ов|а)?(, обычная)?$/.exec(s);
+ if(b)return b[1]+"%"+(b[2]?[", standard rate",", звичайна швидкість","，正常速度"][i]:"");
+ var location=/^([Уу])ровень (\d+), этаж (\d+)([.!]?)$/.exec(s);
+ if(location)return (location[1]==="у"?["level ","рівень ","第 "][i]:["Level ","Рівень ","第 "][i])+location[2]+[", floor ",", поверх "," 级，第 "][i]+location[3]+(locale==="zh"?" 层":"")+location[4];
+ var slot=/^(Слот) (\d+)([.!?]?)$/.exec(s);
+ if(slot)return ["Save slot ","Слот збереження ","存档位 "][i]+slot[2]+slot[3];
+ var d=/^(\d+) (?:шаг|шага|шагов)([.!]?)$/.exec(s);
+ return d?steps(d[1],locale)+d[2]:s;
+}
+function clauses(s,lang){
+ var p=s.split(/(: | — |, )/);
+ for(var j=0;j<p.length;j+=2){
+  var k=p[j],v=line(k);
+  if(v===k)v=numeric(k,lang);
+  p[j]=v;
+ }
+ return p.join("");
+}
+function localSentence(s,lang){
+ var ws=/^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+ var k=ws[2],v=line(k);
+ if(v===k)v=numeric(k,lang);
+ if(v===k){
+  v=k.replace(/«([^«»]{2,140})»/g,function(all,name){
+   var read=line(name);return read===name?all:(lang==="uk"?"«"+read+"»":"“"+read+"”");
+  });
+  v=clauses(v,lang);
+ }
+ return ws[1]+v+ws[3];
+}
+function text(s){
+ var lang=code();
+ if(typeof s!=="string"||lang==="ru"||!s||!/[А-Яа-яЁё]/.test(s))return s;
+ if(dict[s])return line(s);
+ var num=numeric(s,lang);
+ if(num!==s)return num;
+ // Read whole authored phrases first, even when they contain punctuation.
+ // Unmatched text falls back to smaller components; untouched parts retain
+ // exact spacing, numbers and names. Game data and save records stay Russian.
+ var chunks=s.match(/[^.!?…。！？\n]+(?:[.!?…。！？]+[»”"]?)?[^\S\n]*|[.!?…。！？\n]+/g);
+ if(!chunks || chunks.join("")!==s)return localSentence(s,lang);
+ var out="";
+ for(var i=0;i<chunks.length;){
+  var j=Math.min(chunks.length,i+8),prefix="", key="";
+  for(;j>i;j--){
+   prefix=chunks.slice(i,j).join("");key=prefix.trim();
+   if(dict[key])break;
+  }
+  if(j>i){out+=localSentence(prefix,lang);i=j;}
+  else out+=localSentence(chunks[i++],lang);
+ }
+ return out;
 }
 function speechCode(s){
  var key=String(s||"").trim().replace(/[.!?…。！？]$/,"");

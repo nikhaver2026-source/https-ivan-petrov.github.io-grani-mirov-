@@ -309,6 +309,7 @@ function ctxFor(q, o) {
 }
 function readText(q, o) {
   var first = !isRead(q, o), c = ctxFor(q, o), body = render(q, c);
+  var localizedBody = LAB.i18n.text(body);
   var mins = Math.max(2, Math.min(30, Math.round(body.length / 380)));
   spend(mins);
   if (q.kind === "tape") snd("radio", "pc_click"); else if (q.kind === "film") snd("term_on", "paper"); else snd("paper_turn", "paper");
@@ -327,7 +328,7 @@ function readText(q, o) {
     if (R2.rev && R2.rev[q.id]) hid = " Тайнопись между строк: " + flat(q.hid);
     else { R2.hid[q.id] = 1; hid = " «Эхо»: между строк — бледные разводы, будто писали молоком: тайнопись. Проявить её можно парами йода у химического стола или проявителем тайнописи."; }
   }
-  UIx("note", head, by + flat(note(q) + body) + hid + (fx ? " «Эхо»: " + fx : ""));
+  UIx("note", LAB.i18n.text(head), LAB.i18n.text(by)+flat(LAB.i18n.text(note(q))+localizedBody)+LAB.i18n.text(hid)+(fx?" "+LAB.i18n.text("«Эхо»: "+fx):""));
   if (first && LAB.oko && LAB.oko.react && q.kind !== "exhibit") LAB.oko.react("note");
 }
 /* окно вещи: тексты, что в ней лежат; собирается заново, когда к нему возвращаются */
@@ -339,11 +340,14 @@ var EMPTY = { case: "Шкаф пуст: книги отсюда унесли.", 
   specimen: "Банки пусты, этикетки отклеены.", cage: "Клетки пусты, карточки сорваны с дверец.", photo: "Стенд пуст: снимки сняли, остались кнопки.", research: "Ящики пусты: папки вывезли.", autopsy: "Планшет пуст: протоколы забрали.", subject: "Журнал на цепочке пуст: листы вырваны." };
 function libItems(o, which) {
   var s = st(o), list = deal(o, which).filter(function (q) { return !(which === "tape" && s["took_" + q.id]); }), items = [];
+  var nightTypes={case:["book"],shelf:["book"],docs:["folder","note"],diary:["log"],labbook:["log","report"],research:["brief","report"],paper:["report","brief"]}[which];
+  var night=nightTypes&&LAB.fourthHorn?{id:"night-shift-documents",label:LAB.fourthHorn.docsLabel(),fn:function(){LAB.fourthHorn.docs(null,nightTypes);}}:null;
   if (!list.length) {
     var e0 = [{ label: EMPTY[which] || "Пусто.", info: true, keep: true, fn: function () { say(EMPTY[which] || "Пусто."); } }];
     /* (3.8) коробка с монтажной лентой лежит у магнитофона и тогда, когда бобин в нём не осталось
        (последнюю, порванную, забрали на продажу) — прежде её было не взять */
     if (which === "tape" && spliceBox(o) && !s.spliceTook) e0.push({ label: "Коробка с монтажной лентой для плёнки — забрать", fn: function () { takeSplice(o); } });
+    if(night)e0.push(night);
     return e0;
   }
   var rd = 0;
@@ -360,8 +364,7 @@ function libItems(o, which) {
   if (which === "tape" && spliceBox(o) && !s.spliceTook) items.push({ label: "Коробка с монтажной лентой для плёнки — забрать", fn: function () { takeSplice(o); } });
   /* служебная записка с кодом этажа — в архивных коробках (иногда) */
   if (which === "docs") { var memo = codeMemo(o); if (memo) items.push({ label: "Папка без номера: «" + memo.t + "»" + (G().notes[memo.id] ? ", прочитано" : ""), fn: function () { readMemo(o, memo); } }); }
-  var nightTypes={case:["book"],shelf:["book"],docs:["folder","note"],diary:["log"],labbook:["log","report"],research:["brief","report"],paper:["report","brief"]}[which];
-  if(nightTypes&&LAB.fourthHorn)items.push({id:"night-shift-documents",label:LAB.fourthHorn.docsLabel(),fn:function(){LAB.fourthHorn.docs(null,nightTypes);}});
+  if(night)items.push(night);
   var head = ({ "case": "Книг", shelf: "Книг", tape: "Бобин", exhibit: "Экспонатов", docs: "Папок", paper: "Выпусков", film: "Катушек", diary: "Тетрадей", labbook: "Страниц", specimen: "Банок", cage: "Карточек", photo: "Снимков", research: "Папок", autopsy: "Протоколов", subject: "Записей" }[which] || "Текстов") + ": " + list.length + ", " + (which === "tape" ? "прослушано" : which === "photo" ? "рассмотрено" : "прочитано") + " " + rd + ".";
   items.unshift({ label: head, info: true, keep: true, fn: function () { say(head); } });
   return items;
