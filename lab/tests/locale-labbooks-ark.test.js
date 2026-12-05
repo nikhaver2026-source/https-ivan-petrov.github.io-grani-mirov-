@@ -74,6 +74,31 @@ for(const lang of ["ru","en","uk","zh"]){
  }
 }
 
+const night=lab.LIB.items.find(q=>q.id==="rka_l01");
+const nightCopy=JSON.stringify(night);
+for(const lang of ["en","uk","zh","ru"]){
+ lab.settings.language=lang;
+ for(const key of [night.t,night.a,night.x,night.hid,...night.x.split("\n\n")]){
+  assert.ok(lab.i18n.hasExact(key));
+  const text=lab.i18n.text(key);
+  if(lang==="ru")assert.equal(text,key);
+  else assert.notEqual(text,key);
+  assert.equal(lab.i18n.speechCode(text),lang);
+ }
+ const body=lab.i18n.text(night.x);
+ assert.equal(body,night.x.split("\n\n").map(x=>lab.i18n.text(x)).join("\n\n"));
+ const [timing,secret]={
+  en:[/03:00.*03:20.*05:00.*07:00/s,/cockroaches the size of your palm/],
+  uk:[/03:00.*03:20.*05:00.*07:00/s,/таргани завбільшки з долоню/],
+  zh:[/凌晨三点整.*三点二十分.*五点整.*七点整/s,/巴掌大的蟑螂/],
+  ru:[/Ноль три ноль-ноль.*Ноль три двадцать.*Ноль пять.*Семь ноль-ноль/s,/тараканы с ладонь/]
+ }[lang];
+ assert.match(body,timing);
+ assert.doesNotMatch(body,secret);
+ assert.match(lab.i18n.text(night.hid),secret);
+}
+assert.equal(JSON.stringify(night),nightCopy);
+
 const vivarium=lab.LIB.items.filter(q=>/^rka_l0[234578]$/.test(q.id));
 assert.equal(vivarium.length,6);
 for(const lang of ["en","uk","zh","ru"]){
