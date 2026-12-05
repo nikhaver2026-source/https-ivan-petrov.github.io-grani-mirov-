@@ -485,6 +485,24 @@ function noteFull(n) {
   return r;
 }
 game.noteFull = noteFull;
+/* The display copy is regenerated at read time; raw note text/metadata still
+   drives archive links, lock validation, migration and saved references. */
+function noteForDisplay(source, level, floor, raw) {
+  if (!source || !LAB.clueLocale || LAB.i18n.code() === "ru") return raw;
+  var h = LAB.hash32(source.id + ":" + level + ":" + floor);
+  return LAB.clueLocale.display(source, h, raw, function () {
+    return riddleFor(source.rid, source.L || level);
+  });
+}
+function archivedNoteForDisplay(n, raw) {
+  var original = raw || noteFull(n);
+  if (n.src && n.src.note === "term" && LAB.clueLocale && LAB.i18n.code() !== "ru") {
+    var display = termText(n.src, n.L, n.F, LAB.i18n.text);
+    if (display) return display;
+  }
+  return noteForDisplay(n.src, n.L, n.F, original);
+}
+game.archivedNoteForDisplay = archivedNoteForDisplay;
 /* ── АРХИВ ДОКУМЕНТОВ ──
    Всё найденное — записки, письма, документы и журналы компьютеров,
    фрагменты памяти — заносится в архив: название, автор, место, глубина,
@@ -1281,7 +1299,7 @@ function autoPickup() {
   LAB.vib(15);
   /* Записка открывается окном: мир ждёт, текст дочитывается до конца. */
   if (notes.length && S.autoRead && !(LAB.combat && LAB.combat.danger())) {
-    var nt = noteText(notes[0]);
+    var nt = noteForDisplay(notes[0], G.L, G.F, noteText(notes[0]));
     var tr = LAB.i18n.text;
     UIx("note", "«" + tr(nt.t) + "»", (nt.a ? tr(nt.a) + ". " : "") + tr(nt.x) + (notes.length > 1 ? " " + tr("Остальные записки — в инвентаре, «Архив документов».") : ""), null, { queue: true });
   } else if (notes.length) sayq("Прочитать записку — инвентарь, «Архив документов».");
@@ -2035,7 +2053,7 @@ function doorMenu(d, dir) {
       var dh = codeHint(lk.code, "door"); /* (3.0) первым пунктом — есть ли код в документах */
       items.unshift({ label: dh, info: true, keep: true, fn: function () { say(codeHint(lk.code, "door")); } });
       items.push({ label: "Набрать код", fn: function () { codeEntry(d); } });
-      var dn = safeNoteFor(lk.code); if (dn) items.push({ label: "Перечитать записку с кодом", keep: true, fn: function () { say(noteFull(dn).x || dn.t, { read: true }); } });
+      var dn = safeNoteFor(lk.code); if (dn) items.push({ label: "Перечитать записку с кодом", keep: true, fn: function () { say(archivedNoteForDisplay(dn).x || dn.t, { read: true }); } });
     } else if (lk && lk.type === "code") items.push({ label: "Набрать код", fn: function () { codeEntry(d); } });
     if (lk && lk.type === "riddle" && why) items.push({ label: "Выслушать загадку замка", fn: function () { riddleDoor(d); } });
     if (lk && lk.type === "circuit" && why) items.push({ label: "Погасить схему реле (головоломка)", fn: function () { circuitDoor(d); } });
@@ -2071,16 +2089,17 @@ function riddleDoor(d) {
   askRiddle(rd, "Голосовой замок", function (ok) {
     if (CUR.fs !== fs || fs.doors[d.id]) return;
     if (ok) { A("play", "code_ok"); CUR.fs.doors[d.id] = 1; openDoor(d); sayq("Ответ принят. Замок открыт."); gainXP(12); if (LAB.oko) LAB.oko.event("riddle_ok"); }
-    else { A("play", "code_fail"); fs.riddleWait[d.id] = (fs.okoT || 0) + 90; say("Неверно. Замок завыл сиреной. Подсказка: " + rd.hint); if (LAB.oko) LAB.oko.event("riddle_fail"); }
+    else { A("play", "code_fail"); fs.riddleWait[d.id] = (fs.okoT || 0) + 90; say(LAB.i18n.text("Неверно. Замок завыл сиреной.") + " " + LAB.i18n.text("Подсказка") + ": " + (LAB.clueLocale ? LAB.clueLocale.riddle(rd).hint : rd.hint)); if (LAB.oko) LAB.oko.event("riddle_fail"); }
   });
 }
 /* Загадка: четыре ответа вперемешку. */
 function askRiddle(rd, title, cb) {
-  var opts = rd.a.map(function (a, i) { return { a: a, ok: i === 0 }; });
+  var shown = LAB.clueLocale ? LAB.clueLocale.riddle(rd) : rd;
+  var opts = rd.a.map(function (a, i) { return { a: shown.a[i], ok: i === 0 }; });
   var r = LAB.Rng(G.seed, "rd:" + rd.q);
   r.shuffle(opts);
   A("play", "radio");
-  UIx("menu", title + ": «" + rd.q + "»", opts.map(function (o) { return { label: o.a, fn: function () { cb(o.ok); } }; }).concat([{ label: "Отойти, не отвечая", fn: function () { say("Вы отходите. Замок ждёт."); } }]));
+  UIx("menu", title + ": «" + shown.q + "»", opts.map(function (o) { return { label: o.a, fn: function () { cb(o.ok); } }; }).concat([{ label: "Отойти, не отвечая", fn: function () { say("Вы отходите. Замок ждёт."); } }]));
 }
 game.askRiddle = askRiddle;
 /* Логический замок (1.6): задача из жизни комплекса, у каждой двери своя. */
@@ -2330,7 +2349,7 @@ function okoMenu(o) {
         if (!CUR.fs.mapped) { mapFloor(); say("ОКО: «Верно». Панель передаёт в «Эхо» карту этажа. Подозрение ОКО к вам снизилось."); }
         else { var cr = LAB.credits(30, G.L, G.F); G.credits += cr; say("ОКО: «Верно». На ваш счёт переведено " + crW(cr) + ". Подозрение ОКО снизилось."); }
         gainXP(15); if (LAB.oko) LAB.oko.event("riddle_ok"); UIx("refresh");
-      } else { A("play", "term_err"); say("ОКО: «Нет». Подсказка, которую оно всё же даёт: " + rd.hint); if (LAB.oko) LAB.oko.event("riddle_fail"); }
+      } else { A("play", "term_err"); say(LAB.i18n.text("ОКО: «Нет».") + " " + LAB.i18n.text("Подсказка, которую оно всё же даёт") + ": " + (LAB.clueLocale ? LAB.clueLocale.riddle(rd).hint : rd.hint)); if (LAB.oko) LAB.oko.event("riddle_fail"); }
     });
   } });
   if (!CUR.fs.okoBlind) items.push({ label: "Заглушить ОКО на этаже (взлом панели)", fn: function () {
@@ -2986,8 +3005,9 @@ function termText(s, L, F, translate) {
   var t = [], story = s.s ? (LAB.storyAt ? LAB.storyAt(+String(s.s).split("-")[0], +String(s.s).split("-")[1]) : LAB.STORY[s.s]) : null;
   if (s.s && !story) return null;
   if (story) t.push(tr("Запись") + ": «" + tr(story.t) + "». " + tr(story.x));
-  if (s.c) t.push("Служебная запись: код двери «" + s.cr + "» — " + String(s.c).split("").join(" ") + ".");
-  if (s.sr != null) t.push("Заявка на ремонт: «В помещении " + s.sr + " сквозит из стены. Проверить». Заявка не выполнена.");
+  var clues = translate && LAB.clueLocale && LAB.i18n.code() !== "ru" ? LAB.clueLocale : null;
+  if (s.c) t.push(clues ? clues.terminalCode(s.cr, s.c) : "Служебная запись: код двери «" + s.cr + "» — " + String(s.c).split("").join(" ") + ".");
+  if (s.sr != null) t.push(clues ? clues.terminalRepair(s.sr) : "Заявка на ремонт: «В помещении " + s.sr + " сквозит из стены. Проверить». Заявка не выполнена.");
   if (s.sp != null) { var p = String(s.sp).split("."), q = staffPool(+p[0])[+p[1]]; if (!q) return null; t.push(tr(q.x)); }
   return { t: "Журналы терминала, уровень " + (L || G.L) + ", этаж " + (F || G.F), x: t.join(" "), a: s.a || TERM_N[s.u] || "Терминал", cat: "Журналы терминалов" };
 }
@@ -3128,7 +3148,7 @@ function containerMenu(o) {
     items.push({ label: codeHint(o.code, "safe"), info: true, keep: true, fn: function () { say(codeHint(o.code, "safe")); } });
     items.push({ label: "Набрать код", fn: function () { safeCode(o); } });
     var sn = safeNoteFor(o.code);
-    if (sn) items.push({ label: "Перечитать записку с кодом", keep: true, fn: function () { say(noteFull(sn).x || sn.t, { read: true }); } });
+    if (sn) items.push({ label: "Перечитать записку с кодом", keep: true, fn: function () { say(archivedNoteForDisplay(sn).x || sn.t, { read: true }); } });
     /* (3.0) термит прожигает и сейф: громко, а жар портит часть бумаг и кредитов */
     if (LAB.chem && LAB.chem.thermiteOk()) items.push({ label: "Прожечь замок сейфа термитом. Громко, часть бумаг сгорит", fn: function () { LAB.chem.burnSafe(o, function () { openContainer(o); }); } });
     if (LAB.chem && LAB.chem.pasteOk && LAB.chem.pasteOk()) items.push({ label: "Разъесть замок сейфа кислотной пастой. Тихо, бумаги целы", fn: function () { LAB.chem.pasteSafe(o, function () { openContainer(o); }); } });
@@ -3169,7 +3189,7 @@ function safeCode(o) {
    what: "door" — дверь (можно взломать), "safe" — сейф, "pc" — пароль компьютера (можно взломать). */
 function codeHint(code, what) {
   var n = code ? safeNoteFor(code) : null, pass = what === "pc";
-  if (n) return (pass ? "Записка с паролем" : "Записка с кодом") + " — в ваших документах: «" + (noteFull(n).t || n.t) + "». Сверьтесь с ней и " + (pass ? "введите пароль." : "наберите код."); /* (3.7) у документа-ссылки название собирается заново */
+  if (n) return (pass ? "Записка с паролем" : "Записка с кодом") + " — в ваших документах: «" + (archivedNoteForDisplay(n).t || n.t) + "». Сверьтесь с ней и " + (pass ? "введите пароль." : "наберите код."); /* (3.7) у документа-ссылки название собирается заново */
   if (what === "door" && code && G.codes[code]) return "Код этой двери вы знаете: он в ваших документах. Сверьтесь и наберите код.";
   return (pass ? "Пароля" : "Кода") + " у вас нет. Найдите записку с ним" + (what === "safe" ? " и приходите снова." : " — или взломайте.");
 }

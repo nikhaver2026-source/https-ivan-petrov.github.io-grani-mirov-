@@ -262,5 +262,6 @@ function picker(first){
    intro:first?L.K("Swipe left or right, then double-tap to choose.","Use the up and down arrows, then press Enter."):""});
 }
 L.i18n={text:text,code:code,tag:tag,speechCode:speechCode,apply:apply,
+ hasExact:function(s){return !!dict[s];},
  first:function(){return !L.settings.languageChosen;},prompt:prompt,picker:picker};
 })(window.LAB);

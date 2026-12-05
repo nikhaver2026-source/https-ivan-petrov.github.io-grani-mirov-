@@ -1144,11 +1144,13 @@ function passesItems() {
 }
 /* ── АРХИВ ДОКУМЕНТОВ: всё найденное, с поиском ── */
 function docLabel(n, d) {
-  return "«" + d.t + "»" + (d.a ? ", " + d.a : "") + ". " + d.cat + ". " + (d.dname ? d.dname + ", " : "") + "уровень " + n.L + ", этаж " + n.F + (d.pl ? ", " + d.pl : "");
+  var display = gm().archivedNoteForDisplay(n, d);
+  return "«" + display.t + "»" + (d.a ? ", " + d.a : "") + ". " + d.cat + ". " + (d.dname ? d.dname + ", " : "") + "уровень " + n.L + ", этаж " + n.F + (d.pl ? ", " + d.pl : "");
 }
 function openDoc(n, back) {
-  var d = gm().docInfo(n), links = docLinks(n, d);
+  var raw = gm().docInfo(n), links = docLinks(n, raw);
   G().lastDoc = n.id;
+  var d = gm().archivedNoteForDisplay(n, raw);
   var author = d.a ? loc(d.a) : "";
   note(loc(d.t), (author ? author.charAt(0).toUpperCase() + author.slice(1) + ". " : "") + loc(d.x) + (links.length ? " " + loc("Связанных документов в архиве") + ": " + links.length + "." : ""), back, {
     extra: links.map(function (l) { return { label: "Связано: «" + l.d.t + "»" + (l.d.a ? ", " + l.d.a : ""), fn: function () { LAB.Speech.endNote(); openDoc(l.n, back); } }; })
@@ -1203,7 +1205,7 @@ function notesMenu() {
     { label: "По автору", fn: function () { docGroups("Документы по автору", function (n, d) { return d.a ? d.a.split(",")[0] : "без подписи"; }); } },
     { label: "По первой букве названия", fn: function () { docGroups("Документы по первой букве", function (n, d) { var c = String(d.t || "").replace(/^[«"„\s]+/, "").charAt(0).toUpperCase(); return c ? "на «" + c + "»" : ""; }); } }
   ];
-  if (last) items.push({ label: "Прослушать снова: «" + gm().docInfo(last).t + "»", fn: function () { openDoc(last, notesMenu); } });
+  if (last) items.push({ label: "Прослушать снова: «" + gm().archivedNoteForDisplay(last).t + "»", fn: function () { openDoc(last, notesMenu); } });
   if (!g.noteList.length) items = [{ label: "Документов пока нет. Записки, письма и журналы, которые вы найдёте, попадут сюда.", info: true, keep: true, fn: function () {} }];
   items.push(back());
   menu("Архив документов", items);
