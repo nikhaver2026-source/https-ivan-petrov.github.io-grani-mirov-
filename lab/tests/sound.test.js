@@ -33,6 +33,11 @@ function ok(c, m) { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fails++;
   const page = await browser.newPage();
   const errs = [];
   page.on("pageerror", e => errs.push(e.message));
+  // Russian voice clips are enabled only after that language is selected.
+  // This suite tests an established profile, not the English first-run prompt.
+  await page.addInitScript(() => localStorage.setItem("lab_settings", JSON.stringify({
+    language: "ru", languageChosen: 1
+  })));
   await page.goto(url);
   await page.waitForFunction(() => window.LAB && LAB.Sound && LAB.AE, null, { timeout: 20000 });
   const wait = ms => page.waitForTimeout(ms);
@@ -293,7 +298,7 @@ function ok(c, m) { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fails++;
 
   // Записка удерживает ответ NPC. После неё должны прозвучать имя, запись и результат задания.
   const heldVoice = await page.evaluate(() => {
-    const sp = LAB.Speech, enabled = LAB.settings.speech;
+    const sp = LAB.Speech, enabled = LAB.settings.speech, language = LAB.settings.language;
     const line = "Слышите? Воздух пошёл. К утру люди перестанут кашлять.";
     const resident = LAB.residentVoice({ prof: "Инженер" }, line);
     const result = [];
@@ -312,10 +317,17 @@ function ok(c, m) { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fails++;
         result.push(items.length === 3 && items[0].text === "Иван" && items[1].clip === resident.file &&
           items[1].text === line && items[2].text === "Кредитов: плюс 25.");
       }
-    } finally { sp.hush(); LAB.settings.speech = enabled; }
-    return result;
+      sp.hush();
+      LAB.settings.language = "en";
+      sp.noteReading = true; sp.speaking = true;
+      sp.say("Engineer: The air is moving again. Credits: plus 25.", { keep: true, resident });
+      sp.speaking = false;
+      sp._idle();
+      return { russian: result, english: sp.queue.length > 0 && sp.queue.every(item => !item.clip) };
+    } finally { sp.hush(); LAB.settings.speech = enabled; LAB.settings.language = language; }
   });
-  ok(heldVoice.every(Boolean), "голос жителя и итог задания сохраняются в очереди при чтении и закрытии записки");
+  ok(heldVoice.russian.every(Boolean), "голос жителя и итог задания сохраняются в очереди при чтении и закрытии записки");
+  ok(heldVoice.english, "на английском отложенная реплика не подменяется русской записью");
   ok(!errs.length, "ошибок страницы нет" + (errs.length ? ": " + errs.join(" | ") : ""));
   await browser.close(); server.close();
   console.log(fails ? "ЕСТЬ ОШИБКИ: " + fails : "ВСЁ ХОРОШО");
