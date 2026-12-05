@@ -99,8 +99,8 @@ for(const language of ["en","uk","zh","ru"]){
  assert.ok(lab.i18n.text(inscription.x).includes(name));
 }
 assert.equal(JSON.stringify(cradle),cradleSource);
-const reflection=lab.LIB.items.filter(q=>q.id==="o_y01"||q.id==="o_y02");
-assert.deepEqual(Array.from(reflection,q=>q.pages.length),[7,7]);
+const reflection=lab.LIB.items.filter(q=>["o_y01","o_y02","o_y03","o_y04"].includes(q.id));
+assert.deepEqual(Array.from(reflection,q=>q.pages.length),[7,7,7,7]);
 const rawReflection=JSON.stringify(reflection);
 for(const language of ["en","uk","zh","ru"]){
  lab.settings.language=language;
@@ -122,9 +122,21 @@ for(const language of ["en","uk","zh","ru"]){
  assert.match(lab.i18n.text(vera.pages[5]),same[1]);
  assert.match(lab.i18n.text(matvey.pages[5]),same[1]);
  assert.match(lab.i18n.text(matvey.pages[6]),same[2]);
+ const [,,tikhon,roman]=reflection;
+ const concordance={
+  en:[/Three knocks/i,/Forty seconds/i,/never speaks first/],
+  uk:[/Три удари/i,/Сорок секунд/i,/першим він не говорить ніколи/],
+  zh:[/三下/,/四十秒/,/它从来不先开口/],
+  ru:[/Три удара/i,/Сорок секунд/i,/первым он не говорит никогда/]
+ }[language];
+ assert.match(lab.i18n.text(tikhon.pages[6]),concordance[0]);
+ assert.match(lab.i18n.text(roman.pages[5]),concordance[0]);
+ assert.match(lab.i18n.text(matvey.pages[1]),concordance[1]);
+ assert.match(lab.i18n.text(roman.pages[2]),concordance[1]);
+ assert.match(lab.i18n.text(tikhon.pages[4]),concordance[2]);
 }
 assert.equal(JSON.stringify(reflection),rawReflection);
-console.log("OK: 20 diaries, 138 entries, dates, repeated bars and knock order intact");
+console.log("OK: 22 diaries, 152 entries, dates, repeated bars and knock order intact");
 
 if(process.env.CHROMIUM_PATH)(async function(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -326,7 +338,8 @@ if(process.env.CHROMIUM_PATH)(async function(){
    const g=LAB.game,u=LAB.ui;u.closeAll();g.newGame();g.enterFloor(41,1,"down",true);
    const vera=LAB.library.byId("o_y01"),matvey=LAB.library.byId("o_y02");
    const desk={id:"loc-reflection-desk",room:0,x:g.G.x,y:g.G.y};
-   g.objState(desk).lib_diary=[vera.id,matvey.id];
+   const tikhon=LAB.library.byId("o_y03"),roman=LAB.library.byId("o_y04");
+   g.objState(desk).lib_diary=[vera.id,matvey.id,tikhon.id,roman.id];
    const locale=l=>{LAB.settings.language=l;LAB.i18n.apply();};
    function take(test){
     const w=u.top();w.i=w.items.findIndex(test);
@@ -341,15 +354,23 @@ if(process.env.CHROMIUM_PATH)(async function(){
    open(vera,"en");take(it=>it.id==="diary-entry-5");const bars=body();
    open(matvey,"zh");take(it=>it.id==="diary-entry-6");const knocks=body();
    open(matvey,"en");take(it=>it.id==="diary-read-all");
+   open(tikhon,"en");take(it=>it.id==="diary-entry-4");const tikhonEntry=body();
+   open(roman,"zh");take(it=>it.id==="diary-read-all");
    u.closeAll();if(!g.saveSlot(3)||!g.loadSlot(3))throw Error("failed to reload Reflection save");
    locale("uk");u.inventory();
    take(it=>it.label.startsWith("Архив документов"));take(it=>it.id==="archive-all");
    take(it=>it.label.includes(matvey.t)||it.label.includes(LAB.i18n.text(matvey.t)));
-   return {bars,knocks,archive:body(),L:g.G.L};
+   const archive=body();
+   u.closeAll();u.inventory();
+   take(it=>it.label.startsWith("Архив документов"));take(it=>it.id==="archive-all");
+   take(it=>it.label.includes(roman.t)||it.label.includes(LAB.i18n.text(roman.t)));
+   return {bars,knocks,archive,tikhonEntry,romanArchive:body(),L:g.G.L};
   });
   assert.match(ref.bars,/At the twelfth bar he took my hand/);
   assert.match(ref.knocks,/敲三下.*回两下.*回一下/);
   assert.match(ref.archive,/стукайте тричі.*Двічі.*Один раз/);
+  assert.match(ref.tikhonEntry,/it never speaks first/);
+  assert.match(ref.romanArchive,/три удари в стіну/i);
   assert.equal(ref.L,41);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: entries, progress through save and locale change, read all, archive reread, no duplicate reward");
