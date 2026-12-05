@@ -2,7 +2,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
-for(const file of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-depth-museums.js","locale-diary-cradle.js"])
+for(const file of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-depth-museums.js","locale-diary-cradle.js","locale-diary-reflection.js"])
  vm.runInContext(fs.readFileSync(path.join(root,"js",file),"utf8"),ctx,{filename:file});
 const selected=lab.LIB.items.filter(q=>q.kind==="diary"&&q.era==="K");
 assert.equal(selected.length,8);
@@ -99,7 +99,32 @@ for(const language of ["en","uk","zh","ru"]){
  assert.ok(lab.i18n.text(inscription.x).includes(name));
 }
 assert.equal(JSON.stringify(cradle),cradleSource);
-console.log("OK: 18 Ark, Foothills and Cradle diaries, 124 entries, shared dates and raw data intact");
+const reflection=lab.LIB.items.filter(q=>q.id==="o_y01"||q.id==="o_y02");
+assert.deepEqual(Array.from(reflection,q=>q.pages.length),[7,7]);
+const rawReflection=JSON.stringify(reflection);
+for(const language of ["en","uk","zh","ru"]){
+ lab.settings.language=language;
+ for(const q of reflection){
+  for(const raw of [q.t,q.a,...q.pages]){
+   assert.ok(lab.i18n.hasExact(raw),q.id+": missing complete translation");
+   if(language==="ru")assert.equal(lab.i18n.text(raw),raw);else assert.notEqual(lab.i18n.text(raw),raw);
+  }
+ }
+ const same={
+  en:[/eleven bars/i,/the twelfth bar/i,/knock three times.*Two knocks.*One means/],
+  uk:[/одинадцять тактів/i,/на дванадцятому такті/i,/стукайте тричі.*Двічі.*Один раз/],
+  zh:[/十一小节/,/第十二小节/,/敲三下.*回两下.*回一下/],
+  ru:[/одиннадцать тактов/i,/на двенадцатом такте/i,/стучите тремя.*Двумя.*Одним/]
+ }[language];
+ const [vera,matvey]=reflection;
+ assert.match(lab.i18n.text(vera.pages[2]),same[0]);
+ assert.match(lab.i18n.text(matvey.pages[5]),same[0]);
+ assert.match(lab.i18n.text(vera.pages[5]),same[1]);
+ assert.match(lab.i18n.text(matvey.pages[5]),same[1]);
+ assert.match(lab.i18n.text(matvey.pages[6]),same[2]);
+}
+assert.equal(JSON.stringify(reflection),rawReflection);
+console.log("OK: 20 diaries, 138 entries, dates, repeated bars and knock order intact");
 
 if(process.env.CHROMIUM_PATH)(async function(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -297,6 +322,35 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.match(deep.clue,/three short and one long/);
   assert.match(deep.archive,/десять днів/);
   assert.equal(deep.L,21);
+  const ref=await p.evaluate(()=>{
+   const g=LAB.game,u=LAB.ui;u.closeAll();g.newGame();g.enterFloor(41,1,"down",true);
+   const vera=LAB.library.byId("o_y01"),matvey=LAB.library.byId("o_y02");
+   const desk={id:"loc-reflection-desk",room:0,x:g.G.x,y:g.G.y};
+   g.objState(desk).lib_diary=[vera.id,matvey.id];
+   const locale=l=>{LAB.settings.language=l;LAB.i18n.apply();};
+   function take(test){
+    const w=u.top();w.i=w.items.findIndex(test);
+    if(w.i<0)throw Error("missing Reflection menu item: "+w.items.map(it=>it.label).join(" / "));
+    u.activate();
+   }
+   function open(q,language){
+    locale(language);u.closeAll();LAB.library.act(desk,{},"lib",{lib:"diary"});
+    take(it=>it.label.includes(LAB.i18n.text(q.t)));
+   }
+   const body=()=>u.top().items.map(it=>it.label).join(" ");
+   open(vera,"en");take(it=>it.id==="diary-entry-5");const bars=body();
+   open(matvey,"zh");take(it=>it.id==="diary-entry-6");const knocks=body();
+   open(matvey,"en");take(it=>it.id==="diary-read-all");
+   u.closeAll();if(!g.saveSlot(3)||!g.loadSlot(3))throw Error("failed to reload Reflection save");
+   locale("uk");u.inventory();
+   take(it=>it.label.startsWith("Архив документов"));take(it=>it.id==="archive-all");
+   take(it=>it.label.includes(matvey.t)||it.label.includes(LAB.i18n.text(matvey.t)));
+   return {bars,knocks,archive:body(),L:g.G.L};
+  });
+  assert.match(ref.bars,/At the twelfth bar he took my hand/);
+  assert.match(ref.knocks,/敲三下.*回两下.*回一下/);
+  assert.match(ref.archive,/стукайте тричі.*Двічі.*Один раз/);
+  assert.equal(ref.L,41);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: entries, progress through save and locale change, read all, archive reread, no duplicate reward");
  }finally{if(browser)await browser.close();server.close();}
