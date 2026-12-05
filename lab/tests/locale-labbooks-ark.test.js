@@ -2,7 +2,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
-for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js"])
+for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js"])
  vm.runInContext(fs.readFileSync(path.join(root,"js",f),"utf8"),ctx,{filename:f});
 const entries=lab.LIB.items.filter(q=>q.kind==="labbook"&&/^ks_/.test(q.id)),snap=JSON.stringify(entries);
 assert.equal(entries.length,10);
@@ -151,6 +151,28 @@ for (const lang of ["en","uk","zh","ru"]) {
 }
 console.log("OK: all thirteen Foothills logs, with two separate hidden entries");
 console.log("OK: seven Foothills logs, consistent names, timings and depth marks");
+const cradle=lab.LIB.items.filter(q=>/^c_l0[1-5]$|^rc_l0[23]$/.test(q.id));
+const cradleSource=JSON.stringify(cradle);
+assert.equal(cradle.length,7);
+for(const lang of ["en","uk","zh","ru"]){
+ lab.settings.language=lang;
+ const check={
+  en:[/Too hot to hold/i,/Catfish content.*a quiet lullaby/s,/forty times.*thirty-seven.*another three/s,/Three sleeps later.*waist-high.*a hand’s breadth/s,/half a breath.*six minutes.*isn’t a deviation, but a voice/s,/First sleep.*Second sleep.*Third sleep/s,/Eighth sleep.*ten voices.*fourth from the edge/s],
+  uk:[/горщик не втримати в руці/,/Сом задоволений.*тихо співає колискову/s,/Клацнув сорок.*тридцяти семи.*ще тричі/s,/За три сни.*по пояс.*на долоню/s,/пів вдиху.*шість хвилин.*не відхилення, а голос/s,/Перший сон.*Другий сон.*Третій сон/s,/Восьмий сон.*десятьма голосами.*четвертий скраю/s],
+  zh:[/罐子烫得握不住/,/鲶鱼很满意.*轻轻唱摇篮曲/s,/四十声.*三十七.*又啪嗒了三声/s,/三觉后.*腰高.*高了一掌/s,/慢半拍.*六分钟.*自己的声音/s,/第一次入梦.*第二次入梦.*第三次入梦/s,/第八次入梦.*十个人齐声.*第四个/s],
+  ru:[/горшок не удержать в руке/,/Сом доволен.*тихо поёт колыбельную/s,/Щёлкнул сорок.*тридцати семи.*ещё три раза/s,/Через три сна.*по пояс.*на ладонь/s,/полвдоха.*шесть минут.*не отклонение, а голос/s,/Сон первый.*Сон второй.*Сон третий/s,/Сон восьмой.*десятью голосами.*четвёртый с краю/s]
+ }[lang];
+ cradle.forEach((q,i)=>{
+  for(const key of [q.t,q.a,q.x])assert.ok(lab.i18n.hasExact(key),q.id);
+  const body=lab.i18n.text(q.x);
+  assert.equal(body,q.x.split("\n\n").map(x=>lab.i18n.text(x)).join("\n\n"));
+  assert.match(body,check[i]);
+  if(lang==="en"||lang==="zh")assert.doesNotMatch(body,/[А-Яа-яЁё]/);
+  if(lang==="ru")assert.equal(body,q.x);
+ });
+}
+assert.equal(JSON.stringify(cradle),cradleSource);
+console.log("OK: seven Cradle logs, numbered sleeps and acoustic clues intact");
 console.log("OK: all ten original Ark lab logs, concordance with diaries and intact source");
 
 if(process.env.CHROMIUM_PATH)(async function(){
@@ -373,6 +395,25 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.doesNotMatch(footInk.opening+footInk.before,/Belka|Stuzhin wrote/);
   assert.match(footInk.revealed,/别尔卡睡觉时头朝着我/);
   assert.match(footInk.after,/Тайнопис між рядками:.*Білка спала головою до мене/);
+  const flock=await p.evaluate(()=>{
+   const g=LAB.game,u=LAB.ui,q=LAB.library.byId("c_l03");
+   u.closeAll();LAB.settings.language="en";LAB.i18n.apply();LABBOOK_SPEECH.length=0;
+   const desk={id:"loc-cradle-flock",room:0,x:g.G.x,y:g.G.y};
+   g.objState(desk).lib_labbook=[q.id];LAB.library.act(desk,{}, "lib",{lib:"labbook"});
+   const menu=u.top();menu.i=menu.items.findIndex(x=>x.label.includes("The Flock and the Clocks"));
+   if(menu.i<0)throw Error("missing English Cradle log");
+   LAB.Speech.hush();u.activate();
+   const n=g.G.noteList.find(x=>x.src&&x.src.lib===q.id);
+   const opening=LABBOOK_SPEECH.find(x=>x.includes("Stepan Volkov, Shift C Lookout"));
+   if(!opening)throw Error("missing spoken Cradle author");
+   const spoken=LAB.i18n.speechCode(opening);
+   LAB.settings.language="zh";LAB.i18n.apply();
+   const translated=g.archivedNoteForDisplay(n).x, original=g.noteFull(n).x;
+   return {spoken,translated,original};
+  });
+  assert.equal(flock.spoken,"en");
+  assert.match(flock.translated,/四十声.*三十七.*老低语翼.*三声/s);
+  assert.match(flock.original,/сорок.*тридцати семи.*ещё три раза/s);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: translated page and count, real English eSpeak audio, Chinese archive, hidden writing gated and unchanged saves");
  }finally{if(browser)await browser.close();server.close();}
