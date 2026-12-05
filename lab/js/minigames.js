@@ -24,7 +24,7 @@ var cur = null;
 function tone(f, dur, pan, type, vol, when) {
   if (!LAB.Sound) return;
   puzzleDuck();
-  LAB.Sound.tone(f, dur, { type: type || "sine", pan: pan, vol: vol == null ? 0.16 : vol, when: when, attack: 0.015, hold: true, force: true, bus: "puzzle", prio: 4 });
+  return LAB.Sound.tone(f, dur, { type: type || "sine", pan: pan, vol: vol == null ? 0.16 : vol, when: when, attack: 0.015, hold: true, force: true, bus: "puzzle", prio: 4 });
 }
 /* Пока идёт головоломка (и паузы между её частями), мир звучит тише. */
 var duckOn = false;
@@ -36,16 +36,16 @@ function puzzleDuck() {
 }
 /* (3.5) приглушение мира переключается там, где головоломка начинается и кончается
    (прежде — опросом раз в 150 мс всю игру, и в меню, и в фоне) */
-function finish(ok, val, quiet) {
+function finish(ok, val, quiet, away) {
   var c = cur;
   if (!c) return;
   cur = null; puzzleDuck();
   if (c.cleanup) LAB.safe(c.cleanup);
   if (LAB.ui && LAB.ui.refresh) LAB.ui.refresh();
   if (!quiet) LAB.UI[ok ? "ok" : "error"](); /* (5.0) глобус, что остановился сам, — не ошибка: без сигнала */
-  if (c.cb) setTimeout(function () { c.cb(val !== undefined ? val : ok); }, 30);
-  if (ok && LAB.tutor && c.type !== "spin") LAB.tutor.ev("puzzle"); /* (5.0) пойманный глобус — не головоломка: подсказки о замках не нужно */
-  if (ok && LAB.stats && c.type) LAB.stats.deed("mini_" + c.type); /* (после 4.6) практика: взлом — интеллект, ритм — ловкость */
+  if (c.cb) setTimeout(function () { c.cb(val !== undefined ? val : ok, away); }, 30);
+  if (ok && !c.practice && LAB.tutor && c.type !== "spin") LAB.tutor.ev("puzzle"); /* (5.0) пойманный глобус — не головоломка: подсказки о замках не нужно */
+  if (ok && !c.practice && LAB.stats && c.type) LAB.stats.deed("mini_" + c.type); /* (после 4.6) практика: взлом — интеллект, ритм — ловкость */
 }
 var lastCancel = 0;
 function cancel(silent) {
@@ -56,8 +56,8 @@ function cancel(silent) {
   var c0 = cur, dirty = c0.type === "hack" ? c0.tries < (c0.tries0 || c0.tries) : (c0.tries || 0) > 0 || (c0.misses || 0) > 0 || (c0.errs || 0) > 0;
   lastCancel = dirty ? 0 : Date.now();
   var quiet = cur.type === "ext" && cur.quiet; /* занятие без исхода (инструмент): уйти — не провал */
-  if (!silent && !quiet) say(cur.name + (dirty ? ": прервано — но ошибки уже сделаны, это провал." : ": прервано."));
-  finish(quiet ? true : false, cur.type === "code" ? null : (quiet ? true : false));
+  if (!silent && !quiet) say(cur.board ? LAB.signalOrder.tr("leave") : cur.name + (dirty ? ": прервано — но ошибки уже сделаны, это провал." : ": прервано."));
+  finish(quiet ? true : false, cur.type === "code" ? null : (quiet ? true : false), !!cur.board, cur.board ? !dirty : undefined);
 }
 /* Внешнее занятие с перехватом жестов (1.6): музыкальный инструмент и т. п.
    ext: { name, handler(g), cleanup, cb, quiet, back } — quiet: уход не
@@ -413,6 +413,15 @@ function bullsGesture(g) {
 function sortTones(n, cb, opts) {
   opts = opts || {};
   n = Math.max(3, Math.min(7, n || 4));
+  var order=LAB.signalOrder, board=order && order.create(n,opts);
+  if(board){
+    var p={type:"sort",name:board.name,cb:cb,arr:board.arr,n:n,pos:0,swaps:0,limit:board.limit,board:board,practice:!!opts.practice};
+    p.cleanup=function(){stopSortAudio(p);};
+    cur=p; puzzleDuck();
+    say(p.name+". "+(board.letter?order.read(p):board.prompt)+" "+LAB.K(order.tr(board.letter?"touch":"toneTouch"),order.tr(board.letter?"keys":"toneKeys")),{interrupt:true});
+    if(!board.letter)waitSpeech(function(){if(cur===p && !p.played)sortPlay(p);});
+    return;
+  }
   var base = [220, 262, 311, 370, 440, 523, 622].slice(0, n), arr = base.slice();
   do { for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; } } while (arr.every(function (v, k) { return v === base[k]; }));
   var c = { type: "sort", name: opts.title || "Настройка частот", cb: cb, arr: arr, n: n, pos: 0, swaps: 0, limit: opts.limit || n * 3 };
@@ -421,26 +430,52 @@ function sortTones(n, cb, opts) {
     LAB.K("Свайп влево и вправо — выбрать тон, свайп вверх — поменять его местами с соседом справа, касание — проиграть все, двойное касание — проверить.", "Стрелки влево и вправо — выбрать тон, стрелка вверх — поменять с соседом справа, пробел — проиграть все, Enter — проверить, Escape — отойти.") + " Перестановок не больше " + c.limit + ".", { interrupt: true });
   waitSpeech(function () { if (cur === c) sortPlay(c); });
 }
-function sortPlay(c) { c.arr.forEach(function (f, i) { tone(f, 0.3, c.n > 1 ? -0.8 + 1.6 * i / (c.n - 1) : 0, "triangle", 0.15, i * 0.38); }); }
+function stopSortAudio(c) {
+  (c.audio||[]).forEach(function(h){if(h)h.stop();});
+  c.audio=[];
+}
+function sortTone(c,f,d,pan,vol,when) {
+  var h=tone(f,d,pan,"triangle",vol,when);
+  if(c.board)c.audio.push(h);
+}
+function sortPlay(c) {
+  if(c.board && c.board.letter){say(LAB.signalOrder.read(c));return;}
+  if(c.board){stopSortAudio(c);c.played=true;}
+  c.arr.forEach(function(f,i){sortTone(c,f,0.3,c.n>1?-0.8+1.6*i/(c.n-1):0,0.15,i*0.38);});
+}
 function sortGesture(g) {
   var c = cur;
+  var order=LAB.signalOrder, letters=c.board && c.board.letter;
+  if(c.board && !letters){stopSortAudio(c);c.played=true;}
   if (g.kind === "swipe" && g.n === 1) {
-    if (g.dir === "L" || g.dir === "R") { c.pos = Math.max(0, Math.min(c.n - 1, c.pos + (g.dir === "R" ? 1 : -1))); tone(c.arr[c.pos], 0.3, 0, "triangle", 0.16); sayq("Тон " + (c.pos + 1)); return; }
+    if (g.dir === "L" || g.dir === "R") {
+      c.pos=Math.max(0,Math.min(c.n-1,c.pos+(g.dir==="R"?1:-1)));
+      if(letters){say(order.position(c,c.pos));return;}
+      sortTone(c,c.arr[c.pos],0.3,0,0.16);
+      sayq((c.board?order.tr("slot"):"Тон")+" "+(c.pos+1)); return;
+    }
     if (g.dir === "U" || g.dir === "D") {
-      if (c.pos >= c.n - 1) { say("Справа соседа нет. Выберите тон левее."); return; }
+      if (c.pos >= c.n - 1) { say(c.board ? order.tr(letters?"edge":"toneEdge") : "Справа соседа нет. Выберите тон левее."); return; }
       var t = c.arr[c.pos]; c.arr[c.pos] = c.arr[c.pos + 1]; c.arr[c.pos + 1] = t; c.swaps++;
-      tone(c.arr[c.pos], 0.2, -0.3, "triangle", 0.15); tone(c.arr[c.pos + 1], 0.2, 0.3, "triangle", 0.15, 0.22);
-      if (c.swaps >= c.limit && !sorted(c)) { c.done = true; setTimeout(function () { if (cur !== c) return; say("Перестановки кончились: настройка сбилась."); finish(false); }, 700); }
+      if(letters){LAB.UI.click();say(order.position(c,c.pos)+". "+order.position(c,c.pos+1)+". "+order.tr("remaining")+" "+(c.limit-c.swaps)+".");}
+      else {sortTone(c,c.arr[c.pos],0.2,-0.3,0.15);sortTone(c,c.arr[c.pos+1],0.2,0.3,0.15,0.22);}
+      if (c.swaps >= c.limit && !sorted(c)) { c.done = true; setTimeout(function () { if (cur !== c) return; say(c.board?order.tr("exhausted"):"Перестановки кончились: настройка сбилась."); finish(false); }, 700); }
       return;
     }
   }
   if (g.kind === "tap" && g.n === 1) { sortPlay(c); return; }
   if (g.kind === "dtap" && g.n === 1) {
-    if (sorted(c)) { c.done = true; sortPlay(c); setTimeout(function () { if (cur !== c) return; say("Частоты выстроены."); finish(true); }, c.n * 380 + 200); }
+    if (sorted(c)) {
+      c.done=true;
+      if(letters){finish(true);return;}
+      sortPlay(c);
+      setTimeout(function(){if(cur!==c)return;if(!c.board)say("Частоты выстроены.");finish(true);},c.n*380+200);
+    }
+    else if(c.board){LAB.UI.error();say(letters?order.tr("wrong")+" "+order.read(c):order.tr("toneWrong"));}
     else { tone(160, 0.25, 0, "sawtooth", 0.08); say("Ещё не по порядку. Послушайте все тона: " + LAB.K("касание.", "пробел.")); } /* (3.7) на клавиатуре — пробел */
   }
 }
-function sorted(c) { for (var i = 1; i < c.n; i++) if (c.arr[i] < c.arr[i - 1]) return false; return true; }
+function sorted(c) { if(c.board)return c.arr.every(function(v,i){return v===c.board.goal[i];}); for (var i = 1; i < c.n; i++) if (c.arr[i] < c.arr[i - 1]) return false; return true; }
 
 /* ════════ ЗВУКОВОЙ ЗАМОК: сыграть известную мелодию ════════
    Мелодию игрок слышал на радиоприёмнике; «Эхо» может напомнить её раз. */

@@ -2348,12 +2348,14 @@ function okoMenu(o) {
 /* ── СТЕНД С ГОЛОВОЛОМКОЙ: испытание на слух, за него — награда ── */
 function puzzleMenu(o) {
   var st = objState(o);
-  if (st.solved) { say("Стенд погашен: испытание пройдено."); return; }
+  var hard=Math.min(3,Math.floor(G.L/20)), order=o.kind==="sort" && hard===1 && LAB.signalOrder;
+  var boardId=order?[G.seed,G.L,G.F,o.id,o.seed].join("/"):null, mode=order && order.modeFor(boardId);
+  if (st.solved) { say(order?order.tr("solved"):"Стенд погашен: испытание пройдено."); return; }
   var kinds = { sort: "настройка частот", relays: "схема реле", bulls: "подбор ключа", riddle: "загадка" };
   if (LAB.puzzles) for (var pk in LAB.puzzles.NAMES) kinds[pk] = LAB.puzzles.NAMES[pk];
   var dw = o.diff != null && LAB.puzzles && LAB.puzzles.hasDiff && LAB.puzzles.hasDiff(o.kind) ? ", " + ["простая", "средняя", "сложная"][o.diff] : "";
-  UIx("menu", "Стенд испытаний: " + (kinds[o.kind] || "головоломка") + dw, [
-    { label: "Пройти испытание", fn: function () {
+  UIx("menu", order?order.tr("stand")+": "+order.modeName(mode):"Стенд испытаний: " + (kinds[o.kind] || "головоломка") + dw, [
+    { label: order?order.tr("start"):"Пройти испытание", fn: function () {
       var done = function (ok, away, fresh) {
         if (st.solved) return; /* (3.5) награда стенда — один раз */
         /* (3.6) просто отошли от задачи — не провал; начатая задача в следующий раз сменится */
@@ -2362,24 +2364,25 @@ function puzzleMenu(o) {
         /* (3.6) попытки кончились — у стенда новая задача того же вида: задачи окна, реле и
            загадки — по зерну стенда (новое зерно — новая задача), настройка частот и подбор
            ключа и так всякий раз новые */
-        if (!ok) { st.pzN = (st.pzN || 0) + 1; A("play", "term_err"); say("Стенд гаснет и снова загорается — с новой задачей: можно попробовать ещё раз."); return; }
+        if (!ok) { st.pzN = (st.pzN || 0) + 1; A("play", "term_err"); say(order?order.tr("retry"):"Стенд гаснет и снова загорается — с новой задачей: можно попробовать ещё раз."); return; }
         st.solved = true; A("play", "term_ok"); LAB.UI.fanfare(); gainXP(18 + 10 * (o.diff || 0)); checkQuests();
         var loot = (o.loot || []).slice(); loot.forEach(function (it, k) { if (!it.id) it.id = o.id + "-p" + k; });
         /* (2.0) за среднюю и сложную задачу — премия кредитами */
         var prize = o.diff ? LAB.credits(15 * o.diff, G.L, G.F) : 0;
         if (prize) G.credits += prize;
-        say("Испытание пройдено! Лоток стенда открылся. " + (loot.length ? "Найдено: " + loot.map(function (it) { return giveItem(it); }).join(" ") : "Внутри пусто.") + (prize ? " Премия за сложность: " + prize + " " + plural(prize, "кредит", "кредита", "кредитов") + "." : ""));
+        var found=loot.map(function(it){return giveItem(it);}).join(" ");
+        if(order)say(order.tr("won")+" "+(loot.length?order.tr("found")+": "+found:order.tr("empty"))+(prize?" "+order.tr("prize")+": "+prize+".":""));
+        else say("Испытание пройдено! Лоток стенда открылся. " + (loot.length ? "Найдено: " + found : "Внутри пусто.") + (prize ? " Премия за сложность: " + prize + " " + plural(prize, "кредит", "кредита", "кредитов") + "." : ""));
         UIx("refresh"); autosaveSoon();
       };
       UIx("closeAll");
-      var hard = Math.min(3, Math.floor(G.L / 20));
-      if (o.kind === "sort") LAB.mini.sortTones(4 + hard, done, { title: "Настройка частот" });
+      if (o.kind === "sort") LAB.mini.sortTones(4 + hard, done, order?{orderMode:mode,boardId:boardId,attempt:st.pzN||0}:{title:"Настройка частот"});
       else if (o.kind === "relays") LAB.mini.relays(4 + hard, done, { title: "Схема реле", seed: (o.seed || 1) + 7919 * (st.pzN || 0) });
       else if (o.kind === "bulls") LAB.mini.bulls(3 + (hard >= 2 ? 1 : 0), done, { title: "Подбор ключа" });
       else if (LAB.puzzles && LAB.puzzles.has(o.kind)) LAB.puzzles.open(o.kind, (o.seed || 1) + 7919 * (st.pzN || 0), done, { title: "Стенд испытаний", diff: o.diff });
       else askRiddle(riddleFor((o.seed || 1) + 7919 * (st.pzN || 0), G.L), "Загадка стенда", done);
     } },
-    { label: "Осмотреть", fn: function () { say(LAB.OBJ.puzzle.desc); } }
+    { label: order?order.tr("inspect"):"Осмотреть", fn: function () { say(order?order.tr("help"):LAB.OBJ.puzzle.desc); } }
   ]);
 }
 

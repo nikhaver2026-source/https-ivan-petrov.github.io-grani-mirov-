@@ -523,6 +523,7 @@ function open() {
     return { label: s.ctl ? (LAB.kb() ? "Управление: клавиатура" : "Управление: жесты") : s.t, fn: function () { section(s); } };
   });
   items.push({label:LAB.fogTrace.tr("guide"),fn:LAB.fogTrace.guide});
+  items.push({label:LAB.signalOrder.tr("practice"),fn:function(){LAB.signalOrder.practice(open);}});
   LAB.ui.menu("Руководство", items.concat([
     { label: "Справочники: бестиарий, гербарий, оружие, броня", fn: refs },
     { label: "Что нового?", fn: function () { if (LAB.news) LAB.news.open(open); } },
