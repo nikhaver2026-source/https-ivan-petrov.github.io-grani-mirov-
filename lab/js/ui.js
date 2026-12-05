@@ -1185,13 +1185,13 @@ function docListMenu(title, list, back) {
 }
 /* Сгруппировать по признаку: глубина, категория, автор, первая буква. */
 function docGroups(title, keyOf) {
-  var g = G(), groups = {}, order = [];
+  var g = G(), groups = Object.create(null), order = [];
   g.noteList.forEach(function (n) {
-    var k = keyOf(n, gm().docInfo(n)) || "без пометки";
+    var k = keyOf(n, gm().docInfo(n)) || loc("без пометки");
     if (!groups[k]) { groups[k] = []; order.push(k); }
     groups[k].push(n);
   });
-  order.sort(function (a, b) { return a.localeCompare(b, "ru"); });
+  order.sort(function (a, b) { return a.localeCompare(b, LAB.i18n.code()); });
   menu(title, order.map(function (k) {
     return { label: k + ": " + groups[k].length, fn: function () { docListMenu(k, groups[k], function () { docGroups(title, keyOf); }); } };
   }).concat([{ label: "Назад", fn: function () { notesMenu(); } }]));
@@ -1199,13 +1199,13 @@ function docGroups(title, keyOf) {
 function notesMenu() {
   var g = G(), last = g.lastDoc && g.noteList.filter(function (n) { return n.id === g.lastDoc; })[0];
   var items = [
-    { label: "Все документы, новые сверху: " + g.noteList.length, fn: function () { docListMenu("Все документы", g.noteList, notesMenu); } },
+    { id: "archive-all", label: LAB.archiveLabel("Все документы, новые сверху: {count}", {count: g.noteList.length}), fn: function () { docListMenu("Все документы", g.noteList, notesMenu); } },
     { label: "По глубине", fn: function () { docGroups("Документы по глубине", function (n, d) { return d.dname || "«Ковчег»"; }); } },
-    { label: "По категории", fn: function () { docGroups("Документы по категории", function (n, d) { return d.cat; }); } },
-    { label: "По автору", fn: function () { docGroups("Документы по автору", function (n, d) { return d.a ? d.a.split(",")[0] : "без подписи"; }); } },
-    { label: "По первой букве названия", fn: function () { docGroups("Документы по первой букве", function (n, d) { var c = String(d.t || "").replace(/^[«"„\s]+/, "").charAt(0).toUpperCase(); return c ? "на «" + c + "»" : ""; }); } }
+    { label: "По категории", fn: function () { docGroups("Документы по категории", function (n, d) { return loc(d.cat); }); } },
+    { label: "По автору", fn: function () { docGroups("Документы по автору", function (n, d) { return d.a ? loc(d.a).split(",")[0] : loc("без подписи"); }); } },
+    { label: "По первой букве названия", fn: function () { docGroups("Документы по первой букве", function (n, d) { var c = String(loc(gm().archivedNoteForDisplay(n, d).t) || "").replace(/^[«"„“\s]+/, "").charAt(0).toUpperCase(); return c ? LAB.archiveLabel("на «{letter}»", {letter:c}) : ""; }); } }
   ];
-  if (last) items.push({ label: "Прослушать снова: «" + gm().archivedNoteForDisplay(last).t + "»", fn: function () { openDoc(last, notesMenu); } });
+  if (last) items.push({ label: LAB.archiveLabel("Прослушать снова: «{title}»", {title: loc(gm().archivedNoteForDisplay(last).t)}), fn: function () { openDoc(last, notesMenu); } });
   if (!g.noteList.length) items = [{ label: "Документов пока нет. Записки, письма и журналы, которые вы найдёте, попадут сюда.", info: true, keep: true, fn: function () {} }];
   items.push(back());
   menu("Архив документов", items);
@@ -1271,9 +1271,10 @@ function journalItems() {
    На компьютере — окно-диалог: Escape закрывает его, и чтение обрывается. */
 function note(title, text, after, opts) {
   opts = opts || {};
-  var parts = String(text).match(/[^.!?…]+[.!?…»]*/g) || [text];
-  var paras = [], curp = "";
-  parts.forEach(function (p) { if ((curp + p).length > 220 && curp) { paras.push(curp.trim()); curp = p; } else curp += p; });
+  var parts = String(text).match(/[^.!?…。！？]+[.!?…。！？»”]*|[.!?…。！？]+/g) || [text];
+  /* Chinese sentences carry more speech per written character. */
+  var paras = [], curp = "", limit = LAB.i18n.code() === "zh" ? 100 : 220;
+  parts.forEach(function (p) { if ((curp + p).length > limit && curp) { paras.push(curp.trim()); curp = p; } else curp += p; });
   if (curp.trim()) paras.push(curp.trim());
   var items = paras.map(function (p) { return { label: p, keep: true, fn: function () { say(p); } }; });
   if (opts.extra) items = items.concat(opts.extra);

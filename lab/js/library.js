@@ -287,7 +287,7 @@ var LBL = {
   tape: function (q, rd) { return "Бобина «" + q.t + "»" + (q.a ? ", голос: " + q.a : "") + (rd ? ", прослушано" : ""); },
   diary: function (q, rd) { return "Тетрадь: «" + q.t + "»" + (q.a ? ", " + q.a : "") + (rd ? ", прочитано" : ""); },
   film: function (q, rd) { return "Катушка «" + q.t + "»" + (rd ? ", прочитано" : ""); },
-  exhibit: function (q, rd) { return "Экспонат: " + q.t + (rd ? ", прочитано" : ""); },
+  exhibit: function (q, rd) { return LAB.archiveLabel(rd ? "Экспонат: {title}, прочитано" : "Экспонат: {title}", {title: LAB.i18n.text(q.t)}); },
   labbook: function (q, rd) { return "Страница: «" + q.t + "»" + (rd ? ", прочитано" : ""); },
   specimen: function (q, rd) { return "Банка: " + q.t + (rd ? ", прочитано" : ""); },
   cage: function (q, rd) { return "Карточка: " + q.t + (rd ? ", прочитано" : ""); },
@@ -366,6 +366,7 @@ function libItems(o, which) {
   if (which === "docs") { var memo = codeMemo(o); if (memo) items.push({ label: "Папка без номера: «" + memo.t + "»" + (G().notes[memo.id] ? ", прочитано" : ""), fn: function () { readMemo(o, memo); } }); }
   if(night)items.push(night);
   var head = ({ "case": "Книг", shelf: "Книг", tape: "Бобин", exhibit: "Экспонатов", docs: "Папок", paper: "Выпусков", film: "Катушек", diary: "Тетрадей", labbook: "Страниц", specimen: "Банок", cage: "Карточек", photo: "Снимков", research: "Папок", autopsy: "Протоколов", subject: "Записей" }[which] || "Текстов") + ": " + list.length + ", " + (which === "tape" ? "прослушано" : which === "photo" ? "рассмотрено" : "прочитано") + " " + rd + ".";
+  if (which === "exhibit") head = LAB.archiveLabel("Экспонатов: {total}, прочитано {read}.", {total: list.length, read: rd});
   items.unshift({ label: head, info: true, keep: true, fn: function () { say(head); } });
   return items;
 }

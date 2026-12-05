@@ -74,10 +74,10 @@ if(process.env.CHROMIUM_PATH)(async function browser(){
   const opened=await p.evaluate(()=>{
    LAB.ui.inventory();
    const act=prefix=>{
-    const w=LAB.ui.top();w.i=w.items.findIndex(it=>(typeof it.label==="function"?it.label():it.label).startsWith(prefix));
+    const w=LAB.ui.top();w.i=w.items.findIndex(it=>it.id===prefix||(typeof it.label==="function"?it.label():it.label).startsWith(prefix));
     if(w.i<0)throw Error(prefix+" not found");LAB.ui.activate();
    };
-   act("Архив документов");act("Все документы");
+   act("Архив документов");act("archive-all");
    const w=LAB.ui.top(); w.i=w.items.findIndex(it=>(typeof it.label==="function"?it.label():it.label).includes(LAB.STORY["1-1"].t));
    if(w.i<0)throw Error("Archived note is missing");
    LAB.ui.activate();
