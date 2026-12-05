@@ -2308,6 +2308,7 @@ function radioMenu(o) {
     }, 2600);
   } });
   items.push({ label: "Слушать эфир", fn: function () { A("play", "radio"); say("Сквозь шум: " + rumor()); } });
+  if(LAB.fourthHorn)items.push({id:"fourth-horn-radio",label:LAB.fourthHorn.radio(),fn:function(){LAB.fourthHorn.open();}});
   items.push({ label: "Осмотреть", fn: function () { say(LAB.OBJ.radio.desc); } });
   UIx("menu", "Радиоприёмник", items);
 }

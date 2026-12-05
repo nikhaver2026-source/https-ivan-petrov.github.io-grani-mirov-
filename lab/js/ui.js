@@ -823,6 +823,7 @@ function characterItems() {
   /* (после 4.6) характеристики: очки за уровень и практика (stats.js) */
   if (LAB.stats && LAB.stats.S()) items.push({ label: "Характеристики" + (LAB.stats.S().pts ? ": очков для распределения " + LAB.stats.S().pts : ": сила, ловкость, телосложение, интеллект, харизма"), fn: function () { LAB.stats.menu(); } });
   items.push({label:LAB.fogTrace.tr("title"),fn:LAB.fogTrace.open});
+  if(LAB.fourthHorn)items.push({id:"fourth-horn",label:LAB.fourthHorn.label(),fn:function(){LAB.fourthHorn.open();}});
   items.push({ label: "Сохранить игру", fn: saveMenu });
   items.push({ label: "Настройки", fn: settingsMenu });
   items.push({ label: "Руководство", fn: function () { if (LAB.guide) LAB.guide.open(); } });
@@ -1275,7 +1276,7 @@ function note(title, text, after, opts) {
   if (opts.extra) items = items.concat(opts.extra);
   items.push({ label: opts.closeLabel || "Закрыть", fn: function () { LAB.Speech.endNote(); if (after) after(); else if (!top() && screen === "game") say("Игра."); } });
   A("play", "paper");
-  var w = menu(title, items, { silent: true, puzzle: !!opts.puzzle });
+  var w = menu(title, items, { silent: true, puzzle: !!opts.puzzle, onClose: opts.onClose });
   if (w) w.note = true;
   say(dot(title) + " " + text, { interrupt: !opts.queue, read: true, note: true });
 }

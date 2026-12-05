@@ -43,7 +43,11 @@ function finish(ok, val, quiet, away) {
   if (c.cleanup) LAB.safe(c.cleanup);
   if (LAB.ui && LAB.ui.refresh) LAB.ui.refresh();
   if (!quiet) LAB.UI[ok ? "ok" : "error"](); /* (5.0) глобус, что остановился сам, — не ошибка: без сигнала */
-  if (c.cb) setTimeout(function () { c.cb(val !== undefined ? val : ok, away); }, 30);
+  if (c.cb) setTimeout(function () {
+    var status=val !== undefined ? val : ok;
+    if(c.orderResult)c.cb(status,away,c.orderResult);
+    else c.cb(status,away);
+  }, 30);
   if (ok && !c.practice && LAB.tutor && c.type !== "spin") LAB.tutor.ev("puzzle"); /* (5.0) пойманный глобус — не головоломка: подсказки о замках не нужно */
   if (ok && !c.practice && LAB.stats && c.type) LAB.stats.deed("mini_" + c.type); /* (после 4.6) практика: взлом — интеллект, ритм — ловкость */
 }
@@ -410,6 +414,9 @@ function bullsGesture(g) {
 /* ════════ НАСТРОЙКА ЧАСТОТ: расставить тона по высоте ════════
    Тона перепутаны. Свайп вверх меняет тон под курсором местами с соседом
    справа. Расставьте от низкого слева к высокому справа. */
+/* orderMode "hybrid" / "cipher": five pitch-letter pairs; optionally opts.word
+   specifies a localized five-letter target. On successful acknowledgement the
+   callback receives (true, undefined, {mode, word, letters, shift}). */
 function sortTones(n, cb, opts) {
   opts = opts || {};
   n = Math.max(3, Math.min(7, n || 4));
@@ -418,7 +425,8 @@ function sortTones(n, cb, opts) {
     var p={type:"sort",name:board.name,cb:cb,arr:board.arr,n:n,pos:0,swaps:0,limit:board.limit,board:board,practice:!!opts.practice};
     p.cleanup=function(){stopSortAudio(p);};
     cur=p; puzzleDuck();
-    say(p.name+". "+(board.letter?order.read(p):board.prompt)+" "+LAB.K(order.tr(board.letter?"touch":"toneTouch"),order.tr(board.letter?"keys":"toneKeys")),{interrupt:true});
+    var help=board.pair?LAB.K(order.tr("pairTouch"),order.tr("pairKeys")):LAB.K(order.tr(board.letter?"touch":"toneTouch"),order.tr(board.letter?"keys":"toneKeys"));
+    say(p.name+". "+(board.letter?order.read(p):board.prompt)+" "+help,{interrupt:true});
     if(!board.letter)waitSpeech(function(){if(cur===p && !p.played)sortPlay(p);});
     return;
   }
@@ -433,24 +441,76 @@ function sortTones(n, cb, opts) {
 function stopSortAudio(c) {
   (c.audio||[]).forEach(function(h){if(h)h.stop();});
   c.audio=[];
+  c.audioSerial=(c.audioSerial||0)+1;
+  clearTimeout(c.audioTimer);
+}
+function pairAudio(c,places,phrase) {
+  stopSortAudio(c); c.played=true;
+  var i=0,serial=c.audioSerial,checkSince=Date.now();
+  function alive(){return cur===c && c.audioSerial===serial;}
+  function next(){
+    if(!alive())return;
+    /* Never lay a tone over a spoken label. A new gesture invalidates this
+       queue and can replay any pair immediately, without stale labels. */
+    if(LAB.Speech.busy()){if(Date.now()-checkSince<10000)c.audioTimer=setTimeout(next,80);return;}
+    if(i===places.length){if(phrase)say(phrase,{interrupt:true});return;}
+    var pos=places[i++], label=LAB.signalOrder.position(c,pos);
+    sortTone(c,c.arr[pos],0.27,0,0.17);
+    c.audioTimer=setTimeout(function(){
+      if(!alive())return;
+      say(label,{interrupt:true});
+      checkSince=Date.now();
+      c.audioTimer=setTimeout(next,190);
+    },300);
+  }
+  next();
 }
 function sortTone(c,f,d,pan,vol,when) {
   var h=tone(f,d,pan,"triangle",vol,when);
   if(c.board)c.audio.push(h);
 }
 function sortPlay(c) {
+  if(c.board && c.board.pair){
+    pairAudio(c,c.arr.map(function(f,i){return i;}),LAB.signalOrder.tr("remaining")+" "+(c.limit-c.swaps)+".");
+    return;
+  }
   if(c.board && c.board.letter){say(LAB.signalOrder.read(c));return;}
   if(c.board){stopSortAudio(c);c.played=true;}
   c.arr.forEach(function(f,i){sortTone(c,f,0.3,c.n>1?-0.8+1.6*i/(c.n-1):0,0.15,i*0.38);});
 }
+function readPairResult(c) {
+  var order=LAB.signalOrder;
+  say(order.resultText(c.board)+" "+LAB.K(order.tr("reviewTouch"),order.tr("reviewKeys")),{interrupt:true});
+}
+function pairStage(c,g) {
+  var order=LAB.signalOrder,b=c.board;
+  if(c.phase==="reveal"){
+    if(g.n===1 && g.kind==="tap")readPairResult(c);
+    if(g.n===1 && g.kind==="dtap"){c.orderResult=order.result(b);finish(true);}
+    return;
+  }
+  if(g.n!==1)return;
+  if(g.kind==="tap"){say(order.clue(b,c.answer),{interrupt:true});return;}
+  if(g.kind==="swipe" && (g.dir==="L" || g.dir==="R")){
+    c.answer=(c.answer+b.choices.length+(g.dir==="R"?1:-1))%b.choices.length;
+    say(order.choice(b,c.answer),{interrupt:true});
+    return;
+  }
+  if(g.kind==="dtap"){
+    if(b.choices[c.answer]!==b.word){LAB.UI.error();say(order.tr("cipherWrong")+" "+order.clue(b,c.answer),{interrupt:true});return;}
+    c.phase="reveal";readPairResult(c);
+  }
+}
 function sortGesture(g) {
   var c = cur;
-  var order=LAB.signalOrder, letters=c.board && c.board.letter;
+  var order=LAB.signalOrder, letters=c.board && c.board.letter, pair=c.board && c.board.pair;
+  if(c.phase){pairStage(c,g);return;}
   if(c.board && !letters){stopSortAudio(c);c.played=true;}
   if (g.kind === "swipe" && g.n === 1) {
     if (g.dir === "L" || g.dir === "R") {
       c.pos=Math.max(0,Math.min(c.n-1,c.pos+(g.dir==="R"?1:-1)));
       if(letters){say(order.position(c,c.pos));return;}
+      if(pair){pairAudio(c,[c.pos]);return;}
       sortTone(c,c.arr[c.pos],0.3,0,0.16);
       sayq((c.board?order.tr("slot"):"Тон")+" "+(c.pos+1)); return;
     }
@@ -458,14 +518,22 @@ function sortGesture(g) {
       if (c.pos >= c.n - 1) { say(c.board ? order.tr(letters?"edge":"toneEdge") : "Справа соседа нет. Выберите тон левее."); return; }
       var t = c.arr[c.pos]; c.arr[c.pos] = c.arr[c.pos + 1]; c.arr[c.pos + 1] = t; c.swaps++;
       if(letters){LAB.UI.click();say(order.position(c,c.pos)+". "+order.position(c,c.pos+1)+". "+order.tr("remaining")+" "+(c.limit-c.swaps)+".");}
+      else if(pair){pairAudio(c,[c.pos,c.pos+1],order.tr("remaining")+" "+(c.limit-c.swaps)+".");}
       else {sortTone(c,c.arr[c.pos],0.2,-0.3,0.15);sortTone(c,c.arr[c.pos+1],0.2,0.3,0.15,0.22);}
-      if (c.swaps >= c.limit && !sorted(c)) { c.done = true; setTimeout(function () { if (cur !== c) return; say(c.board?order.tr("exhausted"):"Перестановки кончились: настройка сбилась."); finish(false); }, 700); }
+      if (c.swaps >= c.limit && !sorted(c)) { if(pair)stopSortAudio(c);c.done = true; setTimeout(function () { if (cur !== c) return; say(c.board?order.tr("exhausted"):"Перестановки кончились: настройка сбилась."); finish(false); }, 700); }
       return;
     }
   }
   if (g.kind === "tap" && g.n === 1) { sortPlay(c); return; }
   if (g.kind === "dtap" && g.n === 1) {
     if (sorted(c)) {
+      if(pair){
+        if(c.board.shift){
+          c.phase="cipher"; c.answer=0;
+          say(order.clue(c.board,c.answer)+" "+LAB.K(order.tr("cipherTouch"),order.tr("cipherKeys")),{interrupt:true});
+        } else {c.phase="reveal";readPairResult(c);}
+        return;
+      }
       c.done=true;
       if(letters){finish(true);return;}
       sortPlay(c);

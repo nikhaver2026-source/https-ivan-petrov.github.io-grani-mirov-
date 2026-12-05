@@ -360,6 +360,8 @@ function libItems(o, which) {
   if (which === "tape" && spliceBox(o) && !s.spliceTook) items.push({ label: "Коробка с монтажной лентой для плёнки — забрать", fn: function () { takeSplice(o); } });
   /* служебная записка с кодом этажа — в архивных коробках (иногда) */
   if (which === "docs") { var memo = codeMemo(o); if (memo) items.push({ label: "Папка без номера: «" + memo.t + "»" + (G().notes[memo.id] ? ", прочитано" : ""), fn: function () { readMemo(o, memo); } }); }
+  var nightTypes={case:["book"],shelf:["book"],docs:["folder","note"],diary:["log"],labbook:["log","report"],research:["brief","report"],paper:["report","brief"]}[which];
+  if(nightTypes&&LAB.fourthHorn)items.push({id:"night-shift-documents",label:LAB.fourthHorn.docsLabel(),fn:function(){LAB.fourthHorn.docs(null,nightTypes);}});
   var head = ({ "case": "Книг", shelf: "Книг", tape: "Бобин", exhibit: "Экспонатов", docs: "Папок", paper: "Выпусков", film: "Катушек", diary: "Тетрадей", labbook: "Страниц", specimen: "Банок", cage: "Карточек", photo: "Снимков", research: "Папок", autopsy: "Протоколов", subject: "Записей" }[which] || "Текстов") + ": " + list.length + ", " + (which === "tape" ? "прослушано" : which === "photo" ? "рассмотрено" : "прочитано") + " " + rd + ".";
   items.unshift({ label: head, info: true, keep: true, fn: function () { say(head); } });
   return items;
