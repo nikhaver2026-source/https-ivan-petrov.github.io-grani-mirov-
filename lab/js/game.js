@@ -501,8 +501,8 @@ function noteForDisplay(source, level, floor, raw) {
 }
 function archivedNoteForDisplay(n, raw) {
   var original = raw || noteFull(n);
-  var diary = n.src && n.src.note === "lib" && LAB.library && LAB.library.diaryDisplay && LAB.library.diaryDisplay(n.src, original);
-  if (diary) return diary;
+  var reading = n.src && n.src.note === "lib" && LAB.library && LAB.library.readingDisplay && LAB.library.readingDisplay(n.src, original);
+  if (reading) return reading;
   if (n.src && n.src.note === "term" && LAB.clueLocale && LAB.i18n.code() !== "ru") {
     var display = termText(n.src, n.L, n.F, LAB.i18n.text);
     if (display) return display;
