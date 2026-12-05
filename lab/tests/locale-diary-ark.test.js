@@ -2,7 +2,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
-for(const file of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-depth-museums.js","locale-diary-cradle.js","locale-diary-reflection.js"])
+for(const file of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-depth-museums.js","locale-diary-cradle.js","locale-diary-reflection.js","locale-diary-memory.js"])
  vm.runInContext(fs.readFileSync(path.join(root,"js",file),"utf8"),ctx,{filename:file});
 const selected=lab.LIB.items.filter(q=>q.kind==="diary"&&q.era==="K");
 assert.equal(selected.length,8);
@@ -149,7 +149,31 @@ for(const language of ["en","uk","zh","ru"]){
  assert.equal(lab.i18n.text(projectionist.pages[0]),lab.i18n.text(projectionist.pages[6]));
 }
 assert.equal(JSON.stringify(reflection),rawReflection);
-console.log("OK: 24 diaries, 166 entries, dates, repeat loops, signals and call signs intact");
+const memory=lab.LIB.items.filter(q=>q.kind==="diary"&&q.era==="M");
+const memorySource=JSON.stringify(memory);
+assert.deepEqual(Array.from(memory,q=>q.pages.length),[6,6,6]);
+for(const language of ["en","uk","zh","ru"]){
+ lab.settings.language=language;
+ for(const q of memory){
+  for(const raw of [q.t,q.a,...q.pages]){
+   assert.ok(lab.i18n.hasExact(raw),q.id+": missing translation");
+   if(language==="ru")assert.equal(lab.i18n.text(raw),raw);else assert.notEqual(lab.i18n.text(raw),raw);
+  }
+ }
+ const [kirill,courier,operator]=memory;
+ const terms={
+  en:[/RU-17/,/KR-12/,/My name is Tuesday/,/eight degrees above zero/,/Watchman/],
+  uk:[/РУ-17/,/КР-12/,/Мене звуть Вівторок/,/плюс вісім/,/Сторож/],
+  zh:[/RU-17/,/KR-12/,/我叫星期二/,/零上八度/,/守卫/],
+  ru:[/РУ-17/,/КР-12/,/Меня зовут Вторник/,/плюс восемь/,/Сторож/]
+ }[language];
+ const exhibit=lab.LIB.items.find(q=>q.id==="m_e02");
+ [kirill.pages[4],courier.pages[0],courier.pages[5],operator.pages[1],operator.pages[3]].forEach((raw,i)=>assert.match(lab.i18n.text(raw),terms[i]));
+ assert.match(lab.i18n.text(exhibit.x),terms[1]);
+ assert.match(lab.i18n.text(exhibit.x),terms[4]);
+}
+assert.equal(JSON.stringify(memory),memorySource);
+console.log("OK: 27 diaries, 184 entries, chronology and shared museum terminology intact");
 
 if(process.env.CHROMIUM_PATH)(async function(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -398,6 +422,35 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.match(ref.loopEntry,/星期二。在俱乐部放了那部讲邮递员的喜剧/);
   assert.equal(ref.occurrences,2);
   assert.equal(ref.L,41);
+  const stores=await p.evaluate(()=>{
+   const g=LAB.game,u=LAB.ui;u.closeAll();g.newGame();g.enterFloor(61,1,"down",true);
+   const kirill=LAB.library.byId("m_y01"),courier=LAB.library.byId("m_y02"),operator=LAB.library.byId("m_y03");
+   const desk={id:"loc-memory-desk",room:0,x:g.G.x,y:g.G.y};
+   g.objState(desk).lib_diary=[kirill.id,courier.id,operator.id];
+   function take(test){
+    const w=u.top();w.i=w.items.findIndex(test);
+    if(w.i<0)throw Error("missing Memory Stores item: "+w.items.map(it=>it.label).join(" / "));
+    u.activate();
+   }
+   const locale=l=>{LAB.settings.language=l;LAB.i18n.apply();};
+   function open(q,language){
+    locale(language);u.closeAll();LAB.library.act(desk,{},"lib",{lib:"diary"});
+    take(it=>it.label.includes(LAB.i18n.text(q.t)));
+   }
+   const body=()=>u.top().items.map(it=>it.label).join(" ");
+   open(kirill,"en");take(it=>it.id==="diary-entry-4");const robot=body();
+   open(courier,"zh");take(it=>it.id==="diary-entry-5");const nickname=body();
+   open(operator,"zh");take(it=>it.id==="diary-read-all");
+   u.closeAll();if(!g.saveSlot(3)||!g.loadSlot(3))throw Error("failed to reload Memory Stores save");
+   locale("uk");u.inventory();
+   take(it=>it.label.startsWith("Архив документов"));take(it=>it.id==="archive-all");
+   take(it=>it.label.includes(operator.t)||it.label.includes(LAB.i18n.text(operator.t)));
+   return {robot,nickname,archive:body(),L:g.G.L};
+  });
+  assert.match(stores.robot,/RU-17/);
+  assert.match(stores.nickname,/我叫星期二/);
+  assert.match(stores.archive,/Нагорі ясно, плюс вісім/);
+  assert.equal(stores.L,61);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: entries, progress through save and locale change, read all, archive reread, no duplicate reward");
  }finally{if(browser)await browser.close();server.close();}
