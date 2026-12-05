@@ -74,6 +74,26 @@ for(const lang of ["ru","en","uk","zh"]){
  }
 }
 
+const vivarium=lab.LIB.items.filter(q=>/^rka_l0[234578]$/.test(q.id));
+assert.equal(vivarium.length,6);
+for(const lang of ["en","uk","zh","ru"]){
+ lab.settings.language=lang;
+ const clues={
+  en:[/first litter.*seventy a minute/s,/a fourth apart.*left starts, right finishes/s,/Tank Three.*north side of the tank/s,/Creeper L-14.*it sang in his voice/s,/Accepted: three.*Accepted: thirty-one/s,/around three.*All three hearts.*Little Brook/s],
+  uk:[/першого приплоду Баса.*сімдесяти за хвилину/s,/квартою.*ліва починає, права закінчує/s,/Третій акваріум.*північної стінки/s,/Ліана Л-14.*співала його голосом/s,/Прийнято: три.*Прийнято: тридцять одна/s,/близько третьої.*усі три серця.*Струмочок/s],
+  zh:[/低音第一窝.*每分钟约七十下/s,/相隔四度.*左边起头，右边收尾/s,/三号缸.*水缸北壁/s,/藤蔓 L-14.*用他的声音唱了起来/s,/接受：三份.*接受：三十一份/s,/三点左右.*三个心跳.*小溪/s],
+  ru:[/первого помёта Баса.*семидесяти в минуту/s,/квартой.*левая начинает, правая заканчивает/s,/Аквариум номер три.*северной стенке/s,/Лиана «Л-14».*пела его голосом/s,/Принято: три.*Принято: тридцать одна/s,/около трёх часов.*все три сердца.*Ручеёк/s]
+ }[lang];
+ vivarium.forEach((q,i)=>{
+  for(const k of [q.t,q.a,q.x]) assert.ok(lab.i18n.hasExact(k),q.id);
+  const translated=lab.i18n.text(q.x);
+  assert.equal(translated,q.x.split("\n\n").map(x=>lab.i18n.text(x)).join("\n\n"));
+  assert.match(translated,clues[i]);
+  if(lang==="en"||lang==="zh")assert.doesNotMatch(translated,/[А-Яа-яЁё]/);
+  if(lang==="ru")assert.equal(translated,q.x);
+ });
+}
+console.log("OK: six vivarium logs, character names and acoustic clues");
 console.log("OK: six medical logs, consistent clues and original text");
 
 console.log("OK: all ten original Ark lab logs, concordance with diaries and intact source");
@@ -224,6 +244,27 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.match(secrets.reloaded,/二号室从两点起就是空的/);
   assert.equal(secrets.sourceBefore,secrets.sourceAfter);
   assert.match(secrets.hint.x,/12 号房间.*保险箱密码：0 0 7 4/);
+  const feeder=await p.evaluate(()=>{
+   const g=LAB.game,u=LAB.ui,q=LAB.library.byId("rka_l07");
+   u.closeAll();LAB.settings.language="en";LAB.i18n.apply();LABBOOK_SPEECH.length=0;
+   const desk={id:"loc-machine-feeder",room:0,x:g.G.x,y:g.G.y};
+   g.objState(desk).lib_labbook=[q.id];LAB.library.act(desk,{}, "lib",{lib:"labbook"});
+   const menu=u.top();
+   menu.i=menu.items.findIndex(x=>x.label.includes("Feeder Robot KM-3 Log"));
+   if(menu.i<0)throw Error("missing feeder log");
+   LAB.Speech.hush();u.activate();
+   const opening=LABBOOK_SPEECH.find(x=>x.includes("Vivarium Feeder Robot KM-3"));
+   if(!opening)throw Error("missing spoken byline");
+   const n=g.G.noteList.find(x=>x.src&&x.src.lib===q.id);
+   const en=g.archivedNoteForDisplay(n).x,speechLanguage=LAB.i18n.speechCode(opening);
+   LAB.settings.language="zh";LAB.i18n.apply();
+   const zh=g.archivedNoteForDisplay(n).x;
+   return {opening,speechLanguage,en,zh,raw:g.noteFull(n).x};
+  });
+  assert.equal(feeder.speechLanguage,"en");
+  assert.match(feeder.en,/Sound saved for calibration/);
+  assert.match(feeder.zh,/声音判定为歌唱/);
+  assert.match(feeder.raw,/Звук записан для настройки/);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: translated page and count, real English eSpeak audio, Chinese archive, hidden writing gated and unchanged saves");
  }finally{if(browser)await browser.close();server.close();}
