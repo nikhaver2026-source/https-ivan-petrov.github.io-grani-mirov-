@@ -41,9 +41,9 @@ for(const language of ["en","uk","zh","ru"]){
  assert.match(lab.i18n.text(sonya.pages[6]),({ru:/втором уровне.*зелёной полосе/,en:/Level Two.*green stripe/,uk:/другому рівні.*зеленої смуги/,zh:/二级.*绿色的线/})[language]);
 }
 assert.equal(JSON.stringify(selected),snapshot);
-const foothills=lab.LIB.items.filter(q=>q.id==="p_y01"||q.id==="p_y03");
+const foothills=lab.LIB.items.filter(q=>q.kind==="diary"&&q.id.startsWith("p_y"));
 const source=JSON.stringify(foothills);
-assert.deepEqual(Array.from(foothills,q=>q.pages.length),[8,7]);
+assert.deepEqual(Array.from(foothills,q=>q.pages.length),[8,7,7,7,6]);
 const march={ru:"Двенадцатое марта, вторник",en:"12 March, Tuesday",uk:"Дванадцяте березня, вівторок",zh:"三月十二日，星期二"};
 const september={ru:"Первое сентября",en:"1 September",uk:"Перше вересня",zh:"九月一日"};
 for(const language of ["en","uk","zh","ru"]){
@@ -57,11 +57,22 @@ for(const language of ["en","uk","zh","ru"]){
    if(language==="zh")assert.match(shown,/[\u3400-\u9fff]/);
   }
   assert.ok(q.pages.map(lab.i18n.text).some(x=>x.startsWith(march[language])));
-  assert.ok(q.pages.map(lab.i18n.text).some(x=>x.startsWith(september[language])));
+  if(q.id==="p_y01"||q.id==="p_y03")assert.ok(q.pages.map(lab.i18n.text).some(x=>x.startsWith(september[language])));
  }
 }
+for(const language of ["en","uk","zh","ru"]){
+ lab.settings.language=language;
+ const byId=id=>foothills.find(q=>q.id===id);
+ const hints={
+  ru:[/Керн семьдесят семь/,/Сберегите для Гали/,/Вдох номер один/],
+  en:[/Core sample seventy-seven/,/Keep this for Galya/,/Breath Number One/],
+  uk:[/Керн сімдесят сім/,/Збережіть для Галі/,/Вдих номер один/],
+  zh:[/七十七号岩芯/,/替加莉娅留着/,/第一声吸气/]
+ }[language];
+ [byId("p_y02").pages[5],byId("p_y04").pages[6],byId("p_y05").pages[1]].forEach((raw,i)=>assert.match(lab.i18n.text(raw),hints[i]));
+}
 assert.equal(JSON.stringify(foothills),source);
-console.log("OK: eight Ark diaries and two Foothills diaries, 73 entries, shared dates and raw data intact");
+console.log("OK: eight Ark diaries and five Foothills diaries, 93 entries, shared dates and raw data intact");
 
 if(process.env.CHROMIUM_PATH)(async function(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -187,7 +198,8 @@ if(process.env.CHROMIUM_PATH)(async function(){
    const locale=l=>{LAB.settings.language=l;LAB.i18n.apply();};
    const q=LAB.library.byId("p_y01"), teacher=LAB.library.byId("p_y03");
    const desk={id:"loc-foothills-desk",room:0,x:g.G.x,y:g.G.y};
-   g.objState(desk).lib_diary=[q.id,teacher.id];
+   const nina=LAB.library.byId("p_y02"), wife=LAB.library.byId("p_y04"), tape=LAB.library.byId("p_y05");
+   g.objState(desk).lib_diary=[q.id,teacher.id,nina.id,wife.id,tape.id];
    function open(doc,lang){
     locale(lang);u.closeAll();LAB.library.act(desk,{},"lib",{lib:"diary"});
     take(it=>it.label.includes(LAB.i18n.text(doc.t)));
@@ -200,19 +212,30 @@ if(process.env.CHROMIUM_PATH)(async function(){
    const foreman={title:title(),body:body()};
    open(teacher,"zh");take(it=>it.id==="diary-read-all");
    const direct=body();
+   open(nina,"zh");take(it=>it.id==="diary-entry-5");const sample=body();
+   open(wife,"en");take(it=>it.id==="diary-entry-6");const ring=body();
+   open(tape,"en");take(it=>it.id==="diary-read-all");
    u.closeAll();
    if(!g.saveSlot(2)||!g.loadSlot(2))throw Error("Foothills save reload failed");
    locale("uk");u.inventory();
    take(it=>it.label.startsWith("Архив документов"));
    take(it=>it.id==="archive-all");
    take(it=>it.label.includes(teacher.t)||it.label.includes(LAB.i18n.text(teacher.t)));
-   return {preview,foreman,direct,archive:body(),L:g.G.L};
+   const archive=body();
+   u.closeAll();u.inventory();
+   take(it=>it.label.startsWith("Архив документов"));
+   take(it=>it.id==="archive-all");
+   take(it=>it.label.includes(tape.t)||it.label.includes(LAB.i18n.text(tape.t)));
+   return {preview,foreman,direct,archive,sample,ring,tapeArchive:body(),L:g.G.L};
   });
   assert.match(foot.preview,/Entry 8: 12 March, Tuesday/);
   assert.match(foot.foreman.title,/Notebook Two.*entry 8/);
   assert.match(foot.foreman.body,/Let everyone be home tonight/);
   assert.match(foot.direct,/二十二个孩子，一个不少/);
   assert.match(foot.archive,/Дванадцяте березня, вівторок/);
+  assert.match(foot.sample,/七十七号岩芯/);
+  assert.match(foot.ring,/Keep this for Galya/);
+  assert.match(foot.tapeArchive,/Вдих номер один/);
   assert.equal(foot.L,11);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: entries, progress through save and locale change, read all, archive reread, no duplicate reward");
