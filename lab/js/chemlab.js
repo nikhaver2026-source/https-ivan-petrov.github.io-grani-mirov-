@@ -566,9 +566,9 @@ function hidden() { return LAB.library && LAB.library.hiddenDocs ? LAB.library.h
 function revealMenu(how, itemId) {
   var list = hidden();
   if (!list.length) { say("Документов с тайнописью у вас нет. Когда между строк найдётся что-то спрятанное, «Эхо» скажет."); return false; }
-  var items = list.map(function (d) { return { label: "Проявить: «" + d.t + "»", fn: function () { doReveal(how, itemId, d.id); } }; });
+  var items = list.map(function (d) { return { label: LAB.archiveLabel("Проявить: «{title}»", {title:d.t}), fn: function () { doReveal(how, itemId, d.id); } }; });
   items.push({ label: "Назад", fn: function () {} });
-  UIx("menu", "Тайнопись", items, { intro: how === "item" ? "Проявитель наносят кисточкой: склянки хватает на один документ." : "Над колбой с йодом на спиртовке: документ держат в фиолетовых парах. Нужен кристаллический йод — или проявитель тайнописи." });
+  UIx("menu", "Тайнопись", items, { intro: LAB.i18n.text(how === "item" ? "Проявитель наносят кисточкой: склянки хватает на один документ." : "Над колбой с йодом на спиртовке: документ держат в фиолетовых парах. Нужен кристаллический йод — или проявитель тайнописи.") });
   return false;
 }
 function doReveal(how, itemId, docId) {
@@ -587,7 +587,12 @@ function doReveal(how, itemId, docId) {
   A("play", "ev_steam");
   C().gain("tox", 6); gm().gainXP(10); ev("reveal", 1);
   UIx("closeAll");
-  UIx("note", "Тайнопись: «" + r.t + "»", (used === "iod" ? "В фиолетовых парах йода между строк проступают бурые буквы. " : "Кисточка с проявителем скользит по строкам — и между ними проступают бурые буквы. ") + r.x + (r.code ? " " + r.code : "") + " «Эхо»: проявленное — в архиве документов, вместе с самим документом.");
+  var intro = LAB.i18n.text(used === "iod"
+    ? "В фиолетовых парах йода между строк проступают бурые буквы."
+    : "Кисточка с проявителем скользит по строкам — и между ними проступают бурые буквы.");
+  UIx("note", LAB.archiveLabel("Тайнопись: «{title}»", {title:r.t}),
+    intro + " " + r.x + (r.code ? " " + r.code : "") + " " +
+    LAB.i18n.text("«Эхо»: проявленное — в архиве документов, вместе с самим документом."));
 }
 
 /* ════════ ФОТОПЛЁНКА ════════ */

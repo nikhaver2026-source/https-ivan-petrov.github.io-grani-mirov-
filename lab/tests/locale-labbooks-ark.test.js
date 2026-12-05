@@ -62,6 +62,18 @@ for(const lang of ["en","uk","zh","ru"]){
  });
 }
 assert.equal(JSON.stringify(medical),medicalSnap);
+const hidden=lab.LIB.items.filter(q=>["rka_l06","rkb_l01","rkb_l02"].includes(q.id));
+assert.equal(hidden.length,3);
+for(const lang of ["ru","en","uk","zh"]){
+ lab.settings.language=lang;
+ for(const q of hidden){
+  assert.ok(q.hid);
+  for(const k of [q.t,q.a,q.x,q.hid])assert.ok(lab.i18n.hasExact(k),q.id);
+  assert.ok(!lab.i18n.text(q.x).includes(lab.i18n.text(q.hid)));
+  assert.equal(lab.i18n.text(q.x),q.x.split("\n\n").map(x=>lab.i18n.text(x)).join("\n\n"));
+ }
+}
+
 console.log("OK: six medical logs, consistent clues and original text");
 
 console.log("OK: all ten original Ark lab logs, concordance with diaries and intact source");
@@ -165,7 +177,54 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.match(r.sleepArchive,/凌晨四点.*那儿有条河/);
   assert.match(r.rollLive,/Моїм голосом/);
   assert.match(r.rollArchive,/三号室是空的.*韦尼亚/);
+  const secrets=await p.evaluate(()=>{
+   const g=LAB.game,u=LAB.ui,q=LAB.library.byId("rkb_l01");
+   const render=()=>u.top().items.map(x=>x.label).join(" ");
+   const language=code=>{LAB.settings.language=code;LAB.i18n.apply();};
+   u.closeAll();language("en");
+   const desk={id:"hidden-ink-desk",room:0,x:g.G.x,y:g.G.y};
+   g.objState(desk).lib_labbook=[q.id];LAB.library.act(desk,{}, "lib",{lib:"labbook"});
+   const w=u.top();
+   w.i=w.items.findIndex(x=>x.label.includes("Friday Night Shift"));
+   if(w.i<0)throw Error("missing quarantine log");
+   LAB.Speech.hush();u.activate();
+   const liveBefore=render();
+   const n=g.G.noteList.find(x=>x.src&&x.src.lib===q.id);
+   const sourceBefore=JSON.stringify(n.src);
+   const displayBefore=g.archivedNoteForDisplay(n).x;
+   const rawBefore=g.noteFull(n).x; // prime the cache before revealing
+   u.closeAll();language("uk");
+   g.G.inv.c_reveal=1;
+   LAB.chemlab.revealMenu("item","c_reveal");
+   const reveal=u.top();
+   reveal.i=reveal.items.findIndex(x=>x.label.includes("Проявити: «Журнал ізолятора"));
+   if(reveal.i<0)throw Error("missing localized reveal action");
+   LAB.Speech.hush();u.activate();
+   const revealed=render(),title=document.getElementById("winTitle").textContent;
+   const rawAfter=g.noteFull(n).x,remaining=LAB.library.hiddenDocs().some(x=>x.id===q.id);
+   const consumed=!g.G.inv.c_reveal;
+   u.closeAll();if(!g.saveSlot(2)||!g.loadSlot(2))throw Error("hidden ink save reload failed");
+   language("zh");u.inventory();
+   const take=test=>{const m=u.top();m.i=m.items.findIndex(test);if(m.i<0)throw Error("cannot find archive entry");u.activate();};
+   take(x=>x.label.startsWith("Архив документов"));take(x=>x.id==="archive-all");
+   take(x=>x.label.includes("隔离病房日志：周五夜班")||x.label.includes("ночь с пятницы на субботу"));
+   const hint=g.archivedNoteForDisplay({id:"fixture-secret-0074",L:g.G.L,F:g.G.F,code:"0074",src:{note:"libhid",w:"сейфа",n:12,r:"Vault",c:"0074"}});
+   const reloaded=render(),sourceAfter=JSON.stringify(g.G.noteList.find(x=>x.src&&x.src.lib===q.id).src);
+   return {liveBefore,displayBefore,rawBefore,revealed,title,rawAfter,remaining,consumed,reloaded,sourceBefore,sourceAfter,hint};
+  });
+  assert.match(secrets.liveBefore,/Use iodine vapour/);
+  assert.match(secrets.displayBefore,/hasn’t been revealed yet/);
+  for(const before of [secrets.liveBefore,secrets.displayBefore])assert.doesNotMatch(before,/What really happened|empty since two/);
+  assert.doesNotMatch(secrets.rawBefore,/Как было/);
+  assert.match(secrets.title,/Тайнопис/);
+  assert.match(secrets.revealed,/Другий бокс порожній із другої/);
+  assert.match(secrets.rawAfter,/Как было/);
+  assert.equal(secrets.remaining,false);
+  assert.equal(secrets.consumed,true);
+  assert.match(secrets.reloaded,/二号室从两点起就是空的/);
+  assert.equal(secrets.sourceBefore,secrets.sourceAfter);
+  assert.match(secrets.hint.x,/12 号房间.*保险箱密码：0 0 7 4/);
   assert.deepEqual(errors,[]);
-  console.log("OK Chromium: translated page and count, real English eSpeak audio, Chinese archive and unchanged saves");
+  console.log("OK Chromium: translated page and count, real English eSpeak audio, Chinese archive, hidden writing gated and unchanged saves");
  }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

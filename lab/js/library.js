@@ -93,14 +93,38 @@ function localizedDiary(q) {
   return q.pages.map(LAB.i18n.text).join("\n\n");
 }
 function localizedReading(q) {
-  if (q && q.kind === "labbook" && !q.tpl && !q.hid && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
+  if (q && q.kind === "labbook" && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
   return localizedDiary(q);
 }
+/* Hidden writing is separate from the main translation and is read only
+   after the existing reveal flag is set, both here and in the archive. */
+function hiddenTail(q, inRoom) {
+  if (!q.hid) return "";
+  var R = rec();
+  if (R.rev && R.rev[q.id]) {
+    return " " + LAB.i18n.text("Тайнопись между строк:") + " " + flat(LAB.i18n.text(q.hid));
+  }
+  if (inRoom) {
+    if (!R.hid) R.hid = {};
+    R.hid[q.id] = 1;
+  }
+  return " " + LAB.i18n.text(inRoom
+    ? "«Эхо»: между строк — бледные разводы, будто писали молоком: тайнопись. Проявить её можно парами йода у химического стола или проявителем тайнописи."
+    : "«Эхо»: между строк — тайнопись, ещё не проявленная.");
+}
 function readingDisplay(it, original) {
-  if (!it || it.note !== "lib" || LAB.i18n.code() === "ru") return null;
+  if (!it || LAB.i18n.code() === "ru") return null;
+  if (it.note === "libhid") {
+    var values = hiddenCodeLabel(it.w, it.n, it.r, it.c);
+    return Object.assign({}, original, {
+      t: LAB.archiveLabel("Тайнопись: {what}, помещение {num}", values),
+      x: LAB.archiveLabel("{what} в помещении {num} («{room}»): {code}.", values)
+    });
+  }
+  if (it.note !== "lib") return null;
   var q = byId(it.lib), body = localizedReading(q);
   if (body === null) return null;
-  return Object.assign({}, original, { t: LAB.i18n.text(q.t), a: LAB.i18n.text(q.a || ""), x: body });
+  return Object.assign({}, original, { t: LAB.i18n.text(q.t), a: LAB.i18n.text(q.a || ""), x: body + hiddenTail(q, false) });
 }
 function note(q) {
   var e = era(), ee = String(q.era || "");
@@ -351,14 +375,7 @@ function readText(q, o) {
        followed by a period is part of the name, not the end of the label. */
     by = (q.kind === "tape" ? LAB.i18n.text("Говорит:") + " " : "") + LAB.i18n.text(q.a) + ". ";
   }
-  /* (3.6) тайнопись: проявленная — дочитывается; нет — «Эхо» замечает её */
-  var hid = "";
-  if (q.hid) {
-    var R2 = rec(); if (!R2.hid) R2.hid = {};
-    if (R2.rev && R2.rev[q.id]) hid = " Тайнопись между строк: " + flat(q.hid);
-    else { R2.hid[q.id] = 1; hid = " «Эхо»: между строк — бледные разводы, будто писали молоком: тайнопись. Проявить её можно парами йода у химического стола или проявителем тайнописи."; }
-  }
-  UIx("note", LAB.i18n.text(head), by+(preserved === null ? flat(LAB.i18n.text(note(q))+localizedBody) : preserved)+LAB.i18n.text(hid)+(fx?" "+LAB.i18n.text("«Эхо»: "+fx):""));
+  UIx("note", LAB.i18n.text(head), by+(preserved === null ? flat(LAB.i18n.text(note(q))+localizedBody) : preserved)+hiddenTail(q, true)+(fx?" "+LAB.i18n.text("«Эхо»: "+fx):""));
   if (first && LAB.oko && LAB.oko.react && q.kind !== "exhibit") LAB.oko.react("note");
 }
 /* окно вещи: тексты, что в ней лежат; собирается заново, когда к нему возвращаются */
@@ -817,8 +834,11 @@ function knock(o) {
 /* ════════ (3.6) ТАЙНОПИСЬ И ПЛЁНКИ (chemlab.js) ════════ */
 function hiddenDocs() {
   var R = rec(), out = [];
-  Object.keys(R.hid || {}).forEach(function (id) { var q = byId(id); if (q && q.hid && !(R.rev && R.rev[id])) out.push({ id: id, t: q.t }); });
+  Object.keys(R.hid || {}).forEach(function (id) { var q = byId(id); if (q && q.hid && !(R.rev && R.rev[id])) out.push({ id: id, t: LAB.i18n.text(q.t) }); });
   return out;
+}
+function hiddenCodeLabel(what, num, room, code) {
+  return { what: LAB.i18n.text("Код " + what), num: num, room: LAB.i18n.text(room), code: digits(code) };
 }
 /* код этажа в тайнописи: иногда — если на этом этаже есть что открыть */
 function hiddenCode(id) {
@@ -829,14 +849,15 @@ function hiddenCode(id) {
   g.notes[mid] = 1; g.codes[t.code] = t.rm.name;
   /* (3.7) в архив — ссылкой: что, номер и название помещения, код (hidTitle, hidBody) */
   g.noteList.push({ id: mid, src: { note: "libhid", w: t.what, n: t.rm.num, r: t.rm.name, c: t.code }, L: g.L, F: g.F, pl: gm().placeName(g.x, g.y), code: t.code });
-  return "Ниже, другой рукой и мельче: код " + t.what + " в помещении " + t.rm.num + " («" + t.rm.name + "») — " + digits(t.code) + ". «Эхо» запомнило код: замок вам его подскажет.";
+  if (LAB.i18n.code() === "ru") return "Ниже, другой рукой и мельче: код " + t.what + " в помещении " + t.rm.num + " («" + t.rm.name + "») — " + digits(t.code) + ". «Эхо» запомнило код: замок вам его подскажет.";
+  return LAB.archiveLabel("Ниже, другой рукой и мельче: {what} в помещении {num} («{room}») — {code}. «Эхо» запомнило код: замок вам его подскажет.", hiddenCodeLabel(t.what, t.rm.num, t.rm.name, t.code));
 }
 function reveal(id) {
   var q = byId(id), R = rec();
   if (!q || !q.hid) return null;
   if (!R.rev) R.rev = {};
   R.rev[id] = 1;
-  return { t: q.t, x: flat(q.hid), code: hiddenCode(id) };
+  return { t: LAB.i18n.text(q.t), x: flat(LAB.i18n.text(q.hid)), code: hiddenCode(id) };
 }
 /* проявленная плёнка: снимки глубины, сначала непросмотренные */
 function filmLeft() { var R = rec(); return poolOf("photo").filter(function (q) { return !R.read[q.id]; }).length; }

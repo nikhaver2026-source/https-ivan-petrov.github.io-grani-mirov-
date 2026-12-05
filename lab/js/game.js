@@ -482,11 +482,14 @@ var REF_KIND = { pcmail: "office", pcdoc: "office", pclog: "office", term: "term
 var noteCache = {};
 function noteFull(n) {
   if (n.x != null) return { t: n.t, x: n.x, a: n.a || "" };
-  if (noteCache[n.id]) return noteCache[n.id];
+  // Hidden writing can become visible after the first visit to the archive.
+  var doc = n.src && n.src.note === "lib" && LAB.library && LAB.library.byId(n.src.lib);
+  var live = doc && doc.hid;
+  if (!live && noteCache[n.id]) return noteCache[n.id];
   var r = n.src ? noteText(n.src, n.L, n.F) : null;
   if (!r) r = { t: n.t || "Записка", x: "Текст не сохранился.", a: n.a || "" };
   if (!r.a) r.a = n.a || "";
-  noteCache[n.id] = r;
+  if (!live) noteCache[n.id] = r;
   return r;
 }
 game.noteFull = noteFull;
@@ -501,7 +504,7 @@ function noteForDisplay(source, level, floor, raw) {
 }
 function archivedNoteForDisplay(n, raw) {
   var original = raw || noteFull(n);
-  var reading = n.src && n.src.note === "lib" && LAB.library && LAB.library.readingDisplay && LAB.library.readingDisplay(n.src, original);
+  var reading = n.src && LAB.library && LAB.library.readingDisplay && LAB.library.readingDisplay(n.src, original);
   if (reading) return reading;
   if (n.src && n.src.note === "term" && LAB.clueLocale && LAB.i18n.code() !== "ru") {
     var display = termText(n.src, n.L, n.F, LAB.i18n.text);
