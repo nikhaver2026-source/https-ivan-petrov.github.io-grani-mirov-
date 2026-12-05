@@ -2,7 +2,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
-for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js"])
+for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js","locale-diary-reflection.js","locale-labbooks-reflection.js"])
  vm.runInContext(fs.readFileSync(path.join(root,"js",f),"utf8"),ctx,{filename:f});
 const entries=lab.LIB.items.filter(q=>q.kind==="labbook"&&/^ks_/.test(q.id)),snap=JSON.stringify(entries);
 assert.equal(entries.length,10);
@@ -172,7 +172,79 @@ for(const lang of ["en","uk","zh","ru"]){
  });
 }
 assert.equal(JSON.stringify(cradle),cradleSource);
+const cradleMore=lab.LIB.items.filter(q=>/^rc_l0[145678]$/.test(q.id));
+assert.equal(cradleMore.length,6);
+assert.equal(lab.LIB.items.filter(q=>q.kind==="labbook"&&/^(c_l|rc_l)/.test(q.id)).length,cradle.length+cradleMore.length);
+for(const lang of ["en","uk","zh","ru"]){
+ lab.settings.language=lang;
+ const check={
+  en:[/Twelfth sleep.*forty at seventy-two/s,/frame|a thousandth of a second/i,/six times, paused, then six more/,/One day later by the entrance clock/,/Fourth spoonful.*on an A.*fifth spoonful/s,/Thirty-nine different pulses.*seventy-six/s,/was a lie.*seventy-six.*twenty-sixth sleep.*count me separately/s,/forty names.*thirty-nine.*behind the camera/s],
+  uk:[/Дванадцятий сон.*сорока — сімдесят два/s,/тисячну частку секунди/,/шість разів, пауза, ще шість/,/За добу за годинником при вході/,/Четверта ложка.*ноті «ля».*п’яту ложку/s,/Тридцять дев’ять різних.*сімдесят шість/s,/Дванадцятий сон — неправда.*сімдесят шість.*двадцять шостого сну.*порахуйте мене окремо/s,/сорока іменами.*тридцять дев’ять.*за апаратом/s],
+  zh:[/第十二次入梦.*四十个人都是七十二/s,/千分之一秒/,/六声，停一下，再来六声/,/按入口的钟算，一天后/,/第四勺.*A 音.*第五勺/s,/三十九个.*七十六/s,/是假的.*七十六.*第二十六次入梦.*把我单独数/s,/四十个名字.*三十九人.*相机后面/s],
+  ru:[/Сон двенадцатый.*сорока — семьдесят два/s,/тысячную долю секунды/,/шесть раз, пауза, ещё шесть/,/Через день по часам у входа/,/Ложка четвёртая.*ноте «ля».*пятую ложку/s,/Тридцать девять разных.*семьдесят шесть/s,/двенадцатый — неправда.*семьдесят шесть.*двадцать шестому сну.*посчитайте меня отдельно/s,/сорока именами.*тридцать девять.*за аппаратом/s]
+ }[lang];
+ const keys=[...cradleMore.map(q=>q.x),cradleMore[0].hid,cradleMore[1].hid];
+ keys.forEach((x,i)=>assert.match(lab.i18n.text(x),check[i]));
+ for(const q of cradleMore){
+  for(const k of [q.t,q.a,q.x,...(q.hid?[q.hid]:[])])assert.ok(lab.i18n.hasExact(k));
+  const body=lab.i18n.text(q.x);
+  assert.equal(body,q.x.split("\n\n").map(x=>lab.i18n.text(x)).join("\n\n"));
+  if(q.hid)assert.ok(!body.includes(lab.i18n.text(q.hid)));
+  if(lang==="en"||lang==="zh")assert.doesNotMatch(body+(q.hid?lab.i18n.text(q.hid):""),/[А-Яа-яЁё]/);
+  if(lang==="ru")assert.equal(body,q.x);
+ }
+}
+console.log("OK: all thirteen Cradle logs, with pulse corrections kept in hidden ink");
 console.log("OK: seven Cradle logs, numbered sleeps and acoustic clues intact");
+const reflection=lab.LIB.items.filter(q=>/^ro_l0[125678]$/.test(q.id));
+assert.equal(reflection.length,6);
+for(const lang of ["en","uk","zh","ru"]){
+ lab.settings.language=lang;
+ const check={
+  en:[/three closed doors.*someone else’s boots.*gait/s,/minute twelve.*three knocks, a pause, three knocks.*three minutes early/s,/First of twelve.*half a second.*sixty-seven years.*eleven sessions/s,/30 June.*6 June.*20 May.*3 April/s,/a quarter of a second before.*first nineteen.*twentieth.*second click/s,/from three a.m. to midnight.*Three a.m.*Two a.m.*Midnight/s],
+  uk:[/трьома зачиненими дверима.*чужих черевиках.*за ходою/s,/дванадцятій хвилині.*три удари, пауза, три удари.*на три хвилини раніше/s,/Перший із дванадцяти.*пів секунди.*шістдесят сім років.*одинадцять сеансів/s,/Тридцяте червня.*Шосте червня.*Двадцяте травня.*Третє квітня/s,/на чверть секунди раніше.*дев’ятнадцять.*двадцятий.*другого клацання/s,/від третьої ночі до опівночі.*Третя ночі.*Друга ночі.*Опівночі/s],
+  zh:[/三道关着的门.*别人的靴子.*步态/s,/第十二分钟.*三下，停，三下.*提前三分钟/s,/十二次.*慢半秒.*六十七年.*剩下十一轮/s,/六月三十日.*六月六日.*五月二十日.*四月三日/s,/早四分之一秒.*前十九次.*第二十次.*第二声/s,/从凌晨三点到午夜.*凌晨三点.*凌晨两点.*午夜/s],
+  ru:[/тремя закрытыми дверями.*чужих ботинках.*по походке/s,/двенадцатой минуте.*три удара, пауза, три удара.*на три минуты раньше/s,/первый из двенадцати.*полсекунды.*шестьдесят семь лет.*одиннадцать сеансов/s,/Тридцатое июня.*Шестое июня.*Двадцатое мая.*Третье апреля/s,/раньше звука на четверть секунды.*девятнадцать.*двадцатой.*второго щелчка/s,/от трёх ночи к полуночи.*Три часа ночи.*Два часа.*Полночь/s]
+ }[lang];
+ for(const [i,q] of reflection.entries()){
+  for(const key of [q.t,q.a,q.x])assert.ok(lab.i18n.hasExact(key),q.id);
+  const body=lab.i18n.text(q.x);
+  assert.equal(body,q.x.split("\n\n").map(x=>lab.i18n.text(x)).join("\n\n"));
+  assert.match(body,check[i]);
+  if(lang==="en"||lang==="zh")assert.doesNotMatch(body,/[А-Яа-яЁё]/);
+  if(lang==="ru")assert.equal(body,q.x);
+ }
+ const kedrov=lab.i18n.text("Матвей Кедров, Эхо-2");
+ const olshansky=lab.i18n.text("Тихон Ольшанский, Эхо-5");
+ for(const [name,log] of [[kedrov,reflection[1]],[olshansky,reflection[2]]]){
+  const surname={en:/Kedrov|Olshansky/,uk:/Кедров|Ольшанський/,zh:/凯德罗夫|奥尔尚斯基/,ru:/Кедров|Ольшанский/}[lang].exec(name);
+  assert.ok(surname&&lab.i18n.text(log.x).includes(surname[0]));
+ }
+}
+console.log("OK: six Reflection logs, backwards dates, calibration timings and acoustic clues");
+const reflectionInk=lab.LIB.items.filter(q=>/^ro_l0[34]$/.test(q.id));
+assert.equal(reflectionInk.length,2);
+assert.equal(lab.LIB.items.filter(q=>q.kind==="labbook"&&/^ro_l/.test(q.id)).length,reflection.length+reflectionInk.length);
+for(const lang of ["en","uk","zh","ru"]){
+ lab.settings.language=lang;
+ const check={
+  en:[/1 March.*2 March.*5 March/s,/half a second.*a semitone higher.*seven seconds.*Morse/s,/still had some sight.*Then we’ll help it along/s,/seventh frequency.*Tuning Fork.*Room Forty.*fourteen/s],
+  uk:[/Перше березня.*Друге березня.*П’яте березня/s,/пів секунди.*пів тону.*сім секунд.*Морзе/s,/ще бачить.*допоможемо/s,/сьома частота.*Камертон.*бокс сорок.*чотирнадцять/s],
+  zh:[/三月一日.*三月二日.*三月五日/s,/半秒.*半音.*七秒.*摩尔斯/s,/还有视力.*就帮一把/s,/第七频率.*音叉.*四十号隔间.*十四个/s],
+  ru:[/Первое марта.*Второе марта.*Пятое марта/s,/полсекунды.*полтона.*семь секунд.*морзянкой/s,/зрение ещё есть.*поможем/s,/седьмая частота.*Камертон.*бокс сорок.*четырнадцать/s]
+ }[lang];
+ const keys=[...reflectionInk.map(q=>q.x),...reflectionInk.map(q=>q.hid)];
+ keys.forEach((k,i)=>assert.match(lab.i18n.text(k),check[i]));
+ for(const q of reflectionInk){
+  for(const k of [q.t,q.a,q.x,q.hid])assert.ok(lab.i18n.hasExact(k));
+  const body=lab.i18n.text(q.x),secret=lab.i18n.text(q.hid);
+  assert.equal(body,q.x.split("\n\n").map(x=>lab.i18n.text(x)).join("\n\n"));
+  assert.ok(!body.includes(secret));
+  if(lang==="en"||lang==="zh")assert.doesNotMatch(body+secret,/[А-Яа-яЁё]/);
+  if(lang==="ru")assert.equal(body,q.x);
+ }
+}
+console.log("OK: all eight Reflection logs, hidden ink separate from the source pages");
 console.log("OK: all ten original Ark lab logs, concordance with diaries and intact source");
 
 if(process.env.CHROMIUM_PATH)(async function(){
@@ -414,6 +486,30 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.equal(flock.spoken,"en");
   assert.match(flock.translated,/四十声.*三十七.*老低语翼.*三声/s);
   assert.match(flock.original,/сорок.*тридцати семи.*ещё три раза/s);
+  const pulse=await p.evaluate(()=>{
+   const g=LAB.game,u=LAB.ui,q=LAB.library.byId("rc_l01");
+   u.closeAll();LAB.settings.language="zh";LAB.i18n.apply();
+   const desk={id:"loc-cradle-pulse",room:0,x:g.G.x,y:g.G.y};
+   g.objState(desk).lib_labbook=[q.id];LAB.library.act(desk,{}, "lib",{lib:"labbook"});
+   let menu=u.top();menu.i=menu.items.findIndex(x=>x.label.includes("丙班脉搏日志"));
+   if(menu.i<0)throw Error("missing Cradle pulse log");
+   LAB.Speech.hush();u.activate();
+   const n=g.G.noteList.find(x=>x.src&&x.src.lib===q.id);
+   const before=g.archivedNoteForDisplay(n).x;
+   LAB.settings.language="en";LAB.i18n.apply();u.closeAll();g.G.inv.c_reveal=1;
+   LAB.chemlab.revealMenu("item","c_reveal");
+   menu=u.top();menu.i=menu.items.findIndex(x=>x.label.includes("Shift C Pulse Log"));
+   if(menu.i<0)throw Error("missing reveal action");
+   LAB.Speech.hush();u.activate();
+   const revealed=u.top().items.map(x=>x.label).join(" ");
+   LAB.settings.language="uk";LAB.i18n.apply();
+   const after=g.archivedNoteForDisplay(n).x;
+   return {before,revealed,after};
+  });
+  assert.match(pulse.before,/四十个人都是七十二/);
+  assert.doesNotMatch(pulse.before,/第一句谎话/);
+  assert.match(pulse.revealed,/Twelfth sleep was a lie.*Mine was seventy-six/);
+  assert.match(pulse.after,/Тайнопис між рядками:.*У мене було сімдесят шість/s);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: translated page and count, real English eSpeak audio, Chinese archive, hidden writing gated and unchanged saves");
  }finally{if(browser)await browser.close();server.close();}
