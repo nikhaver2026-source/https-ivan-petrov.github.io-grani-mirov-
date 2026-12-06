@@ -1,0 +1,84 @@
+// This exercises the in-game Microfilm reader and the archive text resolver
+// without real audio output. Run with: node lab/tests/locale-films.test.js
+"use strict";
+const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
+const L = {settings:{}}, ctx = vm.createContext({window:{LAB:L}});
+const root = path.resolve(__dirname, "..");
+const read = f => fs.readFileSync(path.join(root,f),"utf8");
+const fixtures = /^(?:js\/)(?:locales|locale-ark-museum|locale-diary-ark|locale-library-legacy|locale-films-.+)\.js$/;
+const run = file => vm.runInContext(read(file),ctx,{filename:file});
+run("js/library_texts.js");
+for (const [,file] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if (fixtures.test(file)) run(file);
+run("js/library.js");
+const films = L.LIB.items.filter(q => q.kind==="film" && /^[op]_f/.test(q.id));
+assert.equal(films.length,9);
+const state = {lib_film: films.map(q=>q.id)};
+const reader = {id:"test-reader"};
+const ui = {};
+const level = {fl:{needPower:true},fs:{power:1}};
+let note, menu, alert;
+L.UI = {error(){}};
+L.say = s => { alert=L.i18n.text(s); };
+L.ui = {note(t,x){note={t,x};},menu(title,items){menu={title:L.i18n.text(title),items};}};
+let xp=0;
+L.game = {G:{lib:{read:{}},notes:{},noteList:[],stats:{}},CUR:level,objState(){return state;},advanceTime(){},gainXP(n){xp+=n;},placeName(){return "Reader";}};
+const original = JSON.stringify(films);
+for(const q of films) {
+  L.settings.language="en";
+  L.library.readText(q,reader);
+  assert.equal(L.game.G.notes["lib:"+q.id],1);
+  assert.equal(L.game.G.noteList.at(-1).src.lib,q.id);
+}
+assert.equal(xp,films.length*10);
+assert.equal(L.game.G.stats.notes,films.length);
+// Persist just the game data, then open each archive link in all four locales.
+L.game.G=JSON.parse(JSON.stringify(L.game.G));
+const foothillsCues = {
+  ru:[/семь тысяч четыреста.*сорок одну секунду.*две секунды до удара.*одиннадцать раз/s,/на один год.*больше десяти километров.*закрыт до весны/s,/четырёх тысяч.*сорок одна секунда.*восемь раз.*номер три/s,/Смена А.*сорока.*номер один/s,/четыре кадра.*третьи сутки.*самописец не выключать/is],
+  en:[/seven thousand four hundred.*forty-one seconds.*two seconds before the blow.*eleven times/s,/one year.*over ten kilometres.*closed until spring/s,/four thousand.*forty-one-second.*eight times.*cabinet three/s,/forty facility staff known as Shift A.*Recorder One/s,/four frames.*Third day.*Do not switch off the recorder/s],
+  uk:[/сім тисяч чотириста.*сорок одну секунду.*дві секунди до удару.*одинадцять разів/s,/на один рік.*понад десять кілометрів.*закритий до весни/s,/чотири тисячі.*сорок одна секунда.*вісім разів.*номер три/s,/сорока.*Зміна А.*номер один/s,/чотири кадри.*третю добу.*Самописець не вимикати/s],
+  zh:[/七千四百.*四十一秒.*敲击前两秒.*十一次/s,/为期一年.*超过十公里.*封到春天/s,/四千多.*四十一秒.*连续八次.*三号机柜/s,/甲班.*四十名.*一号记录仪/s,/四帧.*第三天.*不得关闭记录仪/s]
+};
+const reflectionCues = {
+  ru:[/сорок секунд.*одиннадцать минут.*двенадцать тактов.*три удара, повторён трижды.*сороковой минуте/s,/Подписи:.*номер четыре.*номер три.*Шапка, последним кадром/s,/связь не прерывалась.*ответы приняты, но не распознаны.*голос-помощник седьмому носителю не предусмотрен.*голос-помощник седьмому носителю предусмотрен/is,/программу слуховых модулей .*закрыть.*выдать голос-помощник.*Учредить.*голоса не предусматривать/s],
+  en:[/forty seconds.*eleven minutes.*twelve bars.*three knocks.*repeated three times.*fortieth minute/s,/Signed:.*Wearer Four.*Wearer Three.*Heading, final frame/s,/Contact never ceased.*Replies received but not recognised.*No companion voice is planned.*A companion voice is planned/s,/shut down.*issue each wearer a companion voice.*Establish the programme.*provide no voice/s],
+  uk:[/сорок секунд.*одинадцять хвилин.*дванадцять тактів.*три удари, повторені тричі.*сороковій хвилині/s,/Підписи:.*номер чотири.*номер три.*Заголовок на останньому кадрі/s,/Зв’язок не переривався.*Відповіді прийнято, але не розпізнано.*Голос-помічник для сьомого носія не передбачено.*Голос-помічник для сьомого носія передбачено/s,/програму слухових модулів .*закрити.*видати голос-помічник.*Заснувати.*голосу не передбачати/s],
+  zh:[/四十秒.*十一分钟.*十二小节.*三下，重复了三次.*第四十分钟/s,/签名：.*四号佩戴者.*三号佩戴者.*最后一帧，文件抬头/s,/联络从未中断.*收到回应，但未能辨识.*第七位佩戴者不配语音助手.*第七位佩戴者配语音助手/s,/终止.*给每位佩戴者配备语音助手.*设立计划.*不配语音助手/s]
+};
+for(const lang of ["ru","en","uk","zh","ru"]) {
+  L.settings.language=lang;
+  level.fs.power=0;
+  menu=null;
+  L.library.act(reader,{},"lib",{lib:"film",power:true});
+  assert.equal(menu,null);
+  assert.ok(alert);
+  if(lang==="en"||lang==="zh") assert.doesNotMatch(alert,/\p{Script=Cyrillic}/u);
+  alert=null; level.fs.power=1;
+  L.library.act(reader,{},"lib",{lib:"film",power:true});
+  assert.equal(menu.items.length,films.length+1);
+  assert.match(menu.items[0].label,/9.*9/);
+  const linkFor=q=>L.game.G.noteList.find(n=>n.src.lib===q.id).src;
+  for(const q of films){
+    const ref=linkFor(q), raw=L.library.noteText(ref), translated=L.library.readingDisplay(ref,raw);
+    const text=L.i18n.text(q.x);
+    for(const k of [q.t,q.a,q.x,...q.x.split("\n\n")]) assert.ok(L.i18n.hasExact(k),q.id);
+    assert.equal(text,q.x.split("\n\n").map(L.i18n.text).join("\n\n"));
+    const cues=q.id.startsWith("p_") ? foothillsCues : reflectionCues;
+    assert.match(text,cues[lang][Number(q.id.at(-1))-1],q.id+" "+lang);
+    assert.equal(raw.x,q.x.replace(/\n\n/g," "));
+    if(lang==="ru") assert.equal(translated,null);
+    else assert.equal(translated.x,text);
+    const title=L.i18n.text(q.t);
+    const item=menu.items.find(item=>item.label.includes(title));
+    assert.ok(item);
+    item.fn();
+    assert.ok(note.t.includes(title));
+    assert.ok(note.x.includes(L.i18n.text(q.a)));
+    assert.ok(note.x.endsWith(translated?.x||raw.x));
+    if(lang==="en"||lang==="zh") assert.doesNotMatch(menu.title+item.label+note.t+note.x,/\p{Script=Cyrillic}/u);
+  }
+  assert.equal(JSON.stringify(films),original);
+  assert.equal(L.game.G.noteList.length,films.length);
+  assert.equal(xp,films.length*10);
+}
+console.log("OK: nine Foothills and Reflection microfilms, reader power, save data, replay credit and frame order");
