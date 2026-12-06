@@ -93,7 +93,7 @@ function localizedDiary(q) {
   return q.pages.map(LAB.i18n.text).join("\n\n");
 }
 function localizedReading(q) {
-  if (q && (q.kind === "labbook" || q.kind === "tape") && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
+  if (q && (q.kind === "labbook" || q.kind === "tape" || q.kind === "photo") && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
   return localizedDiary(q);
 }
 /* Hidden writing is separate from the main translation and is read only
@@ -345,7 +345,7 @@ var LBL = {
   },
   specimen: function (q, rd) { return "Банка: " + q.t + (rd ? ", прочитано" : ""); },
   cage: function (q, rd) { return "Карточка: " + q.t + (rd ? ", прочитано" : ""); },
-  photo: function (q, rd) { return "Снимок: «" + q.t + "»" + (rd ? ", рассмотрено" : ""); }
+  photo: function (q, rd) { return LAB.archiveLabel(rd ? "Снимок: «{title}», рассмотрено" : "Снимок: «{title}»", {title: LAB.i18n.text(q.t)}); }
 };
 function isRead(q, o) { return q.tpl ? inArchive(q, o) : !!rec().read[q.id]; }
 /* (3.7) Подстановки бланка (кто, кому, номера и время) собираются из зерна этажа (ctxMake) —
@@ -373,7 +373,7 @@ function readText(q, o) {
     archive(q, o, c);
     fx = q.kind === "book" ? bookEffect(q) : docEffect(q, o);
   }
-  var head = q.kind === "tape" ? LAB.archiveLabel("Запись «{title}»", {title: LAB.i18n.text(q.t)}) : q.kind === "exhibit" || q.kind === "specimen" || q.kind === "cage" ? q.t : q.kind === "photo" ? "Снимок: «" + q.t + "»" : "«" + titleOf(q, c) + "»";
+  var head = q.kind === "tape" ? LAB.archiveLabel("Запись «{title}»", {title: LAB.i18n.text(q.t)}) : q.kind === "exhibit" || q.kind === "specimen" || q.kind === "cage" ? q.t : q.kind === "photo" ? LBL.photo(q, false) : "«" + titleOf(q, c) + "»";
   var by = "";
   if (q.a && q.kind !== "exhibit") {
     /* Resolve the complete byline before adding the sentence break; an initial
@@ -395,7 +395,9 @@ function libItems(o, which) {
   var nightTypes={case:["book"],shelf:["book"],docs:["folder","note"],diary:["log"],labbook:["log","report"],research:["brief","report"],paper:["report","brief"]}[which];
   var night=nightTypes&&LAB.fourthHorn?{id:"night-shift-documents",label:LAB.fourthHorn.docsLabel(),fn:function(){LAB.fourthHorn.docs(null,nightTypes);}}:null;
   if (!list.length) {
-    var e0 = [{ label: EMPTY[which] || "Пусто.", info: true, keep: true, fn: function () { say(EMPTY[which] || "Пусто."); } }];
+    var empty = EMPTY[which] || "Пусто.";
+    if (which === "photo") empty = LAB.i18n.text(empty);
+    var e0 = [{ label: empty, info: true, keep: true, fn: function () { say(empty); } }];
     /* (3.8) коробка с монтажной лентой лежит у магнитофона и тогда, когда бобин в нём не осталось
        (последнюю, порванную, забрали на продажу) — прежде её было не взять */
     if (which === "tape" && spliceBox(o) && !s.spliceTook) e0.push({ label: "Коробка с монтажной лентой для плёнки — забрать", fn: function () { takeSplice(o); } });
@@ -418,6 +420,7 @@ function libItems(o, which) {
   if (which === "docs") { var memo = codeMemo(o); if (memo) items.push({ label: "Папка без номера: «" + memo.t + "»" + (G().notes[memo.id] ? ", прочитано" : ""), fn: function () { readMemo(o, memo); } }); }
   if(night)items.push(night);
   var head = ({ "case": "Книг", shelf: "Книг", tape: "Бобин", exhibit: "Экспонатов", docs: "Папок", paper: "Выпусков", film: "Катушек", diary: "Тетрадей", labbook: "Страниц", specimen: "Банок", cage: "Карточек", photo: "Снимков", research: "Папок", autopsy: "Протоколов", subject: "Записей" }[which] || "Текстов") + ": " + list.length + ", " + (which === "tape" ? "прослушано" : which === "photo" ? "рассмотрено" : "прочитано") + " " + rd + ".";
+  if (which === "photo") head = LAB.archiveLabel("Снимков: {total}, рассмотрено {read}.", {total: list.length, read: rd});
   if (which === "exhibit") head = LAB.archiveLabel("Экспонатов: {total}, прочитано {read}.", {total: list.length, read: rd});
   if (which === "diary") head = LAB.archiveLabel("Тетрадей: {total}, прочитано {read}.", {total: list.length, read: rd});
   if (which === "tape") head = LAB.archiveLabel("Бобин: {total}, прослушано {read}.", {total: list.length, read: rd});
@@ -429,7 +432,7 @@ function libMenu(o, which, p) {
   if (p && p.power && noPower()) { LAB.UI.error && LAB.UI.error(); say("Экран тёмный, лампа не горит: на этаже нет питания. Запустите магнетронную установку — и аппарат оживёт."); return; }
   if (which === "case" && G().libNav && G().libNav.id === o.id && G().libNav.key === CUR().key) G().libNav = null; /* дошли до шкафа из каталога */
   var build = function () { return libItems(o, which); };
-  UIx("menu", TITLE[which] || "Тексты", build(), { rebuild: build });
+  UIx("menu", which === "photo" ? LAB.i18n.text(TITLE.photo) : TITLE[which] || "Тексты", build(), { rebuild: build });
 }
 /* дневник — по записям или подряд */
 function diaryMenu(o, q) {
@@ -873,7 +876,7 @@ function develop(n) {
   var R = rec(), pool = poolOf("photo"), fresh = pool.filter(function (q) { return !R.read[q.id]; }), list = fresh.length ? fresh : [];
   var out = [], r = LAB.Rng(G().seed, "film:" + (R.films = (R.films || 0) + 1));
   list = list.slice(); r.shuffle(list);
-  list.slice(0, n).forEach(function (q) { R.read[q.id] = 1; archive(q, null, null); out.push({ t: q.t, x: flat(bodyOf(q)) }); });
+  list.slice(0, n).forEach(function (q) { R.read[q.id] = 1; archive(q, null, null); out.push({ t: LAB.i18n.text(q.t), x: flat(localizedReading(q) || bodyOf(q)) }); });
   if (out.length) { gm().gainXP(3 * out.length); ev("photo", out.length); }
   return out;
 }
