@@ -13,7 +13,7 @@ const ctx=require('node:vm').createContext({window:{LAB:L}});
 function load(f){require('node:vm').runInContext(read(f),ctx,{filename:f});}
 load('js/library_texts.js');
 for(const [,f] of read('index.html').matchAll(/<script src="(js\/locale[^"]+\.js)"/g))
-  if(/^js\/locale(s|-(ark-museum|tapes-memory|photos-.*))\.js$/.test(f))load(f);
+  if(/^js\/locale(s|-(ark-museum|tapes-memory|diary-wellspring|photos-.*))\.js$/.test(f))load(f);
 load('js/library.js');
 const languages=['ru','en','uk','zh'];
 const open=ids=>L.library.act({lib_photo:ids},null,'lib',{lib:'photo'});
@@ -30,9 +30,16 @@ const memoryClues = {
   uk:['трьома тумблерами','Тримай край','Поки що','чотирнадцятеро з чотирнадцяти','У галереї сухо'],
   zh:['三个拨动开关','抓住这头','暂时','十四人中有十四人','回廊很干燥']
 };
-for ([era,level] of [['C',30],['O',51],['M',74]]) {
-  const photos=L.LIB.items.filter(q=>q.kind==='photo' && q.era===era);
-  assert.equal(photos.length,5);
+const wellspringClues = {
+  ru:['сорок лет и три дня','Глеб, иди к ним','первая ночь складки','Не бойся нас','ещё не наступила'],
+  en:['forty years and three days','Gleb, go to them','first night of the Fold','Don’t be afraid of us','hasn’t come yet'],
+  uk:['сорок років і три дні','Глібе, іди до них','перша ніч складки','Не бійся нас','ще не настала'],
+  zh:['四十年零三天','格列布，去找他们','褶层的第一夜','别怕我们','那一天还没有到来']
+};
+for ([era,level] of [['C',30],['O',51],['M',74],['I',89]]) {
+  const photos=L.LIB.items.filter(q=>q.kind==='photo' && q.era.includes(era));
+  const total=era==='I'?6:5;
+  assert.equal(photos.length,total);
   for(const lang of languages){
     L.settings.language=lang;
     L.game.G=fresh(); xp=0;
@@ -49,9 +56,9 @@ for ([era,level] of [['C',30],['O',51],['M',74]]) {
         else assert.notEqual(tr(s),s);
       }
       assert.equal(tr(q.x),q.x.split('\n\n').map(tr).join('\n\n'));
-      if(era==='O' || era==='M') {
+      if(era==='O' || era==='M' || q.id.startsWith('ri_f')) {
         const index=Number(q.id.slice(-2))-1;
-        assert.ok(tr(q.x).includes((era==='M' ? memoryClues : clues)[lang][index]),lang+' '+q.id);
+        assert.ok(tr(q.x).includes((era==='I' ? wellspringClues : era==='M' ? memoryClues : clues)[lang][index]),lang+' '+q.id);
       }
       if(q.id==='rm_p02'){
         // The sleeper repeats the words heard on the Dream Farm recording.
@@ -62,6 +69,26 @@ for ([era,level] of [['C',30],['O',51],['M',74]]) {
           ru:['сорок четыре','сорок пять'], en:['forty-four','forty-five'],
           uk:['сорок чотири','сорок п’ять'], zh:['四十四号','四十五号']
         }[lang]) assert.ok(tr(q.x).includes(number),number);
+      }
+      if(q.id==='ri_f02'){
+        const line=wellspringClues[lang][1];
+        const diary=L.LIB.items.find(d=>d.kind==='diary'&&d.pages?.some(p=>p.includes('Глеб, иди к ним')));
+        const entry=diary.pages.find(p=>p.includes('Глеб, иди к ним'));
+        assert.ok(tr(entry).includes(line),lang+' shared diary line');
+        for(const date of {
+          ru:['Двенадцатое октября','двадцать три сорок','Тринадцатое'],
+          en:['12 October','23:40','Thirteenth'],
+          uk:['Дванадцяте жовтня','двадцять третя сорок','Тринадцяте'],
+          zh:['十月十二日','二十三点四十分','十三日']
+        }[lang]) assert.ok(tr(q.x).includes(date),lang+' '+date);
+      }
+      if(q.id==='rp_f03'){
+        for(const clue of {
+          ru:['одиннадцатое марта','Бур','без номера'],
+          en:['11 March','Bur','no number'],
+          uk:['одинадцяте березня','Бур','без номера'],
+          zh:['三月十一日','布尔','没有号码']
+        }[lang]) assert.ok(tr(q.x).includes(clue),lang+' '+clue);
       }
       const item=menu.items[i+1];
       assert.ok(item.label.includes(tr(q.t)));
@@ -75,14 +102,14 @@ for ([era,level] of [['C',30],['O',51],['M',74]]) {
       labels.push(item.label,seen.label,shown.title,shown.x);
     }
     labels.push(menu.opt.rebuild()[0].label);
-    assert.match(labels.at(-1),/5.*5/);
+    assert.match(labels.at(-1),new RegExp(total+'.*'+total));
     for(const label of labels){
       assert.doesNotMatch(label,/\{\w+\}|undefined|\uFFFD/);
       if(lang==='en'||lang==='zh')assert.doesNotMatch(label,/\p{Script=Cyrillic}/u);
       if(lang==='uk')assert.doesNotMatch(label,/[ыэъё]/i);
     }
-    assert.equal(xp,20);
-    assert.equal(L.game.G.noteList.length,5);
+    assert.equal(xp,4*total);
+    assert.equal(L.game.G.noteList.length,total);
     const save=JSON.stringify(L.game.G);
     L.game.G=JSON.parse(save);
     for(const next of [...languages,lang]){
@@ -97,14 +124,14 @@ for ([era,level] of [['C',30],['O',51],['M',74]]) {
     }
     assert.equal(JSON.stringify(L.game.G),save);
     L.game.G=fresh();xp=0;
-    const developed=L.library.develop(5);
-    assert.equal(developed.length,5);
+    const developed=L.library.develop(total);
+    assert.equal(developed.length,total);
     for(const [i,q] of photos.entries()){
       assert.equal(developed[i].t,L.i18n.text(q.t));
       assert.equal(developed[i].x,flat(L.i18n.text(q.x)));
     }
     assert.equal(L.library.develop(5).length,0);
-    assert.equal(xp,15);
+    assert.equal(xp,3*total);
     console.log(era,lang,'passed board, reading, rewards, saved archive references and developing');
   }
 }
