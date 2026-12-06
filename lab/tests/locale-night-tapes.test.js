@@ -10,7 +10,7 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const load = file => vm.runInContext(read(file), ctx, {filename: file});
 load('js/library_texts.js');
 for (const [,file] of read('index.html').matchAll(/<script src="(js\/locale[^"]+\.js)"/g)) {
-  if (file === "js/locales.js" || file === "js/locale-library-legacy.js" || file.startsWith("js/locale-tapes-")) load(file);
+  if (file === "js/locale-ark-museum.js" || file === "js/locales.js" || file === "js/locale-library-legacy.js" || file.startsWith("js/locale-tapes-")) load(file);
 }
 const clues = {
   ru: ['Эхо','три','Дыхание','Семь','Вода','Там река'],
@@ -19,7 +19,11 @@ const clues = {
   zh: ['回声','两个字','呼吸声','三个字','水','河']
 };
 const translate = s => L.i18n.text(s);
-for (const id of ['ks_030','ks_033']) {
+load('js/library.js');
+L.game = {G:{lib:{read:{}}}, advanceTime() {}};
+let shown;
+L.ui = {note(title,body) { shown = {title,body}; }};
+for (const id of ['ks_023','ks_030','ks_033','ks_034','ks_036']) {
   const item = L.LIB.items.find(q => q.id === id);
   const original = JSON.stringify(item);
   for (const language of ['ru','en','uk','zh','ru']) {
@@ -29,14 +33,35 @@ for (const id of ['ks_030','ks_033']) {
       const value = translate(source);
       assert.ok(value.trim(), id);
       if (language === 'ru') assert.equal(value,source);
-      else if (!(language === 'uk' && source === '«…сорок».')) assert.notEqual(value,source,language+' '+source);
+      else if (!(language === 'uk' && ['«…сорок».','«А вода?»'].includes(source))) assert.notEqual(value,source,language+' '+source);
       if (language === 'en' || language === 'zh') assert.doesNotMatch(value,/\p{Script=Cyrillic}/u);
       assert.doesNotMatch(value,/\uFFFD|undefined|\[object Object\]/);
     }
     const archive = translate(item.x);
     assert.equal(archive,paragraphs.map(translate).join('\n\n'));
+    const ref = JSON.parse(JSON.stringify({note:'lib',lib:id}));
+    const raw = L.library.noteText(ref);
+    const display = L.library.readingDisplay(ref,raw);
+    if (language === 'ru') {
+      assert.equal(display,null);
+      assert.equal(raw.x,item.x.replace(/\n\n/g,' '));
+    } else {
+      assert.equal(display.x,archive);
+      assert.equal(display.t,translate(item.t));
+      assert.equal(display.a,translate(item.a));
+    }
+    // Replay an already discovered reel through the actual reader.
+    L.game.G.lib.read[id] = 1;
+    shown = null;
+    L.library.readText(item,null);
+    const expected = display || raw;
+    assert.ok(shown.title.includes(expected.t));
+    assert.ok(shown.body.includes(expected.a));
+    assert.ok(shown.body.replace(/\s+/g," ").endsWith(expected.x.replace(/\s+/g," ")), id+language);
+    if (language === 'en' || language === 'zh')
+      assert.doesNotMatch(shown.title + shown.body,/\p{Script=Cyrillic}/u);
     const words = clues[language];
-    for (const word of id === 'ks_030' ? words.slice(0,4) : words.slice(4))
+    for (const word of id === 'ks_030' ? words.slice(0,4) : id === 'ks_033' ? words.slice(4) : [])
       assert.ok(archive.includes(word),language+' '+word);
     assert.equal(JSON.stringify(item),original);
   }
