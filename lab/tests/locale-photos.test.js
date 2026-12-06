@@ -13,7 +13,7 @@ const ctx=require('node:vm').createContext({window:{LAB:L}});
 function load(f){require('node:vm').runInContext(read(f),ctx,{filename:f});}
 load('js/library_texts.js');
 for(const [,f] of read('index.html').matchAll(/<script src="(js\/locale[^"]+\.js)"/g))
-  if(/^js\/locale(s|-(ark-museum|photos-.*))\.js$/.test(f))load(f);
+  if(/^js\/locale(s|-(ark-museum|tapes-memory|photos-.*))\.js$/.test(f))load(f);
 load('js/library.js');
 const languages=['ru','en','uk','zh'];
 const open=ids=>L.library.act({lib_photo:ids},null,'lib',{lib:'photo'});
@@ -24,7 +24,13 @@ const clues = {
   uk:['праворуч, а тут вони ліворуч','Сьомого хрестика немає','сі-бемоль','Перше березня','сім кіл'],
   zh:['右边，照片里却在左边','没有第七个叉','降西音','三月一日','第七层圆圈']
 };
-for ([era,level] of [['C',30],['O',51]]) {
+const memoryClues = {
+  ru:['тремя тумблерами','Держи край','Пока','четырнадцать из четырнадцати','В галерее сухо'],
+  en:['three switches','Hold this end','Yet.','fourteen out of fourteen','The gallery is dry'],
+  uk:['трьома тумблерами','Тримай край','Поки що','чотирнадцятеро з чотирнадцяти','У галереї сухо'],
+  zh:['三个拨动开关','抓住这头','暂时','十四人中有十四人','回廊很干燥']
+};
+for ([era,level] of [['C',30],['O',51],['M',74]]) {
   const photos=L.LIB.items.filter(q=>q.kind==='photo' && q.era===era);
   assert.equal(photos.length,5);
   for(const lang of languages){
@@ -43,9 +49,19 @@ for ([era,level] of [['C',30],['O',51]]) {
         else assert.notEqual(tr(s),s);
       }
       assert.equal(tr(q.x),q.x.split('\n\n').map(tr).join('\n\n'));
-      if(era==='O') {
+      if(era==='O' || era==='M') {
         const index=Number(q.id.slice(-2))-1;
-        assert.ok(tr(q.x).includes(clues[lang][index]),lang+' '+q.id);
+        assert.ok(tr(q.x).includes((era==='M' ? memoryClues : clues)[lang][index]),lang+' '+q.id);
+      }
+      if(q.id==='rm_p02'){
+        // The sleeper repeats the words heard on the Dream Farm recording.
+        const echo=memoryClues[lang][1].toLowerCase();
+        const tape=L.library.byId('m_t02');
+        assert.ok(tr(tape.x).toLowerCase().includes(echo),lang+' missing shared line');
+        for(const number of {
+          ru:['сорок четыре','сорок пять'], en:['forty-four','forty-five'],
+          uk:['сорок чотири','сорок п’ять'], zh:['四十四号','四十五号']
+        }[lang]) assert.ok(tr(q.x).includes(number),number);
       }
       const item=menu.items[i+1];
       assert.ok(item.label.includes(tr(q.t)));
