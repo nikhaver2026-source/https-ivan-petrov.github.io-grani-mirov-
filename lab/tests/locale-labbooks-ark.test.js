@@ -2,7 +2,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
-for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js","locale-diary-reflection.js","locale-labbooks-reflection.js","locale-labbooks-memory.js","locale-labbooks-wellspring.js","locale-tapes-cradle.js","locale-tapes-memory.js","locale-tapes-wellspring.js"])
+for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js","locale-diary-reflection.js","locale-labbooks-reflection.js","locale-labbooks-memory.js","locale-labbooks-wellspring.js","locale-tapes-cradle.js","locale-tapes-memory.js","locale-tapes-wellspring.js","locale-tapes-reflection.js"])
  vm.runInContext(fs.readFileSync(path.join(root,"js",f),"utf8"),ctx,{filename:f});
 const entries=lab.LIB.items.filter(q=>q.kind==="labbook"&&/^ks_/.test(q.id)),snap=JSON.stringify(entries);
 assert.equal(entries.length,10);
@@ -347,9 +347,10 @@ for(const lang of ["en","uk","zh","ru"]){
 assert.equal(JSON.stringify(allLogs),logSource);
 console.log("OK: all 84 logs, titles, authors, individual paragraphs, full text and hidden writing");
 
-const reels=lab.LIB.items.filter(q=>/^[cim]_t/.test(q.id)&&q.kind==="tape");
-assert.equal(reels.length,22);
+const reels=lab.LIB.items.filter(q=>/^[cimo]_t/.test(q.id)&&q.kind==="tape");
+assert.equal(reels.length,31);
 const reelSource=JSON.stringify(reels);
+const identicalUkrainianReelKeys=new Set(["Роман Донцов"]);
 for(const lang of ["en","uk","zh","ru"]){
  lab.settings.language=lang;
  for(const q of reels){
@@ -357,7 +358,7 @@ for(const lang of ["en","uk","zh","ru"]){
    assert.ok(lab.i18n.hasExact(key),q.id);
    const t=lab.i18n.text(key);
    if(lang==="ru")assert.equal(t,key);
-   else assert.notEqual(t,key);
+   else if(lang!=="uk"||!identicalUkrainianReelKeys.has(key))assert.notEqual(t,key);
    if(lang==="en"||lang==="zh")assert.doesNotMatch(t,/[А-Яа-яЁё]/);
    if(lang==="uk")assert.doesNotMatch(t,/[ыэъёЫЭЪЁ]/);
    assert.equal(lab.i18n.speechCode(t),lang);
@@ -387,9 +388,16 @@ for(const lang of ["en","uk","zh","ru"]){
  }[lang];
  assert.equal(lab.i18n.text(reels.find(q=>q.id==="i_t02").x).match(signal).length,2);
  assert.match(lab.i18n.text(reels.find(q=>q.id==="i_t06").x),song);
+ const reflectionChecks={
+  ru:[/одиннадцать тактов.*На двенадцатом.*первый аккорд/s,/Стучу тремя.*Живой ответил бы двумя/s,/каждые семь секунд.*Через сорок секунд.*три мелких.*два раза.*один удар/s,/до двенадцати, вверх.*последний звучит первым.*Через двенадцать минут/s],
+  en:[/eleven bars.*In the twelfth.*first chord/s,/knock three times.*would knock twice/s,/every seven seconds.*Forty seconds later.*three light.*twice.*one knock/s,/up to twelve.*last stroke sounding first.*Twelve minutes later/s],
+  uk:[/одинадцять тактів.*На дванадцятому.*перший акорд/s,/Стукаю тричі.*відповів би двома/s,/кожні сім секунд.*За сорок секунд.*три дрібні.*двічі.*один удар/s,/До дванадцяти, вперед.*останній лунає першим.*За дванадцять хвилин/s],
+  zh:[/十一小节.*第十二小节.*第一个和弦/s,/敲三下.*活人会回两下/s,/每七秒.*四十秒后.*三下轻的.*敲了两下.*回了一下/s,/往上数到十二.*最后一下最先响.*十二分钟后/s]
+ }[lang];
+ ["o_t01","o_t02","o_t06","o_t09"].forEach((id,i)=>assert.match(dream(id),reflectionChecks[i],id));
 }
 assert.equal(JSON.stringify(reels),reelSource);
-console.log("OK: all 22 Cradle, Memory Stores and Wellspring reels, repeated signals, pitch and archive paragraphs");
+console.log("OK: all 31 Cradle, Reflection, Memory Stores and Wellspring reels, repeated signals, pitch and archive paragraphs");
 
 if(process.env.CHROMIUM_PATH)(async function(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -756,10 +764,10 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.match(cradle.spoken,/Ірина Вєтрова/);
   assert.match(cradle.original,/все сорок/);
   assert.match(cradle.translated,/六个音.*高了半音.*四十个人/s);
-  const dreams=await p.evaluate(()=>{
+  const checkReelShelf=async prefix=>p.evaluate(prefix=>{
    const g=LAB.game,u=LAB.ui;
-   const ids=LAB.LIB.items.filter(q=>q.kind==="tape"&&q.id.startsWith("m_t")).map(q=>q.id);
-   const deck={id:"memory-recordings",room:0,x:g.G.x,y:g.G.y};
+   const ids=LAB.LIB.items.filter(q=>q.kind==="tape"&&q.id.startsWith(prefix)).map(q=>q.id);
+   const deck={id:"archive-recordings-"+prefix,room:0,x:g.G.x,y:g.G.y};
    const state=g.objState(deck);
    state.lib_tape=ids;
    for(const id of ids)state["fix_"+id]=1;
@@ -774,7 +782,7 @@ if(process.env.CHROMIUM_PATH)(async function(){
    }
    u.closeAll();
    const previous=g.G;
-   if(!g.saveSlot(2)||!g.loadSlot(2)||g.G===previous)throw Error("Dream archive did not reload");
+   if(!g.saveSlot(2)||!g.loadSlot(2)||g.G===previous)throw Error("Reel archive did not reload: "+prefix);
    for(const lang of ["zh","en","uk","ru"]){
     LAB.settings.language=lang;LAB.i18n.apply();
     for(const id of ids){
@@ -785,8 +793,9 @@ if(process.env.CHROMIUM_PATH)(async function(){
     }
    }
    return ids.length;
-  });
-  assert.equal(dreams,8);
+  },prefix);
+  assert.equal(await checkReelShelf("m_t"),8);
+  assert.equal(await checkReelShelf("o_t"),9);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: translated page and count, real English eSpeak audio, Chinese archive, hidden writing gated and unchanged saves");
  }finally{if(browser)await browser.close();server.close();}
