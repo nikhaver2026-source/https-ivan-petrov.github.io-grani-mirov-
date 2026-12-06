@@ -93,7 +93,7 @@ function localizedDiary(q) {
   return q.pages.map(LAB.i18n.text).join("\n\n");
 }
 function localizedReading(q) {
-  if (q && q.kind === "labbook" && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
+  if (q && (q.kind === "labbook" || q.kind === "tape") && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
   return localizedDiary(q);
 }
 /* Hidden writing is separate from the main translation and is read only
@@ -325,7 +325,12 @@ var LBL = {
   book: function (q, rd) { return "«" + q.t + "»" + (q.a ? ", " + q.a : "") + " — " + (CAT_W[q.cat] || "книга") + (rd ? ", прочитано" : ""); },
   doc: function (q, rd, c) { return "Папка: «" + titleOf(q, c) + "»" + (rd ? ", прочитано" : ""); },
   paper: function (q, rd) { return "«" + q.t + "»" + (rd ? ", прочитано" : ""); },
-  tape: function (q, rd) { return "Бобина «" + q.t + "»" + (q.a ? ", голос: " + q.a : "") + (rd ? ", прослушано" : ""); },
+  tape: function (q, rd) {
+    var key = q.a ? "Бобина «{title}», голос: {author}" : "Бобина «{title}»";
+    return LAB.archiveLabel(key + (rd ? ", прослушано" : ""), {
+      title: LAB.i18n.text(q.t), author: LAB.i18n.text(q.a || "")
+    });
+  },
   diary: function (q, rd) {
     var label = LAB.archiveLabel(q.a ? "Тетрадь: «{title}», {author}" : "Тетрадь: «{title}»", {
       title: LAB.i18n.text(q.t), author: LAB.i18n.text(q.a || "")
@@ -368,12 +373,12 @@ function readText(q, o) {
     archive(q, o, c);
     fx = q.kind === "book" ? bookEffect(q) : docEffect(q, o);
   }
-  var head = q.kind === "tape" ? "Запись «" + q.t + "»" : q.kind === "exhibit" || q.kind === "specimen" || q.kind === "cage" ? q.t : q.kind === "photo" ? "Снимок: «" + q.t + "»" : "«" + titleOf(q, c) + "»";
+  var head = q.kind === "tape" ? LAB.archiveLabel("Запись «{title}»", {title: LAB.i18n.text(q.t)}) : q.kind === "exhibit" || q.kind === "specimen" || q.kind === "cage" ? q.t : q.kind === "photo" ? "Снимок: «" + q.t + "»" : "«" + titleOf(q, c) + "»";
   var by = "";
   if (q.a && q.kind !== "exhibit") {
     /* Resolve the complete byline before adding the sentence break; an initial
        followed by a period is part of the name, not the end of the label. */
-    by = (q.kind === "tape" ? LAB.i18n.text("Говорит:") + " " : "") + LAB.i18n.text(q.a) + ". ";
+    by = (q.kind === "tape" ? LAB.i18n.text("Говорит:") + " " : "") + LAB.i18n.text(q.a) + (LAB.i18n.code() === "zh" ? "。" : ". ");
   }
   UIx("note", LAB.i18n.text(head), by+(preserved === null ? flat(LAB.i18n.text(note(q))+localizedBody) : preserved)+hiddenTail(q, true)+(fx?" "+LAB.i18n.text("«Эхо»: "+fx):""));
   if (first && LAB.oko && LAB.oko.react && q.kind !== "exhibit") LAB.oko.react("note");
@@ -401,7 +406,7 @@ function libItems(o, which) {
   list.forEach(function (q) {
     var c = ctxFor(q, o), r0 = isRead(q, o); if (r0) rd++;
     if (which === "tape" && torn(o, q) && !s["fix_" + q.id]) {
-      items.push({ label: "Бобина «" + q.t + "» — плёнка порвана", fn: function () { fixTape(o, q); } });
+      items.push({ label: LAB.archiveLabel("Бобина «{title}» — плёнка порвана", {title: LAB.i18n.text(q.t)}), fn: function () { fixTape(o, q); } });
       return;
     }
     if (which === "diary" && q.pages) { items.push({ label: LBL.diary(q, r0), fn: function () { diaryMenu(o, q); } }); return; }
@@ -415,6 +420,7 @@ function libItems(o, which) {
   var head = ({ "case": "Книг", shelf: "Книг", tape: "Бобин", exhibit: "Экспонатов", docs: "Папок", paper: "Выпусков", film: "Катушек", diary: "Тетрадей", labbook: "Страниц", specimen: "Банок", cage: "Карточек", photo: "Снимков", research: "Папок", autopsy: "Протоколов", subject: "Записей" }[which] || "Текстов") + ": " + list.length + ", " + (which === "tape" ? "прослушано" : which === "photo" ? "рассмотрено" : "прочитано") + " " + rd + ".";
   if (which === "exhibit") head = LAB.archiveLabel("Экспонатов: {total}, прочитано {read}.", {total: list.length, read: rd});
   if (which === "diary") head = LAB.archiveLabel("Тетрадей: {total}, прочитано {read}.", {total: list.length, read: rd});
+  if (which === "tape") head = LAB.archiveLabel("Бобин: {total}, прослушано {read}.", {total: list.length, read: rd});
   if (which === "labbook") head = LAB.archiveLabel("Страниц: {total}, прочитано {read}.", {total: list.length, read: rd});
   items.unshift({ label: head, info: true, keep: true, fn: function () { say(head); } });
   return items;
@@ -466,7 +472,7 @@ function spliceBox(o) { return h32(o.id + ":splice:" + CUR().key) % 2 === 0; }
 var TORN_WHY = "Плёнка порвана посередине, концы закручиваются в пальцах. Изолентой её не склеить: толстая лента не пройдёт между роликами, клей сползёт на головки, и склейку зажуёт. Плёнку клеят тонкой монтажной лентой, срезав концы наискось.";
 function fixTape(o, q) {
   var g = G(), s = st(o), n = g.inv.splice || 0, items = [];
-  if (n > 0) items.push({ label: "Склеить монтажной лентой: концы наискось, встык — мотков " + n, fn: function () {
+  if (n > 0) items.push({ label: LAB.archiveLabel("Склеить монтажной лентой: концы наискось, встык — мотков {count}", {count:n}), fn: function () {
     g.inv.splice--; s["fix_" + q.id] = 1; spend(4); snd("pc_click", null);
     say("Вы срезаете концы лезвием наискось, сводите их встык и прижимаете полоску монтажной ленты. Склейка проходит между роликами ровно, без щелчка.");
     ev("tapefix", 1);
@@ -477,12 +483,14 @@ function fixTape(o, q) {
     say("Бобина с порванной плёнкой — в рюкзаке. Её купят связисты и архивисты: склеят на монтажном столе и перепишут запись.");
   } });
   items.push({ label: "Оставить как есть", fn: function () {} });
-  UIx("menu", "Порванная плёнка", items, { intro: TORN_WHY + (n > 0 ? "" : " Монтажной ленты у вас нет: её коробку держат у магнитофонов.") });
+  UIx("menu", "Порванная плёнка", items, { intro: LAB.i18n.text(TORN_WHY) + (n > 0 ? "" : " " + LAB.i18n.text("Монтажной ленты у вас нет: её коробку держат у магнитофонов.")) });
 }
 function takeSplice(o) {
   var s = st(o), k = 1 + h32(o.id + ":splice2:" + CUR().key) % 2;
   s.spliceTook = 1; G().inv.splice = (G().inv.splice || 0) + k; snd("pick_part", "paper");
-  say("Монтажная лента для плёнки, " + k + " " + pl(k, "моток", "мотка", "мотков") + ", и лезвие — в рюкзаке. Ей клеят порванную плёнку у магнитофона.");
+  say(LAB.i18n.text(k === 1
+    ? "Монтажная лента для плёнки, 1 моток, и лезвие — в рюкзаке. Ей клеят порванную плёнку у магнитофона."
+    : "Монтажная лента для плёнки, 2 мотка, и лезвие — в рюкзаке. Ей клеят порванную плёнку у магнитофона."));
 }
 
 /* ════════ СЛУЖЕБНАЯ ЗАПИСКА С КОДОМ ЭТАЖА ════════

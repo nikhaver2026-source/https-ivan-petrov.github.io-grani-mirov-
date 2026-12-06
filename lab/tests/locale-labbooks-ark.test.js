@@ -2,7 +2,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
-for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js","locale-diary-reflection.js","locale-labbooks-reflection.js","locale-labbooks-memory.js"])
+for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js","locale-diary-reflection.js","locale-labbooks-reflection.js","locale-labbooks-memory.js","locale-tapes-wellspring.js"])
  vm.runInContext(fs.readFileSync(path.join(root,"js",f),"utf8"),ctx,{filename:f});
 const entries=lab.LIB.items.filter(q=>q.kind==="labbook"&&/^ks_/.test(q.id)),snap=JSON.stringify(entries);
 assert.equal(entries.length,10);
@@ -316,6 +316,35 @@ console.log("OK: all twelve Memory Stores logs, numerical clues and hidden writi
 console.log("OK: seven Memory Stores logs, timings, gallery numbers and roles preserved");
 console.log("OK: all ten original Ark lab logs, concordance with diaries and intact source");
 
+const reels=lab.LIB.items.filter(q=>/^i_t/.test(q.id)&&q.kind==="tape");
+assert.equal(reels.length,7);
+const reelSource=JSON.stringify(reels);
+for(const lang of ["en","uk","zh","ru"]){
+ lab.settings.language=lang;
+ for(const q of reels){
+  for(const key of [q.t,q.a,q.x,...q.x.split("\n\n")]){
+   assert.ok(lab.i18n.hasExact(key),q.id);
+   const t=lab.i18n.text(key);
+   if(lang==="ru")assert.equal(t,key);
+   else assert.notEqual(t,key);
+   if(lang==="en"||lang==="zh")assert.doesNotMatch(t,/[А-Яа-яЁё]/);
+   if(lang==="uk")assert.doesNotMatch(t,/[ыэъёЫЭЪЁ]/);
+   assert.equal(lab.i18n.speechCode(t),lang);
+  }
+  assert.equal(lab.i18n.text(q.x),q.x.split("\n\n").map(x=>lab.i18n.text(x)).join("\n\n"));
+ }
+ const [signal,song]={
+  ru:[/три коротких, три длинных, три коротких/gi,/ре миноре.*полтона выше.*октавой ниже/s],
+  en:[/three short, three long, three short/gi,/D minor.*semitone higher.*octave lower/s],
+  uk:[/три короткі, три довгі, три короткі/gi,/ре мінорі.*пів тону вище.*октаву нижче/s],
+  zh:[/三短，三长，三短/g,/D 小调.*高半音.*低了一个八度/s]
+ }[lang];
+ assert.equal(lab.i18n.text(reels[1].x).match(signal).length,2);
+ assert.match(lab.i18n.text(reels[5].x),song);
+}
+assert.equal(JSON.stringify(reels),reelSource);
+console.log("OK: all seven Wellspring reels, repeated signals, pitch and archive paragraphs");
+
 if(process.env.CHROMIUM_PATH)(async function(){
  const {chromium}=require("playwright"),http=require("node:http");
  const mime={".js":"application/javascript;charset=utf-8",".html":"text/html;charset=utf-8"};
@@ -579,6 +608,50 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.doesNotMatch(pulse.before,/第一句谎话/);
   assert.match(pulse.revealed,/Twelfth sleep was a lie.*Mine was seventy-six/);
   assert.match(pulse.after,/Тайнопис між рядками:.*У мене було сімдесят шість/s);
+  const reel=await p.evaluate(()=>{
+   const g=LAB.game,u=LAB.ui,q=LAB.library.byId("i_t02");
+   LAB.settings.language="en";LAB.i18n.apply();
+   function choose(fragment){
+    const m=u.top();
+    m.i=m.items.findIndex(x=>x.label.includes(fragment));
+    if(m.i<0)throw Error("Missing "+fragment+" in "+m.items.map(x=>x.label));
+    LAB.Speech.hush();u.activate();
+   }
+   function open(deck){
+    u.closeAll();
+    g.objState(deck).lib_tape=[q.id];
+    LAB.library.act(deck,{},"lib",{lib:"tape"});
+    return u.top().items.map(x=>x.label).join(" ");
+   }
+   let deck,labels;
+   for(let i=0;i<100;i++){
+    deck={id:"loc-reel-"+i,room:0,x:g.G.x,y:g.G.y};
+    labels=open(deck);
+    if(labels.includes("Tape broken"))break;
+   }
+   g.G.inv.splice=1;
+   choose("Tape broken");
+   LABBOOK_SPEECH.length=0;
+   choose("Cut the ends diagonally");
+   const speech=LABBOOK_SPEECH.join(" ");
+   const n=g.G.noteList.find(x=>x.src&&x.src.lib===q.id);
+   const original=g.noteFull(n).x;
+   LAB.settings.language="zh";LAB.i18n.apply();
+   const chinese=g.archivedNoteForDisplay(n).x,played=open(deck);
+   choose("第四十一次联络");
+   const replay=u.top().items.map(x=>x.label).join(" ");
+   LAB.settings.language="uk";LAB.i18n.apply();
+   return {labels,speech,chinese,played,replay,uk:g.archivedNoteForDisplay(n).x,
+    intact:original===g.noteFull(n).x&&original.includes("Слышимость отличная"),rolls:g.G.inv.splice};
+  });
+  assert.match(reel.labels,/Reels: 1. Played: 0/);
+  assert.match(reel.speech,/Lidia Kovrigina/);
+  assert.match(reel.chinese,/三短，三长，三短/);
+  assert.match(reel.played,/已听 1 盘.*第四十一次联络.*已听/);
+  assert.match(reel.replay,/收听十分清晰/);
+  assert.match(reel.uk,/Чутність відмінна/);
+  assert.equal(reel.rolls,0);
+  assert.ok(reel.intact);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: translated page and count, real English eSpeak audio, Chinese archive, hidden writing gated and unchanged saves");
  }finally{if(browser)await browser.close();server.close();}
