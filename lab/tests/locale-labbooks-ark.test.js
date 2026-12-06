@@ -2,7 +2,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
-for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js","locale-diary-reflection.js","locale-labbooks-reflection.js","locale-labbooks-memory.js","locale-labbooks-wellspring.js","locale-tapes-cradle.js","locale-tapes-memory.js","locale-tapes-wellspring.js","locale-tapes-reflection.js"])
+for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js","locale-diary-reflection.js","locale-labbooks-reflection.js","locale-labbooks-memory.js","locale-labbooks-wellspring.js","locale-tapes-cradle.js","locale-tapes-memory.js","locale-tapes-wellspring.js","locale-tapes-reflection.js","locale-tapes-foothills.js"])
  vm.runInContext(fs.readFileSync(path.join(root,"js",f),"utf8"),ctx,{filename:f});
 const entries=lab.LIB.items.filter(q=>q.kind==="labbook"&&/^ks_/.test(q.id)),snap=JSON.stringify(entries);
 assert.equal(entries.length,10);
@@ -347,8 +347,8 @@ for(const lang of ["en","uk","zh","ru"]){
 assert.equal(JSON.stringify(allLogs),logSource);
 console.log("OK: all 84 logs, titles, authors, individual paragraphs, full text and hidden writing");
 
-const reels=lab.LIB.items.filter(q=>/^[cimo]_t/.test(q.id)&&q.kind==="tape");
-assert.equal(reels.length,31);
+const reels=lab.LIB.items.filter(q=>/^[cimop]_t/.test(q.id)&&q.kind==="tape");
+assert.equal(reels.length,39);
 const reelSource=JSON.stringify(reels);
 const identicalUkrainianReelKeys=new Set(["Роман Донцов"]);
 for(const lang of ["en","uk","zh","ru"]){
@@ -395,9 +395,16 @@ for(const lang of ["en","uk","zh","ru"]){
   zh:[/十一小节.*第十二小节.*第一个和弦/s,/敲三下.*活人会回两下/s,/每七秒.*四十秒后.*三下轻的.*敲了两下.*回了一下/s,/往上数到十二.*最后一下最先响.*十二分钟后/s]
  }[lang];
  ["o_t01","o_t02","o_t06","o_t09"].forEach((id,i)=>assert.match(dream(id),reflectionChecks[i],id));
+ const foothillsChecks={
+  ru:[/семь тысяч триста.*Сорок одна секунда.*две секунды до удара/s,/Все сорок.*Сорок одна секунда.*три коротких, три длинных, три коротких/s,/Сорок минут.*сто семьдесят три/s],
+  en:[/seven thousand three hundred.*Forty-one seconds.*two seconds before the impact/s,/All forty.*Forty-one seconds.*three short, three long, three short/s,/Forty minutes.*one hundred and seventy-three/s],
+  uk:[/сім тисяч триста.*Сорок одна секунда.*дві секунди до удару/s,/Усі сорок.*Сорок одна секунда.*три короткі, три довгі, три короткі/s,/Сорок хвилин.*сто сімдесят третій/is],
+  zh:[/七千三百.*四十一秒.*敲击前两秒/s,/四十个人.*四十一秒.*三短，三长，三短/s,/四十分钟.*第一百七十三次/s]
+ }[lang];
+ ["p_t04","p_t05","p_t07"].forEach((id,i)=>assert.match(dream(id),foothillsChecks[i],id));
 }
 assert.equal(JSON.stringify(reels),reelSource);
-console.log("OK: all 31 Cradle, Reflection, Memory Stores and Wellspring reels, repeated signals, pitch and archive paragraphs");
+console.log("OK: 39 reels from Cradle, Reflection, Memory Stores, Wellspring and Foothills, repeated signals, pitch and archive paragraphs");
 
 if(process.env.CHROMIUM_PATH)(async function(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -796,6 +803,7 @@ if(process.env.CHROMIUM_PATH)(async function(){
   },prefix);
   assert.equal(await checkReelShelf("m_t"),8);
   assert.equal(await checkReelShelf("o_t"),9);
+  assert.equal(await checkReelShelf("p_t"),8);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: translated page and count, real English eSpeak audio, Chinese archive, hidden writing gated and unchanged saves");
  }finally{if(browser)await browser.close();server.close();}

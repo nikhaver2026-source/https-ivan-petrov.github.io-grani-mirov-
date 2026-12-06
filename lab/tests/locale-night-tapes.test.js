@@ -23,8 +23,16 @@ load('js/library.js');
 L.game = {G:{lib:{read:{}}}, advanceTime() {}};
 let shown;
 L.ui = {note(title,body) { shown = {title,body}; }};
-for (const id of ['ks_023','ks_030','ks_033','ks_034','ks_036']) {
-  const item = L.LIB.items.find(q => q.id === id);
+const allTapes = L.LIB.items.filter(item => item.kind === 'tape');
+const originalArk = allTapes.filter(q => q.id.startsWith('ks_'));
+assert.equal(allTapes.length, 53);
+assert.equal(originalArk.length, 14);
+for (const item of allTapes) {
+  for (const key of [item.t, item.a, item.x, ...item.x.split('\n\n')])
+    assert.ok(L.i18n.hasExact(key), item.id + ': missing catalogue entry');
+}
+for (const item of originalArk) {
+  const {id} = item;
   const original = JSON.stringify(item);
   for (const language of ['ru','en','uk','zh','ru']) {
     L.settings.language = language;
@@ -33,7 +41,7 @@ for (const id of ['ks_023','ks_030','ks_033','ks_034','ks_036']) {
       const value = translate(source);
       assert.ok(value.trim(), id);
       if (language === 'ru') assert.equal(value,source);
-      else if (!(language === 'uk' && ['«…сорок».','«А вода?»'].includes(source))) assert.notEqual(value,source,language+' '+source);
+      else if (!(language === 'uk' && ['«…сорок».','«А вода?»','Пауза.'].includes(source))) assert.notEqual(value,source,language+' '+source);
       if (language === 'en' || language === 'zh') assert.doesNotMatch(value,/\p{Script=Cyrillic}/u);
       assert.doesNotMatch(value,/\uFFFD|undefined|\[object Object\]/);
     }
@@ -60,6 +68,14 @@ for (const id of ['ks_023','ks_030','ks_033','ks_034','ks_036']) {
     assert.ok(shown.body.replace(/\s+/g," ").endsWith(expected.x.replace(/\s+/g," ")), id+language);
     if (language === 'en' || language === 'zh')
       assert.doesNotMatch(shown.title + shown.body,/\p{Script=Cyrillic}/u);
+    const continuity = {
+      ru:[/вверх, вверх, вниз/,/три раза.*Свет в конце смены/s,/двадцать девятый.*Три с половиной.*номер семь.*полтора метра.*ноте соль/s],
+      en:[/up, up, down/,/knock three times.*Light at the End of the Shift/s,/Twenty-Nine.*Three and a half.*Candidate Seven.*metre and a half.*below G/s],
+      uk:[/вгору, вгору, вниз/,/стукають тричі.*Світло наприкінці зміни/s,/двадцять дев’ята.*Три з половиною.*номер сім.*півтора метра.*нижче за соль/s],
+      zh:[/往上、再往上、往下/,/敲三下.*下班前的灯火/s,/二十九号.*三米半.*七号.*一米半.*比 G 稍低/s]
+    }[language];
+    const clueIndex = ['ks_026','ks_035','ks_031'].indexOf(id);
+    if (clueIndex >= 0) assert.match(archive, continuity[clueIndex], id+language);
     const words = clues[language];
     for (const word of id === 'ks_030' ? words.slice(0,4) : id === 'ks_033' ? words.slice(4) : [])
       assert.ok(archive.includes(word),language+' '+word);
