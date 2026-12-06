@@ -15,6 +15,14 @@ function addRows(rows){
  });
 }
 L.addLocaleRows=addRows;
+L.addTapeTranslation=function(title, author, paragraphs){
+  L.addLocaleRows([title, author]);
+  L.addLocaleRows(paragraphs);
+  // The player reads individual paragraphs. The archive also needs the full transcript.
+  L.addLocaleRows([title.map(function(_, language){
+    return paragraphs.map(function(row){ return row[language]; }).join("\n\n");
+  })]);
+};
 [
   ["Подземная лаборатория", "Underground Laboratory", "Підземна лабораторія", "地下实验室"],
   ["Объект «Ковчег»", "The Ark Facility", "Об’єкт «Ковчег»", "方舟设施"],

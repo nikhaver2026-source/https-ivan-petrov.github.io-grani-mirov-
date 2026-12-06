@@ -2,7 +2,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
-for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js","locale-diary-reflection.js","locale-labbooks-reflection.js","locale-labbooks-memory.js","locale-labbooks-wellspring.js","locale-tapes-wellspring.js"])
+for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js","locale-diary-reflection.js","locale-labbooks-reflection.js","locale-labbooks-memory.js","locale-labbooks-wellspring.js","locale-tapes-cradle.js","locale-tapes-wellspring.js"])
  vm.runInContext(fs.readFileSync(path.join(root,"js",f),"utf8"),ctx,{filename:f});
 const entries=lab.LIB.items.filter(q=>q.kind==="labbook"&&/^ks_/.test(q.id)),snap=JSON.stringify(entries);
 assert.equal(entries.length,10);
@@ -347,8 +347,8 @@ for(const lang of ["en","uk","zh","ru"]){
 assert.equal(JSON.stringify(allLogs),logSource);
 console.log("OK: all 84 logs, titles, authors, individual paragraphs, full text and hidden writing");
 
-const reels=lab.LIB.items.filter(q=>/^i_t/.test(q.id)&&q.kind==="tape");
-assert.equal(reels.length,7);
+const reels=lab.LIB.items.filter(q=>/^[ci]_t/.test(q.id)&&q.kind==="tape");
+assert.equal(reels.length,14);
 const reelSource=JSON.stringify(reels);
 for(const lang of ["en","uk","zh","ru"]){
  lab.settings.language=lang;
@@ -364,17 +364,24 @@ for(const lang of ["en","uk","zh","ru"]){
   }
   assert.equal(lab.i18n.text(q.x),q.x.split("\n\n").map(x=>lab.i18n.text(x)).join("\n\n"));
  }
+ const lullaby=lab.i18n.text(reels.find(q=>q.id==="c_t05").x);
+ assert.match(lullaby,{
+  ru:/шесть нот.*полтона выше.*Два такта.*все сорок/s,
+  en:/six notes.*semitone higher.*Two bars.*forty of us/s,
+  uk:/шість нот.*пів тону вище.*Два такти.*всі сорок/s,
+  zh:/六个音.*高了半音.*两个小节.*四十个人/s
+ }[lang]);
  const [signal,song]={
   ru:[/три коротких, три длинных, три коротких/gi,/ре миноре.*полтона выше.*октавой ниже/s],
   en:[/three short, three long, three short/gi,/D minor.*semitone higher.*octave lower/s],
   uk:[/три короткі, три довгі, три короткі/gi,/ре мінорі.*пів тону вище.*октаву нижче/s],
   zh:[/三短，三长，三短/g,/D 小调.*高半音.*低了一个八度/s]
  }[lang];
- assert.equal(lab.i18n.text(reels[1].x).match(signal).length,2);
- assert.match(lab.i18n.text(reels[5].x),song);
+ assert.equal(lab.i18n.text(reels.find(q=>q.id==="i_t02").x).match(signal).length,2);
+ assert.match(lab.i18n.text(reels.find(q=>q.id==="i_t06").x),song);
 }
 assert.equal(JSON.stringify(reels),reelSource);
-console.log("OK: all seven Wellspring reels, repeated signals, pitch and archive paragraphs");
+console.log("OK: all fourteen Cradle and Wellspring reels, repeated signals, pitch and archive paragraphs");
 
 if(process.env.CHROMIUM_PATH)(async function(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -721,6 +728,26 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.match(reel.uk,/Чутність відмінна/);
   assert.equal(reel.rolls,0);
   assert.ok(reel.intact);
+  const cradle=await p.evaluate(()=>{
+   const g=LAB.game,u=LAB.ui,q=LAB.library.byId("c_t05");
+   u.closeAll();LAB.settings.language="uk";LAB.i18n.apply();
+   const deck={id:"loc-cradle-reel",room:0,x:g.G.x,y:g.G.y};
+   const state=g.objState(deck);
+   state.lib_tape=[q.id];state["fix_"+q.id]=1;
+   LAB.library.act(deck,{},"lib",{lib:"tape"});
+   const menu=u.top();
+   menu.i=menu.items.findIndex(x=>x.label.includes("Татова колискова"));
+   if(menu.i<0)throw Error("Missing Ukrainian lullaby");
+   LAB.Speech.hush();LABBOOK_SPEECH.length=0;u.activate();
+   const spoken=LABBOOK_SPEECH.join(" ");
+   const n=g.G.noteList.find(x=>x.src&&x.src.lib===q.id);
+   const original=g.noteFull(n).x;
+   u.closeAll();LAB.settings.language="zh";LAB.i18n.apply();
+   return {spoken,original,translated:g.archivedNoteForDisplay(n).x};
+  });
+  assert.match(cradle.spoken,/Ірина Вєтрова/);
+  assert.match(cradle.original,/все сорок/);
+  assert.match(cradle.translated,/六个音.*高了半音.*四十个人/s);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: translated page and count, real English eSpeak audio, Chinese archive, hidden writing gated and unchanged saves");
  }finally{if(browser)await browser.close();server.close();}
