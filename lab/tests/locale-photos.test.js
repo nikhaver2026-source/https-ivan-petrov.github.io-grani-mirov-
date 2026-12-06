@@ -3,8 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const read = f => fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8');
 let menu, shown, spoken, xp;
-const fresh = () => ({L:30,F:1,notes:{},noteList:[],stats:{}});
-const L = {settings:{}, agen:{eraOf:()=> 'C'}, Rng:()=>({shuffle(){}}),
+let era, level;
+const fresh = () => ({L:level,F:1,notes:{},noteList:[],stats:{}});
+const L = {settings:{}, agen:{eraOf:()=>era}, Rng:()=>({shuffle(){}}),
   game:{G:fresh(),objState:o=>o,placeName:()=>'',advanceTime(){},gainXP:n=>xp+=n},
   ui:{menu:(title,items,opt)=>{menu={title,items,opt}},note:(title,x)=>{shown={title,x}}},
   say:s=>{spoken=s}};
@@ -14,68 +15,80 @@ load('js/library_texts.js');
 for(const [,f] of read('index.html').matchAll(/<script src="(js\/locale[^"]+\.js)"/g))
   if(/^js\/locale(s|-(ark-museum|photos-.*))\.js$/.test(f))load(f);
 load('js/library.js');
-const photos=L.LIB.items.filter(q=>q.kind==='photo' && q.era==='C');
-assert.equal(photos.length,5);
 const languages=['ru','en','uk','zh'];
 const open=ids=>L.library.act({lib_photo:ids},null,'lib',{lib:'photo'});
 const flat=s=>s.replace(/\s+/g,' ');
-for(const lang of languages){
-  L.settings.language=lang;
-  L.game.G=fresh(); xp=0;
-  open([]);
-  menu.items[0].fn();
-  assert.equal(spoken,menu.items[0].label);
-  const labels=[menu.title,spoken];
-  open(photos.map(q=>q.id));
-  for(const [i,q] of photos.entries()){
-    const tr=L.i18n.text;
-    for(const s of [q.t,q.a,q.x,...q.x.split('\n\n')]){
-      assert.ok(L.i18n.hasExact(s),q.id);
-      if(lang==='ru')assert.equal(tr(s),s);
-      else assert.notEqual(tr(s),s);
+const clues = {
+  ru:['справа, а здесь она слева','Седьмого крестика нет','си-бемоль','Первое марта','семь вложенных кругов'],
+  en:['on the right. Here it’s on the left','no seventh cross','B flat','first of March','seven circles'],
+  uk:['праворуч, а тут вони ліворуч','Сьомого хрестика немає','сі-бемоль','Перше березня','сім кіл'],
+  zh:['右边，照片里却在左边','没有第七个叉','降西音','三月一日','第七层圆圈']
+};
+for ([era,level] of [['C',30],['O',51]]) {
+  const photos=L.LIB.items.filter(q=>q.kind==='photo' && q.era===era);
+  assert.equal(photos.length,5);
+  for(const lang of languages){
+    L.settings.language=lang;
+    L.game.G=fresh(); xp=0;
+    open([]);
+    menu.items[0].fn();
+    assert.equal(spoken,menu.items[0].label);
+    const labels=[menu.title,spoken];
+    open(photos.map(q=>q.id));
+    for(const [i,q] of photos.entries()){
+      const tr=L.i18n.text;
+      for(const s of [q.t,q.a,q.x,...q.x.split('\n\n')]){
+        assert.ok(L.i18n.hasExact(s),q.id);
+        if(lang==='ru')assert.equal(tr(s),s);
+        else assert.notEqual(tr(s),s);
+      }
+      assert.equal(tr(q.x),q.x.split('\n\n').map(tr).join('\n\n'));
+      if(era==='O') {
+        const index=Number(q.id.slice(-2))-1;
+        assert.ok(tr(q.x).includes(clues[lang][index]),lang+' '+q.id);
+      }
+      const item=menu.items[i+1];
+      assert.ok(item.label.includes(tr(q.t)));
+      item.fn();
+      assert.ok(shown.title.includes(tr(q.t)));
+      assert.ok(shown.x.includes(tr(q.a)));
+      assert.ok(flat(shown.x).endsWith(flat(tr(q.x))));
+      const seen=menu.opt.rebuild()[i+1];
+      assert.notEqual(seen.label,item.label);
+      seen.fn();
+      labels.push(item.label,seen.label,shown.title,shown.x);
     }
-    assert.equal(tr(q.x),q.x.split('\n\n').map(tr).join('\n\n'));
-    const item=menu.items[i+1];
-    assert.ok(item.label.includes(tr(q.t)));
-    item.fn();
-    assert.ok(shown.title.includes(tr(q.t)));
-    assert.ok(shown.x.includes(tr(q.a)));
-    assert.ok(flat(shown.x).endsWith(flat(tr(q.x))));
-    const seen=menu.opt.rebuild()[i+1];
-    assert.notEqual(seen.label,item.label);
-    seen.fn();
-    labels.push(item.label,seen.label,shown.title,shown.x);
-  }
-  labels.push(menu.opt.rebuild()[0].label);
-  assert.match(labels.at(-1),/5.*5/);
-  for(const label of labels){
-    assert.doesNotMatch(label,/\{\w+\}|undefined|\uFFFD/);
-    if(lang==='en'||lang==='zh')assert.doesNotMatch(label,/\p{Script=Cyrillic}/u);
-    if(lang==='uk')assert.doesNotMatch(label,/[ыэъё]/i);
-  }
-  assert.equal(xp,20);
-  assert.equal(L.game.G.noteList.length,5);
-  const save=JSON.stringify(L.game.G);
-  L.game.G=JSON.parse(save);
-  for(const next of [...languages,lang]){
-    L.settings.language=next;
-    for(const {src} of L.game.G.noteList){
-      const q=L.library.byId(src.lib),raw=L.library.noteText(src);
-      const view=L.library.readingDisplay(src,raw)||raw;
-      assert.equal(view.t,L.i18n.text(q.t));
-      assert.equal(view.a,L.i18n.text(q.a));
-      assert.equal(flat(view.x),flat(L.i18n.text(q.x)));
+    labels.push(menu.opt.rebuild()[0].label);
+    assert.match(labels.at(-1),/5.*5/);
+    for(const label of labels){
+      assert.doesNotMatch(label,/\{\w+\}|undefined|\uFFFD/);
+      if(lang==='en'||lang==='zh')assert.doesNotMatch(label,/\p{Script=Cyrillic}/u);
+      if(lang==='uk')assert.doesNotMatch(label,/[ыэъё]/i);
     }
+    assert.equal(xp,20);
+    assert.equal(L.game.G.noteList.length,5);
+    const save=JSON.stringify(L.game.G);
+    L.game.G=JSON.parse(save);
+    for(const next of [...languages,lang]){
+      L.settings.language=next;
+      for(const {src} of L.game.G.noteList){
+        const q=L.library.byId(src.lib),raw=L.library.noteText(src);
+        const view=L.library.readingDisplay(src,raw)||raw;
+        assert.equal(view.t,L.i18n.text(q.t));
+        assert.equal(view.a,L.i18n.text(q.a));
+        assert.equal(flat(view.x),flat(L.i18n.text(q.x)));
+      }
+    }
+    assert.equal(JSON.stringify(L.game.G),save);
+    L.game.G=fresh();xp=0;
+    const developed=L.library.develop(5);
+    assert.equal(developed.length,5);
+    for(const [i,q] of photos.entries()){
+      assert.equal(developed[i].t,L.i18n.text(q.t));
+      assert.equal(developed[i].x,flat(L.i18n.text(q.x)));
+    }
+    assert.equal(L.library.develop(5).length,0);
+    assert.equal(xp,15);
+    console.log(era,lang,'passed board, reading, rewards, saved archive references and developing');
   }
-  assert.equal(JSON.stringify(L.game.G),save);
-  L.game.G=fresh();xp=0;
-  const developed=L.library.develop(5);
-  assert.equal(developed.length,5);
-  for(const [i,q] of photos.entries()){
-    assert.equal(developed[i].t,L.i18n.text(q.t));
-    assert.equal(developed[i].x,flat(L.i18n.text(q.x)));
-  }
-  assert.equal(L.library.develop(5).length,0);
-  assert.equal(xp,15);
-  console.log(lang,'passed board, reading, rewards, saved archive references and developing');
 }
