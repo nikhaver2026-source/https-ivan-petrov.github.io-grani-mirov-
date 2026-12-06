@@ -316,33 +316,36 @@ console.log("OK: all twelve Memory Stores logs, numerical clues and hidden writi
 console.log("OK: seven Memory Stores logs, timings, gallery numbers and roles preserved");
 console.log("OK: all ten original Ark lab logs, concordance with diaries and intact source");
 
-const well=lab.LIB.items.filter(q=>q.kind==="labbook"&&/^i_l/.test(q.id));
-assert.equal(well.length,4);
-const wellSource=JSON.stringify(well);
+const allLogs=lab.LIB.items.filter(q=>q.kind==="labbook");
+assert.equal(allLogs.length,84);
+assert.equal(allLogs.filter(q=>/^r?i_l/.test(q.id)).length,12);
+const logSource=JSON.stringify(allLogs);
 for(const lang of ["en","uk","zh","ru"]){
  lab.settings.language=lang;
- for(const q of well){
+ for(const q of allLogs){
   for(const key of [q.t,q.a,q.x,...q.x.split("\n\n"),q.hid].filter(Boolean)){
    assert.ok(lab.i18n.hasExact(key),q.id);
    const t=lab.i18n.text(key);
    if(lang==="ru")assert.equal(t,key);
-   else assert.notEqual(t,key);
+   // This byline has the same spelling in Russian and Ukrainian.
+   else if(lang!=="uk"||key!=="Агроном Н. С. Тарасов")assert.notEqual(t,key);
    if(lang==="en"||lang==="zh")assert.doesNotMatch(t,/[А-Яа-яЁё]/);
    if(lang==="uk")assert.doesNotMatch(t,/[ыэъёЫЭЪЁ]/);
    assert.equal(lab.i18n.speechCode(t),lang);
   }
   const body=lab.i18n.text(q.x);
   assert.equal(body,q.x.split("\n\n").map(x=>lab.i18n.text(x)).join("\n\n"));
-  if(q.hid)assert.doesNotMatch(body,new RegExp(lab.i18n.text(q.hid).slice(0,15)));
+  if(q.hid)assert.ok(!body.includes(lab.i18n.text(q.hid)),q.id);
  }
- assert.match(lab.i18n.text(well.find(q=>q.id==="i_l02").x),{
+ assert.match(lab.i18n.text(allLogs.find(q=>q.id==="i_l02").x),{
   ru:/сорок одну секунду.*вдвое быстрее.*шишке/s,
   en:/forty-one seconds.*twice as fast.*pine cone/s,
   uk:/сорок одну секунду.*вдвічі швидше.*шишкою/s,
   zh:/四十一秒.*快了一倍.*松果/s
  }[lang]);
 }
-assert.equal(JSON.stringify(well),wellSource);
+assert.equal(JSON.stringify(allLogs),logSource);
+console.log("OK: all 84 logs, titles, authors, individual paragraphs, full text and hidden writing");
 
 const reels=lab.LIB.items.filter(q=>/^i_t/.test(q.id)&&q.kind==="tape");
 assert.equal(reels.length,7);
@@ -636,6 +639,44 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.doesNotMatch(pulse.before,/第一句谎话/);
   assert.match(pulse.revealed,/Twelfth sleep was a lie.*Mine was seventy-six/);
   assert.match(pulse.after,/Тайнопис між рядками:.*У мене було сімдесят шість/s);
+  const fork=await p.evaluate(()=>{
+   const g=LAB.game,u=LAB.ui,q=LAB.library.byId("ri_l01");
+   function language(code){u.closeAll();LAB.settings.language=code;LAB.i18n.apply();}
+   function select(title){
+    const menu=u.top();
+    menu.i=menu.items.findIndex(x=>x.label.includes(title));
+    if(menu.i<0)throw Error("Missing tuning fork action: "+title);
+    LAB.Speech.hush();u.activate();
+   }
+   language("en");
+   const desk={id:"loc-fork",room:0,x:g.G.x,y:g.G.y};
+   g.objState(desk).lib_labbook=[q.id];
+   LAB.library.act(desk,{},"lib",{lib:"labbook"});
+   select("A Tuning Fork in the Loop");
+   const n=g.G.noteList.find(x=>x.src&&x.src.lib===q.id);
+   const original=g.noteFull(n).x,source=JSON.stringify(n.src);
+   language("uk");
+   const before=g.archivedNoteForDisplay(n).x;
+   g.G.inv.c_reveal=1;
+   LAB.chemlab.revealMenu("item","c_reveal");
+   select("Камертон у петлі");
+   const revealed=u.top().items.map(x=>x.label).join(" ");
+   language("zh");
+   const after=g.archivedNoteForDisplay(n).x;
+   language("en");
+   const restored=g.noteFull(n).x;
+   return {before,revealed,after,english:g.archivedNoteForDisplay(n).x,original,restored,
+    stable:JSON.stringify(n.src)===source};
+  });
+  assert.match(fork.before,/за секунду до удару.*за шість/s);
+  assert.doesNotMatch(fork.before,/колійний обхідник/);
+  assert.match(fork.revealed,/колійний обхідник/);
+  assert.match(fork.after,/父亲是铁路巡道工/);
+  assert.match(fork.english,/My father was a track walker/);
+  assert.doesNotMatch(fork.original,/путевой обходчик/);
+  assert.match(fork.restored,/Камертон|камертон/);
+  assert.match(fork.restored,/Тайнопись между строк:.*путевой обходчик/s);
+  assert.ok(fork.stable);
   const reel=await p.evaluate(()=>{
    const g=LAB.game,u=LAB.ui,q=LAB.library.byId("i_t02");
    LAB.settings.language="en";LAB.i18n.apply();
