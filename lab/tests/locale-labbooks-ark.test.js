@@ -2,7 +2,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
-for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js","locale-diary-reflection.js","locale-labbooks-reflection.js","locale-labbooks-memory.js","locale-labbooks-wellspring.js","locale-tapes-cradle.js","locale-tapes-wellspring.js"])
+for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js","locale-diary-reflection.js","locale-labbooks-reflection.js","locale-labbooks-memory.js","locale-labbooks-wellspring.js","locale-tapes-cradle.js","locale-tapes-memory.js","locale-tapes-wellspring.js"])
  vm.runInContext(fs.readFileSync(path.join(root,"js",f),"utf8"),ctx,{filename:f});
 const entries=lab.LIB.items.filter(q=>q.kind==="labbook"&&/^ks_/.test(q.id)),snap=JSON.stringify(entries);
 assert.equal(entries.length,10);
@@ -347,8 +347,8 @@ for(const lang of ["en","uk","zh","ru"]){
 assert.equal(JSON.stringify(allLogs),logSource);
 console.log("OK: all 84 logs, titles, authors, individual paragraphs, full text and hidden writing");
 
-const reels=lab.LIB.items.filter(q=>/^[ci]_t/.test(q.id)&&q.kind==="tape");
-assert.equal(reels.length,14);
+const reels=lab.LIB.items.filter(q=>/^[cim]_t/.test(q.id)&&q.kind==="tape");
+assert.equal(reels.length,22);
 const reelSource=JSON.stringify(reels);
 for(const lang of ["en","uk","zh","ru"]){
  lab.settings.language=lang;
@@ -371,6 +371,14 @@ for(const lang of ["en","uk","zh","ru"]){
   uk:/шість нот.*пів тону вище.*Два такти.*всі сорок/s,
   zh:/六个音.*高了半音.*两个小节.*四十个人/s
  }[lang]);
+ const dream=id=>lab.i18n.text(reels.find(q=>q.id===id).x);
+ const clues={
+  ru:[/Сорок тысяч один.*Сорок тысяч два/s,/сорок четыре.*Варвара Кузьмина.*три месяца/s,/одиннадцать минут/,/сто семнадцать.*двести четыре.*Через четыре минуты/s],
+  en:[/Forty thousand and one.*Forty thousand and two/s,/Varvara Kuzmina.*forty-four.*three months/s,/eleven minutes/,/one hundred and seventeen.*two hundred and four.*Four minutes later/s],
+  uk:[/Сорок тисяч один.*Сорок тисяч два/s,/сорок четвертій.*Варвара Кузьміна.*три місяці/s,/одинадцять хвилин/,/сто сімнадцять.*двісті чотири.*За чотири хвилини/s],
+  zh:[/四万零一.*四万零二/s,/四十四号舱.*瓦尔瓦拉.*三个月/s,/十一分钟/,/一百一十七号.*二百零四号.*四分钟后/s]
+ }[lang];
+ ["m_t01","m_t04","m_t07","m_t08"].forEach((id,i)=>assert.match(dream(id),clues[i]));
  const [signal,song]={
   ru:[/три коротких, три длинных, три коротких/gi,/ре миноре.*полтона выше.*октавой ниже/s],
   en:[/three short, three long, three short/gi,/D minor.*semitone higher.*octave lower/s],
@@ -381,7 +389,7 @@ for(const lang of ["en","uk","zh","ru"]){
  assert.match(lab.i18n.text(reels.find(q=>q.id==="i_t06").x),song);
 }
 assert.equal(JSON.stringify(reels),reelSource);
-console.log("OK: all fourteen Cradle and Wellspring reels, repeated signals, pitch and archive paragraphs");
+console.log("OK: all 22 Cradle, Memory Stores and Wellspring reels, repeated signals, pitch and archive paragraphs");
 
 if(process.env.CHROMIUM_PATH)(async function(){
  const {chromium}=require("playwright"),http=require("node:http");
@@ -748,6 +756,37 @@ if(process.env.CHROMIUM_PATH)(async function(){
   assert.match(cradle.spoken,/Ірина Вєтрова/);
   assert.match(cradle.original,/все сорок/);
   assert.match(cradle.translated,/六个音.*高了半音.*四十个人/s);
+  const dreams=await p.evaluate(()=>{
+   const g=LAB.game,u=LAB.ui;
+   const ids=LAB.LIB.items.filter(q=>q.kind==="tape"&&q.id.startsWith("m_t")).map(q=>q.id);
+   const deck={id:"memory-recordings",room:0,x:g.G.x,y:g.G.y};
+   const state=g.objState(deck);
+   state.lib_tape=ids;
+   for(const id of ids)state["fix_"+id]=1;
+   for(const id of ids){
+    u.closeAll();LAB.settings.language="uk";LAB.i18n.apply();
+    LAB.library.act(deck,{},"lib",{lib:"tape"});
+    const q=LAB.library.byId(id),menu=u.top(),title=LAB.i18n.text(q.t);
+    menu.i=menu.items.findIndex(x=>x.label.includes(title));
+    if(menu.i<0)throw Error("Missing reel "+id);
+    LAB.Speech.hush();LABBOOK_SPEECH.length=0;u.activate();
+    if(!LABBOOK_SPEECH.join(" ").includes(LAB.i18n.text(q.a).split(",")[0]))throw Error("Missing spoken credit "+id);
+   }
+   u.closeAll();
+   const previous=g.G;
+   if(!g.saveSlot(2)||!g.loadSlot(2)||g.G===previous)throw Error("Dream archive did not reload");
+   for(const lang of ["zh","en","uk","ru"]){
+    LAB.settings.language=lang;LAB.i18n.apply();
+    for(const id of ids){
+     const n=g.G.noteList.find(x=>x.src&&x.src.lib===id),q=LAB.library.byId(id);
+     const flat=x=>x.replace(/\s+/g," ").trim();
+     if(!n||flat(g.archivedNoteForDisplay(n).x)!==flat(LAB.i18n.text(q.x)))throw Error(lang+" archive "+id);
+     if(flat(g.noteFull(n).x)!==flat(q.x))throw Error("Original changed "+id);
+    }
+   }
+   return ids.length;
+  });
+  assert.equal(dreams,8);
   assert.deepEqual(errors,[]);
   console.log("OK Chromium: translated page and count, real English eSpeak audio, Chinese archive, hidden writing gated and unchanged saves");
  }finally{if(browser)await browser.close();server.close();}
