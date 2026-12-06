@@ -10,8 +10,8 @@ const run = file => vm.runInContext(read(file),ctx,{filename:file});
 run("js/library_texts.js");
 for (const [,file] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if (fixtures.test(file)) run(file);
 run("js/library.js");
-const films = L.LIB.items.filter(q => q.kind==="film" && /^[op]_f/.test(q.id));
-assert.equal(films.length,9);
+const films = L.LIB.items.filter(q => q.kind==="film" && /^[mop]_f/.test(q.id));
+assert.equal(films.length,13);
 const state = {lib_film: films.map(q=>q.id)};
 const reader = {id:"test-reader"};
 const ui = {};
@@ -45,6 +45,12 @@ const reflectionCues = {
   uk:[/сорок секунд.*одинадцять хвилин.*дванадцять тактів.*три удари, повторені тричі.*сороковій хвилині/s,/Підписи:.*номер чотири.*номер три.*Заголовок на останньому кадрі/s,/Зв’язок не переривався.*Відповіді прийнято, але не розпізнано.*Голос-помічник для сьомого носія не передбачено.*Голос-помічник для сьомого носія передбачено/s,/програму слухових модулів .*закрити.*видати голос-помічник.*Заснувати.*голосу не передбачати/s],
   zh:[/四十秒.*十一分钟.*十二小节.*三下，重复了三次.*第四十分钟/s,/签名：.*四号佩戴者.*三号佩戴者.*最后一帧，文件抬头/s,/联络从未中断.*收到回应，但未能辨识.*第七位佩戴者不配语音助手.*第七位佩戴者配语音助手/s,/终止.*给每位佩戴者配备语音助手.*设立计划.*不配语音助手/s]
 };
+const memoryCues = {
+  ru:[/Сорок микрофонов.*раньше удара.*Кадр девятый.*Кадр одиннадцатый.*пункт двенадцатый/s,/слышу.*Око.*ОКО, заглавными.*пометить нулём.*одно и то же слово/is,/Город сначала прозвучал.*Кружки — не трогать.*три недели.*Оставить место/s,/тридцать четыре года, звукорежиссёр.*первый уровень.*шесть вечера.*минуту двенадцать секунд.*Итог.*не может быть подведён/s],
+  en:[/Forty microphones.*before the blow.*Frame nine.*Frame eleven.*item twelve/s,/I hear you.*Eye.*EYE, all caps.*with a zero.*the same word/s,/city made itself heard.*Mugs: leave alone.*three weeks.*Leave room/s,/thirty-four years old, sound engineer.*Level One.*six in the evening.*one minute twelve seconds.*No outcome can be recorded/s],
+  uk:[/Сорок мікрофонів.*раніше за удар.*Кадр дев’ятий.*Кадр одинадцятий.*пункт дванадцятий/s,/Чую.*Око.*ОКО, великими літерами.*позначити нулем.*те саме слово/s,/Місто спершу прозвучало.*Горнятка — не чіпати.*три тижні.*Залишити місце/s,/тридцять чотири роки, звукорежисер.*перший рівень.*шостій вечора.*хвилину дванадцять секунд.*Підсумку не можна підбити/s],
+  zh:[/四十支麦克风.*先于撞击.*第九帧.*第十一帧.*第十二项/s,/听得见.*眼.*大写的 EYE.*加个零.*同一个词/s,/先听见，后来才建成.*杯子，别动.*三周.*给后来的人留个地方/s,/三十四岁，录音师.*第一层.*傍晚六点.*一分十二秒.*无法作结/s]
+};
 for(const lang of ["ru","en","uk","zh","ru"]) {
   L.settings.language=lang;
   level.fs.power=0;
@@ -56,14 +62,14 @@ for(const lang of ["ru","en","uk","zh","ru"]) {
   alert=null; level.fs.power=1;
   L.library.act(reader,{},"lib",{lib:"film",power:true});
   assert.equal(menu.items.length,films.length+1);
-  assert.match(menu.items[0].label,/9.*9/);
+  assert.match(menu.items[0].label,/13.*13/);
   const linkFor=q=>L.game.G.noteList.find(n=>n.src.lib===q.id).src;
   for(const q of films){
     const ref=linkFor(q), raw=L.library.noteText(ref), translated=L.library.readingDisplay(ref,raw);
     const text=L.i18n.text(q.x);
     for(const k of [q.t,q.a,q.x,...q.x.split("\n\n")]) assert.ok(L.i18n.hasExact(k),q.id);
     assert.equal(text,q.x.split("\n\n").map(L.i18n.text).join("\n\n"));
-    const cues=q.id.startsWith("p_") ? foothillsCues : reflectionCues;
+    const cues={p:foothillsCues,o:reflectionCues,m:memoryCues}[q.id[0]];
     assert.match(text,cues[lang][Number(q.id.at(-1))-1],q.id+" "+lang);
     assert.equal(raw.x,q.x.replace(/\n\n/g," "));
     if(lang==="ru") assert.equal(translated,null);
@@ -81,4 +87,4 @@ for(const lang of ["ru","en","uk","zh","ru"]) {
   assert.equal(L.game.G.noteList.length,films.length);
   assert.equal(xp,films.length*10);
 }
-console.log("OK: nine Foothills and Reflection microfilms, reader power, save data, replay credit and frame order");
+console.log("OK: 13 Foothills, Reflection and Memory Stores microfilms, reader power, save data, replay credit and frame order");
