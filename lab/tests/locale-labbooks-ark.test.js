@@ -2,7 +2,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),lab={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:lab}});
-for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js","locale-diary-reflection.js","locale-labbooks-reflection.js","locale-labbooks-memory.js","locale-tapes-wellspring.js"])
+for(const f of ["library_texts.js","locales.js","locale-ark-museum.js","locale-diary-ark.js","locale-diary-foothills.js","locale-labbooks-ark.js","locale-labbooks-foothills.js","locale-labbooks-cradle.js","locale-diary-reflection.js","locale-labbooks-reflection.js","locale-labbooks-memory.js","locale-labbooks-wellspring.js","locale-tapes-wellspring.js"])
  vm.runInContext(fs.readFileSync(path.join(root,"js",f),"utf8"),ctx,{filename:f});
 const entries=lab.LIB.items.filter(q=>q.kind==="labbook"&&/^ks_/.test(q.id)),snap=JSON.stringify(entries);
 assert.equal(entries.length,10);
@@ -315,6 +315,34 @@ for(const lang of ["en","uk","zh","ru"]){
 console.log("OK: all twelve Memory Stores logs, numerical clues and hidden writing");
 console.log("OK: seven Memory Stores logs, timings, gallery numbers and roles preserved");
 console.log("OK: all ten original Ark lab logs, concordance with diaries and intact source");
+
+const well=lab.LIB.items.filter(q=>q.kind==="labbook"&&/^i_l/.test(q.id));
+assert.equal(well.length,4);
+const wellSource=JSON.stringify(well);
+for(const lang of ["en","uk","zh","ru"]){
+ lab.settings.language=lang;
+ for(const q of well){
+  for(const key of [q.t,q.a,q.x,...q.x.split("\n\n"),q.hid].filter(Boolean)){
+   assert.ok(lab.i18n.hasExact(key),q.id);
+   const t=lab.i18n.text(key);
+   if(lang==="ru")assert.equal(t,key);
+   else assert.notEqual(t,key);
+   if(lang==="en"||lang==="zh")assert.doesNotMatch(t,/[А-Яа-яЁё]/);
+   if(lang==="uk")assert.doesNotMatch(t,/[ыэъёЫЭЪЁ]/);
+   assert.equal(lab.i18n.speechCode(t),lang);
+  }
+  const body=lab.i18n.text(q.x);
+  assert.equal(body,q.x.split("\n\n").map(x=>lab.i18n.text(x)).join("\n\n"));
+  if(q.hid)assert.doesNotMatch(body,new RegExp(lab.i18n.text(q.hid).slice(0,15)));
+ }
+ assert.match(lab.i18n.text(well.find(q=>q.id==="i_l02").x),{
+  ru:/сорок одну секунду.*вдвое быстрее.*шишке/s,
+  en:/forty-one seconds.*twice as fast.*pine cone/s,
+  uk:/сорок одну секунду.*вдвічі швидше.*шишкою/s,
+  zh:/四十一秒.*快了一倍.*松果/s
+ }[lang]);
+}
+assert.equal(JSON.stringify(well),wellSource);
 
 const reels=lab.LIB.items.filter(q=>/^i_t/.test(q.id)&&q.kind==="tape");
 assert.equal(reels.length,7);
