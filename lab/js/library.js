@@ -93,7 +93,7 @@ function localizedDiary(q) {
   return q.pages.map(LAB.i18n.text).join("\n\n");
 }
 function localizedReading(q) {
-  if (q && (q.kind === "specimen" || q.kind === "labbook" || q.kind === "tape" || q.kind === "photo" || (q.kind === "film" && LAB.i18n.code() !== "ru")) && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
+  if (q && (q.kind === "specimen" || q.kind === "labbook" || q.kind === "tape" || q.kind === "photo" || ((q.kind === "film" || q.kind === "paper") && LAB.i18n.code() !== "ru")) && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
   return localizedDiary(q);
 }
 /* Hidden writing is separate from the main translation and is read only
@@ -324,7 +324,10 @@ function deal(o, which) {
 var LBL = {
   book: function (q, rd) { return "«" + q.t + "»" + (q.a ? ", " + q.a : "") + " — " + (CAT_W[q.cat] || "книга") + (rd ? ", прочитано" : ""); },
   doc: function (q, rd, c) { return "Папка: «" + titleOf(q, c) + "»" + (rd ? ", прочитано" : ""); },
-  paper: function (q, rd) { return "«" + q.t + "»" + (rd ? ", прочитано" : ""); },
+  paper: function (q, rd) {
+    var label = LAB.archiveLabel("«{title}»", {title: LAB.i18n.text(q.t)});
+    return rd ? LAB.archiveLabel("{label}, прочитано", {label:label}) : label;
+  },
   tape: function (q, rd) {
     var key = q.a ? "Бобина «{title}», голос: {author}" : "Бобина «{title}»";
     return LAB.archiveLabel(key + (rd ? ", прослушано" : ""), {
@@ -377,7 +380,7 @@ function readText(q, o) {
     fx = q.kind === "book" ? bookEffect(q) : docEffect(q, o);
   }
   var head = q.kind === "tape" ? LAB.archiveLabel("Запись «{title}»", {title: LAB.i18n.text(q.t)}) : q.kind === "exhibit" || q.kind === "specimen" || q.kind === "cage" ? q.t : q.kind === "photo" ? LBL.photo(q, false) : "«" + titleOf(q, c) + "»";
-  if (q.kind === "film") head = LAB.archiveLabel("«{title}»", {title: LAB.i18n.text(titleOf(q, c))});
+  if (q.kind === "film" || q.kind === "paper") head = LAB.archiveLabel("«{title}»", {title: LAB.i18n.text(titleOf(q, c))});
   var by = "";
   if (q.a && q.kind !== "exhibit") {
     /* Resolve the complete byline before adding the sentence break; an initial
@@ -400,7 +403,7 @@ function libItems(o, which) {
   var night=nightTypes&&LAB.fourthHorn?{id:"night-shift-documents",label:LAB.fourthHorn.docsLabel(),fn:function(){LAB.fourthHorn.docs(null,nightTypes);}}:null;
   if (!list.length) {
     var empty = EMPTY[which] || "Пусто.";
-    if (which === "photo" || which === "specimen") empty = LAB.i18n.text(empty);
+    if (which === "photo" || which === "specimen" || which === "paper") empty = LAB.i18n.text(empty);
     var e0 = [{ label: empty, info: true, keep: true, fn: function () { say(empty); } }];
     /* (3.8) коробка с монтажной лентой лежит у магнитофона и тогда, когда бобин в нём не осталось
        (последнюю, порванную, забрали на продажу) — прежде её было не взять */
@@ -430,6 +433,7 @@ function libItems(o, which) {
   if (which === "diary") head = LAB.archiveLabel("Тетрадей: {total}, прочитано {read}.", {total: list.length, read: rd});
   if (which === "tape") head = LAB.archiveLabel("Бобин: {total}, прослушано {read}.", {total: list.length, read: rd});
   if (which === "film") head = LAB.archiveLabel("Катушек: {total}, прочитано {read}.", {total: list.length, read: rd});
+  if (which === "paper") head = LAB.archiveLabel("Выпусков: {total}, прочитано {read}.", {total: list.length, read: rd});
   if (which === "labbook") head = LAB.archiveLabel("Страниц: {total}, прочитано {read}.", {total: list.length, read: rd});
   items.unshift({ label: head, info: true, keep: true, fn: function () { say(head); } });
   return items;
