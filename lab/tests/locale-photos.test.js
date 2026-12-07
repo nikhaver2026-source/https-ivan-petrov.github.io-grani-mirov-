@@ -13,7 +13,7 @@ const ctx=require('node:vm').createContext({window:{LAB:L}});
 function load(f){require('node:vm').runInContext(read(f),ctx,{filename:f});}
 load('js/library_texts.js');
 for(const [,f] of read('index.html').matchAll(/<script src="(js\/locale[^"]+\.js)"/g))
-  if(/^js\/locale(s|-(ark-museum|tapes-memory|diary-wellspring|photos-.*))\.js$/.test(f))load(f);
+  if(/^js\/locale(s|-(ark-museum|tapes-memory|diary-wellspring|labbooks-foothills|photos-.*))\.js$/.test(f))load(f);
 load('js/library.js');
 const languages=['ru','en','uk','zh'];
 const open=ids=>L.library.act({lib_photo:ids},null,'lib',{lib:'photo'});
@@ -36,7 +36,7 @@ const wellspringClues = {
   uk:['сорок років і три дні','Глібе, іди до них','перша ніч складки','Не бійся нас','ще не настала'],
   zh:['四十年零三天','格列布，去找他们','褶层的第一夜','别怕我们','那一天还没有到来']
 };
-for ([era,level] of [['C',30],['O',51],['M',74],['I',89]]) {
+for ([era,level] of [['P',15],['C',30],['O',51],['M',74],['I',89]]) {
   const photos=L.LIB.items.filter(q=>q.kind==='photo' && q.era.includes(era));
   const total=era==='I'?6:5;
   assert.equal(photos.length,total);
@@ -82,6 +82,20 @@ for ([era,level] of [['C',30],['O',51],['M',74],['I',89]]) {
           zh:['十月十二日','二十三点四十分','十三日']
         }[lang]) assert.ok(tr(q.x).includes(date),lang+' '+date);
       }
+      if(q.id==='rp_f01'){
+        const name={ru:'Белк',en:'Belka',uk:'Білк',zh:'别尔卡'}[lang];
+        const hidden=L.library.byId('rp_l01').hid;
+        assert.ok(tr(hidden).includes(name) && tr(q.x).includes(name),lang+' vivarium name');
+      }
+      if(q.id==='rp_f02' || q.id==='rp_f04' || q.id==='rp_f05'){
+        const expected={
+          ru:[['меньше минуты'],['Двенадцать из двенадцати','крайний справа'],['шестьдесят']],
+          en:[['less than a minute'],['Twelve out of twelve','far right'],['sixty']],
+          uk:[['менше хвилини'],['Дванадцятеро з дванадцяти','крайній праворуч'],['шістдесят']],
+          zh:[['不到一分钟'],['十二人','最右边'],['六十次']]
+        }[lang][['rp_f02','rp_f04','rp_f05'].indexOf(q.id)];
+        for(const clue of expected)assert.ok(tr(q.x).includes(clue),lang+' '+q.id);
+      }
       if(q.id==='rp_f03'){
         for(const clue of {
           ru:['одиннадцатое марта','Бур','без номера'],
@@ -93,6 +107,7 @@ for ([era,level] of [['C',30],['O',51],['M',74],['I',89]]) {
       const item=menu.items[i+1];
       assert.ok(item.label.includes(tr(q.t)));
       item.fn();
+      if(q.id==='rp_f01') assert.ok(!shown.x.includes(tr(L.library.byId('rp_l01').hid)));
       assert.ok(shown.title.includes(tr(q.t)));
       assert.ok(shown.x.includes(tr(q.a)));
       assert.ok(flat(shown.x).endsWith(flat(tr(q.x))));
