@@ -13,7 +13,7 @@ const ctx=require('node:vm').createContext({window:{LAB:L}});
 function load(f){require('node:vm').runInContext(read(f),ctx,{filename:f});}
 load('js/library_texts.js');
 for(const [,f] of read('index.html').matchAll(/<script src="(js\/locale[^"]+\.js)"/g))
-  if(/^js\/locale(s|-(ark-museum|library-legacy|labbooks-wellspring|photos-wellspring|specimens-cradle|specimens-wellspring|specimens-ark))\.js$/.test(f))load(f);
+  if(/^js\/locale(s|-(ark-museum|library-legacy|labbooks-wellspring|photos-wellspring|specimens-cradle|specimens-wellspring|specimens-ark|specimens-ark-b|labbooks-ark))\.js$/.test(f))load(f);
 load('js/library.js');
 const languages=['ru','en','uk','zh'];
 const open=ids=>L.library.act({lib_specimen:ids},null,'lib',{lib:'specimen'});
