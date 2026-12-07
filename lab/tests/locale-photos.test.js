@@ -36,9 +36,9 @@ const wellspringClues = {
   uk:['сорок років і три дні','Глібе, іди до них','перша ніч складки','Не бійся нас','ще не настала'],
   zh:['四十年零三天','格列布，去找他们','褶层的第一夜','别怕我们','那一天还没有到来']
 };
-for ([era,level] of [['P',15],['C',30],['O',51],['M',74],['I',89]]) {
+for ([era,level] of [['P',15],['C',30],['O',51],['M',74],['I',89],['K',9]]) {
   const photos=L.LIB.items.filter(q=>q.kind==='photo' && q.era.includes(era));
-  const total=era==='I'?6:5;
+  const total=era==='K'?10:era==='I'?6:5;
   assert.equal(photos.length,total);
   for(const lang of languages){
     L.settings.language=lang;
@@ -104,11 +104,21 @@ for ([era,level] of [['P',15],['C',30],['O',51],['M',74],['I',89]]) {
           zh:['三月十一日','布尔','没有号码']
         }[lang]) assert.ok(tr(q.x).includes(clue),lang+' '+clue);
       }
+      const arkClues={
+        rka_p01:['Ручеёк','Little Brook','Струмочок','小溪'],
+        rka_p03:['Бас и Тучка','Bass and Little Cloud','Бас і Хмарка','低音和小云'],
+        rkb_f01:['Седьмой','Seven','Сьомий','七号'],
+        rkb_f03:['сорок шесть шагов','Forty-six steps','сорок шість кроків','四十六步'],
+        rkb_f05:['Двенадцатые сутки','Day twelve','Дванадцята доба','第十二天']
+      };
+      if(arkClues[q.id])assert.ok(tr(q.x).includes(arkClues[q.id][languages.indexOf(lang)]),lang+' '+q.id);
+      const photoTitle=tr(q.t).replace(/^Снимок: /,'');
       const item=menu.items[i+1];
-      assert.ok(item.label.includes(tr(q.t)));
+      assert.doesNotMatch(item.label,/Снимок: «Снимок:/);
+      assert.ok(item.label.includes(photoTitle));
       item.fn();
       if(q.id==='rp_f01') assert.ok(!shown.x.includes(tr(L.library.byId('rp_l01').hid)));
-      assert.ok(shown.title.includes(tr(q.t)));
+      assert.ok(shown.title.includes(photoTitle));
       assert.ok(shown.x.includes(tr(q.a)));
       assert.ok(flat(shown.x).endsWith(flat(tr(q.x))));
       const seen=menu.opt.rebuild()[i+1];

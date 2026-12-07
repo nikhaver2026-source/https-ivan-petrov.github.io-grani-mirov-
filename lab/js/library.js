@@ -348,7 +348,7 @@ var LBL = {
   },
   specimen: function (q, rd) { return "Банка: " + q.t + (rd ? ", прочитано" : ""); },
   cage: function (q, rd) { return "Карточка: " + q.t + (rd ? ", прочитано" : ""); },
-  photo: function (q, rd) { return LAB.archiveLabel(rd ? "Снимок: «{title}», рассмотрено" : "Снимок: «{title}»", {title: LAB.i18n.text(q.t)}); }
+  photo: function (q, rd) { return LAB.archiveLabel(rd ? "Снимок: «{title}», рассмотрено" : "Снимок: «{title}»", {title: LAB.i18n.text(q.t).replace(/^Снимок: /, "")}); }
 };
 function isRead(q, o) { return q.tpl ? inArchive(q, o) : !!rec().read[q.id]; }
 /* (3.7) Подстановки бланка (кто, кому, номера и время) собираются из зерна этажа (ctxMake) —
