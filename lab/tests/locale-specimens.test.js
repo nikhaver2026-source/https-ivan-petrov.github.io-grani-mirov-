@@ -36,6 +36,15 @@ for(const lang of languages){
   assert.ok(flat(shown.x).endsWith(flat(tr(q.x))));
   const seen=menu.opt.rebuild()[i+1];assert.notEqual(seen.label,item.label);seen.fn();
   labels.push(item.label,seen.label,shown.title,shown.x);
+  const clues={
+   rc_s01:['первые две','first two','Перші дві','前两份'],
+   rc_s02:['Искра','Spark','Іскра','火花'],
+   rc_s03:['младшая, средняя, старшая','Youngest, middle, eldest','молодша, середня, старша','最小的，中间的，最大的'],
+   rc_s05:['двенадцатой минуте','twelfth minute','дванадцятій хвилині','第十二分钟'],
+   rc_s06:['«ля»','single note, A','ноті, ля','一个音，拉'],
+   rc_s07:['на тон выше','a whole tone higher','на тон вище','升高一个全音']
+  };
+  if(clues[id])assert.ok(tr(q.x).includes(clues[id][languages.indexOf(lang)]),lang+' '+id);
   if(id==='rc_s04')assert.equal(tr(q.x).toLowerCase().split(['тридцать шесть и шесть','thirty-six point six','тридцять шість і шість','三十六点六'][languages.indexOf(lang)]).length,5);
  }
  menu.opt.rebuild()[0].fn();labels.push(spoken);assert.match(spoken,new RegExp(ids.length+'.*'+ids.length));
