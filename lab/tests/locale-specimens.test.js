@@ -19,7 +19,7 @@ const languages=['ru','en','uk','zh'];
 const open=ids=>L.library.act({lib_specimen:ids},null,'lib',{lib:'specimen'});
 const flat=s=>s.replace(/\s+/g,' ');
 era='C';level=37;
-const ids=['rc_s01','rc_s02','rc_s03','rc_s04'];
+const ids=['rc_s01','rc_s02','rc_s03','rc_s04','rc_s05','rc_s06','rc_s07'];
 for(const lang of languages){
  L.settings.language=lang;L.game.G=fresh();xp=0;
  open([]);menu.items[0].fn();assert.equal(spoken,menu.items[0].label);
