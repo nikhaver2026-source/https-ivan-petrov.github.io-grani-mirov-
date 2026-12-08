@@ -10,8 +10,8 @@ run("js/library_texts.js");
 for (const [,file] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if (fixtures.test(file)) run(file);
 run("js/library.js");
 
-const issues = L.LIB.items.filter(q => q.kind === "paper" && (["C","I","M","O"].includes(q.era) || q.era.startsWith("P") || /^ks_01[3-6]$/.test(q.id)));
-assert.equal(issues.length,27);
+const issues = L.LIB.items.filter(q => q.kind === "paper" && (["C","I","M","O"].includes(q.era) || q.era.startsWith("P") || /^ks_01[3-8]$/.test(q.id)));
+assert.equal(issues.length,29);
 const state = {lib_paper:[]}, days = {xp:0, neuro:0};
 let menu, note;
 L.UI = {};
@@ -24,11 +24,11 @@ open();
 assert.match(menu.items[0].label,/binding threads/);
 state.lib_paper = issues.map(q => q.id);
 open();
-assert.match(menu.items[0].label,/Issues: 27\. Read: 0\./);
+assert.match(menu.items[0].label,/Issues: 29\. Read: 0\./);
 for (const item of menu.items.slice(1)) item.fn();
-assert.equal(days.xp,54);
-assert.equal(days.neuro,-135);
-assert.equal(L.game.G.noteList.length,27);
+assert.equal(days.xp,58);
+assert.equal(days.neuro,-145);
+assert.equal(L.game.G.noteList.length,29);
 L.game.G = JSON.parse(JSON.stringify(L.game.G));
 
 const cues = {
@@ -62,10 +62,10 @@ const foothillsCues = {
   zh:[/六千米大关.*十公里以上.*限购两罐.*零上十八度/s,/重两吨.*能抬一吨.*只听自家工长的声音.*第二班下班后/s,/甲班.*四十个人.*德米特里·格洛托夫.*低四分之一音/s,/二十二名学生.*四名.*三十七度/s,/甲班准备就绪.*四十个人.*三月中旬.*三十人/s,/第三天.*下周末.*每晚十一点.*晚九点/s]
 };
 const arkCues = {
-  ru:[/одна смена.*трижды.*шесть чужих.*по зелёной полосе/s,/тридцать первого.*три килограмма двести.*падающую лампочку/s,/четверть века.*первую лампу.*герань цвела.*три — два.*пять минут/is,/РУ-4.*Наблюдал.*пятом баке.*нет динамиков.*пятница/s],
-  en:[/one shift.*three times.*there are six.*green stripe/s,/thirty-first.*three kilos two hundred grams.*falling light bulb/s,/quarter of a century.*first lamp.*in bloom.*three–two.*five minutes/s,/RU-4.*Observed.*tank five.*no speakers.*Friday/s],
-  uk:[/одна зміна.*тричі.*шість чужих.*зеленою смугою/s,/тридцять першого.*три кілограми двісті.*лампочку, що падає/s,/чверть століття.*першу лампу.*Герань цвіла.*три — два.*п’ять хвилин/s,/РУ-4.*Спостерігав.*п’ятому баку.*немає динаміків.*п’ятниця/s],
-  zh:[/一个班组.*回声响了三遍.*六顶.*沿地上的绿线/s,/三十一号.*三公斤二百克.*掉下来的灯泡/s,/二十五岁.*第一盏灯.*花正开着.*三比二.*五分钟/s,/RU-4.*看过.*五号槽.*没有扬声器.*周五/s]
+  ru:[/одна смена.*трижды.*шесть чужих.*по зелёной полосе/s,/тридцать первого.*три килограмма двести.*падающую лампочку/s,/четверть века.*первую лампу.*герань цвела.*три — два.*пять минут/is,/РУ-4.*Наблюдал.*пятом баке.*нет динамиков.*пятница/s,/Соня Волынцева.*двадцать три рисунка.*нет второго берега.*Ответ: гора/s,/по средам.*не отвечайте.*гула нет.*фонд.*Рассвет/s],
+  en:[/one shift.*three times.*there are six.*green stripe/s,/thirty-first.*three kilos two hundred grams.*falling light bulb/s,/quarter of a century.*first lamp.*in bloom.*three–two.*five minutes/s,/RU-4.*Observed.*tank five.*no speakers.*Friday/s,/Sonya Volyntseva.*twenty-three pictures.*no opposite bank.*Answer: the mountain/s,/on Wednesdays.*don’t answer.*there is no hum.*Dawn Foundation/s],
+  uk:[/одна зміна.*тричі.*шість чужих.*зеленою смугою/s,/тридцять першого.*три кілограми двісті.*лампочку, що падає/s,/чверть століття.*першу лампу.*Герань цвіла.*три — два.*п’ять хвилин/s,/РУ-4.*Спостерігав.*п’ятому баку.*немає динаміків.*п’ятниця/s,/Соня Волинцева.*двадцять три малюнки.*немає другого берега.*Відповідь: гора/s,/щосереди.*не відповідайте.*гулу немає.*фонду.*Світанок/s],
+  zh:[/一个班组.*回声响了三遍.*六顶.*沿地上的绿线/s,/三十一号.*三公斤二百克.*掉下来的灯泡/s,/二十五岁.*第一盏灯.*花正开着.*三比二.*五分钟/s,/RU-4.*看过.*五号槽.*没有扬声器.*周五/s,/索尼娅·沃伦采娃.*二十三幅画.*没有对岸.*谜底：山/s,/周三.*别答应.*没有嗡鸣.*黎明.*基金会/s]
 };
 const post = L.LIB.items.find(q => q.kind === "photo" && q.x.includes("Назовёт седьмой"));
 assert.ok(post);
@@ -73,7 +73,7 @@ const sign = {ru:"Назовёт седьмой",en:"Seven will name it",uk:"Н�
 for (const lang of ["ru","en","uk","zh","ru"]) {
   L.settings.language=lang;
   open();
-  assert.match(menu.items[0].label,/27.*27/);
+  assert.match(menu.items[0].label,/29.*29/);
   assert.ok(L.i18n.text(post.x).includes(sign[lang]));
   for (const q of issues) {
     const ref=L.game.G.noteList.find(n=>n.src.lib===q.id).src;
@@ -91,8 +91,8 @@ for (const lang of ["ru","en","uk","zh","ru"]) {
     assert.ok(note.x.endsWith(display?.x??raw.x));
     if(lang==="en"||lang==="zh") assert.doesNotMatch(menu.t+item.label+note.t+note.x,/\p{Script=Cyrillic}/u);
   }
-  assert.equal(days.xp,54);
-  assert.equal(days.neuro,-135);
-  assert.equal(L.game.G.noteList.length,27);
+  assert.equal(days.xp,58);
+  assert.equal(days.neuro,-145);
+  assert.equal(L.game.G.noteList.length,29);
 }
-console.log("OK: 27 Cradle, Wellspring, Mechanism, Reflection, Foothills and Ark issues, language switching and archive reopen, photo clue, reading counters and one-time effects");
+console.log("OK: 29 Cradle, Wellspring, Mechanism, Reflection, Foothills and Ark issues, language switching and archive reopen, photo clue, reading counters and one-time effects");
