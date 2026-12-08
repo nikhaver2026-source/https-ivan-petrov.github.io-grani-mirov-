@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="nature"?-10:-6;
@@ -59,6 +59,19 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05"]){
         zh:/两百.*三觉.*声音闷.*清脆.*嘶嘶响.*同一个音.*压低脚步声.*吞掉周围声音.*一天一夜/s
       };
       assert.match(display.x,soundAndCount[lang]);
+    } else if(id==="c_b06" || id==="c_b07"){
+      const clues=id==="c_b06"?{
+        ru:/сон пятый.*ещё с двумя.*тридцать шесть и шесть.*низкое.*Колыбельную не пойте.*высокая нота и поползла вверх.*втроём.*вчетвером/s,
+        en:/fifth sleep.*two others.*thirty-six point six.*hum something low.*Don’t sing a lullaby.*high note that climbs.*three.*four/s,
+        uk:/п’ятий сон.*ще з двома.*тридцять шість і шість.*гудіть щось низьке.*Колискової не співайте.*висока нота й поповзла вгору.*втрьох.*вчотирьох/s,
+        zh:/第五觉.*另外两条.*三十六点六度.*轻轻哼点低音.*别唱摇篮曲.*一个高音，还越升越高.*三条.*四条/s
+      }:{
+        ru:/сорок домов.*шагов шесть.*своя.*узлом на каждом шаге.*раз — я дома, два — зайди, три — что-то случилось.*Сорок раз не стучите/s,
+        en:/forty houses.*six paces.*own note.*knot at every pace.*one means ‘I’m home’, two means ‘come in’, three means ‘something’s happened’.*Don’t knock forty times/s,
+        uk:/сорок будинків.*кроків із шість.*свою.*вузлом на кожному кроці.*раз — я вдома, два — заходь, три — щось сталося.*Сорок разів не стукайте/s,
+        zh:/四十栋房子.*大约六步.*有自己的音.*每隔一步打一个结.*一下“我在家”，两下“进来”，三下“出事了”。.*别敲四十下/s
+      };
+      assert.match(display.x,clues[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -114,4 +127,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05"]){
     }
   } finally { book.era=actualEra; }
 }
-console.log("OK: five Cradle books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: seven Cradle books, sound clues, five edition notices, original rewards and archive reopening");
