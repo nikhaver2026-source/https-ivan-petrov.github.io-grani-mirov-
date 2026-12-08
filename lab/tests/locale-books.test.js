@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="nature"?-10:-6;
@@ -72,6 +72,14 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07"]){
         zh:/四十栋房子.*大约六步.*有自己的音.*每隔一步打一个结.*一下“我在家”，两下“进来”，三下“出事了”。.*别敲四十下/s
       };
       assert.match(display.x,clues[lang]);
+    } else if(id==="c_b08"){
+      const passage={
+        ru:/метроном.*тройным перестуком.*последний шаг у неё всегда тише.*целую минуту.*не слушайте дольше одной песни.*ниже человеческого голоса.*назовите своё имя/is,
+        en:/metronome.*triple tap.*last step is always quieter.*full minute.*don’t listen for longer than a song.*lower than a human voice.*say your name/is,
+        uk:/метроном.*потрійним перестуком.*останній її крок завжди тихіший.*цілу хвилину.*не слухайте довше за одну пісню.*нижчий за людський голос.*назвіть своє ім’я/is,
+        zh:/节拍器.*三下叩响.*最后一下总要轻些.*整整一分钟.*别听过一首歌.*比人声还低.*说出自己的名字/s
+      };
+      assert.match(display.x,passage[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -127,4 +135,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07"]){
     }
   } finally { book.era=actualEra; }
 }
-console.log("OK: seven Cradle books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: eight Cradle books, sound clues, five edition notices, original rewards and archive reopening");
