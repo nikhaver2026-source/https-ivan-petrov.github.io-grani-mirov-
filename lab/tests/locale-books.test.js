@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02"]){
+for(const id of ["c_b01","c_b02","c_b03"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   let xp=0, calm=0, menu, panel;
@@ -37,7 +37,15 @@ for(const id of ["c_b01","c_b02"]){
     open();
     const label=menu.items[1].label;
     const raw=L.library.noteText(src), display=L.library.readingDisplay(src,raw)??raw;
-    assert.ok(display.x.includes(cue[lang]));
+    if(id==="c_b03"){
+      const order={
+        ru:/второй куплет.*сорок первой улице.*Седьмая.*без названия.*тридцать седьмом.*Наоборот\.$/s,
+        en:/second verse.*forty-first street.*Seventh Street.*no name.*thirty-seven.*Quite the opposite\.$/s,
+        uk:/другий куплет.*сорок першій вулиці.*Сьома.*без назви.*тридцять сьомому.*Навпаки\.$/s,
+        zh:/第二段.*第四十一条街.*第七街.*没有名字.*第三十七个.*恰恰相反。$/s
+      };
+      assert.match(display.x,order[lang]);
+    } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
         ru:/Сон тридцатый.*Ворон и Шмель.*Сон тридцать второй.*Сон тридцать пятый.*Сон сороковой.*Кварк.*Сон сорок четвёртый/s,
@@ -64,5 +72,32 @@ for(const id of ["c_b01","c_b02"]){
     L.game.G.L=42;
     assert.equal(JSON.stringify(L.game.G),saved);
   }
+  // An Ark edition of the same fixture exercises book placement from above.
+  // Keep the published book metadata unchanged.
+  const actualEra=book.era;
+  book.era="K";
+  try {
+    const floorEras={42:"C",12:"P",80:"O",140:"M",250:"I"};
+    L.agen={eraOf:n=>floorEras[n]};
+    const editions={
+      12:[/Ark library’s stamp/,/штамп бібліотеки «Ковчега»/,/方舟图书馆的印章/],
+      42:[/spine has been reglued/,/корінець підклеєно/,/书脊重新粘过/],
+      80:[/printed in mirror writing/,/надруковано дзеркально/,/镜像印刷/],
+      140:[/Memory Stores inventory number/,/інвентарний номер Складів пам’яті/,/记忆仓库的库存编号/],
+      250:[/dry leaves/,/сухе листя/,/干枯的树叶/]
+    };
+    for(const [depth,expected] of Object.entries(editions)){
+      L.game.G.L=Number(depth);
+      for(const [i,lang] of ["en","uk","zh"].entries()){
+        L.settings.language=lang;
+        const archive=L.library.readingDisplay(src,L.library.noteText(src));
+        assert.match(archive.x.split("\n\n")[0],expected[i]);
+        open(); menu.items[1].fn();
+        assert.ok(panel.x.endsWith(archive.x));
+      }
+      assert.equal(xp,originalXP);
+      assert.equal(calm,-6);
+    }
+  } finally { book.era=actualEra; }
 }
-console.log("OK: two Cradle chronicles, shared clues, shelf and reopened archive with original rewards and edition context");
+console.log("OK: three Cradle chronicles, shared clues, five edition notices, original rewards and archive reopening");
