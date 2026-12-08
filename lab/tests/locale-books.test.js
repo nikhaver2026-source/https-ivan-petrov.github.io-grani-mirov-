@@ -9,9 +9,10 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
+  const calmReward=book.cat==="nature"?-10:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   L.agen={eraOf:n=>n===42?"C":"I"};
@@ -26,7 +27,7 @@ for(const id of ["c_b01","c_b02","c_b03"]){
   assert.match(panel.x,/Echo: The book helps you relax\./);
   assert.ok(xp>0);
   const originalXP=xp;
-  assert.equal(calm,-6);
+  assert.equal(calm,calmReward);
   L.game.G=JSON.parse(JSON.stringify(L.game.G));
   const saved=JSON.stringify(L.game.G);
   const src=L.game.G.noteList[0].src;
@@ -45,6 +46,19 @@ for(const id of ["c_b01","c_b02","c_b03"]){
         zh:/第二段.*第四十一条街.*第七街.*没有名字.*第三十七个.*恰恰相反。$/s
       };
       assert.match(display.x,order[lang]);
+    } else if(id==="c_b04" || id==="c_b05"){
+      const soundAndCount=id==="c_b04"?{
+        ru:/выше и чаще.*низко и сонно.*двое.*трое.*двадцать девятый.*полтора сна/s,
+        en:/higher and more often.*low and sleepy.*Two.*Three.*twenty-ninth.*a sleep and a half/s,
+        uk:/вище й частіше.*низько й сонно.*двоє.*троє.*двадцять дев’ятий.*півтора сну/s,
+        zh:/又尖又密.*低下去.*两只.*三只.*第二十九觉.*一觉半/s
+      }:{
+        ru:/Двести.*три сна.*глухо.*звенит чисто.*шипит.*одной ноте.*глушит шаги.*глушит звук.*сутки/s,
+        en:/Two hundred.*three sleeps.*muffled.*rings clear.*hisses.*single note.*muffles footsteps.*swallows sound.*twenty-four hours/s,
+        uk:/Двісті.*три сни.*глухо.*задзвенить чисто.*сичить.*одній ноті.*приглушує кроки.*глушить довкола.*добу/s,
+        zh:/两百.*三觉.*声音闷.*清脆.*嘶嘶响.*同一个音.*压低脚步声.*吞掉周围声音.*一天一夜/s
+      };
+      assert.match(display.x,soundAndCount[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -68,7 +82,7 @@ for(const id of ["c_b01","c_b02","c_b03"]){
     }
     if(lang==="zh"||lang==="en") assert.doesNotMatch(menu.t+label+panel.x,/\p{Script=Cyrillic}/u);
     assert.equal(xp,originalXP);
-    assert.equal(calm,-6);
+    assert.equal(calm,calmReward);
     L.game.G.L=42;
     assert.equal(JSON.stringify(L.game.G),saved);
   }
@@ -96,8 +110,8 @@ for(const id of ["c_b01","c_b02","c_b03"]){
         assert.ok(panel.x.endsWith(archive.x));
       }
       assert.equal(xp,originalXP);
-      assert.equal(calm,-6);
+      assert.equal(calm,calmReward);
     }
   } finally { book.era=actualEra; }
 }
-console.log("OK: three Cradle chronicles, shared clues, five edition notices, original rewards and archive reopening");
+console.log("OK: five Cradle books, sound clues, five edition notices, original rewards and archive reopening");
