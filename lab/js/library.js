@@ -93,7 +93,7 @@ function localizedDiary(q) {
   return q.pages.map(LAB.i18n.text).join("\n\n");
 }
 function localizedReading(q) {
-  if (q && (q.kind === "specimen" || q.kind === "labbook" || q.kind === "tape" || q.kind === "photo" || ((q.kind === "film" || q.kind === "paper") && LAB.i18n.code() !== "ru")) && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
+  if (q && (q.kind === "specimen" || q.kind === "labbook" || q.kind === "tape" || q.kind === "photo" || ((q.kind === "film" || q.kind === "paper" || q.kind === "book") && LAB.i18n.code() !== "ru")) && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
   return localizedDiary(q);
 }
 /* Hidden writing is separate from the main translation and is read only
@@ -124,7 +124,7 @@ function readingDisplay(it, original) {
   if (it.note !== "lib") return null;
   var q = byId(it.lib), body = localizedReading(q);
   if (body === null) return null;
-  return Object.assign({}, original, { t: LAB.i18n.text(q.t), a: LAB.i18n.text(q.a || ""), x: body + hiddenTail(q, false) });
+  return Object.assign({}, original, { t: LAB.i18n.text(q.t), a: LAB.i18n.text(q.a || ""), x: readingWithContext(q, body) + hiddenTail(q, false) });
 }
 function note(q) {
   var e = era(), ee = String(q.era || "");
@@ -135,6 +135,12 @@ function note(q) {
   if (e === "M" && /[KPCO]/.test(ee)) return "На корешке — инвентарный номер Складов памяти, на форзаце — штемпель: «Принято на хранение». ";
   if (e === "I" && /[KPCOM]/.test(ee)) return "Потрёпанный экземпляр: страницы проложены сухими листьями. ";
   return "";
+}
+
+function readingWithContext(q, body) {
+  if (q.kind !== "book") return body;
+  var prefix = flat(LAB.i18n.text(note(q))).trim();
+  return prefix ? prefix + "\n\n" + body : body;
 }
 
 /* ════════ ЛЮДИ ЭТАЖА В ДОКУМЕНТАХ (tpl) ════════ */
@@ -322,7 +328,14 @@ function deal(o, which) {
 
 /* ════════ ЧТЕНИЕ ════════ */
 var LBL = {
-  book: function (q, rd) { return "«" + q.t + "»" + (q.a ? ", " + q.a : "") + " — " + (CAT_W[q.cat] || "книга") + (rd ? ", прочитано" : ""); },
+  book: function (q, rd) {
+    var kind = CAT_W[q.cat] || "книга";
+    if (localizedReading(q) === null) return "«" + q.t + "»" + (q.a ? ", " + q.a : "") + " — " + kind + (rd ? ", прочитано" : "");
+    var label = LAB.archiveLabel(q.a ? "«{title}», {author} — {genre}" : "«{title}» — {genre}", {
+      title: LAB.i18n.text(q.t), author: LAB.i18n.text(q.a || ""), genre: LAB.i18n.text(kind)
+    });
+    return rd ? LAB.archiveLabel("{label}, прочитано", {label: label}) : label;
+  },
   doc: function (q, rd, c) { return "Папка: «" + titleOf(q, c) + "»" + (rd ? ", прочитано" : ""); },
   paper: function (q, rd) {
     var label = LAB.archiveLabel("«{title}»", {title: LAB.i18n.text(q.t)});
@@ -380,14 +393,14 @@ function readText(q, o) {
     fx = q.kind === "book" ? bookEffect(q) : docEffect(q, o);
   }
   var head = q.kind === "tape" ? LAB.archiveLabel("Запись «{title}»", {title: LAB.i18n.text(q.t)}) : q.kind === "exhibit" || q.kind === "specimen" || q.kind === "cage" ? q.t : q.kind === "photo" ? LBL.photo(q, false) : "«" + titleOf(q, c) + "»";
-  if (q.kind === "film" || q.kind === "paper") head = LAB.archiveLabel("«{title}»", {title: LAB.i18n.text(titleOf(q, c))});
+  if (q.kind === "film" || q.kind === "paper" || (q.kind === "book" && preserved !== null)) head = LAB.archiveLabel("«{title}»", {title: LAB.i18n.text(titleOf(q, c))});
   var by = "";
   if (q.a && q.kind !== "exhibit") {
     /* Resolve the complete byline before adding the sentence break; an initial
        followed by a period is part of the name, not the end of the label. */
     by = (q.kind === "tape" ? LAB.i18n.text("Говорит:") + " " : "") + LAB.i18n.text(q.a) + (LAB.i18n.code() === "zh" ? "。" : ". ");
   }
-  UIx("note", LAB.i18n.text(head), by+(preserved === null ? flat(LAB.i18n.text(note(q))+localizedBody) : preserved)+hiddenTail(q, true)+(fx?" "+LAB.i18n.text("«Эхо»: "+fx):""));
+  UIx("note", LAB.i18n.text(head), by+(preserved === null ? flat(LAB.i18n.text(note(q))+localizedBody) : readingWithContext(q, preserved))+hiddenTail(q, true)+(fx?" "+LAB.i18n.text("«Эхо»: "+fx):""));
   if (first && LAB.oko && LAB.oko.react && q.kind !== "exhibit") LAB.oko.react("note");
 }
 /* окно вещи: тексты, что в ней лежат; собирается заново, когда к нему возвращаются */
@@ -434,6 +447,7 @@ function libItems(o, which) {
   if (which === "tape") head = LAB.archiveLabel("Бобин: {total}, прослушано {read}.", {total: list.length, read: rd});
   if (which === "film") head = LAB.archiveLabel("Катушек: {total}, прочитано {read}.", {total: list.length, read: rd});
   if (which === "paper") head = LAB.archiveLabel("Выпусков: {total}, прочитано {read}.", {total: list.length, read: rd});
+  if (which === "case" || which === "shelf") head = LAB.archiveLabel("Книг: {total}, прочитано {read}.", {total: list.length, read: rd});
   if (which === "labbook") head = LAB.archiveLabel("Страниц: {total}, прочитано {read}.", {total: list.length, read: rd});
   items.unshift({ label: head, info: true, keep: true, fn: function () { say(head); } });
   return items;
