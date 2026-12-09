@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med")?0:book.cat==="nature"?-10:-6;
@@ -128,6 +128,15 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,signals[lang]);
       assert.equal(L.game.G.lib.cnt.med,1);
+    } else if(id==="c_b14"){
+      const lore={
+        ru:/Две смолы и биогель.*полынь вешать, а не пить.*чай — не лекарство.*Одна ложка.*две.*три — Хор.*глухую соль в рот не брать, только звонкую.*снимает жар.*снимает память/is,
+        en:/Two portions of resin and.*biogel.*hang it up; don’t drink it.*tea isn’t medicine.*One spoonful.*two.*three is the Choir.*don’t put dull salt in your mouth.*Ringing salt only.*brings down a fever.*takes away your memory/is,
+        uk:/Дві порції смоли й біогель.*полин вішати, а не пити.*чай — не ліки.*Одна ложка.*дві.*три — Хор.*глуху сіль до рота не брати, лише дзвінку.*збиває жар.*забирає пам’ять/is,
+        zh:/两份树脂配上.*生物凝胶.*苦艾是挂的，不是喝的.*茶不是药.*一勺.*两勺.*三勺就是合唱团.*哑盐别入口，只用响盐.*退烧.*抹掉记忆/s
+      };
+      assert.match(display.x,lore[lang]);
+      assert.equal(L.game.G.lib.cnt.med,1);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -204,4 +213,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: thirteen Cradle books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: fourteen Cradle books, sound clues, five edition notices, original rewards and archive reopening");
