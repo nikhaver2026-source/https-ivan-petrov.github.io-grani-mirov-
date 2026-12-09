@@ -9,10 +9,10 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
-  const calmReward=book.cat==="tech"?0:book.cat==="nature"?-10:-6;
+  const calmReward=(book.cat==="tech"||book.cat==="science")?0:book.cat==="nature"?-10:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   L.agen={eraOf:n=>n===42?"C":"I"};
@@ -26,7 +26,7 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
   open();
   assert.match(menu.items[0].label,/Books: 1\. Read: 0\./);
   menu.items[1].fn();
-  assert.match(panel.x, book.cat==="tech"?/Echo: Nothing new for the workshop\./:/Echo: The book helps you relax\./);
+  assert.match(panel.x, book.cat==="tech"?/Echo: Nothing new for the workshop\./:book.cat==="science"?/Echo: Science books left to read before intelligence increases: 4\./:/Echo: The book helps you relax\./);
   assert.ok(xp>0);
   const originalXP=xp;
   assert.equal(calm,calmReward);
@@ -100,6 +100,15 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,tuning[lang]);
       assert.equal(workshopChecks,2);
+    } else if(id==="c_b11"){
+      const science={
+        ru:/Спичка зашипела.*не дала никакого света.*два ящика.*едва проклюнулся.*ниже на полтона и чуть длиннее/is,
+        en:/It hissed.*there was no light.*Two boxes.*barely sprouted.*a semitone lower and a little longer/is,
+        uk:/Сірник засичав.*не дав ні крихти світла.*два ящики.*ледь проклюнулася.*на пів тону нижча й трохи довша/is,
+        zh:/火柴嘶嘶响.*没出一点光.*同一包种子种两箱.*勉强冒芽.*低半个音，拖得也稍长一点/s
+      };
+      assert.match(display.x,science[lang]);
+      assert.equal(L.game.G.lib.cnt.science,1);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -154,5 +163,26 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       assert.equal(calm,calmReward);
     }
   } finally { book.era=actualEra; }
+  if(id==="c_b11"){
+    const thresholds=[[4,0,1],[11,1,2],[20,2,3],[21,3,3]];
+    const localizedMind={ru:/интеллект 11/,en:/Intelligence: 11/,uk:/Інтелект: 11/,zh:/智力：11/};
+    const finalNotice={ru:/Больше книги о науке/,en:/won’t raise your intelligence any further/,uk:/більше не підвищать інтелект/,zh:/不会再提高智力/};
+    for(const [count,bonuses,expected] of thresholds){
+      for(const lang of ["ru","en","uk","zh"]){
+        L.settings.language=lang;
+        L.game.G=JSON.parse(saved);
+        L.game.G.lib={read:{},cnt:{science:count},mind:bonuses};
+        open(); menu.items[1].fn();
+        assert.equal(L.game.G.lib.cnt.science,count+1);
+        assert.equal(L.game.G.lib.mind,expected);
+        if(expected>bonuses){
+          assert.equal(L.game.G.mind,11);
+          assert.match(panel.x,localizedMind[lang]);
+          if(expected===3) assert.match(panel.x,finalNotice[lang]);
+          else assert.doesNotMatch(panel.x,finalNotice[lang]);
+        } else assert.equal(L.game.G.mind,undefined);
+      }
+    }
+  }
 }
-console.log("OK: ten Cradle books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: eleven Cradle books, sound clues, five edition notices, original rewards and archive reopening");

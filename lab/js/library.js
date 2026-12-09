@@ -240,9 +240,16 @@ function bookEffect(q) {
     if (R.mind < SCI_MAX && R.cnt.science >= SCI_AT[R.mind]) {
       R.mind++;
       if (LAB.stats) LAB.stats.raise("mind", 1); else g.mind = Math.min(40, (g.mind || 10) + 1); /* (после 4.6) предел — как у очков: ниже Истока шестьдесят */
-      msg.push("Прочитанное складывается в голове: интеллект " + g.mind + "." + (R.mind >= SCI_MAX ? " Больше книги о науке интеллекта не прибавят — дальше он растёт от дел и очков уровня." : ""));
+      var cap = "Больше книги о науке интеллекта не прибавят — дальше он растёт от дел и очков уровня.";
+      var gain = LAB.archiveLabel("Прочитанное складывается в голове: интеллект {mind}.", {mind: g.mind});
+      msg.push(gain + (R.mind >= SCI_MAX ? " " + LAB.i18n.text(cap) : ""));
     }
-    else if (R.mind < SCI_MAX) { var leftS = SCI_AT[R.mind] - R.cnt.science; msg.push("Ещё " + leftS + " " + pl(leftS, "книга", "книги", "книг") + " о науке — и интеллект вырастет."); }
+    else if (R.mind < SCI_MAX) {
+      var leftS = SCI_AT[R.mind] - R.cnt.science;
+      msg.push(LAB.i18n.code() === "ru"
+        ? "Ещё " + leftS + " " + pl(leftS, "книга", "книги", "книг") + " о науке — и интеллект вырастет."
+        : LAB.archiveLabel("До повышения интеллекта осталось прочитать книг о науке: {left}.", {left: leftS}));
+    }
   }
   if (c === "tech" && LAB.workshop && LAB.workshop.unknownPick) {
     var bp = LAB.workshop.unknownPick(g.L > 20 ? 3 : 2, "book:" + q.id) || LAB.workshop.unknownPick(4, "book:" + q.id);
@@ -400,7 +407,10 @@ function readText(q, o) {
        followed by a period is part of the name, not the end of the label. */
     by = (q.kind === "tape" ? LAB.i18n.text("Говорит:") + " " : "") + LAB.i18n.text(q.a) + (LAB.i18n.code() === "zh" ? "。" : ". ");
   }
-  UIx("note", LAB.i18n.text(head), by+(preserved === null ? flat(LAB.i18n.text(note(q))+localizedBody) : readingWithContext(q, preserved))+hiddenTail(q, true)+(fx?" "+LAB.i18n.text("«Эхо»: "+fx):""));
+  var effectLine = fx ? (q.kind === "book" && q.cat === "science"
+    ? LAB.archiveLabel("«Эхо»: {message}", {message: fx})
+    : LAB.i18n.text("«Эхо»: " + fx)) : "";
+  UIx("note", LAB.i18n.text(head), by+(preserved === null ? flat(LAB.i18n.text(note(q))+localizedBody) : readingWithContext(q, preserved))+hiddenTail(q, true)+(effectLine?" "+effectLine:""));
   if (first && LAB.oko && LAB.oko.react && q.kind !== "exhibit") LAB.oko.react("note");
 }
 /* окно вещи: тексты, что в ней лежат; собирается заново, когда к нему возвращаются */
