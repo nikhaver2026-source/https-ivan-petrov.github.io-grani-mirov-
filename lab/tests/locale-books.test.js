@@ -9,10 +9,10 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
-  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med")?0:book.cat==="nature"?-10:-6;
+  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:book.cat==="nature"?-10:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   L.agen={eraOf:n=>n===42?"C":"I"};
@@ -26,7 +26,7 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
   open();
   assert.match(menu.items[0].label,/Books: 1\. Read: 0\./);
   menu.items[1].fn();
-  if(book.cat==="med") assert.doesNotMatch(panel.x,/Echo:/);
+  if(book.cat==="med"||book.cat==="acoustic") assert.doesNotMatch(panel.x,/Echo:/);
   else assert.match(panel.x, book.cat==="tech"?/Echo: Nothing new for the workshop\./:book.cat==="science"?/Echo: Science books left to read before intelligence increases: 4\./:/Echo: The book helps you relax\./);
   assert.ok(xp>0);
   const originalXP=xp;
@@ -137,6 +137,15 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,lore[lang]);
       assert.equal(L.game.G.lib.cnt.med,1);
+    } else if(id==="c_b15"){
+      const cues={
+        ru:/посередине пролёта.*ближе к свае.*поперечину.*по середине.*каждые шесть минут.*не ходи через звенящую траву.*Спокойное сердце.*испуганное — добычей/is,
+        en:/halfway between two stilts.*closer to a stilt.*crossbar.*Keep to the middle.*every six minutes.*stay off the ringing grass.*calm heart.*frightened one means prey/is,
+        uk:/посередині прольоту.*ближче до палі.*поперечину.*Іди посередині.*кожні шість хвилин.*не йди дзвінкою травою.*Спокійне серце.*налякане — здобиччю/is,
+        zh:/两根桩中间.*往桩边落.*踩横档.*走中间.*每六分钟.*别踩响草.*跳得稳.*就是猎物/s
+      };
+      assert.match(display.x,cues[lang]);
+      assert.equal(L.game.G.lib.cnt.acoustic,1);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -213,4 +222,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: fourteen Cradle books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: fifteen Cradle books, sound clues, five edition notices, original rewards and archive reopening");
