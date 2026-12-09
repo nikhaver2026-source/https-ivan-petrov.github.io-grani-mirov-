@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:book.cat==="nature"?-10:-6;
@@ -146,6 +146,15 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,cues[lang]);
       assert.equal(L.game.G.lib.cnt.acoustic,1);
+    } else if(id==="c_b16"){
+      const echoes={
+        ru:/коротко и высоко.*длинный и низкий.*глуше и позже.*не отвечает вовсе.*пятьдесят.*сто.*на полтона ниже и чуть дольше/is,
+        en:/short, high answer.*long and low.*more faintly and later.*doesn’t answer at all.*fifty paces.*hundred paces.*a semitone lower and a little longer/is,
+        uk:/коротко й високо.*довгий і низький.*глухіше й пізніше.*не відповідає зовсім.*п’ятдесят.*сто.*на пів тону нижчим і трохи довшим/is,
+        zh:/又短又高.*又长又低.*回得闷，也回得晚.*根本不回话.*五十步.*一百步.*低半个音，还稍长一点/s
+      };
+      assert.match(display.x,echoes[lang]);
+      assert.equal(L.game.G.lib.cnt.acoustic,1);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -222,4 +231,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: fifteen Cradle books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: sixteen Cradle books, sound clues, five edition notices, original rewards and archive reopening");
