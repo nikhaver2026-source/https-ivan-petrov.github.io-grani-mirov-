@@ -9,10 +9,10 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
-  const calmReward=(book.cat==="tech"||book.cat==="science")?0:book.cat==="nature"?-10:-6;
+  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med")?0:book.cat==="nature"?-10:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   L.agen={eraOf:n=>n===42?"C":"I"};
@@ -26,7 +26,8 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
   open();
   assert.match(menu.items[0].label,/Books: 1\. Read: 0\./);
   menu.items[1].fn();
-  assert.match(panel.x, book.cat==="tech"?/Echo: Nothing new for the workshop\./:book.cat==="science"?/Echo: Science books left to read before intelligence increases: 4\./:/Echo: The book helps you relax\./);
+  if(book.cat==="med") assert.doesNotMatch(panel.x,/Echo:/);
+  else assert.match(panel.x, book.cat==="tech"?/Echo: Nothing new for the workshop\./:book.cat==="science"?/Echo: Science books left to read before intelligence increases: 4\./:/Echo: The book helps you relax\./);
   assert.ok(xp>0);
   const originalXP=xp;
   assert.equal(calm,calmReward);
@@ -118,6 +119,15 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,river[lang]);
       assert.equal(L.game.G.lib.cnt.science,1);
+    } else if(id==="c_b13"){
+      const signals={
+        ru:/Первое: позовите.*считая до десяти.*ближайшую стену три раза.*под счёт, а не под песню.*время называйте человека по имени.*на сорока/is,
+        en:/First: call out.*count to ten.*knock three times on the nearest wall.*steady count, not to a song.*keep saying the person’s name.*forty people/is,
+        uk:/Перше: покличте.*рахуючи до десяти.*тричі постукайте в найближчу стіну.*під рівний рахунок, а не під пісню.*весь час називайте її на ім’я.*на сорока/is,
+        zh:/第一步，叫人.*数到十.*敲离你最近的墙三下.*按自己的数拍，不要跟着歌走.*一直叫对方的名字.*四十个人/s
+      };
+      assert.match(display.x,signals[lang]);
+      assert.equal(L.game.G.lib.cnt.med,1);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -194,4 +204,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: twelve Cradle books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: thirteen Cradle books, sound clues, five edition notices, original rewards and archive reopening");
