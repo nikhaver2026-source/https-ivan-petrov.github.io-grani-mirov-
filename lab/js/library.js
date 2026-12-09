@@ -93,7 +93,7 @@ function localizedDiary(q) {
   return q.pages.map(LAB.i18n.text).join("\n\n");
 }
 function localizedReading(q) {
-  if (q && (q.kind === "specimen" || q.kind === "labbook" || q.kind === "tape" || q.kind === "photo" || ((q.kind === "film" || q.kind === "paper" || q.kind === "book") && LAB.i18n.code() !== "ru")) && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
+  if (q && (q.kind === "specimen" || q.kind === "labbook" || q.kind === "tape" || q.kind === "photo" || ((q.kind === "film" || q.kind === "paper" || q.kind === "book" || q.kind === "doc" || q.kind === "cage") && LAB.i18n.code() !== "ru")) && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
   return localizedDiary(q);
 }
 /* Hidden writing is separate from the main translation and is read only
@@ -343,7 +343,11 @@ var LBL = {
     });
     return rd ? LAB.archiveLabel("{label}, прочитано", {label: label}) : label;
   },
-  doc: function (q, rd, c) { return "Папка: «" + titleOf(q, c) + "»" + (rd ? ", прочитано" : ""); },
+  doc: function (q, rd, c) {
+    if (localizedReading(q) === null) return "Папка: «" + titleOf(q, c) + "»" + (rd ? ", прочитано" : "");
+    var label = LAB.archiveLabel("Папка: «{title}»", {title: LAB.i18n.text(q.t)});
+    return rd ? LAB.archiveLabel("{label}, прочитано", {label: label}) : label;
+  },
   paper: function (q, rd) {
     var label = LAB.archiveLabel("«{title}»", {title: LAB.i18n.text(q.t)});
     return rd ? LAB.archiveLabel("{label}, прочитано", {label:label}) : label;
@@ -370,7 +374,11 @@ var LBL = {
     return rd ? LAB.archiveLabel("{label}, прочитано", {label:label}) : label;
   },
   specimen: function (q, rd) { return LAB.archiveLabel(rd ? "Банка: {title}, прочитано" : "Банка: {title}", {title: LAB.i18n.text(q.t)}); },
-  cage: function (q, rd) { return "Карточка: " + q.t + (rd ? ", прочитано" : ""); },
+  cage: function (q, rd) {
+    if (localizedReading(q) === null) return "Карточка: " + q.t + (rd ? ", прочитано" : "");
+    var label = LAB.archiveLabel("Карточка: {title}", {title: LAB.i18n.text(q.t)});
+    return rd ? LAB.archiveLabel("{label}, прочитано", {label: label}) : label;
+  },
   photo: function (q, rd) { return LAB.archiveLabel(rd ? "Снимок: «{title}», рассмотрено" : "Снимок: «{title}»", {title: LAB.i18n.text(q.t).replace(/^Снимок: /, "")}); }
 };
 function isRead(q, o) { return q.tpl ? inArchive(q, o) : !!rec().read[q.id]; }
@@ -400,7 +408,7 @@ function readText(q, o) {
     fx = q.kind === "book" ? bookEffect(q) : docEffect(q, o);
   }
   var head = q.kind === "tape" ? LAB.archiveLabel("Запись «{title}»", {title: LAB.i18n.text(q.t)}) : q.kind === "exhibit" || q.kind === "specimen" || q.kind === "cage" ? q.t : q.kind === "photo" ? LBL.photo(q, false) : "«" + titleOf(q, c) + "»";
-  if (q.kind === "film" || q.kind === "paper" || (q.kind === "book" && preserved !== null)) head = LAB.archiveLabel("«{title}»", {title: LAB.i18n.text(titleOf(q, c))});
+  if (q.kind === "film" || q.kind === "paper" || ((q.kind === "book" || q.kind === "doc") && preserved !== null)) head = LAB.archiveLabel("«{title}»", {title: LAB.i18n.text(titleOf(q, c))});
   var by = "";
   if (q.a && q.kind !== "exhibit") {
     /* Resolve the complete byline before adding the sentence break; an initial
@@ -450,6 +458,8 @@ function libItems(o, which) {
   if (which === "docs") { var memo = codeMemo(o); if (memo) items.push({ label: "Папка без номера: «" + memo.t + "»" + (G().notes[memo.id] ? ", прочитано" : ""), fn: function () { readMemo(o, memo); } }); }
   if(night)items.push(night);
   var head = ({ "case": "Книг", shelf: "Книг", tape: "Бобин", exhibit: "Экспонатов", docs: "Папок", paper: "Выпусков", film: "Катушек", diary: "Тетрадей", labbook: "Страниц", specimen: "Банок", cage: "Карточек", photo: "Снимков", research: "Папок", autopsy: "Протоколов", subject: "Записей" }[which] || "Текстов") + ": " + list.length + ", " + (which === "tape" ? "прослушано" : which === "photo" ? "рассмотрено" : "прочитано") + " " + rd + ".";
+  if (which === "docs" || which === "cage") head = LAB.archiveLabel(
+    which === "docs" ? "Папок: {total}, прочитано {read}." : "Карточек: {total}, прочитано {read}.", {total: list.length, read: rd});
   if (which === "specimen") head = LAB.archiveLabel("Банок: {total}, прочитано {read}.", {total: list.length, read: rd});
   if (which === "photo") head = LAB.archiveLabel("Снимков: {total}, рассмотрено {read}.", {total: list.length, read: rd});
   if (which === "exhibit") head = LAB.archiveLabel("Экспонатов: {total}, прочитано {read}.", {total: list.length, read: rd});
