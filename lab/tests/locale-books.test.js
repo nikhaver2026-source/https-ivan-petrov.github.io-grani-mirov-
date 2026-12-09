@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="tech"?0:book.cat==="nature"?-10:-6;
@@ -91,6 +91,15 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,passage[lang]);
       assert.equal(workshopChecks,2);
+    } else if(id==="c_b10"){
+      const tuning={
+        ru:/сухой соли.*соль сбежится в линии.*звонкая соль.*берите глухую.*поднять ноту.*с краёв.*опустить.*на середину.*стукнуть трижды.*не должны звучать одинаково/is,
+        en:/dry salt.*gather into lines.*don’t use ringing salt.*use dull salt.*file the edges.*raise the pitch.*lower it.*onto the middle.*knock three times.*must not sound the same/is,
+        uk:/сухої солі.*сіль збереться в лінії.*дзвінка сіль.*беріть глуху.*підвищити ноту.*краї пластини.*знизити.*на середину.*стукніть тричі.*не повинні звучати однаково/is,
+        zh:/干盐.*盐粒会聚成一条条线.*别用响盐.*用哑盐.*调高.*锉铜板的边.*调低.*正中.*敲三下.*不能响出同一个音/s
+      };
+      assert.match(display.x,tuning[lang]);
+      assert.equal(workshopChecks,2);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -146,4 +155,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   } finally { book.era=actualEra; }
 }
-console.log("OK: nine Cradle books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: ten Cradle books, sound clues, five edition notices, original rewards and archive reopening");
