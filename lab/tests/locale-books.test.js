@@ -9,10 +9,10 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
-  const calmReward=book.cat==="nature"?-10:-6;
+  const calmReward=book.cat==="tech"?0:book.cat==="nature"?-10:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   L.agen={eraOf:n=>n===42?"C":"I"};
@@ -20,11 +20,13 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
   L.ui={menu(t,items){menu={t:L.i18n.text(t),items};},note(t,x){panel={t,x};}};
   L.game={G:{L:42,lib:{read:{},cnt:{}},notes:{},noteList:[],stats:{}},CUR:{fl:{},fs:{}},advanceTime(){},gainXP(n){xp+=n;},bodyApply(d){calm+=d.neuro;},objState(){return state;},placeName(){return "Shelf";}};
   const open=()=>L.library.act({id:"shelf-test"},{},"lib",{lib:"shelf"});
+  let workshopChecks=0;
+  L.workshop=book.cat==="tech"?{unknownPick(){workshopChecks++;return null;}}:undefined;
   L.settings.language="en";
   open();
   assert.match(menu.items[0].label,/Books: 1\. Read: 0\./);
   menu.items[1].fn();
-  assert.match(panel.x,/Echo: The book helps you relax\./);
+  assert.match(panel.x, book.cat==="tech"?/Echo: Nothing new for the workshop\./:/Echo: The book helps you relax\./);
   assert.ok(xp>0);
   const originalXP=xp;
   assert.equal(calm,calmReward);
@@ -80,6 +82,15 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         zh:/节拍器.*三下叩响.*最后一下总要轻些.*整整一分钟.*别听过一首歌.*比人声还低.*说出自己的名字/s
       };
       assert.match(display.x,passage[lang]);
+    } else if(id==="c_b09"){
+      const passage={
+        ru:/коротко и низко.*с бульканьем.*сначала стук, потом дребезг.*гудит дольше.*полпесни.*отстукивай в ответ.*ключ на четырнадцать/is,
+        en:/short and low.*gurgle.*a knock, then a rattle.*hums longer.*half a song.*tap back.*fourteen-millimetre/is,
+        uk:/коротко й низько.*з булькотом.*спершу стук, потім деренчання.*гуде довше.*пів пісні.*відстукуй у відповідь.*ключ на чотирнадцять/is,
+        zh:/又短又低.*咕噜.*先一声闷响，再一阵颤响.*嗡得久.*半首歌.*你也敲一下回他.*十四毫米/s
+      };
+      assert.match(display.x,passage[lang]);
+      assert.equal(workshopChecks,2);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -135,4 +146,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   } finally { book.era=actualEra; }
 }
-console.log("OK: eight Cradle books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: nine Cradle books, sound clues, five edition notices, original rewards and archive reopening");
