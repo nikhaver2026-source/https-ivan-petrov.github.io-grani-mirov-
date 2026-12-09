@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=(book.cat==="tech"||book.cat==="science")?0:book.cat==="nature"?-10:-6;
@@ -109,6 +109,15 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,science[lang]);
       assert.equal(L.game.G.lib.cnt.science,1);
+    } else if(id==="c_b12"){
+      const river={
+        ru:/Тридцать шесть и шесть.*первый сон река текла к Порогу.*второй — от Порога.*третий — во все стороны.*седьмой.*закружилась на месте.*щиколотку.*колено.*грудь.*не больше троих и не дольше одной песни/is,
+        en:/Thirty-six point six.*first sleep.*towards the Threshold.*second.*flowed away.*third.*all directions.*seventh.*spun on the spot.*ankles.*knees.*chest.*no more than three people, and no longer than one song/is,
+        uk:/Тридцять шість і шість.*перший сон річка текла до Порога.*другий — від Порога.*третій — на всі боки.*сьомий.*закрутилася на місці.*щиколотку.*коліно.*груди.*не більше трьох і не довше за одну пісню/is,
+        zh:/三十六点六度.*第一觉，河朝门槛流.*第二觉，它从门槛往外流.*第三觉，它同时朝四面八方流.*第七觉.*原地打转.*脚踝.*膝盖.*胸口.*最多三个人，待上一首歌就得出来/s
+      };
+      assert.match(display.x,river[lang]);
+      assert.equal(L.game.G.lib.cnt.science,1);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -185,4 +194,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: eleven Cradle books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: twelve Cradle books, sound clues, five edition notices, original rewards and archive reopening");
