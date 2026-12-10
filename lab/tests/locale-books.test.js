@@ -9,10 +9,10 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
-  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:book.cat==="nature"?-10:-6;
+  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:book.cat==="nature"?-10:book.cat==="songs"?-12:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   L.agen={eraOf:n=>n===42?"C":"I"};
@@ -155,6 +155,15 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,echoes[lang]);
       assert.equal(L.game.G.lib.cnt.acoustic,1);
+    } else if(id==="c_b17"){
+      const roll={
+        ru:/сорок пар.*Песня у печи.*Перекличка.*Тридцать семь — и тишина.*Тридцать восемь.*Тридцать девять.*Сорок.*Колыбельная для сома.*пойте вразнобой/is,
+        en:/forty pairs of boots.*Song by the Stove.*Roll Call.*Thirty-seven. Not a sound.*Thirty-eight.*Thirty-nine.*Forty.*Lullaby for the Catfish.*don’t sing in unison/is,
+        uk:/сорок пар.*Пісня біля печі.*Перекличка.*Тридцять сім — ніде ні звука.*Тридцять вісім.*Тридцять дев’ять.*Сорок.*Колискова для сома.*співайте не в лад/is,
+        zh:/四十双靴.*炉边歌.*点名.*三十七，没动静.*三十八.*三十九.*四十.*给鲶鱼的摇篮曲.*别唱得太齐/s
+      };
+      assert.match(display.x,roll[lang]);
+      assert.equal(L.game.G.lib.cnt.songs,1);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -231,4 +240,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: sixteen Cradle books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: seventeen Cradle books, sound clues, five edition notices, original rewards and archive reopening");
