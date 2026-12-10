@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:book.cat==="nature"?-10:book.cat==="songs"?-12:-6;
@@ -164,6 +164,15 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,roll[lang]);
       assert.equal(L.game.G.lib.cnt.songs,1);
+    } else if(id==="c_b18"){
+      const rhythms={
+        ru:/Кружка.*Олегу.*Стена.*Я замёрзла.*Без слов.*шаг — пауза — шаг, шаг — пауза.*наоборот. Починились/is,
+        en:/The Mug.*For Oleg.*The Wall.*I’m Cold.*Without Words.*step, pause, step, step, pause.*the opposite. We’d fixed ourselves/is,
+        uk:/Кухоль.*Олегові.*Стіна.*Я змерзла.*Без слів.*крок — пауза — крок, крок — пауза.*навпаки. Полагодилися/is,
+        zh:/杯子.*给奥列格.*墙.*我冷.*没有词.*一步，停，一步、一步，停.*正相反。我们把自己修好了/s
+      };
+      assert.match(display.x,rhythms[lang]);
+      assert.equal(L.game.G.lib.cnt.songs,1);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -240,4 +249,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: seventeen Cradle books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: eighteen Cradle books, sound clues, five edition notices, original rewards and archive reopening");
