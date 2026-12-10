@@ -7,7 +7,28 @@ load("js/texts.js");
 load("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-legacy|-labbooks-ark|-ark-museum|-clues|-archive-docs)\.js)"/g))load(f);
 load("js/library.js");
-for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"]]){
+
+const staticCradleClues={
+  c_d01:{
+    ru:/Сон первый.*сорок человек.*Сон первый.*частоте.*«приём».*Сон второй.*на палец.*Сон третий.*называть себя вслух.*Сон пятый.*номер шесть/s,
+    en:/First sleep.*forty people.*First sleep.*frequency.*‘Over’.*Second sleep.*a finger’s width.*Third sleep.*say your name aloud.*Fifth sleep.*number six/s,
+    uk:/Перший сон.*сорок людей.*Перший сон.*частоті.*«прийом».*Другий сон.*на палець.*Третій сон.*вголос називати своє ім’я.*П’ятий сон.*номер шість/s,
+    zh:/第一觉.*四十人.*第一觉.*频率.*请回答.*第二觉.*一指.*第三觉.*大声说出自己的名字.*第五觉.*六号/s
+  },
+  c_d02:{
+    ru:/раз в сон.*все сорок.*ведро на дом.*«Кварк».*песню не подхватывать.*из сорока.*Ворон и Шмель.*у Поводка.*громче остальных/s,
+    en:/once per sleep.*all forty.*one bucket per house.*Quark.*Do not join in the song.*any of the forty.*Raven and Bumblebee.*the Leash.*louder than the rest/s,
+    uk:/раз на сон.*усі сорок.*відро на хату.*«Кварк».*пісні не підхоплювати.*із сорока.*Ворон і Джміль.*біля Повідка.*голосніше за решту/s,
+    zh:/每觉.*四十块.*每家一桶.*夸克.*不要跟着唱.*四十个人里.*渡鸦和熊蜂.*牵绳.*比别的名字念得响/s
+  },
+  c_d03:{
+    ru:/верхушке крана у шлюза.*Ключ-карта.*маячок слышно с земли.*третий сон.*Шесть щелчков — пауза, шесть — пауза/s,
+    en:/atop the crane by the airlock.*keycard.*beacon from the ground.*three sleeps.*Six clicks, a pause; six clicks, a pause/s,
+    uk:/верхівці крана біля шлюзу.*Ключ-картка.*маячок чути із землі.*третій сон.*Шість клацань — пауза, шість — пауза/s,
+    zh:/气闸旁那架起重机顶上.*门卡.*地面就能听见信标.*三觉.*六声，停一下；再六声，再停一下/s
+  }
+};
+for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(staticCradleClues).map(id=>[id,"docs"])]){
   const q=L.LIB.items.find(record=>record.id===id), state={["lib_"+fixture]:[id],memo:0};
   let panel,menu,xp=0;
   L.agen={eraOf:()=>q.era};
@@ -29,6 +50,11 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"]]){
     assert.ok(entry.x.startsWith(lang==="ru"?body.replaceAll("\n\n"," "):body));
     assert.ok(panel.t.includes(L.i18n.text(q.t)));
     assert.ok(entry.a===L.i18n.text(q.a) && panel.x.includes(entry.a));
+    if(staticCradleClues[id]) {
+      assert.match(entry.x,staticCradleClues[id][lang]);
+      if(lang!=="ru") assert.equal(entry.x.split("\n\n").length,q.x.split("\n\n").length);
+      if(lang==="en"||lang==="zh") assert.doesNotMatch(entry.t+entry.a+entry.x,/\p{Script=Cyrillic}/u);
+    }
     if(q.hid){
       const secret=L.i18n.text(q.hid);
       assert.ok(!entry.x.includes(secret) && !panel.x.includes(secret));
@@ -50,7 +76,7 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"]]){
   assert.equal(xp,originalXP);
   assert.equal(L.game.G.noteList.length,1);
 }
-console.log("OK: static archive document and vivarium card, localized display after reload and reveal without duplicate credit");
+console.log("OK: static archive documents and vivarium card, localized display after reload and reveal without duplicate credit");
 
 load("js/annex_gen.js");
 for(const f of [false,true]){
