@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b23"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:(book.cat==="nature"||book.cat==="children")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:-6;
@@ -185,7 +185,7 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,counts[lang]);
       assert.equal(L.game.G.lib.cnt.children,1);
-    } else if(id==="c_b20" || id==="c_b21" || id==="c_b23"){
+    } else if(["c_b20","c_b21","c_b22","c_b23","c_b24"].includes(id)){
       const cues={
         c_b20:{
           ru:/куда поют.*бумажный и прохладный.*мёрзли ноги.*тихо-тихо.*два солнца/s,
@@ -198,6 +198,18 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
           en:/same note.*eyes she didn’t have.*‘I.’.*three notes instead of one.*underlined.*twice/s,
           uk:/одній ноті.*очі, яких у неї не було.*«Я».*а на трьох.*двічі підкреслила/s,
           zh:/同一个音.*根本没有的眼睛.*“我。”.*三个音.*两道线/s
+        },
+        c_b22:{
+          ru:/по одному.*на один вдох.*сорок человек.*одну песню.*На один вдох.*«Я»/s,
+          en:/one at a time.*for one breath.*forty people.*one song.*For one breath.*‘I.’/s,
+          uk:/по одному.*на один вдих.*сорок людей.*одну пісню.*На один вдих.*«Я»/s,
+          zh:/一次放一个人.*一口气的工夫.*四十个人.*同一首歌.*一口气的工夫.*“我。”/s
+        },
+        c_b24:{
+          ru:/Я здесь.*Мы.*Мне страшно.*Нам тепло.*сорок уст.*Я — Варя.*Я — Седых.*Я — здесь.*сорок раз.*Сорок первый/s,
+          en:/I’m here.*We.*I’m scared.*We’re warm.*forty mouths.*I’m Varya.*I’m Sedykh.*I’m here.*forty times.*forty-first/s,
+          uk:/Я тут.*Ми.*Мені страшно.*Нам тепло.*сорок уст.*Я — Варя.*Я — Сєдих.*Я — тут.*сорок разів.*сорок перший/s,
+          zh:/我在这里.*我们.*我害怕.*我们很暖.*四十张嘴.*我是瓦莉娅.*我是谢德赫.*我在这里.*四十次.*第四十一次/s
         },
         c_b23:{
           ru:/Двумя ровными ударами.*раз — «я дома».*два — «спокойного сна».*короткий и длинный — «как ты\?».*три коротких — «у меня пирог».*короткий и длинный/s,
@@ -284,4 +296,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: twenty-two Cradle books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books, sound clues, five edition notices, original rewards and archive reopening");
