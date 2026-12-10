@@ -3,8 +3,9 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const L={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:L}});
 const read=f=>fs.readFileSync(path.join(__dirname,"..",f),"utf8");
 function load(f){vm.runInContext(read(f),ctx,{filename:f});}
+load("js/texts.js");
 load("js/library_texts.js");
-for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-legacy|-labbooks-ark|-ark-museum|-archive-docs)\.js)"/g))load(f);
+for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-legacy|-labbooks-ark|-ark-museum|-clues|-archive-docs)\.js)"/g))load(f);
 load("js/library.js");
 for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"]]){
   const q=L.LIB.items.find(record=>record.id===id), state={["lib_"+fixture]:[id],memo:0};
@@ -105,3 +106,55 @@ for(const f of [false,true]){
   assert.equal(L.library.readingDisplay(src,doc),null);
 }
 console.log("OK: generated bathing report in four languages; saved identity, gender, timing, clues and one-time XP");
+
+const residentAndPatient = {
+  c_d14:{
+    ru:/одной строкой.*дважды.*«я дома».*сорок раз.*триаду только из миски/s,
+    en:/single line.*twice on the wall to say ‘I’m home’.*forty times.*Triad only from a bowl/s,
+    uk:/в одному рядку.*двічі.*«я вдома».*сорок разів.*тріаду лише з миски/s,
+    zh:/记在同一行.*敲墙两下，意思是“我在家”.*四十下.*只用碗喂三联体/s
+  },
+  c_d15:{
+    ru:/левой ладони.*без маски.*мокрым хлебом и вишней.*у своей стены.*через три сна/s,
+    en:/left palm.*without a mask.*wet bread and cherries.*own wall.*after three sleeps/s,
+    uk:/лівої долоні.*без маски.*мокрим хлібом і вишнею.*своєї стіни.*через три сни/s,
+    zh:/左手掌.*没戴面罩.*湿面包和樱桃.*自家墙边.*三觉后复诊/s
+  }
+};
+for (const [id,cues] of Object.entries(residentAndPatient)) for(const f of [false,true]){
+  const savedContext={a:[110,"кладовщик",f?1:0], t:[120,"врач",0],s:[130,"оператор",0],rn:"Кладовая",n1:22,e:"C"};
+  const state={lib_docs:[id],memo:0,libc:{[id]:savedContext}};
+  const au=f?{first:"Вера",fio:"Вера Ивановна Макарова",sign:"В. Макарова",spouse:"Антон",kid:"Глеб",kidF:false,f}:{first:"Павел",fio:"Павел Иванович Макаров",sign:"П. Макаров",spouse:"Анна",kid:"Маша",kidF:true,f};
+  L.agen.personByG=(seed,g,post,era)=>{
+    assert.equal(seed,77);assert.equal(era,"C");
+    return g===110?{...au,post}:g===130?{fio:"Матвей Кедров",post}:{post};
+  };
+  let panel,menu,xp=0;
+  L.ui={menu(t,items){menu=items;},note(t,x){panel={t,x};}};
+  L.game={G:{seed:77,L:29,notes:{},noteList:[],stats:{},codes:{}},CUR:{key:id,fl:{objs:[],doors:[],rooms:[]},fs:{}},advanceTime(){},gainXP(n){xp+=n;},objState(){return state;},placeName(){return "Test";}};
+  const open=lang=>{L.settings.language=lang;L.library.act({id},{}, "lib",{lib:"docs"});menu[1].fn();};
+  open("ru");assert.match(panel.x,cues.ru);
+  L.game.G=JSON.parse(JSON.stringify(L.game.G));
+  const src=L.game.G.noteList[0].src, raw=L.library.noteText(src);
+  for (const lang of ["en","uk","zh","ru"]){
+    state.libc={};
+    L.settings.language=lang;
+    const entry=L.library.readingDisplay(src,raw)??raw;
+    assert.match(entry.x,cues[lang]);
+    if(lang!=="ru") assert.equal(entry.x.split("\n\n").length,7);
+    if(lang==="en"||lang==="zh") assert.doesNotMatch(entry.x,/\p{Script=Cyrillic}/u);
+    assert.doesNotMatch(entry.x,/\{|\[/);
+    if(id==="c_d14"&&lang==="en") assert.match(entry.x,f?/Supply closet.*husband Anton, son Gleb/s:/Supply closet.*wife Anna, daughter Masha/s);
+    if(id==="c_d14"&&lang==="uk") assert.match(entry.x,f?/комірниця.*Комора.*чоловік Антон, син Гліб.*проспала/s:/комірник.*Комора.*дружина Анна, донька Маша.*проспав/s);
+    if(id==="c_d15"&&lang==="uk") assert.match(entry.x,f?/Пацієнтка.*бадьора.*намагалася.*Ходила/s:/Пацієнт.*бадьорий.*намагався.*Ходив/s);
+    if(id==="c_d14"&&lang==="zh") assert.match(entry.x,f?/储藏室.*丈夫Anton，儿子Gleb/s:/储藏室.*妻子Anna，女儿Masha/s);
+    state.libc={[id]:src.c};
+    open(lang);
+    assert.ok(panel.x.endsWith(entry.x));
+    assert.ok(menu[1].label.includes(entry.t));
+    assert.deepEqual(src.c,savedContext);
+  }
+  assert.equal(xp,3);
+  assert.equal(L.game.G.noteList.length,1);
+}
+console.log("OK: generated Cradle resident and infirmary records preserve family, private knocks and follow-up after reload");

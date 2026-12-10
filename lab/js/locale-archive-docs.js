@@ -29,6 +29,10 @@ L.addLocaleRows([
   ["Форпост «Альфа», у казармы. Шептокрыл, подросток, самец. Пойман сетью у кранов Гнездовья. Для опытов: как видит щелчками, чем глушится.\n\nКормить кашей с мёдом дважды в сон. Не ест — записывать. (Почерк Дедова.)\n\nЕст у меня с рук. Зовут Щёлк. Не «особь». (Почерк Лисовской, крупно.)\n\nОсобь номер один ест с рук бойца Лисовской. (Дедов.)\n\nЩёлк. (Лисовская.)\n\nОпыты со звуковым оружием отменить. Отпустить к стае. Клетку не убирать: пусть стоит открытой. (Ильин, поперёк карточки.)\n\nВернулся. Сидит на крыше клетки, внутрь не заходит. Кашу берёт. (Без подписи.)","Alpha Outpost, by the barracks. Whisperwing, juvenile, male. Caught in a net by the cranes at the Nesting Grounds. For trials: how it sees by clicking, what muffles the clicks.\n\nFeed porridge with honey twice a sleep. Record any refusal. (Dedov’s hand.)\n\nHe eats out of my hand. His name is Click. Not ‘the specimen’. (Lisovskaya’s hand, large.)\n\nSpecimen One eats out of trooper Lisovskaya’s hand. (Dedov.)\n\nClick. (Lisovskaya.)\n\nCancel the sonic weapon trials. Release him back to the flock. Leave the cage where it is, with the door open. (Ilyin, across the card.)\n\nHe came back. Sits on the roof of the cage. Won’t go inside. Takes the porridge. (Unsigned.)","Форпост «Альфа», біля казарми. Шептокрил, підліток, самець. Упійманий сіткою біля кранів Гніздів’я. Для дослідів: як бачить клацанням, чим його приглушити.\n\nГодувати кашею з медом двічі за сон. Не їсть — записувати. (Почерк Дєдова.)\n\nЇсть у мене з рук. Його звати Клац. Не «особина». (Почерк Лісовської, великими літерами.)\n\nОсобина номер один їсть із рук бійчині Лісовської. (Дєдов.)\n\nКлац. (Лісовська.)\n\nДосліди зі звуковою зброєю скасувати. Випустити до зграї. Клітку не прибирати: хай стоїть відчинена. (Ільїн, упоперек картки.)\n\nПовернувся. Сидить на даху клітки, усередину не заходить. Кашу бере. (Без підпису.)","阿尔法前哨站，营房旁。低语翼，雄性，未成年。在巢区的起重机旁用网捕获。实验要弄清：它如何靠啪嗒声辨路，什么会压住这种声音。\n\n每一觉喂两次蜂蜜粥。不吃就记下来。（杰多夫笔迹。）\n\n它肯吃我手里的东西。它叫啪嗒，不叫“个体”。（利索夫斯卡娅笔迹，字很大。）\n\n一号个体肯吃队员利索夫斯卡娅手里的东西。（杰多夫。）\n\n啪嗒。（利索夫斯卡娅。）\n\n取消声波武器实验。放它回鸟群。笼子不撤，门开着。（伊利因，横写在卡片上。）\n\n它回来了。就蹲在笼顶，不往里进。粥倒肯吃。（未署名。）"],
   ["Донесение с купальни","Bathing Incident Report","Донесення з купальні","浴池事故报告"],
   ["Смотритель купальни","Bathing attendant","Доглядач купальні","浴池管理员"],
+  ["Карточка жильца","Resident Record","Картка мешканця","住户登记卡"],
+  ["Робот-комендант первого поселения","Robot Commandant of the First Settlement","Робот-комендант першого поселення","第一聚落的主管机器人"],
+  ["Карта лазарета","Infirmary Record","Картка лазарету","医务室病历"],
+  ["Лазарет смены В","Shift C Infirmary","Лазарет зміни В","丙班医务室"],
 ]);
 
 /* Generated archive text is localised before inserting saved identities. */
@@ -39,7 +43,9 @@ var cyr = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
 function name(value, lang) {
   var exact = L.i18n.text(value);
   if (exact !== value) return exact;
-  var uk = {"е":"є","ё":"ьо","и":"і","ъ":"’","ы":"и","э":"е"};
+  var ukNames = {"Глеб":"Гліб","Вера":"Віра","Матвей":"Матвій","Маша":"Маша","Ивановна":"Іванівна","Петровна":"Петрівна"};
+  if (lang === "uk") value = value.replace(/[А-Яа-яЁё]+/g,function(word){ return ukNames[word] || word; });
+  var uk = {"ё":"ьо","и":"і","ъ":"’","ы":"и","э":"е"};
   return value.replace(/[а-яё]/gi,function(ch,index){
     var low = ch.toLowerCase(), out = lang === "uk" ? (uk[low] || low) : latin[cyr.indexOf(low)];
     if (lang !== "uk" && low === "е" && /[ьъ]/i.test(value.charAt(index-1))) out = "ye";
@@ -52,8 +58,7 @@ function clock(minutes) {
   return ("0" + h).slice(-2) + ":" + ("0" + m).slice(-2);
 }
 L.localizedArchiveTemplates = L.localizedArchiveTemplates || {};
-L.localizedArchiveTemplates.c_d16 = function(c) {
-  var lang = L.i18n.code(), au = c.au, to = c.to;
+function roleName(au, lang) {
   var roles = {
     "инженер":["engineer","інженер","工程师"],
     "лаборант":["lab assistant","лаборант","实验员"],
@@ -68,11 +73,17 @@ L.localizedArchiveTemplates.c_d16 = function(c) {
   var femaleRoles = {"инженер":"інженерка","лаборант":"лаборантка","техник":"технікиня","оператор":"операторка","охранник":"охоронниця","диспетчер":"диспетчерка","кладовщик":"комірниця","врач":"лікарка","сотрудник":"працівниця"};
   var i = ["en","uk","zh"].indexOf(lang), p = au.post || "сотрудник";
   if (i < 0) return null;
+  var role = roles[p] ? (lang === "uk" && au.f ? femaleRoles[p] : roles[p][i]) : L.i18n.text(p);
+  if (!roles[p] && role === p) role = roles["сотрудник"][i] + " (" + name(p,lang) + ")";
+  return role;
+}
+L.localizedArchiveTemplates.c_d16 = function(c) {
+  var lang = L.i18n.code(), au = c.au, to = c.to;
   var full = name(au.fio || au.first || "",lang);
   var helper = name(to.io || to.first || "",lang);
   var sign = name(au.sign || au.fio || "",lang);
-  var role = roles[p] ? (lang === "uk" && au.f ? femaleRoles[p] : roles[p][i]) : L.i18n.text(p);
-  if (!roles[p] && role === p) role = roles["сотрудник"][i] + " (" + name(p,lang) + ")";
+  var role = roleName(au,lang);
+  if (role === null) return null;
   var t = clock(c.tm == null ? 480 : c.tm);
   if (lang === "en") return [
     "Bathing incident report. Old clock: " + t + ".",
@@ -95,6 +106,81 @@ L.localizedArchiveTemplates.c_d16 = function(c) {
     helper + "牵着" + pronoun + "的手，把人领出水面，一直喊" + pronoun + "的名字，直到" + pronoun + "答应。" + pronoun + "笑着走上平台，起初半首歌的工夫，提到自己都说“我们”。问“你叫什么名字？”，" + pronoun + "说：“跟大家一样。”他们在平台上坐了会儿，喝了点温水。过了一分钟，" + pronoun + "打了个嗝，名字也自己回来了。",
     "处理措施。重申浴池规定：下水最多三人，停留不超过一首歌，上岸时大声报自己的名字。" + helper + "建议在平台上挂一只小铃，歌一唱完就摇铃。建议已提交议事会。",
     "浴池管理员记录。当事人亲笔签名，字写得很大：" + sign + "。字迹端正。看来是本人。"
+  ].join("\n\n");
+};
+
+function family(c, lang) {
+  var au = c.au, s3 = c.s3;
+  return {
+    person: name(au.fio || au.first || "",lang),
+    post: roleName(au, lang),
+    spouse: name(au.spouse || "",lang),
+    child: name(au.kid || "Маша",lang),
+    neighbour: name(s3.fio || s3.sign || "",lang),
+    sign: name(au.sign || au.fio || "",lang)
+  };
+}
+L.localizedArchiveTemplates.c_d14 = function(c) {
+  var lang = L.i18n.code(), au = c.au, a = family(c,lang);
+  var room = name(c.rn || "Кладовая",lang);
+  if (lang === "en") return [
+    "Resident record. Completed by the settlement commandant. All particulars checked by touch.",
+    "Resident: " + a.person + ". Occupation: " + a.post + ". The house is round and rings at its own pitch. Nearest room: ‘" + room + "’.",
+    "Family: " + (au.f ? "husband" : "wife") + " " + a.spouse + ", " + (au.kidF ? "daughter" : "son") + " " + a.child + ". Listed under one roof on a single line at the resident’s request: ‘Don’t split us up, not even on paper.’",
+    "Habits. Always says their own name aloud on waking. Sleeps by their own wall rather than in the communal circle. Drinks tea from their own mug. Knocks twice on the wall to say ‘I’m home’. " + a.child + " is learning the letters and pressing them into the doorstep with a stick. Do not erase.",
+    "Commandant’s remarks. Once slept through roll call and took offence at the bell. The bell apologised. Otherwise exemplary: does not knock forty times, does not sing louder than the masts and feeds the Triad only from a bowl.",
+    "Neighbours. " + a.neighbour + " confirms that the resident’s wall rings evenly, without rattling.",
+    "Resident’s signature: " + a.sign + ". Commandant’s signature: Commandant."
+  ].join("\n\n");
+  if (lang === "uk") return [
+    "Картка мешканця. Заповнив комендант поселення, відомості перевірено на дотик.",
+    (au.f ? "Мешканка: " : "Мешканець: ") + a.person + ". Заняття: " + a.post + ". Дім круглий, дзвенить на своїй ноті. Найближче приміщення — «" + room + "».",
+    "Родина: " + (au.f ? "чоловік" : "дружина") + " " + a.spouse + ", " + (au.kidF ? "донька" : "син") + " " + a.child + ". Під одним дахом, в одному рядку, на прохання " + (au.f ? "мешканки" : "мешканця") + ": «Не розлучайте нас навіть на папері».",
+    "Звички. Прокидаючись, завжди називає своє ім’я вголос. Спить біля своєї стіни, а не в спільному колі. Чай п’є зі свого кухля. Стукає у стіну двічі: це означає «я вдома». " + a.child + " вчить літери й витискає їх паличкою на порозі. Не стирати.",
+    "Зауваження коменданта. Одного разу " + (au.f ? "проспала перекличку й образилася" : "проспав перекличку й образився") + " на дзвін. Дзвін перепросив. В іншому " + (au.f ? "зразкова мешканка" : "зразковий мешканець") + ": не стукає сорок разів, не співає гучніше за щогли, годує тріаду лише з миски.",
+    "Сусіди. " + a.neighbour + " підтверджує: стіна дзвенить рівно, без деренчання.",
+    (au.f ? "Підпис мешканки: " : "Підпис мешканця: ") + a.sign + ". Підпис коменданта: комендант."
+  ].join("\n\n");
+  if (lang !== "zh") return null;
+  return [
+    "住户登记卡。由聚落主管填写，各项已用手摸验。",
+    "住户：" + a.person + "。职业：" + a.post + "。房子是圆的，敲起来有自己的音。最近的房间是“" + room + "”。",
+    "家人：" + (au.f ? "丈夫" : "妻子") + a.spouse + "，" + (au.kidF ? "女儿" : "儿子") + a.child + "。应住户要求，同住一家的人记在同一行：“就算是在纸上，也别把我们分开。”",
+    "习惯。每次醒来一定大声说出自己的名字。睡在自家的墙边，不睡在大家围成的圈里。喝茶用自己的杯子。敲墙两下，意思是“我在家”。" + a.child + "正在学字母，用小棍在门槛上压出字母。不要擦掉。",
+    "主管评语。曾有一次睡过头，错过点名，生了钟的气。钟道了歉。其余表现堪称模范：不敲四十下，唱歌不盖过桅杆的响声，只用碗喂三联体。",
+    "邻居。" + a.neighbour + "证实：这户人家的墙响得匀，没有杂音。",
+    "住户签名：" + a.sign + "。主管签名：主管。"
+  ].join("\n\n");
+};
+L.localizedArchiveTemplates.c_d15 = function(c) {
+  var lang = L.i18n.code(), au = c.au, a = family(c,lang);
+  if (lang === "en") return [
+    "Patient: " + a.person + ", " + a.post + ".",
+    "Complaint. Dreams that belong to someone else. From the description, they’re the neighbour’s: " + a.neighbour + " recognises their own kitchen and their own dog, which isn’t here. Alert between sleeps, eating well; pulse steady.",
+    "Examination. Firefly burn on the left palm. The patient tried to pick the beetle up bare-handed. The blister was left intact, cooled with water and covered with clean cloth. It’ll heal.",
+    "Interview. Visited the spore forest without a mask, ‘just for a minute, to smell it’. The patient says it smells of wet bread and cherries.",
+    "Instructions. Keep the mask on. Sleep by your own wall, not your neighbour’s. Hang a bunch of wormwood over the door. Before sleep, say your own name and the names of your family aloud: " + a.spouse + ", " + a.child + ". If another dream comes that isn’t yours, tell it to its owner when you wake. Dreams told aloud find their way home.",
+    "Follow-up after three sleeps. Come sooner if other people’s dreams become more pleasant than your own.",
+    "T. Belova, Shift C nurse."
+  ].join("\n\n");
+  if (lang === "uk") return [
+    (au.f ? "Пацієнтка: " : "Пацієнт: ") + a.person + ", " + a.post + ".",
+    "Скарги. Сняться чужі сни. З опису — сни сусіда: " + a.neighbour + " впізнає в них свою кухню і свого собаку, якого тут немає. Між снами " + (au.f ? "бадьора" : "бадьорий") + ", їсть добре, пульс рівний.",
+    "Огляд. Опік лівої долоні від світляка: " + (au.f ? "намагалася" : "намагався") + " взяти жука голою рукою. Пухир не розкривали, охолодили водою й накрили чистою тканиною. Загоїться.",
+    "Опитування. " + (au.f ? "Ходила" : "Ходив") + " до спорового лісу без маски, «на хвилинку, понюхати». Каже, що там пахне мокрим хлібом і вишнею.",
+    "Призначення. Маски не знімати. Спати біля своєї стіни, не біля сусідської. Над дверима повісити пучок полину. Перед сном уголос назвати себе й рідних: " + a.spouse + ", " + a.child + ". Якщо знову прийде чужий сон, після пробудження розповісти його власникові. Сни, розказані вголос, повертаються додому.",
+    "Повторний огляд через три сни. Якщо чужі сни стануть приємнішими за свої, прийти раніше.",
+    "Т. Бєлова, медсестра зміни В."
+  ].join("\n\n");
+  if (lang !== "zh") return null;
+  return [
+    "患者：" + a.person + "，" + a.post + "。",
+    "主诉。梦见别人的梦。按描述，应是邻居的梦：" + a.neighbour + "认出了自家的厨房和自己的狗，那条狗并不在这里。两觉之间精神好，吃得下，脉搏平稳。",
+    "检查。左手掌被萤火虫烫伤，当时试着徒手去抓。水疱未挑破，用水冷却后覆以干净布料。伤口会愈合。",
+    "问询。没戴面罩就进了孢子林，“就一分钟，闻闻味儿”。据患者说，那里有湿面包和樱桃的味道。",
+    "嘱咐。不要摘面罩。睡在自家墙边，别睡在邻居墙边。门上挂一束苦艾。睡前大声说出自己和家人的名字：" + a.spouse + "、" + a.child + "。若再梦见别人的梦，醒来后讲给梦的主人听。说出口的梦会自己回家。",
+    "三觉后复诊。如果别人的梦变得比自己的还好，提前来。",
+    "丙班护士，塔·贝洛娃。"
   ].join("\n\n");
 };
 })(window.LAB);
