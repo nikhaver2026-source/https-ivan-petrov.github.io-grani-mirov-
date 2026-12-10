@@ -92,7 +92,8 @@ function localizedDiary(q) {
       !q.pages.some(function (entry) { return LAB.i18n.hasExact(entry); })) return null;
   return q.pages.map(LAB.i18n.text).join("\n\n");
 }
-function localizedReading(q) {
+function localizedReading(q, c) {
+  if (q && q.tpl && c && LAB.i18n.code() !== "ru" && LAB.localizedArchiveTemplates && LAB.localizedArchiveTemplates[q.id]) return LAB.localizedArchiveTemplates[q.id](renderContext(c));
   if (q && (q.kind === "specimen" || q.kind === "labbook" || q.kind === "tape" || q.kind === "photo" || ((q.kind === "film" || q.kind === "paper" || q.kind === "book" || q.kind === "doc" || q.kind === "cage") && LAB.i18n.code() !== "ru")) && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
   return localizedDiary(q);
 }
@@ -122,7 +123,7 @@ function readingDisplay(it, original) {
     });
   }
   if (it.note !== "lib") return null;
-  var q = byId(it.lib), body = localizedReading(q);
+  var q = byId(it.lib), body = localizedReading(q, it.c);
   if (body === null) return null;
   return Object.assign({}, original, { t: LAB.i18n.text(q.t), a: LAB.i18n.text(q.a || ""), x: readingWithContext(q, body) + hiddenTail(q, false) });
 }
@@ -164,8 +165,11 @@ function ctxMake(o, q) {
 function render(q, c) {
   var x = bodyOf(q);
   if (!q.tpl || !c || !LAB.agen || !LAB.agen.render) return x;
+  return LAB.agen.render(x, renderContext(c));
+}
+function renderContext(c) {
   var e = c.e || era();
-  return LAB.agen.render(x, { au: personOf(c.a, e), to: personOf(c.t, e), s3: personOf(c.s, e), n1: c.n1, n2: c.n2, rn: c.rn, tm: c.tm, wd: c.wd });
+  return { au: personOf(c.a, e), to: personOf(c.t, e), s3: personOf(c.s, e), n1: c.n1, n2: c.n2, rn: c.rn, tm: c.tm, wd: c.wd };
 }
 function titleOf(q, c) { return q.tpl && c && LAB.agen ? LAB.agen.render(q.t, { au: personOf(c.a, c.e || era()) }) : q.t; }
 
@@ -344,7 +348,7 @@ var LBL = {
     return rd ? LAB.archiveLabel("{label}, прочитано", {label: label}) : label;
   },
   doc: function (q, rd, c) {
-    if (localizedReading(q) === null) return "Папка: «" + titleOf(q, c) + "»" + (rd ? ", прочитано" : "");
+    if (localizedReading(q, c) === null) return "Папка: «" + titleOf(q, c) + "»" + (rd ? ", прочитано" : "");
     var label = LAB.archiveLabel("Папка: «{title}»", {title: LAB.i18n.text(q.t)});
     return rd ? LAB.archiveLabel("{label}, прочитано", {label: label}) : label;
   },
@@ -397,7 +401,7 @@ function ctxFor(q, o) {
 }
 function readText(q, o) {
   var first = !isRead(q, o), c = ctxFor(q, o), body = render(q, c);
-  var preserved = localizedReading(q), localizedBody = preserved === null ? LAB.i18n.text(body) : preserved;
+  var preserved = localizedReading(q, c), localizedBody = preserved === null ? LAB.i18n.text(body) : preserved;
   var mins = Math.max(2, Math.min(30, Math.round(body.length / 380)));
   spend(mins);
   if (q.kind === "tape") snd("radio", "pc_click"); else if (q.kind === "film") snd("term_on", "paper"); else snd("paper_turn", "paper");

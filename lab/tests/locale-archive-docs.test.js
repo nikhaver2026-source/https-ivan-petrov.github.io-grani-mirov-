@@ -50,3 +50,58 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"]]){
   assert.equal(L.game.G.noteList.length,1);
 }
 console.log("OK: static archive document and vivarium card, localized display after reload and reveal without duplicate credit");
+
+load("js/annex_gen.js");
+for(const f of [false,true]){
+  const id="c_d16", q=L.LIB.items.find(record=>record.id===id), tm=f?1442:307;
+  const savedContext={a:[10,f?"лаборант":"инженер",f?1:0], t:[20,"врач",0],s:[30,"оператор",0],tm,e:"C"};
+  const state={lib_docs:[id],memo:0,libc:{[id]:savedContext}};
+  const au=f?{first:"Анна",fio:"Анна Петровна Белова",sign:"А. Белова",f}:{first:"Борис",fio:"Борис Иванович Аксёнов",sign:"Б. Аксёнов",f};
+  L.agen.personByG=(seed,g,post,era)=>{
+    assert.equal(seed,99);assert.equal(era,"C");
+    return g===10?{...au,post}:g===20?{io:"Роман Юрьевич",post}:{post};
+  };
+  let panel,menu,xp=0;
+  L.ui={menu(t,items){menu=items;},note(t,x){panel={t,x};}};
+  L.game={G:{seed:99,L:29,notes:{},noteList:[],stats:{},codes:{}},CUR:{key:"bathing",fl:{objs:[],doors:[],rooms:[]},fs:{}},advanceTime(){},gainXP(n){xp+=n;},objState(){return state;},placeName(){return "Test";}};
+  const open=()=>{L.library.act({id:"bath-doc"},{}, "lib",{lib:"docs"});menu[1].fn();};
+  L.settings.language="ru";
+  open();
+  assert.match(panel.x,f?/ноль ровно.*зашла.*третьей.*Пострадавшая расписалась сама/s:/пять ноль пять.*зашёл.*третьим.*Пострадавший расписался сам/s);
+  assert.equal(xp,3);
+  L.game.G=JSON.parse(JSON.stringify(L.game.G));
+  const src=L.game.G.noteList[0].src;
+  assert.deepEqual(src.c,savedContext);
+  const doc=L.library.noteText(src);
+  state.libc={};
+  // The archive must not depend on the original room, including its cached context.
+  for(const lang of ["en","uk","zh"]){
+    L.settings.language=lang;
+    const entry=L.library.readingDisplay(src,doc);
+    assert.equal(entry.x.split("\n\n").length,5);
+    assert.ok(entry.x.includes(f?"00:00":"05:05"));
+    assert.doesNotMatch(entry.x,/\{|\[|\bau\b/);
+    if(lang!=="uk") assert.doesNotMatch(entry.x,/\p{Script=Cyrillic}/u);
+    if(lang==="en") {
+      assert.match(entry.x,f?/Anna Petrovna Belova, lab assistant.*herself.*A\. Belova/s:/Boris Ivanovich Aksyonov, engineer.*himself.*B\. Aksyonov/s);
+      assert.match(entry.x,/third person.*longer than one song.*other two.*Roman Yuryevich.*first half of a song.*A minute later.*no more than three.*no longer than one song/s);
+    } else if(lang==="uk"){
+      assert.match(entry.x,f?/лаборантка.*зайшла.*третьою.*розписалася сама/s:/інженер.*зайшов.*третім.*розписався сам/s);
+      assert.match(entry.x,/довше за одну пісню.*Двоє інших.*перші пів пісні.*за хвилину.*не більше трьох.*не довше за одну пісню/s);
+    } else {
+      assert.match(entry.x,f?/实验员.*她没有应声/s:/工程师.*他没有应声/s);
+      assert.match(entry.x,/第三个.*超过了一首歌.*另两个人.*半首歌.*过了一分钟.*最多三人.*不超过一首歌/s);
+    }
+    state.libc={[id]:src.c};
+    open();
+    assert.ok(panel.x.endsWith(entry.x));
+    assert.ok(menu[1].label.includes(entry.t));
+    assert.deepEqual(src.c,savedContext);
+    state.libc={};
+  }
+  assert.equal(xp,3);
+  assert.equal(L.game.G.noteList.length,1);
+  L.settings.language="ru";
+  assert.equal(L.library.readingDisplay(src,doc),null);
+}
+console.log("OK: generated bathing report in four languages; saved identity, gender, timing, clues and one-time XP");
