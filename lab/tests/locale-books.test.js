@@ -9,10 +9,10 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b23"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
-  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:(book.cat==="nature"||book.cat==="children")?-10:book.cat==="songs"?-12:-6;
+  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:(book.cat==="nature"||book.cat==="children")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   L.agen={eraOf:n=>n===42?"C":"I"};
@@ -185,6 +185,29 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,counts[lang]);
       assert.equal(L.game.G.lib.cnt.children,1);
+    } else if(id==="c_b20" || id==="c_b21" || id==="c_b23"){
+      const cues={
+        c_b20:{
+          ru:/куда поют.*бумажный и прохладный.*мёрзли ноги.*тихо-тихо.*два солнца/s,
+          en:/direction people sing.*paper and felt cool.*feet were cold.*ever so softly.*two suns/s,
+          uk:/куди співають.*паперовий і прохолодний.*мерзли ноги.*тихо-тихо.*два сонця/s,
+          zh:/歌往哪儿唱.*纸做的，凉凉的.*脚却冷冰冰的.*怕吵醒她.*两个太阳/s
+        },
+        c_b21:{
+          ru:/одной ноте.*глаз.*не было.*«Я».*на трёх.*подчеркнула.*два раза/s,
+          en:/same note.*eyes she didn’t have.*‘I.’.*three notes instead of one.*underlined.*twice/s,
+          uk:/одній ноті.*очі, яких у неї не було.*«Я».*а на трьох.*двічі підкреслила/s,
+          zh:/同一个音.*根本没有的眼睛.*“我。”.*三个音.*两道线/s
+        },
+        c_b23:{
+          ru:/Двумя ровными ударами.*раз — «я дома».*два — «спокойного сна».*короткий и длинный — «как ты\?».*три коротких — «у меня пирог».*короткий и длинный/s,
+          en:/Two even, quiet knocks.*One knock from Zina meant ‘I’m home’.*Two meant ‘sleep well’.*one short and one long meant ‘how are you\?’.*three short knocks meant ‘I’ve got pie’.*one short knock and one long/s,
+          uk:/Двома рівними, негучними ударами.*раз — «я вдома».*два — «спокійного сну».*короткий і довгий — «як ти\?».*три короткі — «у мене пиріг».*короткий і довгий/s,
+          zh:/轻轻的两声.*敲一下，意思是“我在家”。.*敲两下，意思是“睡个好觉”。.*一短一长是“你好吗？”.*三下短的是“我有馅饼”.*一短一长/s
+        }
+      };
+      assert.match(display.x,cues[id][lang]);
+      assert.equal(L.game.G.lib.cnt[book.cat],1);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -261,4 +284,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: nineteen Cradle books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: twenty-two Cradle books, sound clues, five edition notices, original rewards and archive reopening");
