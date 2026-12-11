@@ -9,6 +9,30 @@ for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-leg
 load("js/library.js");
 
 const staticCradleClues={
+  c_d10:{
+    ru:/раз в сон.*если на ней висит ярлык.*каждые шесть минут.*водой.*Колыбельную петь не рекомендую.*замрите/s,
+    en:/once per sleep.*has a tag.*every six minutes.*cold water.*don’t recommend lullabies.*hold still/s,
+    uk:/раз на сон.*якщо на ній є бирка.*кожні шість хвилин.*холодну воду.*Колискової співати не раджу.*завмріть/s,
+    zh:/每一觉.*挂了牌.*每六分钟.*凉水.*不建议唱摇篮曲.*请别动/s
+  },
+  c_d11:{
+    ru:/завис опылитель.*щёлкает сеятель.*к стене.*через шесть минут.*назовите своё имя вслух.*Прочтите пальцами/s,
+    en:/pollinator hovers.*stand still.*seeder clicking.*move to the wall.*in six minutes.*say your name aloud.*Read it with your fingers/s,
+    uk:/завис запилювач.*стійте спокійно.*клацає сівальник.*відійдіть до стіни.*через шість хвилин.*назвіть своє ім’я вголос.*Прочитайте пальцями/s,
+    zh:/授粉机.*别动.*播种机.*往墙边.*六分钟后.*大声报自己的名字.*用手指读读/s
+  },
+  c_d12:{
+    ru:/прочтёшь его пальчиками.*чтобы там не было темно.*сто раз.*рыжий кот.*на минутку.*вне зоны доставки/s,
+    en:/read it with your little fingers.*it won’t be dark there.*a hundred times.*ginger cat.*for a minute.*outside delivery area/s,
+    uk:/прочитаєш його пальчиками.*щоб там не було темно.*сто разів.*рудий кіт.*на хвилинку.*за межами зони доставки/s,
+    zh:/用小手摸着读.*那儿就不黑了.*一百遍.*橘猫.*淋一分钟.*不在投递范围/s
+  },
+  c_d13:{
+    ru:/пятого класса без защиты слуха.*номер семь.*через складку.*дважды просило.*Дважды отказал.*Сон двадцать шестой/s,
+    en:/Class Five armour without hearing protection.*Subject Seven.*through the Fold.*asked for it twice.*refused twice.*Twenty-sixth sleep/s,
+    uk:/п’ятого класу без захисту слуху.*номер сім.*через складку.*двічі просило.*Двічі відмовив.*Двадцять шостий сон/s,
+    zh:/五级护甲，没有听力防护.*七号受试者.*穿过褶层.*两次要求.*两次都拒绝.*第二十六觉/s
+  },
   c_d07:{
     ru:/Ключи поселенца — сорок.*Очки — три пары.*«потому что».*ключ на четырнадцать.*каждые шесть минут/s,
     en:/Settlers’ keys: forty.*Spectacles: three pairs.*‘because’.*Fourteen-millimetre spanner.*every six minutes/s,
