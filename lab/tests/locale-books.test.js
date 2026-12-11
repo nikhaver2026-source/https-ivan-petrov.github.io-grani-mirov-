@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:(book.cat==="nature"||book.cat==="children")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:-6;
@@ -229,6 +229,15 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,bees[lang]);
       assert.equal(L.game.G.lib.cnt.nature,1);
+    } else if(id==="i_b02"){
+      const moss={
+        ru:/сорока горшках.*за месяц выросли вдвое.*Через неделю.*трёх видов.*Шепчущий.*Гудящий.*Помнящий.*нельзя топтать в обуви.*после первого звона.*после второго/s,
+        en:/forty pots.*doubled in a month.*In a week.*three kinds.*Whispering moss.*Humming moss.*Memory moss.*in shoes.*after the first ring.*After the second/s,
+        uk:/сорока горщиках.*за місяць розрісся вдвічі.*За тиждень.*трьох видів.*Шепітний.*Гудливий.*Мох, що пам’ятає.*у взутті не ходити.*після першого дзвону.*Після другого/s,
+        zh:/四十盆.*一个月就长了一倍.*过了一星期.*有三种.*低语苔.*嗡鸣苔.*记忆苔.*不要穿鞋踩.*第一声.*第二声/s
+      };
+      assert.match(display.x,moss[lang]);
+      assert.equal(L.game.G.lib.cnt.nature,1);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -248,7 +257,7 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     if(lang!=="ru"){
       for(const k of [book.t,book.a,book.x,...book.x.split("\n\n")]) assert.ok(L.i18n.hasExact(k),k);
       assert.equal(L.i18n.text(book.x),book.x.split("\n\n").map(L.i18n.text).join("\n\n"));
-      assert.equal(id==="i_b01"?display.x:display.x.split("\n\n").slice(1).join("\n\n"),L.i18n.text(book.x));
+      assert.equal(id.startsWith("i_b")?display.x:display.x.split("\n\n").slice(1).join("\n\n"),L.i18n.text(book.x));
     }
     if(lang==="zh"||lang==="en") assert.doesNotMatch(menu.t+label+(id==="c_b19"?panel.t:panel.x),/\p{Script=Cyrillic}/u);
     assert.equal(xp,originalXP);
@@ -305,4 +314,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books and one Wellspring book, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books and two Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
