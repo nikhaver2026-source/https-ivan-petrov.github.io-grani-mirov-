@@ -9,6 +9,24 @@ for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-leg
 load("js/library.js");
 
 const staticCradleClues={
+  c_d07:{
+    ru:/Ключи поселенца — сорок.*Очки — три пары.*«потому что».*ключ на четырнадцать.*каждые шесть минут/s,
+    en:/Settlers’ keys: forty.*Spectacles: three pairs.*‘because’.*Fourteen-millimetre spanner.*every six minutes/s,
+    uk:/Ключі поселенців — сорок.*Окуляри — три пари.*«тому що».*ключ на чотирнадцять.*кожні шість хвилин/s,
+    zh:/钥匙四十把.*眼镜三副.*“因为”.*十四毫米扳手.*每六分钟/s
+  },
+  c_d08:{
+    ru:/около трёх десятков.*на полтона ниже.*позже на полпесни.*языком не щёлкать.*в такт нашим шагам/s,
+    en:/some thirty.*a semitone lower.*half a song later.*Do not click your tongue.*in time with our footsteps/s,
+    uk:/близько трьох десятків.*на пів тону нижче.*на пів пісні пізніше.*Язиком не клацати.*в такт нашим крокам/s,
+    zh:/约三十只.*降了半音.*晚醒半首歌.*不要咂舌.*脚步的拍子/s
+  },
+  c_d09:{
+    ru:/Сон двадцать третий.*старший слева.*урчит ниже всех.*двадцать первый.*ровно полпесни.*двадцать второй.*по кусочку каждому.*четвёртого.*трижды/s,
+    en:/Twenty-third sleep.*eldest on the left.*lowest purr.*twenty-first.*exactly half a song.*twenty-second.*one piece each.*a fourth.*three times/s,
+    uk:/Двадцять третій сон.*Найстарший ліворуч.*муркоче найнижче.*Двадцять першого.*рівно пів пісні.*Двадцять другого.*по шматочку кожному.*четвертого.*тричі/s,
+    zh:/第二十三觉.*最年长的坐在左边.*咕噜声最低.*第二十一觉.*整整半首歌.*第二十二觉.*每只一小块.*第四只.*三次/s
+  },
   c_d04:{
     ru:/Сон двадцать второй.*Присутствовали: сорок.*щеколды оставить.*тридцатью девятью.*Не обсуждался.*сколько сейчас наверху/s,
     en:/Twenty-second sleep.*Present: forty.*keep the latches.*thirty-nine votes.*Not discussed.*what time it is up above/s,
