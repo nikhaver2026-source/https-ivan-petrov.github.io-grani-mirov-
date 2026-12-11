@@ -9,10 +9,10 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
-  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:(book.cat==="nature"||book.cat==="children")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:book.cat==="cook"?-8:-6;
+  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:(book.cat==="nature"||book.cat==="children")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   L.agen={eraOf:n=>n===42?"C":"I"};
@@ -247,6 +247,29 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,kitchen[lang]);
       assert.equal(L.game.G.lib.cnt.cook,1);
+    } else if (id==="i_b06") {
+      const knocks={
+        ru:/Три коротких, три длинных, три коротких/g,
+        en:/Three short, three long, three short/g,
+        uk:/Три короткі, три довгі, три короткі/g,
+        zh:/三短、三长、三短/g
+      };
+      assert.equal([...display.x.matchAll(knocks[lang])].length,2);
+      assert.match(display.x,{ru:/через сорок одну секунду/,en:/in forty-one seconds/,uk:/за сорок одну секунду/,zh:/四十一秒/}[lang]);
+    } else if (id==="i_b07") {
+      assert.match(display.x,{
+        ru:/двадцати трёх сорока.*песня идёт вниз.*на высокой ноте.*котёл начинает подпевать.*сорок банок.*пятеро.*На тысяче/s,
+        en:/23:40.*tune goes down.*high note.*starts to sing along.*forty tins.*five of us.*At a thousand/s,
+        uk:/23:40.*мелодія йде вниз.*високій ноті.*казан починає підспівувати.*сорок бляшанок.*п’ятеро.*На тисячі/s,
+        zh:/23点40分.*调子往下走.*高音一响.*锅开口跟着唱.*四十罐.*挤了五个.*数到一千/s
+      }[lang]);
+    } else if (id==="i_b08") {
+      assert.match(display.x,{
+        ru:/двадцати трёх сорока.*пятнадцати лет.*двадцать ноль-ноль.*на один больше.*седьмые сутки.*одиннадцать.*Двое.*сорок первый.*стук.*три дня или три года.*пёс, вторым — Коля/s,
+        en:/23:40.*fifteen.*20:00.*One more answer.*seventh day.*Eleven more.*Two left early.*forty-first.*Knocking.*three days or three years.*dog ran across first.*Kolya went second/s,
+        uk:/23:40.*п’ятнадцятирічний.*20:00.*на один більше.*сьому добу.*одинадцятеро.*Двоє.*сорок перший.*стукіт.*три дні або три роки.*пес, другим Коля/s,
+        zh:/23点40分.*十五岁.*20点整.*多一个.*第七天.*十一人.*两人.*第四十一次.*敲击声.*三天，或者三年.*是狗.*第二个是科利亚/s
+      }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -323,4 +346,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books and three Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books and six Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
