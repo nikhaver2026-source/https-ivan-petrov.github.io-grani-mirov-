@@ -9,6 +9,24 @@ for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-leg
 load("js/library.js");
 
 const staticCradleClues={
+  c_d04:{
+    ru:/Сон двадцать второй.*Присутствовали: сорок.*щеколды оставить.*тридцатью девятью.*Не обсуждался.*сколько сейчас наверху/s,
+    en:/Twenty-second sleep.*Present: forty.*keep the latches.*thirty-nine votes.*Not discussed.*what time it is up above/s,
+    uk:/Двадцять другий сон.*Присутні: сорок.*клямки залишити.*тридцятьма дев’ятьма.*Не обговорювали.*котра зараз година нагорі/s,
+    zh:/第二十二觉.*到会四十人.*保留门闩.*三十九票.*未讨论.*上面现在几点/s
+  },
+  c_d05:{
+    ru:/Сон без номера.*отвечать всегда.*Ступина — хлебом, Ершов — стуком, Шевчук — перекличкой.*сорок первая улица.*«Седьмая».*Не называть.*втрое/s,
+    en:/Unnumbered sleep.*always answer a knock.*Stupina with bread, Yershov by knocking, Shevchuk by calling the roll.*forty-first street.*Seventh Street.*Do not name it.*three times/s,
+    uk:/Сон без номера.*відповідати на стук завжди.*Ступіна — хлібом, Єршов — стуком, Шевчук — перекличкою.*сорок перша вулиця.*«Сьома».*Не називати.*втричі/s,
+    zh:/没编号.*听见敲墙一定要应.*斯图皮娜用面包，叶尔绍夫用敲门声，舍夫丘克用点名.*第四十一条街.*第七街.*不要起名.*三倍/s
+  },
+  c_d06:{
+    ru:/Соль звонкая — шесть мешков.*Соль глухая — мешок.*девять мешков.*две кадки.*раз в десять снов.*двенадцать.*три запасных.*сорок одно.*сорок пятого размера.*Фонари — ноль.*Часы — ноль/s,
+    en:/Ringing salt: six sacks.*Dull salt: one sack.*nine sacks.*two tubs.*every ten sleeps.*twelve rolls.*three spares.*forty-one.*size forty-five.*Lanterns: none.*Clocks: none/s,
+    uk:/Дзвінка сіль — шість мішків.*Глуха сіль — мішок.*дев’ять мішків.*дві діжки.*раз на десять снів.*дванадцять.*три запасних.*сорок одна.*сорок п’ятого розміру.*Ліхтарі — нуль.*Годинники — нуль/s,
+    zh:/响盐六袋.*闷盐一袋.*面粉九袋.*蜂蜜两桶.*每十觉.*十二卷.*另备三把.*毯子四十一条.*四十五码.*灯零盏.*钟零座/s
+  },
   c_d01:{
     ru:/Сон первый.*сорок человек.*Сон первый.*частоте.*«приём».*Сон второй.*на палец.*Сон третий.*называть себя вслух.*Сон пятый.*номер шесть/s,
     en:/First sleep.*forty people.*First sleep.*frequency.*‘Over’.*Second sleep.*a finger’s width.*Third sleep.*say your name aloud.*Fifth sleep.*number six/s,
