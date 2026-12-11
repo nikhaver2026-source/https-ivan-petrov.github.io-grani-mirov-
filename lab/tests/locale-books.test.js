@@ -9,10 +9,10 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
-  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:(book.cat==="nature"||book.cat==="children")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:-6;
+  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:(book.cat==="nature"||book.cat==="children")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:book.cat==="cook"?-8:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   L.agen={eraOf:n=>n===42?"C":"I"};
@@ -238,6 +238,15 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,moss[lang]);
       assert.equal(L.game.G.lib.cnt.nature,1);
+    } else if(id==="i_b03"){
+      const kitchen={
+        ru:/спелое яблоко.*глухо, неспелое — звонко.*три колыбельные.*кожица.*шипеть.*две горсти.*снизу затрещит.*ногтем.*перестаёт шуметь.*петь ровно/s,
+        en:/ripe apple answers with a dull sound; an unripe one rings.*three lullabies.*skin begins to hiss.*two handfuls.*crackles underneath.*fingernail.*stops making a racket.*sing steadily/s,
+        uk:/стигле.*глухо, нестигле — дзвінко.*три колискові.*шкірка тихенько засичить.*дві жмені.*знизу затріщить.*нігтем.*перестає шуміти.*рівно співати/s,
+        zh:/熟的声音闷，生的声音脆.*三首摇篮曲.*果皮轻轻嘶嘶响.*两把面粉.*底下噼啪一响.*指甲.*锅不再闹哄哄.*稳稳地唱/s
+      };
+      assert.match(display.x,kitchen[lang]);
+      assert.equal(L.game.G.lib.cnt.cook,1);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -314,4 +323,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books and two Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books and three Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
