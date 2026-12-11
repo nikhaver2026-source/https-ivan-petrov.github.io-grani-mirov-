@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:(book.cat==="nature"||book.cat==="children")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -270,6 +270,27 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/23:40.*п’ятнадцятирічний.*20:00.*на один більше.*сьому добу.*одинадцятеро.*Двоє.*сорок перший.*стукіт.*три дні або три роки.*пес, другим Коля/s,
         zh:/23点40分.*十五岁.*20点整.*多一个.*第七天.*十一人.*两人.*第四十一次.*敲击声.*三天，或者三年.*是狗.*第二个是科利亚/s
       }[lang]);
+    } else if (id==="i_b09") {
+      assert.match(display.x,{
+        ru:/трёхсот сорока.*вчетверо с лишним.*пяти километров.*поделённое пополам.*туда и обратно.*Ответ на удар приходит раньше удара/s,
+        en:/three hundred and forty.*more than four times.*five kilometres.*halve it.*there and back.*answer to a strike arrives before the strike/s,
+        uk:/триста сорок.*більш ніж учетверо.*п’ять кілометрів.*поділи навпіл.*туди й назад.*відповідь на удар приходить раніше за удар/is,
+        zh:/三百四十米.*四倍多.*五公里.*再除以二.*跑的是来回.*还没敲下去，回应已经到了/s
+      }[lang]);
+    } else if (id==="i_b10") {
+      assert.match(display.x,{
+        ru:/Чем глубже ствол, тем ниже нота.*камертон «ля».*сорок одну секунду.*октавой ниже.*сто раз/s,
+        en:/deeper the borehole, the lower the note.*A tuning fork.*forty-one seconds.*an octave lower.*a hundred times/s,
+        uk:/глибший стовбур, то нижча нота.*камертон «ля».*сорок одну секунду.*на октаву нижче.*сто разів/s,
+        zh:/孔越深，音越低.*A 音音叉.*四十一秒.*低一个八度.*一百次/s
+      }[lang]);
+    } else if (id==="i_b11") {
+      assert.match(display.x,{
+        ru:/четырёх минут.*сорок лет.*две секунды.*сто двадцать раз.*двадцать три сорок.*Пыль молчит.*шестьдесят два.*но не память/s,
+        en:/four minutes.*forty years.*two seconds.*hundred and twenty times.*23:40.*Dust keeps quiet.*sixty-two.*but not memory/s,
+        uk:/чотирьох хвилин.*сорок років.*дві секунди.*сто двадцять разів.*23:40.*Пил мовчить.*шістдесят два.*але не пам’ять/s,
+        zh:/四分钟.*四十年.*约两秒.*一百二十个来回.*23点40分.*灰不出声.*六十二.*却留不住记忆/s
+      }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -346,4 +367,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books and six Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books and nine Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
