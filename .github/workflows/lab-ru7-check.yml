@@ -1,0 +1,21 @@
+name: Lab Russian Alpha 7 checks
+on:
+  push:
+    branches: ['codex/lab-ru-7']
+    paths: ['lab/**']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: lab
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Russian game tests
+        run: bash lab/tools/test-ru7.sh
