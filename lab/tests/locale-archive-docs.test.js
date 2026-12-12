@@ -5,7 +5,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,"..",f),"utf8");
 function load(f){vm.runInContext(read(f),ctx,{filename:f});}
 load("js/texts.js");
 load("js/library_texts.js");
-for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-legacy|-labbooks-ark|-diary-wellspring|-labbooks-wellspring|-ark-museum|-clues|-archive-docs)\.js)"/g))load(f);
+for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-legacy|-labbooks-ark|-diary-wellspring|-labbooks-wellspring|-ark-museum|-clues|-films-ark|-archive-docs)\.js)"/g))load(f);
 load("js/library.js");
 
 function checkArchiveFields(q, lang) {
@@ -23,6 +23,24 @@ function checkArchiveFields(q, lang) {
   }
 }
 const staticDocClues={
+  kd_014:{
+    ru:/одиннадцатая.*пятеро.*ни у кого.*независимо.*Зоркий, Тихоня, Хвост, Пушинка и Гидра.*меньше чем за минуту.*две головы.*два языка.*замолкают.*снова щёлкают.*урчание.*настороженность.*полное безразличие.*спала.*ботинке/s,
+    en:/Batch Eleven.*Five young.*None developed eyes.*independently.*Sharp-Eye, Quiet One, Tail, Fluff and Hydra.*less than a minute.*two heads.*both tongues.*fall silent.*start clicking.*purr.*on their guard.*complete indifference.*slept on my boot/s,
+    uk:/одинадцята.*п’ятеро.*в жодного.*незалежно.*Зіркий, Тихоня, Хвіст, Пушинка й Гідра.*менш ніж за хвилину.*дві голови.*двома язиками.*замовкають.*знову клацають.*муркочуть.*насторожуються.*цілком байдужі.*спала на моєму черевику/s,
+    zh:/第十一批.*五只.*都没有长出眼睛.*各自.*锐眼、小安静、尾巴、毛团和九头蛇.*不到一分钟.*两颗头.*两条舌头.*一声不响.*又开始弹舌.*呼噜声.*警觉.*毫不在意.*睡在我的靴子上/s
+  },
+  kd_015:{
+    ru:/четверг.*десять ноль-ноль.*три длинных.*половина.*пять минут до сирены.*четыре минуты, вторая — семь.*не собралась.*сорок два.*дождя.*сорок три.*котом.*две минуты раньше.*Трое сотрудников.*быстрее.*все/s,
+    en:/Thursday at ten.*three long.*half.*five minutes before.*four minutes.*Second shift, seven.*failed to assemble.*forty-two.*rain.*forty-three.*a cat.*two minutes ahead.*Three staff.*faster.*everyone/s,
+    uk:/четвер о десятій.*три довгі.*половина.*п’ять хвилин до сирени.*чотири хвилини, друга — сім.*не зібралася.*сорок два.*дощу.*сорок три.*котом.*дві хвилини раніше.*Троє працівників.*швидше.*всі/s,
+    zh:/星期四上午十点整.*长鸣三声.*一半.*前五分钟.*第一班四分钟，第二班七分钟.*夜班没能集合.*四十二号.*雨声.*四十三号.*一只猫.*提前两分钟.*三名员工.*更快.*一个都不能少/s
+  },
+  kd_016:{
+    ru:/Ветров приглашён, не явился.*за неделю трижды.*без согласования.*ста двадцати процентов.*ста сорока.*вчера — до ста шестидесяти.*ОКО.*не ушами, а зубами.*верхних уровнях снижен вдвое.*скоро будет не нужен.*Письменно.*некому/s,
+    en:/Vetrov was invited.*did not attend.*three times in a week without her approval.*120 percent.*140 percent.*yesterday to 160 percent.*EYE.*ears.*teeth.*upper levels has been cut by half.*soon be unnecessary.*In writing.*no one left/s,
+    uk:/Вєтрова запросили.*не прийшов.*за тиждень тричі.*без погодження.*ста двадцяти відсотків.*ста сорока.*учора — до ста шістдесяти.*ОКО.*не вухами, а зубами.*верхніх рівнях зменшили вдвічі.*скоро буде не потрібне.*Письмово.*нікому/s,
+    zh:/韦特罗夫教授受邀，未出席.*过去一周.*未经她同意.*三次.*百分之一百二十.*百分之一百四十.*昨天.*百分之一百六十.*监控之眼.*不是耳朵，而是牙齿.*上方各级.*减半.*很快就不需要了.*书面.*没人能来查明/s
+  },
   kd_011:{
     ru:/номер шесть.*девять ноль-ноль.*холостом ходу.*девять двадцать.*примерно раз в секунду.*девять сорок.*без согласия.*десять ноль пять.*ниже рабочего.*одиннадцать минут.*вниз.*до ремонта.*не было.*Орловой/s,
     en:/unit six.*nine in the morning.*no load.*nine twenty.*roughly once a second.*nine forty.*without the agreement.*ten oh five.*lower than the operating note.*eleven minutes.*downwards.*no such peculiarity before the repairs.*Orlova/s,

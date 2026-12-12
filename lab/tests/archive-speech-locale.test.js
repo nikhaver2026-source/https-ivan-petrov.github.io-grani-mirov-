@@ -3,7 +3,7 @@ const assert = require("node:assert/strict"), fs = require("node:fs"), path = re
 const lab = { K: (_touch, desktop) => desktop, desktop: true, ITEMS: {}, PARTS: [] };
 const ctx = vm.createContext({ window: { LAB: lab }, document: { getElementById: () => null },
   setTimeout: () => 1, clearTimeout: () => {}, requestAnimationFrame: () => {}, console });
-for (const f of ["engine", "texts", "locales", "locale-library-legacy", "locale-clues", "locale-ark-museum", "library_texts", "locale-depth-museums", "locale-papers-cradle", "locale-books-cradle", "locale-diary-wellspring", "locale-labbooks-wellspring", "locale-archive-docs", "library", "ui"]) {
+for (const f of ["engine", "texts", "locales", "locale-library-legacy", "locale-clues", "locale-ark-museum", "library_texts", "locale-depth-museums", "locale-papers-cradle", "locale-books-cradle", "locale-diary-wellspring", "locale-labbooks-wellspring", "locale-films-ark", "locale-archive-docs", "library", "ui"]) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../js", f + ".js"), "utf8"), ctx, { filename: f + ".js" });
 }
 
@@ -106,7 +106,7 @@ for (const [label, expected] of [["Русский", "ru"], ["English", "en"], ["
 console.log("OK: Ukrainian exhibit, newspaper and alphabet book, archive reload, swipes, unchanged synth input and picker/fallback");
 
 // Exercise the same menu and note reader with a document from each narrator.
-for (const id of ["kd_001", "kd_002", "kd_003", "kd_004", "kd_005", "kd_006", "kd_007", "kd_008", "kd_009", "kd_011", "kd_012", "kd_013", "ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16", "i_d01", "i_d02", "i_d03", "i_d04", "i_d07", "i_d08", "i_d09", "i_d10"]) {
+for (const id of ["kd_001", "kd_002", "kd_003", "kd_004", "kd_005", "kd_006", "kd_007", "kd_008", "kd_009", "kd_011", "kd_012", "kd_013", "kd_014", "kd_015", "kd_016", "ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16", "i_d01", "i_d02", "i_d03", "i_d04", "i_d07", "i_d08", "i_d09", "i_d10"]) {
   const q = lab.LIB.items.find(record => record.id === id);
   lab.agen.eraOf = () => q.era;
   const checkReader = (language, revealed) => {
