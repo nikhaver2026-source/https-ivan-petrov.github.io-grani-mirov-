@@ -55,8 +55,19 @@ jobs:
           7z x -y -ostaging base.zip > /dev/null
           app=(staging/*)
           test "${#app[@]}" = 1
-          test -f "$app/resources/app/preload.js"
-          cp lab/desktop/preload.js "$app/resources/app/preload.js"
+          ls -la "$app/resources"
+          if [ -f "$app/resources/app.asar" ]; then
+            npx --yes @electron/asar@3.2.10 extract "$app/resources/app.asar" unpacked
+            test -f unpacked/preload.js
+            cp lab/desktop/preload.js unpacked/preload.js
+            npx --yes @electron/asar@3.2.10 pack unpacked "$app/resources/app.asar"
+            npx --yes @electron/asar@3.2.10 extract "$app/resources/app.asar" verify-app
+            diff -qr unpacked verify-app
+            cmp verify-app/preload.js lab/desktop/preload.js
+          else
+            test -f "$app/resources/app/preload.js"
+            cp lab/desktop/preload.js "$app/resources/app/preload.js"
+          fi
           CP=""
           if [ "$BITS" = 32 ]; then CP="-mcp=866"; fi
           (cd staging && 7z a -tzip -mx=0 $CP "../$f" * > /dev/null)
@@ -73,8 +84,8 @@ jobs:
               before, after=files(z), files(out)
               assert before.keys()==after.keys()
               changed=[n for n in before if digest(z,before[n])!=digest(out,after[n])]
-              assert len(changed)==1 and changed[0].endswith("/resources/app/preload.js"),changed
-              assert out.read(changed[0]) == pathlib.Path("lab/desktop/preload.js").read_bytes()
+              assert len(changed)==1 and changed[0].endswith(("/resources/app/preload.js","/resources/app.asar")),changed
+              assert pathlib.Path("lab/desktop/preload.js").read_bytes() in out.read(changed[0])
               exe,=[n for n in after if n.count("/")==1 and n.lower().endswith(".exe")]
               with out.open(exe) as fp:
                   fp.seek(60)
