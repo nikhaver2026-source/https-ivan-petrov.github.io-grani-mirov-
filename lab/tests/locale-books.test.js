@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b02","o_b07"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -368,6 +368,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/іноді тече вгору.*гладеньке й дзвенить.*мох пам’ятає опіки.*рівна нота.*деренчить.*тихо.*два оберти менше.*Перш ніж лагодити, вимкніть/s,
         zh:/有时往上流.*光滑.*清脆的响声.*苔藓记得烫伤.*音稳.*发颤.*没声.*少拧两圈.*动手修之前先关掉/s
       }[lang]);
+    } else if(id==="o_b02"){
+      assert.match(display.x,{
+        ru:/сорок лет.*два звонка — вверх.*три звонка — вниз.*Гармонь в этой книге так и не заиграла.*обвела его дважды: «Два»/s,
+        en:/forty years.*rang twice, up.*rang three times, down.*accordion never played.*circled it twice: ‘Two/s,
+        uk:/сорок років.*два дзвінки — вгору.*три дзвінки — вниз.*Гармошка в цій книзі так і не заграла.*обвела двічі: «Два»/s,
+        zh:/四十年.*两声铃，往上.*三声铃，往下.*手风琴始终没响.*圈了两遍：「二/s
+      }[lang]);
+    } else if(id==="o_b07"){
+      assert.match(display.x,{
+        ru:/кукушкой.*чайника.*залаяла собака.*даже колодец ответил.*«Котёнок, который потерял мяу».*нашло другого/s,
+        en:/cuckoo clock.*kettle.*dog barked.*even the well answered.*The Kitten That Lost Its Meow.*finds a different one/s,
+        uk:/годинника із зозулею.*чайника.*загавкав пес.*криниця відгукнулася.*«Кошеня, яке загубило няв».*знайшло інше/s,
+        zh:/布谷钟.*水壶.*狗一叫.*连井也应了一声.*《弄丢了喵的小猫》.*找到另一只/s
+      }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -444,4 +458,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books and twenty Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books, twenty Wellspring books and two Reflection books, sound clues, five edition notices, original rewards and archive reopening");
