@@ -9,6 +9,24 @@ for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-leg
 load("js/library.js");
 
 const staticDocClues={
+  ri_d04:{
+    ru:/Масса: ноль.*на расстоянии ладони.*на высокой ноте.*Сердцебиение: шестьдесят.*сорок одну секунду.*Каша горячая/s,
+    en:/Mass: zero.*a palm’s breadth.*on the high note.*Heartbeat: sixty.*forty-one seconds.*Porridge is hot/s,
+    uk:/Маса: нуль.*на відстані долоні.*на високій ноті.*Серцебиття: шістдесят.*сорок одну секунду.*Каша гаряча/is,
+    zh:/质量：零.*一掌宽.*在高音时.*心跳：六十.*四十一秒.*粥还热/s
+  },
+  ri_d05:{
+    ru:/Двенадцатое октября, двадцать три сорок.*горошину.*Через четыре минуты.*Через сорок вечеров.*вишню.*сорок раз по сорок.*грецкий орех.*на один голос меньше/s,
+    en:/12 October, 23:40.*size of a pea.*Four minutes later.*forty evenings.*a cherry.*forty times forty.*a walnut.*one answer fewer/s,
+    uk:/Дванадцяте жовтня, 23:40.*горошину.*За чотири хвилини.*За сорок вечорів.*вишню.*сорок разів по сорок.*волоський горіх.*на один менше/s,
+    zh:/十月十二日，23点40分.*豌豆大小.*四分钟后.*四十个傍晚.*樱桃大.*四十个四十.*核桃大.*总少一声/s
+  },
+  ri_d06:{
+    ru:/Шёпот не оседает.*через сутки другим голосом.*Раздавленный — звучит в последний раз.*становится тяжелее.*На другие слова не отзывается/s,
+    en:/whisper doesn’t settle.*a day later in another voice.*one last time.*grows heavier.*doesn’t respond to other words/is,
+    uk:/Шепіт не осідає.*за добу повертається іншим голосом.*звучить востаннє.*стає важчою.*На інші слова не відгукується/s,
+    zh:/低语不会落下来.*一天后用另一个嗓音回来.*响最后一遍.*变重.*其他词不应/s
+  },
   ri_d01:{
     ru:/сорок человек.*пятница.*Пульс: шестьдесят.*через минуту.*У шестерых.*октавой ниже.*пятнадцати лет/s,
     en:/forty people.*Friday.*Pulse: sixty.*within a minute.*six members.*an octave lower.*fifteen/s,
@@ -155,6 +173,13 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
       }[lang]);
 
       assert.ok(panel.x.endsWith(L.i18n.text(q.hid)));
+      if(id==="ri_d06") assert.match(archive().x,{
+        ru:/Это не вещество, а память.*Заглушка.*сорок голосов/s,
+        en:/It isn’t a substance.*It’s memory.*Stopper.*forty voices/s,
+        uk:/Це не речовина, а пам’ять.*Заглушка.*сорок голосів/s,
+        zh:/这不是物质，是记忆.*封堵器.*四十个嗓音/s
+      }[lang]);
+
       assert.equal(L.library.hiddenDocs().length,0);
     }
   }
