@@ -69,7 +69,7 @@ for(const lang of Object.keys(expectedAnswers)){
    assert.match(label,needle[lang]);
    assert.doesNotMatch(label,lang==="uk"?/[ыэёъ]/iu:/\p{Script=Cyrillic}/u);
    const person={fio:"Анна",first:"Анна",post:"врач",sign:"А.",f:true};
-   for(const id of ["kd_034","c_d14"]){
+   for(const id of ["kd_034","kd_054","c_d14"]){
     const body=lab.localizedArchiveTemplates[id]({au:person,to:person,s3:person,rn:room});
     assert.ok(body.includes(label),lang+" "+id+" "+label);
    }
