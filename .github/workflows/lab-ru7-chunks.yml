@@ -12,18 +12,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [win-64, win-32]
+        package: [android]
     steps:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 48995771247
+          run-id: 48996973396
           name: lab-ru7-${{ matrix.package }}-sealed
       - run: |
           set -euo pipefail
           file=(Podzemnaya-laboratoriya-Alfa-7.0*.sealed)
           test "${#file[@]}" = 1
-          test "$(stat -c%s "$file")" -le 1207959552
+          test "$(stat -c%s "$file")" -le 805306368
           sha256sum "$file"
           split -b 24M -d -a 3 "$file" ${{ matrix.package }}-part-
       - uses: actions/upload-artifact@v4
@@ -247,118 +247,6 @@ jobs:
         with:
           name: lab-ru7-${{ matrix.package }}-031
           path: ${{ matrix.package }}-part-031
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-032
-          path: ${{ matrix.package }}-part-032
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-033
-          path: ${{ matrix.package }}-part-033
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-034
-          path: ${{ matrix.package }}-part-034
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-035
-          path: ${{ matrix.package }}-part-035
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-036
-          path: ${{ matrix.package }}-part-036
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-037
-          path: ${{ matrix.package }}-part-037
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-038
-          path: ${{ matrix.package }}-part-038
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-039
-          path: ${{ matrix.package }}-part-039
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-040
-          path: ${{ matrix.package }}-part-040
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-041
-          path: ${{ matrix.package }}-part-041
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-042
-          path: ${{ matrix.package }}-part-042
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-043
-          path: ${{ matrix.package }}-part-043
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-044
-          path: ${{ matrix.package }}-part-044
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-045
-          path: ${{ matrix.package }}-part-045
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-046
-          path: ${{ matrix.package }}-part-046
-          if-no-files-found: ignore
-          retention-days: 1
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-${{ matrix.package }}-047
-          path: ${{ matrix.package }}-part-047
           if-no-files-found: ignore
           retention-days: 1
           compression-level: 0
