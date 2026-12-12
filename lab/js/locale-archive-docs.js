@@ -210,23 +210,52 @@ L.addLocaleRows([
   ["Смену принял: бригадир Сухов. Состав: сорок по списку, один сверх списка, пёс. Происшествия: на перекличке откликов на один больше, чем людей. Сорок первый голос не установлен. Врач говорит: не страшно. Слой: поёт. Время: стоит.\n\nСмену принял: бригадир Сухов. Состав: тот же. Происшествия: Зотов-младший перешёл на ту сторону раньше, чем построили мост. Как — не объясняет. Возвращён. Слой: поёт громче. Время: стоит.\n\nСмену принял: бригадир Сухов. Состав: тот же. Происшествия: механик Ракитин утверждает, что смене сорок лет. Врач Берг утверждает, что смене три дня. Оба правы. Слой: поёт. Время: стоит.\n\nСмену принял: бригадир Сухов. Состав: тот же. Происшествия: повар Деев доложил, что сгущёнка не кончается. Расследование не проводилось. Слой: поёт колыбельную. Время: стоит.\n\nСмену сдал: бригадир Сухов. Кому — не указано. Ниже, другой рукой, ровным машинным шрифтом: «Смену принял: садовник, номер не указан. Состав: мох, сапоги у воды, тени. Происшествия: нет. Слой: поёт. Время: как получится».","Taking over the shift: Foreman Sukhov. Present: forty on the roster, one off the roster, a dog. Incidents: one more answer at roll call than there are people. Forty-first voice unidentified. Doctor says there’s nothing to worry about. Stratum: singing. Time: standing still.\n\nTaking over the shift: Foreman Sukhov. Present: as before. Incidents: young Zotov crossed to the other side before the bridge was built. Won’t explain how. Brought back. Stratum: singing louder. Time: standing still.\n\nTaking over the shift: Foreman Sukhov. Present: as before. Incidents: Rakitin, the mechanic, maintains that the shift has lasted forty years. Dr Berg maintains it’s been three days. Both are right. Stratum: singing. Time: standing still.\n\nTaking over the shift: Foreman Sukhov. Present: as before. Incidents: Deyev, the cook, reports that the condensed milk never runs out. No investigation conducted. Stratum: singing a lullaby. Time: standing still.\n\nHanding over the shift: Foreman Sukhov. To whom, unspecified. Below, in another hand, in even machine print: ‘Taking over the shift: a gardener, number unspecified. Present: moss, boots by the water, shadows. Incidents: none. Stratum: singing. Time: we’ll see.’","Зміну прийняв бригадир Сухов. Склад — сорок за списком, один поза списком, пес. Події — на перекличці відповідей на одну більше, ніж людей. Сорок перший голос не встановлено. Лікарка каже, що нічого страшного. Шар співає. Час стоїть.\n\nЗміну прийняв бригадир Сухов. Склад той самий. Події — Зотов-молодший перейшов на той бік раніше, ніж збудували міст. Як — не пояснює. Його повернули. Шар співає голосніше. Час стоїть.\n\nЗміну прийняв бригадир Сухов. Склад той самий. Події — механік Ракітін стверджує, що зміні сорок років. Лікарка Берг стверджує, що зміні три дні. Обоє мають рацію. Шар співає. Час стоїть.\n\nЗміну прийняв бригадир Сухов. Склад той самий. Події — кухар Дєєв доповів, що згущене молоко не закінчується. Розслідування не проводили. Шар співає колискову. Час стоїть.\n\nЗміну здав бригадир Сухов. Кому — не вказано. Нижче, іншою рукою, рівним машинним шрифтом: «Зміну прийняв садівник, номер не вказано. Склад — мох, чоботи біля води, тіні. Подій немає. Шар співає. Час — як вийде».","接班人：工长苏霍夫。到岗：名单上四十人，名单外一人，狗一条。情况：点名时应答声比人数多一声。第四十一个声音的主人尚未查明。医生说不用怕。地层：在唱歌。时间：停着。\n\n接班人：工长苏霍夫。到岗：同前。情况：桥还没建好，小佐托夫就到了对岸。怎么过去的，他不肯说。已带回。地层：唱得更响了。时间：停着。\n\n接班人：工长苏霍夫。到岗：同前。情况：机械师拉基京坚称，这一班已经值了四十年。贝格医生坚称，这一班只值了三天。两人都对。地层：在唱歌。时间：停着。\n\n接班人：工长苏霍夫。到岗：同前。情况：厨师杰耶夫报告，炼乳怎么也吃不完。未作调查。地层：在唱摇篮曲。时间：停着。\n\n交班人：工长苏霍夫。交给谁，未注明。下方换了笔迹，是一行行工整的机器印字：「接班人：园丁，编号未注明。到岗：苔藓，水边的靴子，影子。情况：无。地层：在唱歌。时间：到时候再说。」"],
   ["Протокол передачи нижнего сада","Handover Record for the Lower Garden","Протокол передачі нижнього саду","下层花园交接记录"],
   ["Садовник «Липа», садовница Агния Лыкова","Linden the gardener and Agniya Lykova, gardener","Садівник Липа та садівниця Агнія Ликова","园丁菩提树和园丁阿格妮娅·雷科娃"],
-  ["Протокол передачи. Передающая сторона: садовник «Липа», машина ОКО при первом дереве. Принимающая сторона: люди при саде, от их имени — садовница Агния Лыкова. Предмет передачи: нижний сад у реки — яблони, сорок одна; ульи жестяные, сорок семь; мох по швам пола; грибница в погребе; полив, ежечасно.\n\nУсловия. Первое: первое дерево не передаётся и остаётся при садовнике «Липа», согласно табличке. Второе: людям подрезать разрешается. Садовникам подрезать людей запрещается без крайней необходимости. Третье: петь в саду разрешается всем; фальшиво — только вдали от первого дерева. Четвёртое: кота в опись не включать. Кот не передаётся: кот сам по себе.\n\nОснование передачи: распоряжение ОКО, полученное по сети с паузами: «Беречь — больше не моя работа. Пусть растят те, для кого растёт». Замечание принимающей стороны: просим садовников не уходить из сада совсем, хотя бы в гости. Замечание передающей стороны: принято. Садовники и так не уходят. Подписи: машинный оттиск; отпечаток ладони, перепачканной землёй.","Record of handover. Handing over: Linden the gardener, an EYE machine tending the first tree. Taking over: the people at the garden, represented by Agniya Lykova, gardener. Property to be handed over: the lower garden by the river. Apple trees, forty-one. Tin hives, forty-seven. Moss in the seams of the floor. Mycelium in the cellar. Watering, hourly.\n\nTerms. First. The first tree is excluded from the handover and remains in the care of Linden the gardener, as stated on the sign. Second. Humans may prune. Gardeners must not prune humans unless absolutely necessary. Third. Anyone may sing in the garden. Singing out of tune is permitted only well away from the first tree. Fourth. Leave the cat off the inventory. The cat is not being handed over. The cat belongs to himself.\n\nAuthority for the handover: an order from EYE, received over the network with pauses. ‘It’s no longer my job to keep things safe. Let the people it grows for be the ones to tend it.’ The receiving party adds: please don’t leave the garden for good. Come back and visit, at least. The party handing over the garden replies: agreed. The gardeners aren’t leaving anyway. Signatures: a machine stamp and the print of a palm smeared with soil.","Протокол передачі. Передає садівник Липа, машина ОКА при першому дереві. Приймають люди при саду, від їхнього імені — садівниця Агнія Ликова. Предмет передачі — нижній сад біля річки. Яблунь — сорок одна. Бляшаних вуликів — сорок сім. Мох у швах підлоги. Грибниця в льосі. Полив щогодини.\n\nУмови. Перше. Перше дерево не передається й залишається під опікою садівника Липи, як зазначено на табличці. Друге. Людям підрізати дозволено. Садівникам підрізати людей заборонено без крайньої потреби. Третє. Співати в саду дозволено всім, фальшивити — лише подалі від першого дерева. Четверте. Кота до опису не вносити. Кіт не передається. Кіт сам по собі.\n\nПідстава для передачі — розпорядження ОКА, отримане мережею з паузами: «Берегти — більше не моя робота. Хай вирощують ті, для кого росте». Зауваження тих, хто приймає: просимо садівників не йти із саду назовсім. Хоч у гості заходьте. Зауваження того, хто передає: прийнято. Садівники й так не йдуть. Підписи — машинний відбиток і відбиток вимазаної землею долоні.","交接记录。移交方：园丁菩提树，监控之眼派来照料第一棵树的机器。接收方：花园里的人们，由园丁阿格妮娅·雷科娃代表。移交内容：河边的下层花园。苹果树四十一棵，铁皮蜂箱四十七个，地板缝里的苔藓，地窖里的菌丝体。每小时浇一次水。\n\n条件。第一，按照标牌上的规定，第一棵树不移交，仍由园丁菩提树照料。第二，允许人类修剪。除非万不得已，禁止园丁修剪人类。第三，谁都可以在花园里唱歌。要唱跑调的歌，只能离第一棵树远远的。第四，猫不列入清单。猫不移交。猫归它自己。\n\n移交依据：通过网络收到的监控之眼的指示，中间有停顿。「守护已经不是我的工作了。这座花园为谁生长，就让谁来种吧。」接收方意见：请园丁们别一走就再也不回来。至少也回来做做客。移交方意见：同意。园丁们本来就没打算走。签名：一枚机器印记，一个沾满泥土的掌印。"]
+  ["Протокол передачи. Передающая сторона: садовник «Липа», машина ОКО при первом дереве. Принимающая сторона: люди при саде, от их имени — садовница Агния Лыкова. Предмет передачи: нижний сад у реки — яблони, сорок одна; ульи жестяные, сорок семь; мох по швам пола; грибница в погребе; полив, ежечасно.\n\nУсловия. Первое: первое дерево не передаётся и остаётся при садовнике «Липа», согласно табличке. Второе: людям подрезать разрешается. Садовникам подрезать людей запрещается без крайней необходимости. Третье: петь в саду разрешается всем; фальшиво — только вдали от первого дерева. Четвёртое: кота в опись не включать. Кот не передаётся: кот сам по себе.\n\nОснование передачи: распоряжение ОКО, полученное по сети с паузами: «Беречь — больше не моя работа. Пусть растят те, для кого растёт». Замечание принимающей стороны: просим садовников не уходить из сада совсем, хотя бы в гости. Замечание передающей стороны: принято. Садовники и так не уходят. Подписи: машинный оттиск; отпечаток ладони, перепачканной землёй.","Record of handover. Handing over: Linden the gardener, an EYE machine tending the first tree. Taking over: the people at the garden, represented by Agniya Lykova, gardener. Property to be handed over: the lower garden by the river. Apple trees, forty-one. Tin hives, forty-seven. Moss in the seams of the floor. Mycelium in the cellar. Watering, hourly.\n\nTerms. First. The first tree is excluded from the handover and remains in the care of Linden the gardener, as stated on the sign. Second. Humans may prune. Gardeners must not prune humans unless absolutely necessary. Third. Anyone may sing in the garden. Singing out of tune is permitted only well away from the first tree. Fourth. Leave the cat off the inventory. The cat is not being handed over. The cat belongs to himself.\n\nAuthority for the handover: an order from EYE, received over the network with pauses. ‘It’s no longer my job to keep things safe. Let the people it grows for be the ones to tend it.’ The receiving party adds: please don’t leave the garden for good. Come back and visit, at least. The party handing over the garden replies: agreed. The gardeners aren’t leaving anyway. Signatures: a machine stamp and the print of a palm smeared with soil.","Протокол передачі. Передає садівник Липа, машина ОКА при першому дереві. Приймають люди при саду, від їхнього імені — садівниця Агнія Ликова. Предмет передачі — нижній сад біля річки. Яблунь — сорок одна. Бляшаних вуликів — сорок сім. Мох у швах підлоги. Грибниця в льосі. Полив щогодини.\n\nУмови. Перше. Перше дерево не передається й залишається під опікою садівника Липи, як зазначено на табличці. Друге. Людям підрізати дозволено. Садівникам підрізати людей заборонено без крайньої потреби. Третє. Співати в саду дозволено всім, фальшивити — лише подалі від першого дерева. Четверте. Кота до опису не вносити. Кіт не передається. Кіт сам по собі.\n\nПідстава для передачі — розпорядження ОКА, отримане мережею з паузами: «Берегти — більше не моя робота. Хай вирощують ті, для кого росте». Зауваження тих, хто приймає: просимо садівників не йти із саду назовсім. Хоч у гості заходьте. Зауваження того, хто передає: прийнято. Садівники й так не йдуть. Підписи — машинний відбиток і відбиток вимазаної землею долоні.","交接记录。移交方：园丁菩提树，监控之眼派来照料第一棵树的机器。接收方：花园里的人们，由园丁阿格妮娅·雷科娃代表。移交内容：河边的下层花园。苹果树四十一棵，铁皮蜂箱四十七个，地板缝里的苔藓，地窖里的菌丝体。每小时浇一次水。\n\n条件。第一，按照标牌上的规定，第一棵树不移交，仍由园丁菩提树照料。第二，允许人类修剪。除非万不得已，禁止园丁修剪人类。第三，谁都可以在花园里唱歌。要唱跑调的歌，只能离第一棵树远远的。第四，猫不列入清单。猫不移交。猫归它自己。\n\n移交依据：通过网络收到的监控之眼的指示，中间有停顿。「守护已经不是我的工作了。这座花园为谁生长，就让谁来种吧。」接收方意见：请园丁们别一走就再也不回来。至少也回来做做客。移交方意见：同意。园丁们本来就没打算走。签名：一枚机器印记，一个沾满泥土的掌印。"],
+  ["Протокол общего собрания при саде","Minutes of the Garden General Meeting","Протокол загальних зборів при саду","花园全体大会记录"],
+  ["Собрание при саде","Garden Assembly","Збори при саду","花园大会"],
+  ["Характеристика для совета сада","Character Reference for the Garden Council","Характеристика для ради саду","呈花园议会的个人鉴定"],
+  ["Совет сада","Garden Council","Рада саду","花园议会"]
 ]);
 
 /* Generated archive text is localised before inserting saved identities. */
 var latin = ["a","b","v","g","d","e","yo","zh","z","i","y","k","l","m","n","o","p","r","s","t","u","f","kh","ts","ch","sh","shch","","y","","e","yu","ya"];
 var cyr = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
+// Whole words prevent a second character conversion of Ukrainian и and і.
+// These forms come from the modern first names, family and patronymics in annex_gen.
+var ukNames = Object.create(null);
+[
+  "Александр:Олександр Алексей:Олексій Анатолий:Анатолій Андрей:Андрій Антон Аркадий:Аркадій Арсений:Арсеній Артём:Артем Богдан Борис Вадим Валентин Валерий:Валерій Василий:Василь Виктор:Віктор Виталий:Віталій Владимир:Володимир Владислав Всеволод Вячеслав:В’ячеслав Геннадий:Геннадій Георгий:Георгій Герман Глеб:Гліб Григорий:Григорій Даниил:Данило Денис Дмитрий:Дмитро Евгений:Євген Егор:Єгор Захар Иван:Іван Игнат:Ігнат Игорь:Ігор Илья:Ілля Кирилл:Кирило Константин:Костянтин Лев Леонид:Леонід Макар Максим Марат Матвей:Матвій Михаил:Михайло Назар Никита:Микита Николай:Микола Олег Павел:Павло Пётр:Петро Платон Роман Ростислав Руслан Савелий:Савелій Семён:Семен Сергей:Сергій Станислав:Станіслав Степан Тимофей:Тимофій Фёдор:Федір Филипп:Пилип Юрий:Юрій Ярослав",
+  "Агата Алевтина Александра:Олександра Алина:Аліна Алиса:Аліса Алла Анастасия:Анастасія Ангелина:Ангеліна Анна Антонина:Антоніна Арина:Аріна Валентина Валерия:Валерія Варвара Вера:Віра Вероника:Вероніка Виктория:Вікторія Галина Дарья:Дар’я Диана:Діана Ева:Єва Евгения:Євгенія Екатерина:Катерина Елена:Олена Елизавета:Єлизавета Жанна Зинаида:Зінаїда Злата Инга:Інга Инна:Інна Ирина:Ірина Карина:Каріна Кира:Кіра Клавдия:Клавдія Ксения:Ксенія Лариса Лидия:Лідія Лилия:Лілія Любовь:Любов Людмила Маргарита Марина Мария:Марія Милана:Мілана Надежда:Надія Наталья:Наталія Нина:Ніна Оксана Олеся Ольга Полина:Поліна Раиса:Раїса Регина:Регіна Римма Светлана:Світлана Серафима София:Софія Станислава:Станіслава Таисия:Таїсія Тамара Ульяна:Уляна Эмилия:Емілія Юлия:Юлія Яна",
+  "Петя:Петрик Ваня Миша:Мишко Саша Дима:Діма Костя Лёша:Олексій Серёжа:Сергій Гоша Тёма:Артем Федя Стёпа:Степан Вова Митя Маша Соня Аня Катя Лиза:Ліза Даша Настя Варя Поля Ася Таня Надя Оля Женя Лена:Олена",
+  "Александрович:Олександрович Александровна:Олександрівна Алексеевич:Олексійович Алексеевна:Олексіївна Андреевич:Андрійович Андреевна:Андріївна Анатольевич:Анатолійович Анатольевна:Анатоліївна Аркадьевич:Аркадійович Аркадьевна:Аркадіївна Борисович Борисовна:Борисівна Васильевич:Васильович Васильевна:Василівна Викторович:Вікторович Викторовна:Вікторівна Владимирович:Володимирович Владимировна:Володимирівна Геннадьевич:Геннадійович Геннадьевна:Геннадіївна Георгиевич:Георгійович Георгиевна:Георгіївна Григорьевич:Григорович Григорьевна:Григорівна Дмитриевич:Дмитрович Дмитриевна:Дмитрівна Евгеньевич:Євгенович Евгеньевна:Євгенівна Иванович:Іванович Ивановна:Іванівна Игоревич:Ігорович Игоревна:Ігорівна Ильич:Ілліч Ильинична:Іллівна Константинович:Костянтинович Константиновна:Костянтинівна Леонидович:Леонідович Леонидовна:Леонідівна Михайлович Михайловна:Михайлівна Николаевич:Миколайович Николаевна:Миколаївна Олегович Олеговна:Олегівна Павлович Павловна:Павлівна Петрович Петровна:Петрівна Романович Романовна:Романівна Семёнович:Семенович Семёновна:Семенівна Сергеевич:Сергійович Сергеевна:Сергіївна Степанович Степановна:Степанівна Тимофеевич:Тимофійович Тимофеевна:Тимофіївна Фёдорович:Федорович Фёдоровна:Федорівна Юрьевич:Юрійович Юрьевна:Юріївна Яковлевич:Якович Яковлевна:Яківна",
+  "Кругликов Кругликова Колчин Колчина Гнатюк Ткаченко"
+].forEach(function(group) {
+  group.split(" ").forEach(function(pair) {
+    var words = pair.split(":");
+    ukNames[words[0]] = words[1] || words[0];
+  });
+});
+function signature(person,lang) {
+  var raw = person.sign || person.fio || "";
+  if (lang === "uk" && person.first && raw.indexOf(person.first.charAt(0) + ". ") === 0)
+    return name(person.first,lang).charAt(0) + ". " + name(raw.slice(3),lang);
+  return name(raw,lang);
+}
 // Prefer authored spellings. Use a deterministic transcription for generated names
 // without a dictionary entry; zh keeps the Latin name rather than inventing characters.
 function name(value, lang) {
   var exact = L.i18n.text(value);
   if (exact !== value) return exact;
-  var ukNames = {"Глеб":"Гліб","Вера":"Віра","Матвей":"Матвій","Маша":"Маша","Ивановна":"Іванівна","Петровна":"Петрівна"};
-  if (lang === "uk") value = value.replace(/[А-Яа-яЁё]+/g,function(word){ return ukNames[word] || word; });
-  var uk = {"ё":"ьо","и":"і","ъ":"’","ы":"и","э":"е"};
+  if (lang === "uk") return value.replace(/[А-Яа-яЁё]+/g,function(word) {
+    if (ukNames[word]) return ukNames[word];
+    return word.replace(/[ёъиыэ]/gi,function(ch) {
+      var low = ch.toLowerCase(), out = {"ё":"ьо","и":"і","ъ":"’","ы":"и","э":"е"}[low];
+      return ch === low ? out : out.charAt(0).toUpperCase() + out.slice(1);
+    });
+  });
   return value.replace(/[а-яё]/gi,function(ch,index){
-    var low = ch.toLowerCase(), out = lang === "uk" ? (uk[low] || low) : latin[cyr.indexOf(low)];
-    if (lang !== "uk" && low === "е" && /[ьъ]/i.test(value.charAt(index-1))) out = "ye";
+    var low = ch.toLowerCase(), out = latin[cyr.indexOf(low)];
+    if (low === "е" && /[ьъ]/i.test(value.charAt(index-1))) out = "ye";
     return ch === low ? out : out.charAt(0).toUpperCase() + out.slice(1);
   });
 }
@@ -259,7 +288,7 @@ L.localizedArchiveTemplates.c_d16 = function(c) {
   var lang = L.i18n.code(), au = c.au, to = c.to;
   var full = name(au.fio || au.first || "",lang);
   var helper = name(to.io || to.first || "",lang);
-  var sign = name(au.sign || au.fio || "",lang);
+  var sign = signature(au,lang);
   var role = roleName(au,lang);
   if (role === null) return null;
   var t = clock(c.tm == null ? 480 : c.tm);
@@ -295,7 +324,7 @@ function family(c, lang) {
     spouse: name(au.spouse || "",lang),
     child: name(au.kid || "Маша",lang),
     neighbour: name(s3.fio || s3.sign || "",lang),
-    sign: name(au.sign || au.fio || "",lang)
+    sign: signature(au,lang)
   };
 }
 L.localizedArchiveTemplates.c_d14 = function(c) {
@@ -359,6 +388,55 @@ L.localizedArchiveTemplates.c_d15 = function(c) {
     "嘱咐。不要摘面罩。睡在自家墙边，别睡在邻居墙边。门上挂一束苦艾。睡前大声说出自己和家人的名字：" + a.spouse + "、" + a.child + "。若再梦见别人的梦，醒来后讲给梦的主人听。说出口的梦会自己回家。",
     "三觉后复诊。如果别人的梦变得比自己的还好，提前来。",
     "丙班护士，塔·贝洛娃。"
+  ].join("\n\n");
+};
+
+L.localizedArchiveTemplates.i_d05 = function(c) {
+  var lang = L.i18n.code(), au = c.au, a = family(c,lang), room = c.n1 || 1;
+  var first = name(au.first || "",lang), secretary = name(c.to.io || c.to.first || "",lang);
+  if (lang === "en") return [
+    "Minutes of the general meeting of people and machines at the garden. Chair: " + a.person + ", " + a.post + ". Secretary: " + secretary + ". Present: everyone not on watering duty. Gardeners: four. The cat: in part.",
+    "Item one. The knock of the needle from below. " + first + " reported that the knock had grown louder, though the needle still strikes once every ninety seconds. Resolved: when counting aloud, count things of our own, not the knocks. Don’t frighten the children with the knocking. Log it as we would the weather.",
+    "Item two. Room " + room + ". For the third day running, someone’s word ‘wait’ has been hanging in the air there without melting away. Resolved: leave the word alone and walk around it. Whoever it belongs to can come and collect it when they’re able.",
+    "Item three. The square by the garden still has no name. Names proposed: Apple Square, Quiet Square, Gardeners’ Square. " + a.neighbour + " objects. Whoever comes will give it a name. Resolved: leave the square unnamed.",
+    "Other business. " + a.child + ", the chair’s " + (au.kidF ? "daughter" : "son") + ", asks for the floor. The floor is granted. ‘May I stand watch at the line?’ Resolved: yes, with the older ones and in pairs, as is customary. The secretary took the minutes and read them aloud. No objections. The cat left before the meeting ended."
+  ].join("\n\n");
+  if (lang === "uk") return [
+    "Протокол загальних зборів людей і машин при саду. Голова — " + a.person + ", " + a.post + ". " + (c.to.f ? "Секретарка" : "Секретар") + " — " + secretary + ". Присутні всі, хто не на поливі. Садівників — четверо. Кіт — частково.",
+    "Слухали про стукіт голки знизу. " + first + (au.f ? " доповіла" : " доповів") + ", що стукіт став гучнішим, хоча голка б’є, як і раніше, раз на дев’яносто секунд. Ухвалили вголос лічити не удари, а своє. Дітей стукотом не лякати. Стукіт записувати до журналу, як погоду.",
+    "Слухали про приміщення номер " + room + ". Там уже третю добу висить у повітрі чиєсь слово «зачекай» і не тане. Ухвалили слова не чіпати, обходити його. Чиє воно, хай той і забере, коли зможе.",
+    "Слухали про площу біля саду, яка досі не має назви. Запропоновано назви: Яблучна, Тиха, Площа садівників. " + a.neighbour + " проти. Назву дасть той, хто прийде. Ухвалили площу не називати.",
+    "Різне. Слова просить " + a.child + ", " + (au.kidF ? "донька" : "син") + " голови зборів. Слово надано. Сказано: «Можна я чергуватиму біля межі?» Ухвалили: можна, зі старшими й удвох, як заведено. " + (c.to.f ? "Секретарка записала протокол і прочитала" : "Секретар записав протокол і прочитав") + " його вголос. Заперечень немає. Кіт пішов до закінчення зборів."
+  ].join("\n\n");
+  if (lang === "zh") return [
+    "花园全体人员与机器大会记录。主席：" + a.person + "，" + a.post + "。记录员：" + secretary + "。出席者：除值班浇水的以外，全员到场。园丁四位。猫，部分出席。",
+    "议题一，下方传来的针的敲击声。" + first + "报告，敲击声变响了，频率倒没变，还是每九十秒一下。决议：出声数数时，数咱们自己的东西，别数敲击声。别拿敲击声吓唬孩子。像记天气一样，把敲击声记进日志。",
+    "议题二，" + room + "号房间。不知谁说的一声「等等」悬在那里的半空中，已经第三天了，还没有化掉。决议：不要碰这个词，绕着走。谁说的，等能来取了就自己来取。",
+    "议题三，花园旁的广场至今没有名字。提议的名称有苹果广场、安静广场、园丁广场。" + a.neighbour + "反对，认为该由将来的人取名。决议：广场暂不命名。",
+    "其他事项。主席的" + (au.kidF ? "女儿" : "儿子") + a.child + "请求发言。准予发言。发言内容：「我能去界线旁值班吗？」决议：可以，照规矩，跟年长的一起，两人一组。记录员记下会议内容并当众宣读。无人反对。猫提前离场。"
+  ].join("\n\n");
+};
+
+L.localizedArchiveTemplates.i_d06 = function(c) {
+  var lang = L.i18n.code(), au = c.au, a = family(c,lang), room = c.n1 || 1;
+  var signer = signature(c.to,lang), post = roleName(c.to,lang);
+  if (lang === "en") return [
+    "Character reference. " + a.person + ", " + a.post + ". Found " + (au.f ? "her" : "his") + " own way to the garden, as everyone does, and stayed. Knows the work: pruning, watering, grafting, tending the tin hives. Rarely makes a mistake. When " + (au.f ? "she does, she goes" : "he does, he goes") + " straight to a machine gardener and asks to be shown again. The machines appreciate that.",
+    "Family: " + (au.f ? "husband " : "wife ") + a.spouse + " and " + (au.kidF ? "daughter " : "son ") + a.child + ". The child was born by the river and has never seen light, but knows everyone by their footsteps. They live in room " + room + ", by the warm wall. They never lock the door. There’s always water in a bowl by the threshold for the bees, the cat and whoever comes.",
+    "Shortcomings. Sings at work, sometimes out of tune and, as luck would have it, right by the first tree. Warned three times by a gardener and once by a pine cone. Stubborn in disputes about when to water. Waters twice in the time loop. The garden doesn’t object.",
+    "Conclusion: reliable. Recommended for watch duty at the line, in pairs as usual. Reference prepared by " + signer + ", " + post + ". Read and acknowledged by " + a.sign + "."
+  ].join("\n\n");
+  if (lang === "uk") return [
+    "Характеристика. " + a.person + ", " + a.post + ". " + (au.f ? "Прийшла" : "Прийшов") + " до саду своєю дорогою, як приходять усі, і " + (au.f ? "залишилася" : "залишився") + ". Роботу знає — обрізування, полив, щеплення, догляд за бляшаними вуликами. Помиляється рідко, а помилившись, " + (au.f ? "сама" : "сам") + " йде до садівника-машини й просить показати ще раз. Машини це цінують.",
+    "Родина — " + (au.f ? "чоловік " : "дружина ") + a.spouse + ", " + (au.kidF ? "донька " : "син ") + a.child + ". Дитина з тих, хто народився біля річки й жодного разу не бачив світла, зате впізнає кожного за кроками. Живуть у приміщенні номер " + room + ", біля теплої стіни. Дверей не замикають. У мисці біля порога завжди є вода для бджіл, для кота й для тих, хто прийде.",
+    "Недоліки. Співає за роботою, іноді фальшивить і, як на зло, саме біля першого дерева. " + (au.f ? "Отримала" : "Отримав") + " три попередження від садівника, одне — від шишки. " + (au.f ? "Уперта" : "Упертий") + " у суперечках про те, коли поливати. У часовій петлі поливає двічі. Сад не заперечує.",
+    "Висновок — " + (au.f ? "надійна" : "надійний") + ". Рекомендовано до чергування біля межі — удвох, як заведено. Характеристику " + (c.to.f ? "склала " : "склав ") + signer + ", " + post + ". З характеристикою " + (au.f ? "ознайомлена" : "ознайомлений") + " — " + a.sign + "."
+  ].join("\n\n");
+  if (lang === "zh") return [
+    "个人鉴定。" + a.person + "，" + a.post + "。和大家一样，" + (au.f ? "她" : "他") + "走自己的路来到花园，就留下了。修剪、浇水、嫁接、照看铁皮蜂箱，样样在行。很少出错，一旦出了错，便主动去找机器园丁，请它再示范一次。机器们很欣赏这一点。",
+    "家庭成员：" + (au.f ? "丈夫" : "妻子") + a.spouse + "，" + (au.kidF ? "女儿" : "儿子") + a.child + "。孩子在河边出生，从没见过光，却能听脚步认出每个人。一家人住在" + room + "号房间，靠着那面暖墙。门从不上锁。门槛旁的碗里总有水，留给蜜蜂，留给猫，也留给以后来的人。",
+    "缺点：干活时唱歌，有时还跑调，偏偏就在第一棵树旁。园丁警告过三次，松果警告过一次。争论什么时候该浇水时很固执。遇上时间循环就浇两次水。花园没有异议。",
+    "结论：可靠。推荐到界线旁值班，照例两人一组。鉴定人：" + signer + "，" + post + "。本人已阅：" + a.sign + "。"
   ].join("\n\n");
 };
 })(window.LAB);

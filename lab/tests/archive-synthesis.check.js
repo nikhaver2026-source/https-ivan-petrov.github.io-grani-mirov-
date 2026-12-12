@@ -17,7 +17,7 @@ const ctx = vm.createContext({
 function load(file) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), ctx, { filename: file });
 }
-for (const name of ["engine", "texts", "library_texts", "locales", "locale-diary-wellspring", "locale-labbooks-wellspring", "locale-archive-docs"]) {
+for (const name of ["data", "world", "engine", "texts", "library_texts", "annex_gen", "locales", "locale-diary-wellspring", "locale-labbooks-wellspring", "locale-archive-docs"]) {
   load("js/" + name + ".js");
 }
 const speech = lab.Speech;
@@ -38,15 +38,27 @@ async function check() {
     };
     speech.loadESpeak();
   });
-  const ids = ["ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16", "i_d01", "i_d02", "i_d03", "i_d04"];
+  const ids = ["ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16", "i_d01", "i_d02", "i_d03", "i_d04", "i_d05", "i_d06"];
   for (const lang of ["ru", "en", "uk", "zh"]) {
     lab.settings.language = lang;
     let count = 0;
     for (const id of ids) {
       const q = lab.LIB.items.find(r => r.id === id);
-      for (const field of [q.t, q.a, q.x, q.hid].filter(Boolean)) {
+      const fields = [q.t, q.a, q.hid].filter(Boolean);
+      if (!q.tpl) fields.push(q.x);
+      const readings = fields.map(field => {
         const text = lab.i18n.text(field);
         if (lang !== "ru") assert.notEqual(text, field, id + " " + lang);
+        return text;
+      });
+      if (q.tpl) {
+        const person = (offset, role) => lab.agen.personByG(77, lab.floorNo(84, 3) * 512 + offset, role, "I");
+        for (const i of [0, 1]) {
+          const c = { au: person(i, "оператор"), to: person(1-i, "врач"), s3: person(2, "техник"), n1: 37 };
+          readings.push(lang === "ru" ? lab.agen.render(q.x, c) : lab.localizedArchiveTemplates[id](c));
+        }
+      }
+      for (const text of readings) {
         const chunks = speech._chunk(text, lang);
         assert.ok(chunks.length, id);
         for (const chunk of chunks) {

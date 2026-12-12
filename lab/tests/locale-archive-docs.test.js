@@ -407,3 +407,81 @@ for (const [id,cues] of Object.entries(residentAndPatient)) for(const f of [fals
   assert.equal(L.game.G.noteList.length,1);
 }
 console.log("OK: generated Cradle resident and infirmary records preserve family, private knocks and follow-up after reload");
+
+// Use the game's seed and person generator for both sides of the handover.
+// Reconstruct from saved references even after discarding the room's local cache.
+load("js/data.js");
+load("js/world.js");
+load("js/annex_gen.js");
+const gardenCues = {
+  i_d05: {
+    ru:/четверо.*кот — частично.*снизу.*раз в девяносто секунд.*не пугать.*номер 37.*третьи сутки.*подожди.*обходить.*площадь не называть.*со старшими и вдвоём.*Кот ушёл/s,
+    en:/four.*cat: in part.*below.*once every ninety seconds.*Don’t frighten.*Room 37.*third day.*‘wait’.*walk around.*leave the square unnamed.*older ones and in pairs.*cat left/s,
+    uk:/четверо.*Кіт — частково.*знизу.*раз на дев’яносто секунд.*не лякати.*номер 37.*третю добу.*зачекай.*обходити.*площу не називати.*зі старшими й удвох.*Кіт пішов/s,
+    zh:/四位.*猫，部分出席.*下方.*每九十秒一下.*别拿敲击声.*37号房间.*等等.*第三天.*绕着走.*广场暂不命名.*年长.*两人一组.*猫提前离场/s
+  },
+  i_d06: {
+    ru:/прививку.*света не видел ни разу.*по шагам.*номер 37.*не запирают.*трижды.*шишкой — однажды.*поливает дважды.*у черты — вдвоём/s,
+    en:/grafting.*never seen light.*footsteps.*room 37.*never lock.*three times.*once by a pine cone.*Waters twice.*at the line, in pairs/s,
+    uk:/щеплення.*жодного разу не бачив світла.*за кроками.*номер 37.*не замикають.*три попередження.*одне — від шишки.*поливає двічі.*біля межі — удвох/s,
+    zh:/嫁接.*从没见过光.*脚步.*37号房间.*从不上锁.*三次.*松果警告过一次.*浇两次水.*界线旁.*两人一组/s
+  }
+};
+for (const [id,cues] of Object.entries(gardenCues)) for (const offset of [0,1,3,4]) {
+  const g = L.floorNo(84,3)*512;
+  const a = L.agen.personByG(77,g+offset,"оператор","I");
+  const c = {a:[a.g,a.post,+a.f],t:[g+(a.f?1:0),"врач",+!a.f],s:[g+2,"техник",1],n1:37,e:"I"};
+  const state = {lib_docs:[id],memo:0,libc:{[id]:c}};
+  let panel, menu, xp=0;
+  L.ui={menu(t,items){menu=items;},note(t,x){panel={t,x};}};
+  L.game={G:{seed:77,L:84,F:3,notes:{},noteList:[],stats:{},codes:{}},CUR:{key:id,fl:{objs:[],doors:[],rooms:[]},fs:{}},
+    advanceTime(){},gainXP(n){xp+=n;},objState(){return state;},placeName(){return "Test";}};
+  const open=()=>{L.library.act({id},{}, "lib",{lib:"docs"});menu[1].fn();};
+  L.settings.language="ru";
+  open();
+  assert.match(panel.x,cues.ru);
+  const initial=panel.x;
+  L.game.G=JSON.parse(JSON.stringify(L.game.G));
+  const src=L.game.G.noteList[0].src;
+  for(const lang of ["uk","zh","en","ru"]){
+    L.settings.language=lang;
+    state.libc={};
+    const raw=L.library.noteText(src), entry=L.library.readingDisplay(src,raw)??raw;
+    assert.match(entry.x,cues[lang]);
+    assert.doesNotMatch(entry.x,/\{|\[|undefined|null/);
+    if(lang!=="ru") {
+      assert.equal(entry.x.split("\n\n").length,id==="i_d05"?5:4);
+      const record=L.LIB.items.find(q=>q.id===id);
+      assert.notEqual(entry.t,record.t);
+      assert.notEqual(entry.a,record.a);
+    }
+    if(lang==="uk"){
+      assert.doesNotMatch(entry.x,/[ыэёъ]/iu);
+      assert.match(entry.x,a.f?/операторка/:/оператор(?!ка)/);
+      assert.ok(entry.x.includes(a.kidF?"донька":"син"));
+      if(offset===0) assert.match(entry.x,/Дар’я Миколаївна Ткаченко/);
+      if(offset===1) assert.match(entry.x,/Олександр Костянтинович Кругликов/);
+      if(id==="i_d05"){
+        assert.match(entry.x,a.f?/доповіла.*Секретар записав/s:/доповів.*Секретарка записала/s);
+        assert.match(entry.x,/Олеся Георгіївна Левашова/);
+      } else {
+        assert.match(entry.x,a.f?/Прийшла.*сама.*чоловік.*надійна.*склав О. Кругликов, лікар.*ознайомлена/s:/Прийшов.*сам.*дружина.*надійний.*склала Д. Ткаченко, лікарка.*ознайомлений/s);
+        if(offset===1) assert.ok(entry.x.endsWith("О. Кругликов."));
+        if(offset===3) assert.ok(entry.x.endsWith("О. Кречетова."));
+      }
+    }
+    if(lang==="en"||lang==="zh"){
+      assert.doesNotMatch(entry.t+entry.a+entry.x,/\p{Script=Cyrillic}/u);
+      assert.ok(entry.x.includes(lang==="en"?(a.kidF?"daughter":"son"):(a.kidF?"女儿":"儿子")));
+      if(id==="i_d06") assert.ok(entry.x.includes(lang==="en"?(a.f?"husband":"wife"):(a.f?"丈夫":"妻子")));
+    }
+    state.libc={[id]:src.c};
+    open();
+    assert.ok(panel.x.endsWith(entry.x));
+    if(lang==="ru") assert.equal(panel.x,initial);
+    assert.deepEqual(src.c,c);
+  }
+  assert.equal(xp,3);
+  assert.equal(L.game.G.noteList.length,1);
+}
+console.log("OK: garden minutes and references, seeded names, signatures, family roles, room and duty rules after reload");
