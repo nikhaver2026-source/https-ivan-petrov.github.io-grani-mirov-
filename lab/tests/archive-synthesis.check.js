@@ -38,7 +38,7 @@ async function check() {
     };
     speech.loadESpeak();
   });
-  const ids = ["ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16", "i_d01", "i_d02", "i_d03", "i_d04", "i_d05", "i_d06"];
+  const ids = ["ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16", "i_d01", "i_d02", "i_d03", "i_d04", "i_d05", "i_d06", "i_d07", "i_d08", "i_d09", "i_d10"];
   for (const lang of ["ru", "en", "uk", "zh"]) {
     lab.settings.language = lang;
     let count = 0;
