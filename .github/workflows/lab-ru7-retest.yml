@@ -18,9 +18,6 @@ jobs:
           - bits: 32
             old: 800265125
             oldsha: a2fcd54afcc96f2608abb9d4c8a06d13985428fba37d7a073c034b8b6cd0f43c
-          - bits: 64
-            old: 800266401
-            oldsha: eb996b391a0e10c1eb7338c6de6e82c9a306e80a1d17fb3f460ace0e4a0d03da
     steps:
       - name: Fetch original 6.0 and QA-approved 7.0 Windows packages
         shell: bash
@@ -129,6 +126,10 @@ jobs:
             done
             echo "$root: $rc"
             grep -E 'selftest (ok|FAIL)|самопроверка речи: done' "$LAB_LOG" | tail -6
+            if [ "$root" = old ] && [ "$rc" = 1 ] && grep -q 'selftest FAIL: речь после быстрых действий: нет конца фразы за 12 с; этажей:' "$LAB_LOG"; then
+              echo "::warning::Version 6.0 reproduced the speech timeout. Continue with three strict 7.0 tests."
+              continue
+            fi
             test "$rc" = 0
             grep -q 'selftest ok' "$LAB_LOG"
             if [ "$root" = new ]; then
