@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -354,6 +354,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/завбільшки з яблуко.*за добу повертається чужим голосом.*Тихий крок не осідає.*повну жменю.*другого — нічого/s,
         zh:/苹果大小.*一天后用别人的嗓音回来.*轻轻的脚步什么也不留下.*满满一把.*一团也没有/s
       }[lang]);
+    } else if(id==="i_b21"){
+      assert.match(display.x,{
+        ru:/трёхсот песен, ребёнку — двухсот.*мох запоминает шаги.*на втором куплете.*одну песню, две, не больше.*Тиша/s,
+        en:/three hundred songs.*two hundred for a child.*moss remembers footsteps.*second verse.*One song, two at most.*Tisha/s,
+        uk:/трьохсот пісень, дитині — двохсот.*мох запам’ятовує кроки.*на другому куплеті.*одну пісню, дві, не більше.*Тіша/s,
+        zh:/大人三百首.*小孩两百首.*苔藓会记住脚步声.*唱到第二段.*一首歌，两首顶多.*季沙/s
+      }[lang]);
+    } else if(id==="i_b22"){
+      assert.match(display.x,{
+        ru:/иногда течёт вверх.*гладкая и звенит.*мох помнит ожоги.*ровная нота.*дребезг.*тишина.*два оборота меньше.*Прежде чем чинить — выключите/s,
+        en:/flows uphill.*smooth and rings.*Moss remembers burns.*steady note.*rattle.*silence.*two turns short.*Before you mend anything, switch it off/s,
+        uk:/іноді тече вгору.*гладеньке й дзвенить.*мох пам’ятає опіки.*рівна нота.*деренчить.*тихо.*два оберти менше.*Перш ніж лагодити, вимкніть/s,
+        zh:/有时往上流.*光滑.*清脆的响声.*苔藓记得烫伤.*音稳.*发颤.*没声.*少拧两圈.*动手修之前先关掉/s
+      }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -430,4 +444,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books and eighteen Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books and twenty Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
