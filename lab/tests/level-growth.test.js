@@ -49,7 +49,11 @@ LAB.clearFloorCache();
 assert.equal(LAB.VERSION,"Альфа 7.0");
 assert.equal(LAB.settings.language,"ru");
 assert.doesNotMatch(html,/js\/locale/);
+// Do not let a missing block silently shrink both the game and the test.
+assert.equal(LAB.LEVELS_N,204700);
+let totalFloors=0;
 for (let L=1; L<=LAB.LEVELS_N; ++L) {
+  totalFloors+=LAB.floorCount(L);
   const max=20*L;
   assert.equal(LAB.floorCount(L),max);
   for (const F of [1,20,max-1,max]) {
@@ -58,6 +62,9 @@ for (let L=1; L<=LAB.LEVELS_N; ++L) {
     assert.ok(Number.isSafeInteger(LAB.floorNo(L,F)*512+511));
   }
 }
+assert.equal(totalFloors,419022947000);
+assert.equal(LAB.floorCount(LAB.LEVELS_N),4094000);
+console.log("Verified",LAB.LEVELS_N,"levels and",totalFloors,"floor addresses");
 function enter(L,F) {
   g.enterFloor(L,F,"down",true); LAB.combat.stop(); g.mainQuest();
 }
@@ -115,12 +122,18 @@ slots.set(g.slotKey(2),JSON.stringify(old));g.newGame();LAB.combat.stop();
 assert.ok(g.loadSlot(2));LAB.combat.stop();assert.deepEqual([g.G.x,g.G.y],xy);
 assert.ok(g.CUR.fl.objs.some(o=>o.type==="gate_down"));assert.equal(LAB.floorCount(3),60);
 assert.ok(g.saveSlot(2));assert.ok(g.loadSlot(2));LAB.combat.stop();assert.equal(LAB.floorCount(2),20);
+// A migrated gate must never force the following level to end at 20.
+enter(3,20);
+assert.ok(g.CUR.fl.objs.some(o=>o.type==="stairs_down" && o.to.F===21));
+assert.ok(g.saveSlot(2));assert.ok(g.loadSlot(2));LAB.combat.stop();
+assert.equal(LAB.floorCount(3),60);
+assert.equal(g.G.quests.find(q=>q.type==="main").F,60);
 g.newGame();LAB.combat.stop();assert.equal(LAB.floorCount(2),40);
 const f=LAB.getFloor("test0",60,1200), shop=f.objs.find(o=>o.id===f.shop);
 assert.ok(shop && !f.foes.some(v=>v.room===shop.room && !v.ally));
 console.log("OK: level growth, stairs, elevators, end gates, archive, save slots and compatibility");
 
-// Walk every flight of the first three levels. Isolate the transitions from
+// Walk every flight of the first four levels. Isolate the transitions from
 // combat, room navigation, gathering cards, waiting and digging animations.
 g.newGame(); LAB.combat.stop();
 g.G.seed="lab-ru7-walk"; LAB.clearFloorCache(); enter(1,1);
@@ -138,7 +151,7 @@ function nextFlight(o) {
   assert.ok(!g.onStairs(),g.G.L+"-"+g.G.F);
   LAB.combat.stop();
 }
-for(let L=1;L<=3;L++) {
+for(let L=1;L<=4;L++) {
   for(let F=1;F<=L*20;F++) {
     assert.deepEqual([g.G.L,g.G.F],[L,F]);
     assert.ok(g.liftOk(L,F));
@@ -176,4 +189,4 @@ for(let L=1;L<=3;L++) {
     }
   }
 }
-console.log("OK: stair steps and gates through levels 1–3, checkpoints on level 4");
+console.log("OK: stair steps and gates through levels 1–4, checkpoints on level 5");

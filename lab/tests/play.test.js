@@ -5732,11 +5732,20 @@ LAB.ui.closeAll();
       const cnt = {}; fl3.objs.forEach(o => { cnt[o.room] = (cnt[o.room] || 0) + 1; });
       if (busy != null) {
         const rm = fl3.rooms[busy]; let cell = null;
-        for (let y = rm.y0; y <= rm.y1 && !cell; y++) for (let x = rm.x0; x <= rm.x1 && !cell; x++) if (g.passable(x, y)) cell = [x, y];
+        for (let y = rm.y0; y <= rm.y1 && !cell; y++) for (let x = rm.x0; x <= rm.x1 && !cell; x++) if (g.passable(x, y) && g.roomAt(x, y) === rm) cell = [x, y];
         G.x = cell[0]; G.y = cell[1]; delete g.CUR.fs.objs["room" + busy]; g.CUR.room = -1;
-        SPOKEN.length = 0; g.roomCheck(false); out.entry = SPOKEN.join(" | ");
-        out.busyN = cnt[busy];
-        SPOKEN.length = 0; g.roomCheck(true); out.look = SPOKEN.join(" | ");
+        // Проверяем сокращение списка при нормальной слышимости. При аварии или
+        // отравлении в радиусе четырёх шагов может оказаться меньше десяти вещей.
+        const saved = [G.event, G.st.poison, G.body.tox];
+        try {
+          G.event = "norm"; G.st.poison = 0; G.body.tox = 0;
+          out.busyN = cnt[busy];
+          out.audibleN = fl3.objs.filter(o => o.room === busy && g.canHear(o.x, o.y)).length;
+          SPOKEN.length = 0; g.roomCheck(false); out.entry = SPOKEN.join(" | ");
+          SPOKEN.length = 0; g.roomCheck(true); out.look = SPOKEN.join(" | ");
+        } finally {
+          [G.event, G.st.poison, G.body.tox] = saved;
+        }
       } else out.entry = "нет помещения с десятком вещей";
       /* вещи Истока в деле: родник, ягодный куст */
       const pick = fx => fl3.objs.find(o => o.type === "fx" && o.fx === fx) || null;
@@ -5786,7 +5795,7 @@ LAB.ui.closeAll();
     ok(/Вы у стены/.test(grow.wall) && /Вы ближе к стене/.test(grow.near) && /Вы посередине/.test(grow.mid) && /Вы у стены/.test(grow.wall2), "в широком коридоре: у стены, ближе к стене, посередине");
     ok(grow.wire === 5, "растяжка — от стены до стены коридора в пять шагов (" + grow.wire + ")");
     ok(grow.deepN.O > 0 && grow.deepN.M > 0 && grow.deepN.I > 0 && grow.deep30 === 0, "у каждой нижней глубины свои вещи обстановки, выше их нет (" + JSON.stringify(grow.deepN) + ")");
-    ok(/и ещё \d+ (вещь|вещи|вещей) — осмотритесь: два пальца вверх/.test(grow.entry) && !/и ещё \d+ (вещь|вещи|вещей) — осмотритесь/.test(grow.look || ""), "при входе в помещение, где больше десятка вещей, — ближние, остальное — «Осмотреться» (" + grow.busyN + " вещей)");
+    ok(grow.audibleN === grow.busyN && grow.audibleN > 10 && /и ещё \d+ (вещь|вещи|вещей) — осмотритесь: два пальца вверх/.test(grow.entry) && !/и ещё \d+ (вещь|вещи|вещей) — осмотритесь/.test(grow.look || ""), "при входе в помещение, где больше десятка вещей, — ближние, остальное — «Осмотреться» (" + grow.busyN + " вещей)");
     ok(/Вода тёплая/.test(grow.spring) && grow.springHp, "тёплый родник Истока лечит (" + grow.spring.slice(0, 60) + ")");
     ok(grow.berries && /Собрано: /.test(grow.bush), "ягодный куст: ягоды Истока в рюкзак" + (grow.berries ? "" : " (" + grow.bush + "; " + JSON.stringify(grow.bushWhy) + ")"));
     ok(grow.clockTitle === "Часы, идущие назад", "часы, идущие назад: своя запись (" + grow.clockTitle + ")");
@@ -7785,7 +7794,7 @@ LAB.ui.closeAll();
     /* (5.0) голос ОКО записан целиком и включён во всей игре: прошлые шаги проверки могли оставить его
        реплику, которая ещё звучит (busyTill в okovoice.js), — тогда проверочная ждала бы своей очереди
        дольше двух секунд. Начинаем с тишины, как после «тишины» в игре */
-    LAB.Speech.hush(); await sleep(150);
+    await sleep(150); LAB.Speech.hush();
     ids.length = 0;
     V.play("ОКО по громкой связи: «" + REC + "»", { prio: "event" }); V.play("ОКО по громкой связи: «" + REC + "»", { prio: "event" });
     /* (3.8) ждём, пока первая реплика зазвучит (под нагрузкой — не сразу), но не дольше двух секунд:
@@ -7793,7 +7802,8 @@ LAB.ui.closeAll();
     for (let i = 0; i < 20 && !ids.includes("oko_m_" + K); i++) await sleep(100);
     const first = ids.filter(id => id === "oko_m_" + K).length;
     LAB.Speech.hush(); await sleep(6500);
-    out.okoQ = LAB.Bank.ready("oko_m_" + K) && first === 1 && ids.filter(id => id === "oko_m_" + K).length === 1;
+    out.okoProbe = {ready: LAB.Bank.ready("oko_m_" + K), first, total: ids.filter(id => id === "oko_m_" + K).length};
+    out.okoQ = out.okoProbe.ready && first === 1 && out.okoProbe.total === 1;
     V._rng(null); LAB.OKO_VOICED.ready = rd; LAB.settings.okoVoice = ov0; LAB.Sound.play = pl0;
     /* стволы разных запусков не совпадают по id */
     const w1 = LAB.makeWeapon("spark", 1, 0, 1), w2 = LAB.makeWeapon("spark", 1, 0, 1);
@@ -7820,7 +7830,7 @@ LAB.ui.closeAll();
   ok(e1.ach, "скрытые вехи по уровню не видны заранее");
   ok(e1.guide, "справочник: окно «Справочник: оружие» — своё, окно оружия из инвентаря не закрывает");
   ok(e1.sonic, "звуковая атака — слышен удар");
-  ok(e1.okoQ, "записанный голос ОКО: реплики по очереди, тишина снимает и звучащую, и ждущую");
+  ok(e1.okoQ, "записанный голос ОКО: реплики по очереди, тишина снимает и звучащую, и ждущую " + JSON.stringify(e1.okoProbe));
   ok(e1.wid, "id стволов не повторяются между запусками игры");
   ok(e1.loot, "касса и часовая мастерская — ценности или выручка, бюро находок — забытые мелочи");
   ok(e1.queen, "матки не развиваются");
