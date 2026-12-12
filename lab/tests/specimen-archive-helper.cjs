@@ -11,9 +11,10 @@ const L = {settings:{}, agen:{eraOf:()=>era}, Rng:()=>({shuffle(){}}),
   say:s=>{spoken=s}};
 const ctx=require('node:vm').createContext({window:{LAB:L}});
 function load(f){require('node:vm').runInContext(read(f),ctx,{filename:f});}
+load('js/texts.js');
 load('js/library_texts.js');
 for(const [,f] of read('index.html').matchAll(/<script src="(js\/locale[^"]+\.js)"/g))
-  if(/^js\/locale(s|-(ark-museum|library-legacy|labbooks-wellspring|photos-wellspring|specimens-cradle|specimens-wellspring|specimens-ark|specimens-ark-b|labbooks-ark))\.js$/.test(f))load(f);
+  load(f);
 load('js/library.js');
 const languages=['ru','en','uk','zh'];
 const open=ids=>L.library.act({lib_specimen:ids},null,'lib',{lib:'specimen'});
@@ -35,7 +36,7 @@ for(const lang of languages){
   assert.ok(flat(shown.x).endsWith(flat(tr(q.x))));
   const seen=menu.opt.rebuild()[i+1];assert.notEqual(seen.label,item.label);seen.fn();
   labels.push(item.label,seen.label,shown.title,shown.x);
-  assert.ok(tr(q.x).includes(clues[id][languages.indexOf(lang)]),lang+' '+id);
+  for(const clue of [].concat(clues[id][languages.indexOf(lang)]))assert.ok(tr(q.x).includes(clue),lang+' '+id+' '+clue);
  }
  menu.opt.rebuild()[0].fn();labels.push(spoken);assert.match(spoken,new RegExp(ids.length+'.*'+ids.length));
  for(const s of labels){
