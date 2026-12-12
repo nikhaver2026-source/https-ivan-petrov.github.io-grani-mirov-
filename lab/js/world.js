@@ -1,6 +1,6 @@
 /* ════════════════════════════════════════════════════════════════════
    «Подземная лаборатория» — генератор комплекса.
-   Уровни по двадцать этажей. Каждый этаж строится из зерна игры заново и
+   На каждом следующем уровне на двадцать этажей больше. Каждый этаж строится из зерна игры заново и
    всегда одинаково: сетка 4×3 ячеек по 56×56 клеток (1.3: прежде 22 —
    коридоры удлинены, чтобы вдоль каждой стены уместилось по десять
    кабинетов, annex.js); в ячейке — помещение (3.6: от девяти до
@@ -221,7 +221,31 @@ function deepPlan(seed, L) {
 LAB.deepPlan = deepPlan;
 /* Ячейки входа (сверху), выхода (вниз) и лифта на этаже. */
 LAB.floorSlots = function (seed, L, F) {
-  var NF = LAB.FLOORS_N;
+  var NF = LAB.floorCount(L);
+  if (F < 1 || F > NF || !Number.isInteger(F)) throw new RangeError("Этаж вне уровня: " + L + "-" + F);
+  /* Старые планы дают первые 19 пролётов с прежними координатами.
+     Новые вычисляются по номеру, без массива на миллионы этажей.
+     Чётные и нечётные пролёты занимают разные ячейки. */
+  if (F >= LAB.FLOORS_N && NF > LAB.FLOORS_N) {
+    var deep = L > PLAN_BASE, plan = deep ? deepPlan(seed, L) : LAB.plan(seed);
+    var lift = deep ? plan.E : plan.E[L], gate = deep ? plan.G : plan.G[L];
+    var prev = (deep ? plan.P : plan.P[L])[LAB.FLOORS_N - 1];
+    function slot(f) {
+      if (f === LAB.FLOORS_N - 1) return prev;
+      if (f === NF) return gate;
+      var choices = [];
+      for (var s = f % 2; s < COLS * ROWS; s += 2) {
+        if (s === lift || (f === LAB.FLOORS_N && s === prev)) continue;
+        if (f === NF - 1 && (s === gate || !slotNeighbors(gate).some(function (a) { return a !== s && a !== lift; }))) continue;
+        choices.push(s);
+      }
+      return Rng(seed, "stairs:" + L + ":" + f).pick(choices);
+    }
+    function blocked(f) {
+      return f >= LAB.FLOORS_N && f <= NF - 2 && f % 2 === 0 && Rng(seed, "debris:" + L + ":" + f).chance(0.2);
+    }
+    return { U: slot(F - 1), D: slot(F), E: lift, upBlocked: blocked(F - 1), downBlocked: blocked(F) };
+  }
   if (L > PLAN_BASE) {
     var dp = deepPlan(seed, L);
     return { U: F === 1 ? dp.U0 : dp.P[F - 1], D: F === NF ? dp.G : dp.P[F], E: dp.E,
@@ -412,7 +436,7 @@ LAB.enrichLevelFoes = function () {
 };
 LAB.getFloor = function (seed, L, F) {
   LAB.enrichLevelFoes();
-  var key = seed + ":" + L + ":" + F;
+  var key = seed + ":" + L + ":" + F + ":" + LAB.floorCount(L);
   if (floorCache[key]) return floorCache[key];
   var fl = null;
   for (var attempt = 0; attempt < 60 && !fl; attempt++) fl = genFloor(seed, L, F, attempt);
@@ -451,7 +475,7 @@ function turretPool(lev, d0) {
 
 function genFloor(seed, L, F, attempt) {
   var r = Rng(seed, "floor:" + L + ":" + F + ":" + attempt), rMain = r;
-  var NF = LAB.FLOORS_N, lev = LAB.LEVELS[L];
+  var NF = LAB.floorCount(L), lev = LAB.LEVELS[L];
   var sl = LAB.floorSlots(seed, L, F);
   var U = sl.U, D = sl.D, E = sl.E;
   var NS = COLS * ROWS, s, i;
@@ -765,7 +789,7 @@ function genFloor(seed, L, F, attempt) {
   else if (LAB.shopFloor(F)) {
     /* в начальной зоне свободных помещений нет (дальше всё под замками) —
        мастерская при лифтовом холле, а нет его — в помещении прибытия */
-    shopRoom = E >= 0 && rooms[E] ? E : U;
+    shopRoom = E >= 0 && rooms[E] && E !== bossSlot ? E : U;
     rooms[shopRoom].shop = true; rooms[shopRoom].name += " с мастерской";
   }
   function pickShopRoom() {
@@ -787,7 +811,7 @@ function genFloor(seed, L, F, attempt) {
     var best = -1, bestSc = 1e9, near = { repair: 1, assembly: 1, parts: 1, storage: 1 };
     for (var s7 = 0; s7 < NS; s7++) {
       var rm7 = rooms[s7];
-      if (!rm7 || !main[s7] || s7 === U || s7 === D || s7 === E || s7 === secret || zone[s7] !== -1) continue;
+      if (!rm7 || !main[s7] || s7 === U || s7 === D || s7 === E || s7 === secret || s7 === bossSlot || zone[s7] !== -1) continue;
       if (LAB.ROOMS[rm7.type] && LAB.ROOMS[rm7.type].special) continue;
       /* путь от прибытия — без замков (запертые двери дальше, вглубь, не мешают) */
       var d0s = dist[idx(rm7.cx, rm7.cy)];
@@ -1165,7 +1189,7 @@ function genFloor(seed, L, F, attempt) {
   /* 15. Тайная комната: образец и редкая добыча. */
   if (secret >= 0) {
     var sr = rooms[secret];
-    addItem({ kind: "sample", sid: d0 }, secret);
+    addItem({ kind: "sample", sid: LAB.floorNo(L, F) }, secret);
     addItem({ kind: "weapon", w: LAB.genWeapon(r, L, F, { bonus: 0.2, minRank: 1 }) }, secret);
     var sAmmo = []; for (ak in LAB.AMMO) if ((LAB.AMMO[ak].depth || 1) <= L && ak !== "energy") sAmmo.push(ak);
     addItem(r.chance(0.5) && sAmmo.length ? { kind: "ammo", ammo: r.pick(sAmmo), n: 1 } : { kind: "item", item: "medkit_l", n: 1 }, secret);
@@ -1179,7 +1203,7 @@ function genFloor(seed, L, F, attempt) {
   } else {
     /* без тайной комнаты образец — в самой глубокой зоне */
     var deep = mainRooms.slice().sort(function (a, b) { return depthOf(b) - depthOf(a); });
-    addItem({ kind: "sample", sid: d0 }, deep[0]);
+    addItem({ kind: "sample", sid: LAB.floorNo(L, F) }, deep[0]);
   }
   function depthOf(n) { var k = 0; for (var y = n; y !== -1; y = parent[y]) k++; return k; }
 
@@ -1313,7 +1337,7 @@ function genFloor(seed, L, F, attempt) {
         for (var pL = Math.max(1, L - 5); pL < L; pL++) {
           var pLev = LAB.LEVELS[pL], pBd = pLev && LAB.BOSSES[pLev.boss], pBase = pBd && LAB.FOES[pBd.base];
           if (!pBase) continue;
-          var pLvl = LAB.foeLevel(pL, NF), pSc = LAB.scaleFoe(pBase, pLvl), pTop = bTopOf(pLev, pLvl);
+          var pLvl = LAB.foeLevel(pL, LAB.floorCount(pL)), pSc = LAB.scaleFoe(pBase, pLvl), pTop = bTopOf(pLev, pLvl);
           bf.hp = bf.maxhp = Math.max(bf.maxhp, Math.round(1.15 * Math.max(Math.round(pSc.hp * pBd.mult), Math.round(2.5 * pTop.hp))));
           bf.dmg = Math.max(bf.dmg, Math.round(pSc.dmg * 1.5), pTop.dmg);
         }
@@ -1656,7 +1680,7 @@ function genFloor(seed, L, F, attempt) {
      а не только при входе на него (stash.js) — и проверки видят этаж таким, как игрок. */
   if (LAB.annex && LAB.annex.unlit) LAB.annex.unlit(fl, L);
 
-  fl.sample = L > 100 ? LAB.floorNo(L, F) : d0; /* (после 4.1) образец глубокого этажа — свой номер у каждого этажа */
+  fl.sample = LAB.floorNo(L, F); /* (после 4.1) образец глубокого этажа — свой номер у каждого этажа */
   fl.turrets = turrets;
   mountWallFixtures(fl);
   if (LAB.garrison && LAB.garrison.completePatrols) LAB.garrison.completePatrols(fl, L, F, seed, attempt, makeFoe);

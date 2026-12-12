@@ -75,9 +75,15 @@ function run(name, cond, build, cb) {
     items.push({ label: "Отойти от задачи", fn: away });
     return items;
   };
-  var open = function () { UIx("menu", name, menuItems(), { intro: "", rebuild: menuItems, puzzle: true, onClose: away }); };
+  var opened = false;
+  var open = function () {
+    if (state.done || opened) return;
+    opened = true;
+    UIx("menu", name, menuItems(), { intro: "", rebuild: menuItems, puzzle: true, onClose: away });
+  };
   UIx("closeAll");
-  UIx("note", name, condText(), open, { closeLabel: "К решению", puzzle: true });
+  UIx("note", name, condText(), open, { closeLabel: "К решению", puzzle: true,
+    onClose: function () { if (!opened) away(); } });
   return state;
 }
 
@@ -185,6 +191,9 @@ function labels(seed, cb, opts) {
   /* истинное содержимое — полный беспорядок относительно ярлыков */
   var truth, guard = 0;
   do { truth = subs.slice(); r.shuffle(truth); guard++; } while (truth.some(function (s, k) { return s === subs[k]; }) && guard < 200);
+  /* На случай, если случайные перестановки не дали полного сдвига:
+     циклический сдвиг точно оставит все ярлыки на неверных местах. */
+  if (truth.some(function (s, k) { return s === subs[k]; })) truth = subs.slice(1).concat(subs[0]);
   var lab = subs; /* ярлык контейнера k — lab[k]; внутри — truth[k] */
   /* проверки, пока решение не станет единственным: берём контейнер и говорим, что в нём */
   var derangements = perms(subs).filter(function (p) { return p.every(function (s, k) { return s !== lab[k]; }); });
@@ -396,9 +405,14 @@ function chess(cb, opts) {
   if (!mates.length) { board = parsePos(POSITIONS[0]); mates = matingMoves(board); }
   var cond = "Отложенная партия, ход белых. " + describePos(board) + " По записи на листке — белые ставят мат в один ход. Найдите его: сначала фигура, потом поле.";
   var name = opts.title || "Отложенная партия";
-  var tries = 0, limit = 2, done = false;
+  var tries = 0, limit = 2, done = false, opened = false;
+  /* После чтения позиции уход ничего не тратит, после пробного хода
+     следующая партия должна отличаться. Оба окна сообщают один исход. */
+  var away = function () { if (done) return; done = true; say(tries ? "Вы отходите. Партию снова отложат: в следующий раз — другая позиция." : "Вы отходите: партия ждёт."); if (cb) setTimeout(function () { cb(false, true, tries > 0); }, 30); };
   var finish = function (ok, text) { if (done) return; done = true; UIx("closeAll"); LAB.UI[ok ? "ok" : "error"](); say(text); if (ok && LAB.tutor) LAB.tutor.ev("puzzle"); if (ok && LAB.stats) LAB.stats.deed("puzzle"); setTimeout(function () { if (cb) cb(ok); }, 30); };
   var open = function () {
+    if (done || opened) return;
+    opened = true;
     /* белые фигуры, у которых есть ход; король — в конце списка */
     var lm0 = legal(board, "w"), pieces = [];
     for (var s in board) if (board[s].c === "w" && lm0.some(function (m) { return m.from === s; })) pieces.push(s);
@@ -426,14 +440,13 @@ function chess(cb, opts) {
       } };
     });
     items.push({ label: "Позиция ещё раз", keep: true, fn: function () { say(cond, { read: true }); } });
-    /* (3.6) отойти — как в run(): не провал; после неверного хода — в следующий раз другая позиция */
-    var away = function () { if (done) return; done = true; say(tries ? "Вы отходите. Партию снова отложат: в следующий раз — другая позиция." : "Вы отходите: партия ждёт."); if (cb) setTimeout(function () { cb(false, true, tries > 0); }, 30); };
     items.push({ label: "Отойти от доски", fn: away });
     UIx("menu", name, items, { puzzle: true, onClose: away });
   };
   UIx("closeAll");
   A("play", "paper");
-  UIx("note", name, cond, open, { closeLabel: "К доске", puzzle: true });
+  UIx("note", name, cond, open, { closeLabel: "К доске", puzzle: true,
+    onClose: function () { if (!opened) away(); } });
 }
 
 var FN = { breaker: breaker, decon: decon, labels: labels, dosim: dosim, shifts: shifts, tally: tally };

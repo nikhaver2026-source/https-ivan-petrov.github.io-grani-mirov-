@@ -111,8 +111,10 @@ function ok(cond, msg) { if (cond) console.log("  ✓ " + msg); else { fails++; 
     LAB.ui.closeTop(true); LAB.ui.closeAll(); LAB.ui.mainMenu(true);
     return out;
   });
-  ok(news.title === "Что нового?" && news.items[0] === news.ver + " — эта версия" && news.ver === "Альфа 6.0" && news.items.includes("Альфа 5.6") && news.items.includes("Альфа 5.5") && news.items.includes("Альфа 5.0") && news.items.some(l => /^Альфа 4\.6$/.test(l)) && news.items.some(l => /^Альфа 4\.5$/.test(l)) && news.items.some(l => /^Альфа 4\.1$/.test(l)) && news.items.some(l => /^Альфа 4\.0$/.test(l)) && news.items.some(l => /^Альфа 3\.7$/.test(l)) && news.items.some(l => /^Альфа 3\.6$/.test(l)) && news.items.some(l => /^Альфа 3\.5$/.test(l)) && news.items.some(l => /^Альфа 3\.2$/.test(l)) && news.items.some(l => /^Альфа 3\.1$/.test(l)) && news.items.some(l => /^Альфа 3\.0$/.test(l)) && news.items.some(l => /^Альфа 2\.6$/.test(l)) && news.items.some(l => /^Альфа 2\.5$/.test(l)) && news.items.some(l => /^Альфа 2\.2$/.test(l)) && news.items.some(l => /^Альфа 2\.1$/.test(l)) && news.items.some(l => /^Альфа 1\.2$/.test(l)) && news.items.some(l => /^Альфа 1\.0$/.test(l)), "«Что нового?»: эта версия и прежние — " + news.items.join(", "));
-  ok(/Что нового: /.test(news.note) && /происшеств/i.test(news.text) && /улику|улики/i.test(news.text) && /обследования аномалий/i.test(news.text) && /жесты сохраняются/i.test(news.text) && !news.tech, "новость 6.0 описывает происшествия, обследования и управление");
+  ok(news.title === "Что нового?" && news.items[0] === news.ver + " — эта версия" && news.ver === "Альфа 7.0" && news.items.includes("Альфа 5.6") && news.items.includes("Альфа 5.5") && news.items.includes("Альфа 5.0") && news.items.some(l => /^Альфа 4\.6$/.test(l)) && news.items.some(l => /^Альфа 4\.5$/.test(l)) && news.items.some(l => /^Альфа 4\.1$/.test(l)) && news.items.some(l => /^Альфа 4\.0$/.test(l)) && news.items.some(l => /^Альфа 3\.7$/.test(l)) && news.items.some(l => /^Альфа 3\.6$/.test(l)) && news.items.some(l => /^Альфа 3\.5$/.test(l)) && news.items.some(l => /^Альфа 3\.2$/.test(l)) && news.items.some(l => /^Альфа 3\.1$/.test(l)) && news.items.some(l => /^Альфа 3\.0$/.test(l)) && news.items.some(l => /^Альфа 2\.6$/.test(l)) && news.items.some(l => /^Альфа 2\.5$/.test(l)) && news.items.some(l => /^Альфа 2\.2$/.test(l)) && news.items.some(l => /^Альфа 2\.1$/.test(l)) && news.items.some(l => /^Альфа 1\.2$/.test(l)) && news.items.some(l => /^Альфа 1\.0$/.test(l)), "«Что нового?»: эта версия и прежние — " + news.items.join(", "));
+  const prev60 = await page.evaluate(() => LAB.news.text(LAB.NEWS.find(n => n.v === "Альфа 6.0")));
+  ok(/Четвёртый гудок/.test(news.text) && /След тумана/.test(news.text) && /Лифт/.test(news.text) && !news.tech, "новость 7.0");
+  ok(/Что нового: /.test(news.note) && /происшеств/i.test(prev60) && /улику|улики/i.test(prev60) && /обследования аномалий/i.test(prev60) && /жесты сохраняются/i.test(prev60) && !news.tech, "новость 6.0 описывает происшествия, обследования и управление");
   const countedEncounters = /(?:\d[\d \u00a0]*|тысяч[аиуы]?)\s+(?:[а-яё-]+\s+){0,2}(?:происшествий|обследований|сценариев|событий)/i;
   ok(!countedEncounters.test(news.text), "новость оставляет масштаб открытий игроку");
   ok(/Аварии на этажах/.test(news.prev56) && /четырёх шагов/.test(news.prev56) && /Работа у верстака/.test(news.prev56) && /Развитие дрона/.test(news.prev56), "новость 5.6 сохранилась в архиве");
@@ -1427,7 +1429,7 @@ function ok(cond, msg) { if (cond) console.log("  ✓ " + msg); else { fails++; 
     const god = () => { g.G.hp = g.G.hpMax = 99999; g.G.dead = false; };
     C.stop(); LAB.ui.closeAll();
     /* К1: босс на патрульной основе (уровень 17) и носители — не патрули, их не уводят; уведённый носитель роняет ношу */
-    g.enterFloor(17, 20, "down", true); god();
+    g.enterFloor(17, LAB.floorCount(17), "down", true); god();
     const boss = C.foes().find(f => !f.dead && f.boss);
     out.boss = !!boss;
     if (boss) {
@@ -2606,25 +2608,25 @@ LAB.ui.closeAll();
     return out;
   };
   const kept37 = await keptAs(6), kept37b = await keptAs(7), kept38 = await keptAs(7, "Альфа 3.8"), kept40 = await keptAs(7, "Альфа 4.0"), kept41 = await keptAs(7, "Альфа 4.1"), kept45 = await keptAs(7, "Альфа 4.5"), kept46 = await keptAs(7, "Альфа 4.6");
-  ok(kept37 && kept37.ver === kept37.cur && kept37.cur === "Альфа 6.0" && kept37.slot && kept37.kept >= 2 && !kept37.wiped && kept37.from === "Альфа 3.7" && /Сохранения прежней версии остались/.test(kept37.intro || "") && /этажи построены заново/.test(kept37.intro || "") && kept37.relocate,
+  ok(kept37 && kept37.ver === kept37.cur && kept37.cur === "Альфа 7.0" && kept37.slot && kept37.kept >= 2 && !kept37.wiped && kept37.from === "Альфа 3.7" && /Сохранения прежней версии остались/.test(kept37.intro || "") && /этажи построены заново/.test(kept37.intro || "") && kept37.relocate,
     "запись выпущенной «Альфы 3.7» при переходе на 5.0 не стёрта; главное меню говорит, что этажи построены заново, загрузка ставит у входа на свой этаж (" + JSON.stringify(kept37).slice(0, 300) + ")");
-  ok(kept37b && kept37b.cur === "Альфа 6.0" && kept37b.slot && !kept37b.wiped && /Сохранения прежней версии остались/.test(kept37b.intro || "") && /с того же места/.test(kept37b.intro || "") && !/этажи построены заново/.test(kept37b.intro || ""),
+  ok(kept37b && kept37b.cur === "Альфа 7.0" && kept37b.slot && !kept37b.wiped && /Сохранения прежней версии остались/.test(kept37b.intro || "") && /с того же места/.test(kept37b.intro || "") && !/этажи построены заново/.test(kept37b.intro || ""),
     "запись поздней сборки 3.7 (уже седьмой выпуск мира): меню говорит, что играть дальше можно с того же места (" + JSON.stringify(kept37b).slice(0, 300) + ")");
   /* (4.0) пробные сборки 3.8 уже строили этажи по седьмому выпуску: их запись при переходе на 4.0 не стёрта
      и грузится с того же места, без переноса героя к входу на этаж */
-  ok(kept38 && kept38.ver === kept38.cur && kept38.cur === "Альфа 6.0" && kept38.slot && kept38.kept >= 2 && !kept38.wiped && kept38.from === "Альфа 3.8" && /Сохранения прежней версии остались/.test(kept38.intro || "") && /с того же места/.test(kept38.intro || "") && !/этажи построены заново/.test(kept38.intro || "") && kept38.relocate === false,
+  ok(kept38 && kept38.ver === kept38.cur && kept38.cur === "Альфа 7.0" && kept38.slot && kept38.kept >= 2 && !kept38.wiped && kept38.from === "Альфа 3.8" && /Сохранения прежней версии остались/.test(kept38.intro || "") && /с того же места/.test(kept38.intro || "") && !/этажи построены заново/.test(kept38.intro || "") && kept38.relocate === false,
     "запись пробной сборки 3.8 при переходе на 5.0 не стёрта и грузится с того же места (" + JSON.stringify(kept38).slice(0, 300) + ")");
   /* (4.1) мир тот же, седьмой выпуск: запись «Альфы 4.0» не стёрта и грузится с того же места */
-  ok(kept40 && kept40.ver === kept40.cur && kept40.cur === "Альфа 6.0" && kept40.slot && kept40.kept >= 2 && !kept40.wiped && kept40.from === "Альфа 4.0" && /Сохранения прежней версии остались/.test(kept40.intro || "") && /с того же места/.test(kept40.intro || "") && !/этажи построены заново/.test(kept40.intro || "") && kept40.relocate === false,
+  ok(kept40 && kept40.ver === kept40.cur && kept40.cur === "Альфа 7.0" && kept40.slot && kept40.kept >= 2 && !kept40.wiped && kept40.from === "Альфа 4.0" && /Сохранения прежней версии остались/.test(kept40.intro || "") && /с того же места/.test(kept40.intro || "") && !/этажи построены заново/.test(kept40.intro || "") && kept40.relocate === false,
     "запись «Альфы 4.0» при переходе на 5.0 не стёрта и грузится с того же места (" + JSON.stringify(kept40).slice(0, 300) + ")");
   /* (4.5) мир уровней 1–100 тот же, седьмой выпуск: запись «Альфы 4.1» не стёрта и грузится с того же места */
-  ok(kept41 && kept41.ver === kept41.cur && kept41.cur === "Альфа 6.0" && kept41.slot && kept41.kept >= 2 && !kept41.wiped && kept41.from === "Альфа 4.1" && /Сохранения прежней версии остались/.test(kept41.intro || "") && /с того же места/.test(kept41.intro || "") && !/этажи построены заново/.test(kept41.intro || "") && !kept41.relocate,
+  ok(kept41 && kept41.ver === kept41.cur && kept41.cur === "Альфа 7.0" && kept41.slot && kept41.kept >= 2 && !kept41.wiped && kept41.from === "Альфа 4.1" && /Сохранения прежней версии остались/.test(kept41.intro || "") && /с того же места/.test(kept41.intro || "") && !/этажи построены заново/.test(kept41.intro || "") && !kept41.relocate,
     "запись «Альфы 4.1» при переходе на 5.0 не стёрта и грузится с того же места (" + JSON.stringify(kept41).slice(0, 300) + ")");
   /* (4.6) мир тот же, седьмой выпуск: запись «Альфы 4.5» не стёрта и грузится с того же места */
-  ok(kept45 && kept45.ver === kept45.cur && kept45.cur === "Альфа 6.0" && kept45.slot && kept45.kept >= 2 && !kept45.wiped && kept45.from === "Альфа 4.5" && /Сохранения прежней версии остались/.test(kept45.intro || "") && /с того же места/.test(kept45.intro || "") && !/этажи построены заново/.test(kept45.intro || "") && !kept45.relocate,
+  ok(kept45 && kept45.ver === kept45.cur && kept45.cur === "Альфа 7.0" && kept45.slot && kept45.kept >= 2 && !kept45.wiped && kept45.from === "Альфа 4.5" && /Сохранения прежней версии остались/.test(kept45.intro || "") && /с того же места/.test(kept45.intro || "") && !/этажи построены заново/.test(kept45.intro || "") && !kept45.relocate,
     "запись «Альфы 4.5» при переходе на 5.0 не стёрта и грузится с того же места (" + JSON.stringify(kept45).slice(0, 300) + ")");
   /* (5.0) мир тот же, седьмой выпуск: запись «Альфы 4.6» не стёрта и грузится с того же места */
-  ok(kept46 && kept46.ver === kept46.cur && kept46.cur === "Альфа 6.0" && kept46.slot && kept46.kept >= 2 && !kept46.wiped && kept46.from === "Альфа 4.6" && /Сохранения прежней версии остались/.test(kept46.intro || "") && /с того же места/.test(kept46.intro || "") && !/этажи построены заново/.test(kept46.intro || "") && !kept46.relocate,
+  ok(kept46 && kept46.ver === kept46.cur && kept46.cur === "Альфа 7.0" && kept46.slot && kept46.kept >= 2 && !kept46.wiped && kept46.from === "Альфа 4.6" && /Сохранения прежней версии остались/.test(kept46.intro || "") && /с того же места/.test(kept46.intro || "") && !/этажи построены заново/.test(kept46.intro || "") && !kept46.relocate,
     "запись «Альфы 4.6» при переходе на 5.0 не стёрта и грузится с того же места (" + JSON.stringify(kept46).slice(0, 300) + ")");
   /* (2.0) прохождение заново: та же версия, прежнее прохождение — сохранения стёрты, настройки остались */
   let run = null;
@@ -6581,15 +6583,16 @@ LAB.ui.closeAll();
       G().perks = {}; G().lib = null; G().mind = 12;
       const bc = findFx("bookcase", 1);
       U.closeAll(); LB.act(bc, null, "lib", { lib: "case" });
-      const list0 = items();
-      out.case = { n: list0.length - 1, cats: list0.slice(1).every(l => / — \S/.test(l)), title: !!U.top() && U.top().title === "Книжный шкаф: книги" };
+      const shelf = () => U.top().items.map((it,i)=>({it,label:items()[i]}));
+      const list0 = shelf().filter(x=>x.it.id!=="night-shift-documents").map(x=>x.label);
+      out.case = { n: list0.length - 1, cats: list0.slice(1).every(l => / — \S/.test(l)), title: !!U.top() && U.top().title === "Книжный шкаф: книги", night:shelf().some(x=>x.it.id==="night-shift-documents") };
       const xp0 = G().xp, n0 = G().noteList.length;
       pick(/«/);
       const e1 = G().noteList[G().noteList.length - 1];
       out.case.arch = G().noteList.length === n0 + 1 && e1.src && e1.src.note === "lib" && e1.cat === "Книги";
       out.case.xp = G().xp > xp0 || G().lvl > k0.lvl;
       U.closeAll(); LB.act(bc, null, "lib", { lib: "case" });
-      out.case.same = JSON.stringify(items().slice(1).map(l => l.replace(/, прочитано$/, ""))) === JSON.stringify(list0.slice(1)) && items().some(l => /прочитано$/.test(l));
+      out.case.same = JSON.stringify(shelf().filter(x=>x.it.id!=="night-shift-documents").slice(1).map(x=>x.label.replace(/, прочитано$/, ""))) === JSON.stringify(list0.slice(1)) && items().some(l => /прочитано$/.test(l));
       /* текст по ссылке собирается заново — как после загрузки */
       const q1 = LB.byId(e1.src.lib), txt = LB.noteText(e1.src).x;
       out.case.text = txt.length > 400 && txt.indexOf(String(q1.x || q1.pages[0]).replace(/\s*\n\n+\s*/g, " ").slice(0, 60)) >= 0 && g.docInfo(e1).cat === "Книги";
@@ -6760,7 +6763,7 @@ LAB.ui.closeAll();
   ok(!lib.err, "книги и бумаги: проверка без ошибок" + (lib.err ? ": " + lib.err : ""));
   ok(lib.geo && lib.geo.mainMin >= 9 && lib.geo.annAvg >= 38 && lib.geo.perRoom >= 6 && lib.geo.newKinds >= 8, "помещения просторнее: главные — от девяти шагов, кабинеты в среднем втрое больше прежнего, вещей — по площади, новые вещи на этажах (" + JSON.stringify(lib.geo) + ")");
   ok(lib.noRepeat && lib.noRepeat.dup === 0 && lib.noRepeat.got > 0 && lib.case && lib.case.title, "на этаже книги не повторяются; окно книг — своё, окно шкафа под ним цело (" + JSON.stringify(lib.noRepeat) + ")");
-  ok(lib.case && lib.case.n >= 4 && lib.case.cats && lib.case.arch && lib.case.xp && lib.case.same && lib.case.text, "книжный шкаф: книги с разделами, прочитанная — в архиве «Книги», опыт, «прочитано», состав тот же, текст по ссылке (" + JSON.stringify(lib.case) + ")");
+  ok(lib.case && lib.case.n >= 4 && lib.case.cats && lib.case.night && lib.case.arch && lib.case.xp && lib.case.same && lib.case.text, "книжный шкаф: книги с разделами, прочитанная — в архиве «Книги», опыт, «прочитано», состав тот же, текст по ссылке (" + JSON.stringify(lib.case) + ")");
   ok(lib.perk && lib.mind4 === 0 && lib.mind === 1 && lib.bp === 1 && lib.chem === 1 && lib.calm, "книги учат: три детектива — «Чутьё», пять о науке — интеллект (четырёх мало), техника — схема, химия — рецептура, повесть успокаивает (" + JSON.stringify({ perk: lib.perk, mind4: lib.mind4, mind: lib.mind, bp: lib.bp, chem: lib.chem, calm: lib.calm }) + ")");
   ok(lib.memoItem && lib.memo, "архивные коробки: записка с кодом этажа — код в архиве, замок о нём знает");
   ok(lib.shredWrong && lib.shred, "шредер: не по порядку — снова перемешано; по порядку — документ сложен и лёг в архив");
@@ -7728,7 +7731,7 @@ LAB.ui.closeAll();
     /* (4.5) запись, пройденная у «Истока», когда он был дном: загружается — страницы «Разлом», затем выбор спуска */
     {
       const L0 = G.L, F0 = G.F;
-      g.enterFloor(100, 20, "down", true); LAB.combat.stop(); LAB.ui.closeAll();
+      g.enterFloor(100, LAB.floorCount(100), "down", true); LAB.combat.stop(); LAB.ui.closeAll();
       const rc = g.CUR.fl.objs.filter(o => o.type === "reactor" && o.final === false)[0];
       if (rc) { G.x = rc.x; G.y = rc.y + 1; }
       G.done = true; g.saveSlot(3); G.done = false;
@@ -7911,7 +7914,7 @@ LAB.ui.closeAll();
       g.G.deep.st = st0; LAB.ui.closeAll();
     }
     /* финал у Ядра Разлома: пульт на дне финальный, страницы финала — свои */
-    const fb = LAB.getFloor(g.G.seed, LAB.LEVELS_N, 20);
+    const fb = LAB.getFloor(g.G.seed, LAB.LEVELS_N, LAB.floorCount(LAB.LEVELS_N));
     out.core = fb.rooms.some(r => r.type === "riftroot") && fb.objs.some(o => o.type === "reactor" && o.final);
     out.ending = (LAB.ENDING_DEEP || []).join(" ");
     out.interlude = (LAB.DEEP_INTERLUDE || []).join(" ");

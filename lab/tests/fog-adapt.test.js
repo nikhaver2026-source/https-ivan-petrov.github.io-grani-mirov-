@@ -95,12 +95,12 @@ function fixture(level){
   const shield=g.st.shield;
   g.fogTrace.cool.guard=0;assert.ok(m.cast("guard",null,true));assert.equal(g.st.shield,shield,"shields do not stack");
   t.fog(0);m.tick(0);assert.ok(g.fogTrace.cool.guard<5,"combat recovery continues in clean air");
-  for(const lang of ["ru","en","uk","zh"]){
+  for(const lang of ["ru"]){
     t.LAB.settings.language=lang;
-    for(const row of Object.values(t.LAB.fogText))assert.equal(row.split("|").length,4);
+    for(const row of Object.values(t.LAB.fogText))assert.equal(row.split("|").length,1);
     m.shop();t.menu.items.find(i=>i.label===m.tr("pulse")).fn();
     assert.ok(t.menu.items.some(i=>i.label.includes(m.tr("shunt"))));
     assert.ok(t.menu.items.some(i=>i.label===m.tr("aligned")));
   }
 }
-console.log("OK: exposure, depth weighting, recipes, save migration, four field forms, compatibility and localisation.");
+console.log("OK: exposure, depth weighting, recipes, save migration, four field forms, compatibility and Russian text.");

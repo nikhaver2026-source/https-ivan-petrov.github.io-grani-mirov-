@@ -67,7 +67,7 @@ LAB.restartRun = (function () {
 var DEF = {
   speech: 1, effects: 1, music: 1, ambience: 1, subtitles: 1, haptics: 1,
   rate: 1, ratePct: 50, voiceVol: 1, fxVol: 1, musicVol: 0.6, ambVol: 0.8, beaconVol: 1,
-  language: "ru", languageChosen: 0, voice: "", tts: "auto", robotVoice: 1,
+  language: "ru", voice: "", tts: "auto", robotVoice: 1,
   difficulty: 1, turnBased: 0, autoDoors: 0, autoRead: 1, beacons: 1, verbose: 1, doorsV: 2, musV: 2,
   /* микшер: каналы интерфейса, оружия, противников, тревог, пространственных
      эффектов (отзвук); низкие частоты в дБ (0 — как записано); динамический
@@ -101,8 +101,6 @@ var settings = {};
 var k0;
 for (k0 in DEF) settings[k0] = DEF[k0];
 for (k0 in saved) if (Object.prototype.hasOwnProperty.call(DEF, k0)) settings[k0] = saved[k0];
-/* Existing installs keep their language and skip the first-launch choice. */
-if (saved.languageChosen == null && Object.keys(saved).length) settings.languageChosen = 1;
 /* Скорость речи — в процентах от 0 до 100: 0 — вдвое медленнее обычного,
    50 — обычная, 100 — втрое быстрее. Темп синтезатора считается из процентов. */
 LAB.rateFromPct = function (p) { p = Math.max(0, Math.min(100, +p || 0)); return p <= 50 ? 0.5 + p / 100 : 1 + (p - 50) / 25; };
@@ -114,6 +112,7 @@ if (saved.doorsV !== 2) { settings.autoDoors = 0; settings.doorsV = 2; }
    умолчанию — 50 % — поднимается до новой; выбранную игроком не трогаем. */
 if (saved.musV !== 2) { if (saved.musicVol == null || +saved.musicVol === 0.5) settings.musicVol = DEF.musicVol; settings.musV = 2; }
 settings.rate = LAB.rateFromPct(settings.ratePct);
+settings.language = "ru";
 LAB.settings = settings;
 LAB.saveSettings = function () { store.set("lab_settings", JSON.stringify(settings)); };
 /* (2.2) игра в фоне, и звук в фоне выключен (main.js): будить его нельзя */
@@ -646,14 +645,9 @@ var Bank = {
     var rv = o.reverb == null ? (o.bus === "ui" || d.bus === "ui" || d.bus === "beacon" ? 0 : 0.25) : o.reverb;
     if (rv > 0 && !settings.lite) { var sg = c.createGain(); sg.gain.value = rv; g.connect(sg); sg.connect(AE.conv); }
     if (o.fadeIn) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + o.fadeIn); }
-    var offset=Number(o.offset)||0, duration=Number(o.duration)||0;
-    if(!o.loop && duration>0){
-      if(!isFinite(duration)||offset<0||offset>=src.buffer.duration)return null;
-      duration=Math.min(duration,src.buffer.duration-offset);
-    }
-    try { if(!o.loop && duration>0)src.start(t,offset,duration);else src.start(t,offset); } catch (e) { return null; }
+    try { src.start(t, o.offset || 0); } catch (e) { return null; }
     var h = {
-      src: src, gain: g, dur: (!o.loop && duration>0?duration:src.buffer.duration) / rate, stopped: false,
+      src: src, gain: g, dur: src.buffer.duration / rate, stopped: false,
       stop: function (fade) {
         if (h.stopped) return; h.stopped = true;
         var tt = c.currentTime; fade = fade == null ? 0.12 : fade;
@@ -693,14 +687,7 @@ function keysSpoken(t) {
     .replace(/(^|[^A-Za-z0-9])([A-Z])(?![A-Za-z0-9])/g, function (m, a, b) { return a + LAT_SAY[b]; });
 }
 LAB.keysSpoken = keysSpoken;
-function fogSpeechLocale(text){
-  if(LAB.i18n && LAB.i18n.speechCode)return LAB.i18n.speechCode(text);
-  var lang=settings.language;
-  if(lang==="zh" && /[一-鿿]/.test(text))return lang;
-  if(lang==="en" && /[A-Za-z]{2}/.test(text))return lang;
-  if(lang==="uk" && !/[ыъэё]/i.test(text))return lang;
-  return "ru";
-}
+function fogSpeechLocale(){return "ru";}
 var Speech = {
   backend: "none", queue: [], speaking: false, cur: null, seq: 0, timer: null, keepAlive: null,
   reading: false, noteReading: false, later: [], userUntil: 0, held: [], heldTimer: null, lastUser: 0,
@@ -797,7 +784,6 @@ var Speech = {
       } catch (e) { self.espSt = "failed"; self._pump(); }
     };
     add("espeak/espeak-ru-data.js", function () {
-      add("espeak/fog-voices.js", function () {
       add("espeak/espeak-ng.js", function () {
         try {
           var D = window.GRANI_ESPEAK_DATA, buf = new Uint8Array(D.size);
@@ -805,18 +791,12 @@ var Speech = {
           for (var i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
           var o = 0;
           D.parts.forEach(function (p) { buf.set(bin.subarray(o, o + (p[1] - p[0])), p[0]); o += p[1] - p[0]; });
-          (window.LAB_FOG_DICTS||[]).forEach(function(p){
-            var bytes=atob(p[1]);
-            for(var j=0;j<bytes.length;j++)buf[p[0]+j]=bytes.charCodeAt(j);
-          });
-          window.LAB_FOG_DICTS=null;
           try { D.b64 = ""; } catch (e) { /* */ }
           window.GraniESpeakModule({ getPreloadedPackage: function () { return buf.buffer; } }).then(function (M) {
             var w = new M.eSpeakNGWorker(); w.set_voice("ru"); self.esp = w; self.espSt = "ready";
             self._pump();
           }).catch(function () { self.espSt = "failed"; self._pump(); });
         } catch (e) { self.espSt = "failed"; self._pump(); }
-      });
       });
     });
   },
@@ -958,7 +938,6 @@ var Speech = {
   say: function (text, opts) {
     opts = opts || {};
     text = String(text == null ? "" : text);
-    if (LAB.i18n && !opts.recorded) text = LAB.i18n.text(text);
     if (!text.replace(/\s+/g, "")) return;
     this.sayN = (this.sayN || 0) + 1;
     var P = this.PRIO, prio = this._prio(opts), user = this.isUser();
@@ -967,7 +946,7 @@ var Speech = {
     /* (голос ОКО) реплику ОКО говорит его записанный голос (okovoice.js): здесь — только история
        объявлений и субтитры, без синтезатора и без живой области чтеца экрана */
     if (opts.recorded) { if (LAB.showCaption) LAB.showCaption(text); return; }
-    var request = { text: text, robot: !!opts.robot, prio: prio, keep: !!opts.keep, key: opts.key || "", resident: !LAB.i18n || LAB.i18n.code() === "ru" ? opts.resident : null };
+    var request = { text: text, robot: !!opts.robot, prio: prio, keep: !!opts.keep, key: opts.key || "", resident: opts.resident };
     var noteOn = this.noteBusy() && !opts.note;
     var readOn = this.reading && (this.speaking || this.queue.length > 0) && !user && prio < P.urgent && !opts.note;
     if (noteOn || readOn) {
@@ -1179,10 +1158,7 @@ var Speech = {
       try {
         this.webUsed = true;
         var u = new SpeechSynthesisUtterance(item.text);
-        var locale=fogSpeechLocale(item.text);
-        var voice=locale==="ru"?this.webVoice:(this.webVoices||[]).filter(function(v){return v.lang.toLowerCase().split("-")[0]===locale;})[0];
-        if(voice){u.voice=voice;u.lang=voice.lang;}
-        else u.lang=({ru:"ru-RU",en:"en-GB",uk:"uk-UA",zh:"zh-CN"})[locale]||"ru-RU";
+        if (this.webVoice) { u.voice = this.webVoice; u.lang = this.webVoice.lang; } else u.lang = "ru-RU";
         u.rate = +settings.rate || 1; u.volume = Math.min(1, +settings.voiceVol);
         u.onstart = function () { self._keepAliveOn(); self._started(id); };
         u.onend = function () { if (self.cur && self.cur.id === id) self._done(); };

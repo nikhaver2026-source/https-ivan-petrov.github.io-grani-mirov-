@@ -733,7 +733,7 @@ K("ask", { st: "search",
 K("boss", { st: "force", late: true,
   gen: function (c) {
     if (c.t < 6) return null;
-    var FN = LAB.FLOORS_N, fl = fdef(c.L, FN), d = fl.foes.filter(function (x) { return x.boss; })[0];
+    var FN = LAB.floorCount(c.L), fl = fdef(c.L, FN), d = fl.foes.filter(function (x) { return x.boss; })[0];
     if (!d) return null;
     var fx = fst(c.L, FN);
     if (fx && fx.foes && fx.foes[d.id] && fx.foes[d.id].dead) return null;
@@ -939,9 +939,11 @@ function questFloors(q) {
 var WALK_MIN = 300;
 function walkFloors(s) {
   if (!s || s.tF == null) return 0;
-  var L = s.tL, best = LAB.FLOORS_N;
+  var L = s.tL || G().L, best = LAB.floorCount(L);
   if (vis(L, s.tF)) return 0;
-  for (var f = 1; f <= LAB.FLOORS_N; f++) if (vis(L, f)) best = Math.min(best, Math.abs(f - s.tF));
+  Object.keys(G().visited || {}).forEach(function (key) {
+    if (key.indexOf(L + "-") === 0 && G().visited[key]) best = Math.min(best, Math.abs(+key.split("-")[1] - s.tF));
+  });
   return best;
 }
 /* для всего поручения — до самой дальней цели: по пути к ней проходят и ближние */
@@ -976,9 +978,9 @@ function scopesFor(t, n) {
 /* этажи для цели: здесь; рядом — на один-три этажа; дальше — на четыре и больше, тем дальше,
    чем выше ступень; где угодно — сначала непосещённые. Занятые другими шагами — в конце. */
 function floorCands(scope, c, used) {
-  var F = c.F, N = LAB.FLOORS_N, out = [], d;
+  var F = c.F, N = LAB.floorCount(c.L), out = [], d;
   if (scope === "here") return [F];
-  var lo = scope === "far" ? 4 : 1, hi = scope === "near" ? 3 : scope === "far" ? 4 + Math.min(12, c.t) : N;
+  var lo = scope === "far" ? 4 : 1, hi = scope === "near" ? 3 : scope === "far" ? 4 + Math.min(12, c.t) : Math.min(N, 40);
   for (d = lo; d <= hi; d++) { if (F + d <= N) out.push(F + d); if (F - d >= 1) out.push(F - d); }
   if (!out.length) for (d = 1; d <= N; d++) { if (F + d <= N) out.push(F + d); if (F - d >= 1) out.push(F - d); }
   var hh = c.h;
@@ -1393,7 +1395,7 @@ function holderFor(q) {
     list.sort(function (a, b) { return (Math.abs(a.x - g.x) + Math.abs(a.y - g.y)) - (Math.abs(b.x - g.x) + Math.abs(b.y - g.y)) || (a.key < b.key ? -1 : 1); });
     return holdAt(list[0], g.L, g.F, fl);
   }
-  var tries = [prevFloor(), g.F < LAB.FLOORS_N ? g.F + 1 : 0, g.F > 1 ? g.F - 1 : 0];
+  var tries = [prevFloor(), g.F < LAB.floorCount(g.L) ? g.F + 1 : 0, g.F > 1 ? g.F - 1 : 0];
   for (var i = 0; i < tries.length; i++) {
     var F2 = tries[i]; if (!F2 || F2 === g.F) continue;
     var fl2 = null; try { fl2 = fdef(g.L, F2); } catch (e) { fl2 = null; }
@@ -1985,7 +1987,7 @@ function opRemote(kind, seed) {
   var lift = opLift();
   if (!lift || !gm()._routeTo(null, lift)) return null;
   var Fs = [g.F - 1, g.F + 1, g.F - 2, g.F + 2].filter(function (F) {
-    return F >= 1 && F <= LAB.FLOORS_N && gm().liftOk(g.L, F);
+    return F >= 1 && F <= LAB.floorCount(g.L) && gm().liftOk(g.L, F);
   });
   if (!Fs.length) return null;
   var F = Fs[seed % Fs.length], fl = fdef(g.L, F);

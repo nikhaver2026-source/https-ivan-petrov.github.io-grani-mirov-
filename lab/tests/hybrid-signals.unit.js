@@ -46,7 +46,7 @@ function solve(s){
   }
   assert.deepEqual([...c.arr],[...c.board.goal]);
 }
-for(const [lang,abc] of Object.entries(abcs)){
+for(const [lang,abc] of Object.entries({ru:abcs.ru})){
   for(const mode of ["hybrid","cipher"]){
     const s=setup(lang), {Lab,calls,tick,act}=s;let result=null;
     Lab.mini.sortTones(5,(ok,away,data)=>{result={ok,away,data};},{orderMode:mode,word:targets,boardId:"story"});
@@ -100,4 +100,4 @@ for(const [lang,abc] of Object.entries(abcs)){
   assert.equal(s.calls.voices.length,voices+1,"cancel silences stale replay and leaves one exit message");
   assert.ok(s.calls.tones.every(t=>t.stopped));
 }
-console.log("OK paired-tone and two-stage cipher puzzles in ru/en/uk/zh, including playback and cancellation");
+console.log("OK paired-tone and two-stage cipher puzzles in Russian, including playback and cancellation");

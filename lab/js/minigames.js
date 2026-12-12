@@ -83,10 +83,18 @@ var SIG_STEP = 0.7; /* между сигналами: слышно и звук, 
 function playSig(d, when) {
   var h = HACK_TONES[d];
   if (!h) return;
-  tone(h.f, 0.32, h.pan, "triangle", 0.2, when);
   var c = cur, w = SIG_NUM[h.n];
+  var voice = tone(h.f, 0.32, h.pan, "triangle", 0.2, when);
+  if(voice && c && c.signalAudio){
+    c.signalAudio=c.signalAudio.filter(function(h){return !h.stopped;});
+    c.signalAudio.push(voice);
+  }
   var sayIt = function () { if (cur === c) say(w); };
   if (when > 0) setTimeout(sayIt, when * 1000 + 60); else sayIt();
+}
+function ownSignalAudio(c){
+  c.signalAudio=[];
+  c.cleanup=function(){c.signalAudio.forEach(function(h){if(h.stop)h.stop();});c.signalAudio=[];};
 }
 /* Комбинация с цифрами; когда отзвучит — fn. */
 function playSeq(seq, start, fn) {
@@ -107,9 +115,11 @@ function hack(len, cb, opts) {
   for (var i = 0; i < len; i++) seq.push(dirs[Math.floor(Math.random() * 4)]);
   /* четыре попытки (1.6): ошибка не губит взлом сразу — раунд звучит заново; четвёртая ошибка — защита сработала, и ОКО шлёт проверку */
   cur = { type: "hack", name: opts.title || "Взлом", cb: cb, seq: seq, round: Math.min(3, len), pos: 0, replays: 1, busy: true, tries: (opts.tries || 4) + (LAB.implants ? Math.round(LAB.implants.stat("tries")) : 0), noOko: !!opts.noOko }; puzzleDuck();
+  var start=cur;
+  ownSignalAudio(start);
   cur.tries0 = cur.tries; /* (3.5) сколько попыток было: отмена после ошибок — провал */
   say((opts.title || "Взлом") + ". Сигналов: " + len + ". Попыток: " + cur.tries + ". У каждого сигнала своя цифра: " + sigHelp() + ". " + LAB.K("Слушайте комбинацию и повторяйте её свайпами; после каждого верного повтора добавляется ещё один сигнал. Касание — повторить комбинацию.", "Слушайте комбинацию и повторяйте её стрелками или цифрами от 1 до 4; после каждого верного повтора добавляется ещё один сигнал. Пробел — повторить комбинацию, Escape — отойти."), { interrupt: true });
-  waitSpeech(function () { playRound(); });
+  waitSpeech(function () { if(cur===start)playRound(); });
 }
 function playRound() {
   var c = cur; if (!c || c.type !== "hack") return;
@@ -145,7 +155,7 @@ function hackGesture(g) {
   if (c.round >= c.seq.length) { c.busy = c.done = true; setTimeout(function () { if (cur === c) finish(true); }, 300); return; }
   c.round++; c.replays = 1; c.busy = true;
   /* верно: к комбинации добавляется ещё один сигнал — она звучит заново */
-  setTimeout(function () { if (cur !== c) return; tone(1320, 0.08, 0, "sine", 0.12); say("Верно. Ещё сигнал."); waitSpeech(function () { setTimeout(playRound, 250); }); }, 300);
+  setTimeout(function () { if (cur !== c) return; tone(1320, 0.08, 0, "sine", 0.12); say("Верно. Ещё сигнал."); waitSpeech(function () { if(cur===c)setTimeout(function(){if(cur===c)playRound();},250); }); }, 300);
 }
 
 /* Четыре ошибки подряд: ОКО пеленгует взлом и шлёт проверку — роботов или дрон (не всегда: иногда «Эхо» успевает оборвать сигнал). */
@@ -211,10 +221,12 @@ function tuneGesture(g) {
 }
 
 /* ════════ ПОЗИТРОННАЯ ЛОВУШКА: в такт пульсу ════════ */
-function rhythm(n, cb) {
-  var c = { type: "rhythm", name: "Стабилизация ловушки", cb: cb, need: Math.max(3, n || 3), streak: 0, misses: 0, period: 950, gap: 950, beatN: 0, hitN: -1, next: 0, raw: true, timer: null, ready: false };
+function rhythm(n, cb, opts) {
+  opts=opts||{};
+  var c = { type: "rhythm", name: opts.title || "Стабилизация ловушки", cb: cb, need: Math.max(3, n || 3), streak: 0, misses: 0, period: 950, gap: 950, beatN: 0, hitN: -1, next: 0, raw: true, timer: null, ready: false };
   cur = c; puzzleDuck();
-  say("Стабилизация ловушки. Слушайте пульс поля и " + LAB.K("касайтесь экрана одним пальцем точно в такт. Нужно " + c.need + " " + pl(c.need, "точное касание", "точных касания", "точных касаний") + " подряд.", "нажимайте пробел точно в такт. Нужно " + c.need + " " + pl(c.need, "точное нажатие", "точных нажатия", "точных нажатий") + " подряд.") + " Три промаха — выброс.", { interrupt: true });
+  if(opts.intro)say(opts.intro,{interrupt:true});
+  else say(c.name + ". Слушайте пульс поля и " + LAB.K("касайтесь экрана одним пальцем точно в такт. Нужно " + c.need + " " + pl(c.need, "точное касание", "точных касания", "точных касаний") + " подряд.", "нажимайте пробел точно в такт. Нужно " + c.need + " " + pl(c.need, "точное нажатие", "точных нажатия", "точных нажатий") + " подряд.") + " Три промаха — выброс.", { interrupt: true });
   waitSpeech(function () {
     if (cur !== c) return;
     c.ready = true;
@@ -303,15 +315,25 @@ var REL_F = [262, 294, 330, 392, 440, 523, 587, 659];
 function relays(n, cb, opts) {
   opts = opts || {};
   n = Math.max(3, Math.min(8, n || 4));
-  var st = [], i, k, seed = opts.seed || Math.floor(Math.random() * 1e9);
+  var st = [], i, seed = opts.seed == null ? Math.floor(Math.random() * 1e9) : opts.seed;
   var rnd = LAB.Rng ? LAB.Rng("relays", seed) : { int: function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); } };
   for (i = 0; i < n; i++) st.push(false);
-  var c = { type: "relays", name: opts.title || "Схема реле", cb: cb, n: n, st: st, pos: 0, ring: !!opts.ring, moves: 0, limit: opts.limit || n * 3 + 2 };
-  /* от погашенной схемы — случайные нажатия: решение всегда есть */
-  var presses = 0;
-  while (presses < n + 2 || !st.some(function (v) { return v; })) { relayPress(c, rnd.int(0, n - 1)); presses++; if (presses > 40) break; }
-  if (!st.some(function (v) { return v; })) st[0] = st[1] = true;
-  c.moves = 0;
+  var supplied=Number(opts.limit);
+  var c = { type: "relays", name: opts.title || "Схема реле", cb: cb, n: n, st: st, pos: 0, ring: !!opts.ring, moves: 0, limit: supplied>0 && isFinite(supplied) ? Math.max(1,Math.floor(supplied)) : n * 3 + 2 };
+  /* Construct from the all-off state. For a short move budget use distinct
+     switches within that budget, so applying the same switches solves it.
+     A zero combination or exhausted generator must not invent a state. */
+  var target = Math.min(n,c.limit);
+  for(var attempt=0;attempt<40 && !st.some(Boolean);attempt++){
+    var available=[];
+    for(i=0;i<n;i++)available.push(i);
+    var presses=rnd.int(1,target);
+    for(i=0;i<presses;i++){
+      var at=rnd.int(0,available.length-1);
+      relayPress(c,available.splice(at,1)[0]);
+    }
+  }
+  if(!st.some(Boolean))relayPress(c,rnd.int(0,n-1));
   cur = c; puzzleDuck();
   say((opts.title || "Схема реле") + ". Реле: " + n + (c.ring ? ", замкнуты в кольцо" : "") + ". Горящие реле звучат. Переключая реле, вы переключаете и соседей. Погасите все. " +
     LAB.K("Свайп влево и вправо — выбрать реле, двойное касание — переключить, касание — послушать схему.", "Стрелки влево и вправо — выбрать реле, Enter — переключить, пробел — послушать схему, Escape — отойти.") + " Ходов не больше " + c.limit + ".", { interrupt: true });
@@ -550,6 +572,7 @@ function sorted(c) { if(c.board)return c.arr.every(function(v,i){return v===c.bo
 function melody(seq, cb, opts) {
   opts = opts || {};
   var c = { type: "melody", name: opts.title || "Звуковой замок", cb: cb, seq: seq.split(""), pos: 0, replays: opts.replays == null ? 1 : opts.replays, busy: true, mirror: !!opts.mirror };
+  ownSignalAudio(c);
   c.remind = c.replays > 0;
   cur = c; puzzleDuck();
   /* (после 4.5, нелогичность) «четыре ноты», а не «4 нот»; что одна фальшивая нота сбрасывает мелодию —

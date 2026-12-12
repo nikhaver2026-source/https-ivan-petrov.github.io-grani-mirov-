@@ -128,10 +128,15 @@ const MIME = {
 // Файл игры по адресу app://lab/…; пусто — адрес ведёт за пределы игры.
 function gameFile(url) {
   let rel;
-  try { rel = decodeURIComponent(new URL(url).pathname); } catch (_) { return ''; }
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'app:' || parsed.hostname !== 'lab') return '';
+    rel = decodeURIComponent(parsed.pathname);
+  } catch (_) { return ''; }
   if (!rel || rel === '/') rel = '/index.html';
   const file = path.normalize(path.join(ROOT, rel));
-  return file.startsWith(ROOT) ? file : '';
+  const inside = path.relative(ROOT, file);
+  return inside && inside !== '..' && !inside.startsWith('..' + path.sep) && !path.isAbsolute(inside) ? file : '';
 }
 async function serve(request) {
   const file = gameFile(request.url);

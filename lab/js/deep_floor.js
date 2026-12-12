@@ -125,7 +125,7 @@ LAB.deepFloor = function (c) {
 
   /* ── срез ── */
   var cuts = D.cuts || [];
-  if (cuts.length && cutLevelOk(L) && F > 1 && F < LAB.FLOORS_N && r.chance(0.16)) {
+  if (cuts.length && cutLevelOk(L) && F > 1 && F < LAB.floorCount(L) && r.chance(0.16)) {
     var spot = -1;
     if (c.secret >= 0 && c.secret != null && r.chance(0.6)) spot = c.secret;
     if (spot < 0) {

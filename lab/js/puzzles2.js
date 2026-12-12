@@ -1015,7 +1015,11 @@ function crossBridge(d, P, cb, opts) {
       lamp = 1 - lamp; sel = []; time += t;
       A("play", "door_auto_open");
       var all = side.every(function (s) { return s === 1; });
-      if (all && time <= limit) { A("play", "code_ok"); finish(true, "Все у выхода за " + time + " " + minsAcc(time) + ". Фонарь ещё светит."); return; }
+      if (all && time <= limit) {
+        A("play", "code_ok");
+        finish(true, "Все у выхода за " + time + " " + minsAcc(time) + (time === limit ? ". Фонарь погас, когда последний лаборант дошёл до выхода." : ". Фонарь ещё светит."));
+        return;
+      }
       if (time >= limit) {
         var why = time > limit ? "Фонарь погас на полпути: батарея на " + limit + " " + minsAcc(limit) + ", а прошло " + time + "." : "Батарея фонаря села: прошло " + limit + " " + minsAcc(limit) + ", а у выхода не все.";
         reset(); A("play", "term_err"); fail(why + " Всех вернули ко входу."); return;
@@ -1095,6 +1099,15 @@ function genRobot(seed, d) {
     for (var k = 0; k < obsN; k++) blk[cells[k]] = 1;
     path = robotBfs(N, blk, sr, sc, tr, tc);
     if (path && path.length >= lo && path.length <= hi) break;
+  }
+  /* Даже если ни одна случайная расстановка не подошла, проход оставляем
+     по левой и верхней стенам. Старт внизу слева, пятно вверху справа:
+     ровно N−1 шагов, поворот и ещё N−1 шагов, шкафы только вне прохода. */
+  if (!path || path.length < lo || path.length > hi) {
+    sr = N - 1; sc = 0; tr = 0; tc = N - 1;
+    blk = intList(N * N).map(function () { return 0; });
+    for (var j = 0; j < obsN; j++) blk[(1 + Math.floor(j / (N - 1))) * N + 1 + j % (N - 1)] = 1;
+    path = robotBfs(N, blk, sr, sc, tr, tc);
   }
   var limit = path.length + slack;
   var plan = path.map(function (c) { return "Добавить «" + CMDN[c] + "»"; }); plan.push("Запустить робота");

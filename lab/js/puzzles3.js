@@ -260,17 +260,32 @@ function genAcrostic(seed, d) {
   var L = [4, 5, 6][d], r = rngFor(seed, "acrostic", d);
   var SUFF = ["в описи", "под охраной", "на учёте", "в списке", "за печатью", "в работе", "на складе", "в архиве", "под замком", "на проверке"];
   var VERBS = ["взять", "сверить", "закрыть", "открыть", "внести", "убрать", "занести", "проверить", "отметить", "сдать", "снять", "вписать"];
-  var pass = "", K = d === 2 ? r.int(1, 3) : 0, lines = [], words = [], guard = 0, ok = false;
-  while (guard++ < 120 && !ok) {
+  var pass = "", K = d === 2 ? r.int(1, 3) : 0, lines = [], words = [], guard = 0, carriers = null;
+  function carriersFor(p) {
+    var pool = [];
+    for (var i = 0; i < L; i++) {
+      var cw = carrierFor(r, d === 2 ? shiftL(p.charAt(i), -K) : p.charAt(i), p);
+      if (!cw) return null;
+      pool.push(cw);
+    }
+    return pool;
+  }
+  while (guard++ < 120 && !carriers) {
     pass = r.pick(PASSW[L]);
-    var acro = ""; for (var i = 0; i < L; i++) acro += d === 2 ? shiftL(pass.charAt(i), -K) : pass.charAt(i);
-    var carriers = [], good = true;
-    for (i = 0; i < L; i++) { var cw = carrierFor(r, acro.charAt(i), pass); if (!cw) { good = false; break; } carriers.push(cw); }
-    if (!good) continue;
-    lines = []; words = [];
-    if (d === 1) { for (i = 0; i < L; i++) { words.push(r.pick(VERBS)); words.push(carriers[i]); } }
-    else { for (i = 0; i < L; i++) lines.push(carriers[i] + " — " + r.pick(SUFF)); }
-    ok = true;
+    carriers = carriersFor(pass);
+  }
+  /* Не выдавать записку без строк, даже если случайный выбор 120 раз
+     подряд дал слово, для которого в словаре не нашлось начала строки. */
+  if (!carriers) {
+    for (var j = 0; j < PASSW[L].length && !carriers; j++) {
+      pass = PASSW[L][j];
+      carriers = carriersFor(pass);
+    }
+  }
+  if (d === 1) {
+    for (var i = 0; i < L; i++) { words.push(r.pick(VERBS)); words.push(carriers[i]); }
+  } else {
+    for (var q0 = 0; q0 < L; q0++) lines.push(carriers[q0] + " — " + r.pick(SUFF));
   }
   var opts3 = [];
   for (var p = 0; p < L; p++) {

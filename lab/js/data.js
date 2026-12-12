@@ -7,7 +7,7 @@
    ════════════════════════════════════════════════════════════════════ */
 var LAB = (typeof window !== "undefined" ? (window.LAB = window.LAB || {}) : (globalThis.LAB = globalThis.LAB || {}));
 
-LAB.VERSION = "Альфа 6.0";
+LAB.VERSION = "Альфа 7.0";
 /* (3.6, просьба игрока) Записи прежних версий начиная с этой не стираются, а переносятся
    (engine.js — хранилище, game.js — validSave и migrate); старше — с чистого листа, как прежде. */
 LAB.KEEP_FROM = 3.0;
@@ -48,7 +48,13 @@ LAB.K = function (touch, keys) { return LAB.kb() ? keys : touch; };
 /* (после 4.6) жест действия для подсказки — gestures.js; пока он не загружен — исходные слова */
 LAB.gw = function (a, def) { return def; };
 LAB.LEVELS_N = 10;
+/* Шаг роста. Старая запись, в которой шлюз уже открыт для посещения,
+   сохраняет прежний конец этого уровня. Дальше действует новая сетка. */
 LAB.FLOORS_N = 20;
+LAB.floorCount = function (L, state) {
+  var g = state === undefined ? LAB.game && LAB.game.G : state;
+  return g && g.legacyGate === L ? LAB.FLOORS_N : L * LAB.FLOORS_N;
+};
 
 /* Поверхности пола — у каждого уровня своя (её название звучит в описании). (после 4.6, выбор
    игрока на слух) Шаг по металлу — одна запись на пять уровней подряд, какой бы ни был металл
@@ -825,13 +831,24 @@ LAB.ROBOT_NPC = {
 };
 
 /* Оценки уровней врагов и предметов по глубине комплекса. */
-LAB.depth = function (L, F) { return (L - 1) * LAB.FLOORS_N + (F - 1); };
+LAB.depth = function (L, F) { return (L - 1) * LAB.FLOORS_N + Math.min((F || 1) - 1, LAB.FLOORS_N - 1); };
 /* (после 4.1) приведённый уровень (deep.js переопределяет для глубоких блоков; до сотого — сам уровень) */
 LAB.effL = function (L) { return L; };
 LAB.Le = function (L) { return L; };
-/* (после 4.1) номер этажа во всём комплексе — для имён, образцов и ссылок (не для роста врагов и цен):
-   до сотого уровня совпадает с глубиной, ниже — у каждого этажа свой */
-LAB.floorNo = function (L, F) { return (L - 1) * LAB.FLOORS_N + ((F || 1) - 1); };
+/* У старых этажей сохраняем номера образцов и авторов. Дополнительные
+   этажи занимают отдельный диапазон после всех старых номеров. */
+var EXTRA = 10000000;
+LAB.floorNo = function (L, F) {
+  var n = LAB.FLOORS_N;
+  if (!F || F <= n) return (L - 1) * n + (F || 1) - 1;
+  return EXTRA + (L - 2) * (L - 1) * n / 2 + F - n - 1;
+};
+LAB.floorCoords = function (d) {
+  var n = LAB.FLOORS_N;
+  if (d < EXTRA) return { L: Math.floor(d / n) + 1, F: d % n + 1 };
+  var L = 2 + Math.floor((Math.sqrt(1 + 8 * (d - EXTRA) / n) - 1) / 2);
+  return { L: L, F: d - LAB.floorNo(L, n + 1) + n + 1 };
+};
 /* До Ядра враги растут быстро, ниже — медленнее: путь вниз долгий. */
 LAB.foeLevel = function (L, F) { var d = LAB.depth(L, F); return d < 200 ? 1 + Math.floor(d / 4) : 51 + Math.floor((d - 200) / 6); };
 /* Сколько стоят вещи и сколько кредитов попадается на этой глубине. */

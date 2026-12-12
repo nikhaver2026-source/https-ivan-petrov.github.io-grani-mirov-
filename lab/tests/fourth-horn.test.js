@@ -4,7 +4,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,"..");
-const languages=["ru","en","uk","zh"], modes=new Set();
+const languages=["ru"], modes=new Set();
 const read=(name)=>fs.readFileSync(path.join(root,"js",name),"utf8");
 function rig(language,extras){
   let view, mini, pending=[], played=[], spoken=[];
@@ -110,7 +110,7 @@ for(const [i,language] of languages.entries())for(const target of ["mercy","trut
   }
 }
 assert.deepEqual([...modes].sort(),["balance","cipher","deduction","evidence","hybrid","rhythm","route","voices"]);
-console.log("OK six episodes, twelve scenes, eight puzzle types, three attainable endings in four locales, plus non-duplicating save rewards");
+console.log("OK six episodes, twelve scenes, eight puzzle types, three attainable endings in Russian, plus non-duplicating save rewards");
 
 if(fs.existsSync(path.join(root,"js","night-routes-content.js"))){
  for(const [i,lang] of languages.entries()){
@@ -120,7 +120,7 @@ if(fs.existsSync(path.join(root,"js","night-routes-content.js"))){
   const allDocs=dataset.nightArchiveContent.flatMap(g=>g.entries);
   assert.equal(allDocs.length,24);assert.equal(new Set(allDocs.map(x=>x.id)).size,24);
   assert.equal(new Set(allDocs.map(x=>x.type)).size,6);
-  for(const doc of allDocs){assert.equal(doc.text.length,4);assert.ok(l(doc.text).length>25);}
+  for(const doc of allDocs){assert.equal(doc.text.length,1);assert.ok(l(doc.text).length>25);}
   for(const [epIndex,id] of dataset.fourthHornContent.map(e=>e.id).entries())for(const ix of [0,1]){
    const r=rig(lang,routes), L=r.L, ep=L.fourthHornContent[epIndex], route=L.nightRoutes[id][ix];
    assert.equal(L.nightRoutes[id].length,2);assert.equal(route.steps.length,2);
@@ -154,7 +154,7 @@ if(fs.existsSync(path.join(root,"js","night-routes-content.js"))){
   r.click(x=>x.id===entry.id);assert.ok(r.view.body.includes(l(entry.text)));
   assert.equal(JSON.parse(r.g.saved).fourthHorn.documents[entry.id],true);
  }
- console.log("OK 12 two-step investigation routes, fixed branching, 24 documents and six types in four languages");
+ console.log("OK 12 two-step investigation routes, fixed branching, 24 documents and six types in Russian");
 }
 
 if(process.env.CHROMIUM_PATH)(async function browserSmoke(){

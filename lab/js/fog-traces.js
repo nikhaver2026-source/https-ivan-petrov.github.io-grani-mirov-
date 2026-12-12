@@ -49,8 +49,7 @@ function gear(id){
 function has(id,m){return gear(id).mods.indexOf(m)>=0?1:0;}
 function tr(key){
  var row=L.fogText[key];
- if(L.i18n && L.i18n.line)return L.i18n.line(row);
- return row.split("|")[Math.max(0,["ru","en","uk","zh"].indexOf(L.settings.language))];
+ return row;
 }
 function label(key,n){return tr(key)+" "+n;}
 function sfx(key){L.Sound.play("fog_"+key);}
@@ -344,14 +343,6 @@ function turretMenu(f){
  if(!owned(f))return;
  win(tr("own"),[item("retire",function(){win(tr("confirm"),[item("yes",function(){retire(f);}),back()]);}),back()],{intro:label("shots",f.shots)});
 }
-function languages(){
- var names=["Русский","English","Українська","简体中文"],codes=["ru","en","uk","zh"];
- win(tr("language"),names.map(function(n,i){return {label:n,fn:function(){
-  L.Speech.hush();L.settings.language=codes[i];L.saveSettings();
-  document.documentElement.lang=["ru-RU","en-GB","uk-UA","zh-CN"][i];
-  L.ui.closeTop(true);L.ui.settings();
- }};}),{focus:Math.max(0,codes.indexOf(L.settings.language))});
-}
-L.fogTrace={tr:tr,tick:tick,owned:owned,turretStats:turretStats,turretMenu:turretMenu,open:open,shop:shop,guide:showGuide,languages:languages,
+L.fogTrace={tr:tr,tick:tick,owned:owned,turretStats:turretStats,turretMenu:turretMenu,open:open,shop:shop,guide:showGuide,
  droneCommand:droneCommand,cast:cast,targets:targets,build:build,choose:choose,toggle:toggle,align:align,sfx:sfx,retire:retire};
 })(window.LAB);

@@ -15,6 +15,15 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
 const SEEDS = Math.max(150, Number(process.argv[2]) || 150);
+/* Зёрна стендов в игре лежат в 1…99 999; после провала к ним
+   прибавляется 7 919. Отдельный проход проверяет весь диапазон, а не
+   только малые числа. При запуске без переменной прежняя серия неизменна. */
+const LIVE_SEEDS = process.env.LAB_PUZZLE_LIVE_SEEDS === "1";
+function seedAt(i) {
+  if (!LIVE_SEEDS) return i;
+  if (i <= 4) return [1, 99999, 7920, 107918][i - 1];
+  return 1 + (i * 31337) % 99999 + 7919 * (Math.floor(i / 17) % 6);
+}
 const timers = [];
 const ctx = { console, Math, JSON, Object, Array, String, Number, Uint8Array, Int8Array, Int16Array, Int32Array, Float64Array, Error, Date, RegExp,
   setTimeout: fn => { timers.push(fn); return timers.length; }, clearTimeout: () => {} };
@@ -189,11 +198,15 @@ function independent(kind, d, last, seed) {
     for (const [x, s] of hyps) {
       const sv = P2._scalesSolve(D.n, D.hl, x, s);
       if (sv.answer !== x || sv.steps.length > D.K) err(at + ": весы: стратегия не находит пробу " + x + (s < 0 ? " (легче)" : ""));
+      let possible = hyps;
       for (const st of sv.steps) {
+        const weight = (v, sign) => sign * (Number(st.L.includes(v)) - Number(st.R.includes(v)));
+        possible = possible.filter(([v, sign]) => weight(v, sign) === st.res);
         if (st.L.length !== st.R.length || !st.L.length) err(at + ": весы: неравные чаши");
         let w = 0; st.L.forEach(v => { if (v === x) w += s; }); st.R.forEach(v => { if (v === x) w -= s; });
         if (Math.sign(w) !== st.res) err(at + ": весы: ответ весов не сходится");
       }
+      if (!possible.length || possible.some(([v]) => v !== x)) err(at + ": весы: результаты не определяют пробу " + x);
     }
     if (hyps.length > Math.pow(3, D.K)) err(at + ": весы: взвешиваний не хватает даже в теории");
     addMetric(kind, d, D.n);
@@ -304,7 +317,8 @@ for (const kind of P2.kinds) {
   if (!/^[а-яё ]+$/.test(nm)) err(kind + ": название «" + nm + "» не строчное русское");
   for (let d = 0; d <= 2; d++) {
     const conds = new Set();
-    for (let seed = 1; seed <= SEEDS; seed++) {
+    for (let iSeed = 1; iSeed <= SEEDS; iSeed++) {
+      const seed = seedAt(iSeed);
       const at = kind + "/" + d + "/" + seed;
       try {
         const title = seed % 37 === 0 ? "Стенд испытаний" : null;
@@ -315,7 +329,11 @@ for (const kind of P2.kinds) {
         if (!pl2 || pl2.join("|") !== o.last.plan.join("|")) err(at + ": LAB.puzzles2.plan не совпадает с _last.plan");
         if (!o.last.wrong || o.last.wrong.length !== 3) err(at + ": нет трёх неверных путей");
         independent(kind, d, o.last, seed);
+        const beforeSolve = said.length;
         follow(o, o.last.plan, at);
+        if (kind === "crossing" && d === 1 && !said.slice(beforeSolve).some(t => t.includes("Фонарь погас, когда последний лаборант дошёл до выхода."))) {
+          err(at + ": фонарь должен погаснуть после перехода ровно за время батареи");
+        }
         if (o.res.length !== 1 || o.res[0] !== true) err(at + ": план не решил задачу (" + JSON.stringify(o.res) + ")");
         else counts.solved++;
         if (stack.length) err(at + ": после решения окна не закрылись");
@@ -400,6 +418,20 @@ for (const len of Object.keys(P2._words)) {
   ws.forEach(w => { if (w.length !== +len || [...w].some(ch => ABC.indexOf(ch) < 0)) err("шифр: слово «" + w + "» не той длины или не из алфавита"); });
   if (ws.length < 12) err("шифр: мало слов длины " + len);
 }
+/* Случайный генератор постоянно даёт одну и ту же стартовую и конечную
+   клетку. Без страховки это была доска без пути, а path.length падал. */
+{
+  const oldRng = LAB.puzzles.util.rng;
+  try {
+    LAB.puzzles.util.rng = () => ({ int(a) { return a; }, shuffle(a) { return a; } });
+    for (let d = 0; d < 3; d++) {
+      const where = "robot/fallback/" + d, o = openPuzzle("robot", 1, d);
+      independent("robot", d, o.last, 1);
+      follow(o, o.last.plan, where);
+      if (o.res.length !== 1 || o.res[0] !== true || o.last.st.tries !== 0) err(where + ": запасной план не работает");
+    }
+  } finally { LAB.puzzles.util.rng = oldRng; }
+}
 /* звуки — только существующие записи */
 const badSnd = [...new Set(played)].filter(id => !SND[id]);
 if (badSnd.length) err("нет таких звуков в sounds.js: " + badSnd.join(", "));
@@ -412,6 +444,7 @@ for (const kind of P2.kinds) {
   if (["jugs", "scales", "lights", "hanoi", "gates", "binary", "calib", "robot", "latin"].indexOf(kind) >= 0 && !(ms[0] < ms[1] && ms[1] < ms[2])) err(kind + ": размер задачи не растёт со сложностью: " + ms.join(", "));
 }
 const ms = Date.now() - t0;
+console.log("серия зёрен: " + (LIVE_SEEDS ? "игровые стенды, включая повторы" : "последовательные"));
 console.log("видов: " + P2.kinds.length + ", зёрен на сложность: " + SEEDS + ", решено планом: " + counts.solved + " из " + P2.kinds.length * 3 * SEEDS +
   ", неверных путей до провала: " + counts.wrong + ", сбросов: " + counts.reset + ", уходов: " + counts.leave + ", случайных прогулок: " + counts.fuzz + ", с заголовком стенда: " + counts.titled + ", время: " + ms + " мс");
 console.log("размер (простая/средняя/сложная): " + report.join("; "));
