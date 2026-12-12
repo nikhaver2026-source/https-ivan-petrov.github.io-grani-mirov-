@@ -3,7 +3,9 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const labRoot=path.resolve(__dirname,".."),lab={settings:{language:"ru"}};
 const ctx=vm.createContext({window:{LAB:lab},LAB:lab});
-for(const f of ["texts.js","locales.js","locale-region-notes.js","locale-clues.js"]){
+const html=fs.readFileSync(path.join(labRoot,"index.html"),"utf8");
+const locales=Array.from(html.matchAll(/src="js\/(locale[^"]+\.js)"/g),m=>m[1]);
+for(const f of ["data.js","texts.js","library_texts.js",...locales]){
  vm.runInContext(fs.readFileSync(path.join(labRoot,"js",f),"utf8"),ctx,{filename:f});
 }
 const sourceSnapshot=JSON.stringify([lab.NOTES_L,lab.RIDDLES_BASE]);
@@ -55,6 +57,31 @@ for(const lang of Object.keys(expectedAnswers)){
    } else assert.strictEqual(note,rawNote);
   }
   if(lang!=="ru")assert.equal(results.size,count);
+ }
+ // Keep the stored name intact while translating keys and repair messages.
+ const rooms=Object.values(lab.ROOMS).map(r=>r.n).concat(["Лестничная клетка подъёма","Лестничная клетка спуска"]);
+ for(const room of rooms){
+  const label=lab.i18n.text(room);
+  const terminal=lab.clueLocale.terminalCode(room,"0281");
+  if(lang==="ru") assert.equal(label,room);
+  else {
+   assert.ok(lab.i18n.hasExact(room),lang+" "+room);
+   assert.match(label,needle[lang]);
+   assert.doesNotMatch(label,lang==="uk"?/[ыэёъ]/iu:/\p{Script=Cyrillic}/u);
+   const person={fio:"Анна",first:"Анна",post:"врач",sign:"А.",f:true};
+   for(const id of ["kd_034","c_d14"]){
+    const body=lab.localizedArchiveTemplates[id]({au:person,to:person,s3:person,rn:room});
+    assert.ok(body.includes(label),lang+" "+id+" "+label);
+   }
+   const source={note:"code",room,code:"0281"};
+   const note=lab.clueLocale.display(source,0,rawNote);
+   assert.ok(note.x.includes(label),lang+" "+room+" "+note.x);
+   assert.ok(note.x.includes("0 2 8 1"));
+   assert.equal(source.room,room);
+   assert.ok(terminal.includes("0 2 8 1"));
+  }
+  assert.ok(terminal.includes(label),room+" "+terminal);
+  assert.ok(lab.clueLocale.terminalRepair(room).includes(label));
  }
  const choices=new Set();
  for(const dir of ["N","S","E","W"]){

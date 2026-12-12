@@ -401,7 +401,7 @@ function signature(person,lang) {
 // without a dictionary entry; zh keeps the Latin name rather than inventing characters.
 function name(value, lang) {
   var exact = L.i18n.text(value);
-  if (exact !== value) return exact;
+  if (exact !== value || L.i18n.hasExact(value)) return exact;
   if (lang === "uk") return value.replace(/[А-Яа-яЁё]+/g,function(word) {
     if (ukNames[word]) return ukNames[word];
     return word.replace(/[ёъиыэ]/gi,function(ch) {
