@@ -8,7 +8,45 @@ load("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-legacy|-labbooks-ark|-labbooks-wellspring|-ark-museum|-clues|-archive-docs)\.js)"/g))load(f);
 load("js/library.js");
 
+function checkWellspringFields(q, lang) {
+  if (lang === "ru" || !q.id.startsWith("ri_d")) return;
+  for (const key of ["t", "a", "x", "hid"]) {
+    if (!q[key]) continue;
+    const label = q.id + " " + lang + " " + key;
+    const value = L.i18n.text(q[key]);
+    assert.ok(value.trim(), label);
+    assert.notEqual(value, q[key], label);
+    assert.doesNotMatch(value, /[\uFFFD\u200B\uFEFF]/u, label);
+    if (lang === "uk") assert.doesNotMatch(value, /[ыэёъ]/iu, label);
+    else assert.doesNotMatch(value, /\p{Script=Cyrillic}/u, label);
+    if (lang === "zh") assert.match(value, /\p{Script=Han}/u, label);
+  }
+}
 const staticDocClues={
+  ri_d15:{
+    ru:/следующих… не бояться.*За сутки.*вдвое.*Скелета нет.*Сердце одно.*ре миноре.*три вросшие алюминиевые.*Злобы в нём не найдено.*страх.*с кулак.*Голос Истока/s,
+    en:/won’t be afraid.*twenty-four hours.*half its height.*No skeleton.*One large heart.*D minor.*Three small aluminium.*No malice found.*Fear found.*fist-sized.*Voice of the Wellspring/s,
+    uk:/наступних… не боятися.*За добу.*вдвічі.*Скелета немає.*Серце одне.*ре мінорі.*три алюмінієві.*Злості в ньому не виявлено.*страх.*з кулак.*Голос Витоку/s,
+    zh:/就不用怕了.*一昼夜.*一半高.*没有骨骼.*心脏一颗.*D 小调.*三块.*铝片.*没找到恶意.*恐惧.*拳头大.*源泉之声/s
+  },
+  ri_d16:{
+    ru:/открытым затвором.*снимок пустой.*поющей стены.*не свет, а звук.*Тишина выходит чёрной.*дольше и громче.*дату проявки, а не съёмки.*не рвать и не прятать.*порванные сбываются порванными.*руки, кружки, колокольчики.*разговаривайте в углах/s,
+    en:/shutter open.*Blank picture.*singing wall.*sound that exposes the film, not light.*Silence comes out black.*longest and loudest.*date the film was developed.*not the date the picture was taken.*Don’t tear up or hide.*torn ones come true torn.*hands, mugs, little bells.*talk in corners/s,
+    uk:/відкритим затвором.*знімок порожній.*стіни, що співає.*не світло, а звук.*Тиша виходить чорною.*найдовше й найгучніше.*дату проявлення, а не зйомки.*не рвати й не ховати.*порвані справджуються порваними.*руки, кухлі, дзвіночки.*розмовляйте в кутках/s,
+    zh:/打开快门.*一片空白.*会唱歌的墙.*是声音，不是光.*寂静拍出来是黑的.*最久、最响.*冲洗日期，别写拍摄日期.*不要撕，也不要藏.*撕破的.*应验时也是支离破碎的.*手、杯子、小铃铛.*角落里说说话/s
+  },
+  ri_d13:{
+    ru:/Ломов Савелий.*полная пчела или пустая.*Погоды здесь нет.*на «ля».*не открывая рта.*гудят, а не звенят.*по одному в день.*за сон.*левой ногой.*не лечить/s,
+    en:/Savely Lomov.*full or empty.*no weather here.*on A.*without opening his mouth.*hum instead of ringing.*one a day.*one sleep.*left foot.*no treatment/s,
+    uk:/Савелій Ломов.*повна бджола чи порожня.*Погоди тут немає.*ноті «ля».*не розтуляючи рота.*гудуть, а не дзвенять.*по одному на день.*за один сон.*лівою ногою.*не лікувати/s,
+    zh:/萨韦利·洛莫夫.*满的还是空的.*没有天气.*嘴都不用张.*音高是 A.*嗡嗡地叫，不响铃.*每天.*蜇一次.*睡一觉.*左脚.*不要治疗/s
+  },
+  ri_d14:{
+    ru:/в двух местах.*шесть, исправны две.*КР-12.*четырёх лап.*на двух.*изнутри, вручную.*четыреста шагов.*Груз. Вниз. Груз. Вниз.*сорок одна секунда.*не принимать.*ближе к пульту.*Донесли/s,
+    en:/two places.*Six legs, two in working order.*KR-12.*four legs.*on two legs.*manually from within.*four hundred steps.*Load. Down. Load. Down.*forty-one seconds.*Do not accept.*nearer the console.*Delivered/s,
+    uk:/двох місцях.*шість, справні дві.*КР-12.*чотирьох лап.*на двох.*зсередини, вручну.*чотириста кроків.*Вантаж. Вниз. Вантаж. Вниз.*сорок одна секунда.*не приймати.*ближче до пульта.*Донесли/s,
+    zh:/两个洞.*六条腿，两条完好.*KR-12.*四条腿.*靠两条腿.*内部手动.*四百步.*货物。向下。货物。向下.*四十一秒.*不予接修.*离控制台近些.*送到了/s
+  },
   ri_d10:{
     ru:/Суббота, ночь.*сорок, ровный.*сердце одно.*вчетверо.*На меня не направлена.*Воскресенье.*за секунду до.*Понедельник, утро.*Трижды.*трижды.*не приказ.*пойдём туда.*пойдём вдвоём/s,
     en:/Saturday night.*forty, steady.*One heart.*four times.*Not at me.*Sunday.*a second before.*Monday morning.*Three times.*Three times.*no order.*let’s go there.*going together/s,
@@ -183,6 +221,7 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
     assert.ok(panel.t.includes(L.i18n.text(q.t)));
     assert.ok(entry.a===L.i18n.text(q.a) && panel.x.includes(entry.a));
     if(staticDocClues[id]) {
+      checkWellspringFields(q, lang);
       assert.match(entry.x,staticDocClues[id][lang]);
       if(lang!=="ru") assert.equal(entry.x.split("\n\n").length,q.x.split("\n\n").length);
       if(lang==="en"||lang==="zh") assert.doesNotMatch(entry.t+entry.a+entry.x,/\p{Script=Cyrillic}/u);
@@ -209,6 +248,13 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
       }[lang]);
 
       assert.ok(panel.x.endsWith(L.i18n.text(q.hid)));
+      if(id==="ri_d15") assert.match(archive().x,{
+        ru:/Не для протокола.*Лаптевой.*Свирелька.*Сверчок.*Сопелка.*три года.*в опись не внёс.*наверху, у лифта.*не был злым.*боялся громкого/s,
+        en:/Off the record.*Lapteva.*Little Flute.*Cricket.*Little Pipe.*three years.*left them out of the inventory.*up by the lift.*wasn’t vicious.*loud noises frightened him/s,
+        uk:/Не для протоколу.*Лаптєвої.*Свирілька.*Цвіркун.*Сопілка.*три роки.*до опису не вніс.*нагорі, біля ліфта.*не був злим.*боявся гучних звуків/s,
+        zh:/不进记录.*拉普捷娃.*小笛子.*蟋蟀.*小箫.*三年.*没列进清单.*在上面.*电梯旁.*他不坏.*怕响声太大/s
+      }[lang]);
+
       if(id==="ri_d11") assert.match(archive().x,{
         ru:/Ира, если ты это проявишь.*Вторую подпись я не ставил.*её рукой.*она моей.*никто не спрашивал.*«испытуемый».*«кто-то».*первое согласие.*хуже любого отказа/s,
         en:/Ira, if you.*didn’t sign a second time.*her hand.*with mine.*Nobody ever asked.*‘subject’.*‘someone’.*first time in her life.*worse than any refusal/s,

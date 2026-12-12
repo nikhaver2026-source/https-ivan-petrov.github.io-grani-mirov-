@@ -38,7 +38,7 @@ async function check() {
     };
     speech.loadESpeak();
   });
-  const ids = ["ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12"];
+  const ids = ["ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16"];
   for (const lang of ["ru", "en", "uk", "zh"]) {
     lab.settings.language = lang;
     let count = 0;

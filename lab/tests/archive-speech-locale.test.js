@@ -107,7 +107,7 @@ console.log("OK: Ukrainian exhibit, newspaper and alphabet book, archive reload,
 
 // Exercise the same menu and note reader with a document from each narrator.
 lab.agen.eraOf = () => "I";
-for (const id of ["ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12"]) {
+for (const id of ["ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16"]) {
   const q = lab.LIB.items.find(record => record.id === id);
   const checkReader = (language, revealed) => {
     lab.settings.language = language;
