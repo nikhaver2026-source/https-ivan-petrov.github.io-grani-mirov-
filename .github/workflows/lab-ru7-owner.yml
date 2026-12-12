@@ -4,7 +4,9 @@ on:
     branches: ['codex/lab-ru-7']
     paths: ['.github/workflows/lab-ru7-owner.yml']
 permissions: {}
-concurrency: lab-ru7-draft
+concurrency:
+  group: lab-ru7-draft
+  cancel-in-progress: true
 jobs:
   personal:
     if: github.run_attempt == 1 && github.repository_owner == 'nikhaver2026-source'
@@ -45,16 +47,16 @@ jobs:
             unzip -q "$id.zip" 'Podzemnaya-laboratoriya-Alfa-7.0*.sealed'
             rm "$id.zip"
           done <<'END'
-          16625867256 efc3a0456eb87f2b15298fe5b93c190a0204709f570c1e5bb141ef85b6d21fe6
-          16625409608 5ba93cee02ff1ce75244cc802dd92e4b97a23c3a7401dcc4bed153ebbd3cb338
-          16626067524 d551829edd56ee3017df46a423f949d23804d01dba5541bf1619b39a9d1295a9
+          16627980132 6bfa55c24a75efb99c0fe45614b08968ffc3a3356cb3d6b8859e07596d27289e
+          16627626712 d8b85325640d2bf39d7410bfe5144fe8765d59ce5654abc9c15045e394d1a413
+          16627282255 40d46b81f2028a4d8952b368dc00126ebde1e4d0081295d4eeef4deda5c6e3db
           END
       - name: Wait for owner delivery checks and an envelope for this run
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for n in $(seq 1 80); do
+          for n in $(seq 1 110); do
             if gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/lab/tools/ru7-envelope.json?ref=codex%2Flab-ru-7" > envelope.json 2>/dev/null && jq -e --arg run "$GITHUB_RUN_ID" '.run==$run' envelope.json >/dev/null; then
               exit 0
             fi
@@ -100,7 +102,7 @@ jobs:
           done
           mkdir -p lab/android
           for s in install-check.sh emu-ready.sh relaunch-check.sh; do
-            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/lab/android/$s?ref=e9c7d2bb2001de092519f6041ed3d922025be49d" > "lab/android/$s"
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/lab/android/$s?ref=fbb136bedd429cf59d75377cf947294e719301de" > "lab/android/$s"
           done
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
@@ -160,3 +162,77 @@ jobs:
             echo "$f $asset private verified"
           done
           gh api "$repo/releases/$id" | jq -e '.draft and .published_at==null and (.assets|length)==3'
+  windows:
+    needs: personal
+    permissions:
+      contents: write # download private draft assets, no writes from this job
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - bits: 32
+            old: 800265125
+            oldsha: a2fcd54afcc96f2608abb9d4c8a06d13985428fba37d7a073c034b8b6cd0f43c
+          - bits: 64
+            old: 800266401
+            oldsha: eb996b391a0e10c1eb7338c6de6e82c9a306e80a1d17fb3f460ace0e4a0d03da
+    steps:
+      - name: Fetch original 6.0 and QA-approved 7.0 Windows packages
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BITS: ${{ matrix.bits }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          f="Podzemnaya-laboratoriya-Alfa-7.0-windows-${BITS}bit.zip"
+          gh api -H 'Accept: application/octet-stream' "$repo/releases/assets/${{ matrix.old }}" > old.zip
+          echo "${{ matrix.oldsha }}  old.zip" | sha256sum -c -
+          gh api "$repo/releases?per_page=100" > metadata.json
+          id=$(jq -er --arg tag "lab-alpha-7.0-ru-personal-$GITHUB_RUN_ID" --arg f "$f" '.[]|select(.draft and .published_at==null and .tag_name==$tag)|.assets[]|select(.name==$f)|.id' metadata.json)
+          gh api -H 'Accept: application/octet-stream' "$repo/releases/assets/$id" > "$f"
+          gh api -H 'Accept: application/vnd.github.raw+json' "$repo/contents/lab/docs/alpha-7-ru.md?ref=codex%2Flab-ru-7" > qa.md
+          grep -Fq "$(sha256sum "$f" | cut -d' ' -f1)  $f" qa.md
+          7z x -y -oold old.zip > /dev/null
+          7z x -y -onew "$f" > /dev/null
+      - name: Голоса игрока — RHVoice из дополнения NVDA и eSpeak NG
+        id: voices
+        shell: pwsh
+        run: |
+          $ad = Join-Path $env:APPDATA 'nvda\addons'
+          New-Item -ItemType Directory -Force $ad | Out-Null
+          $t = $env:RUNNER_TEMP
+          Invoke-WebRequest 'https://github.com/RHVoice/RHVoice/releases/download/1.18.2/RHVoice-1.18.201.nvda-addon' -OutFile "$t\rh.zip"
+          Invoke-WebRequest 'https://github.com/RHVoice/aleksandr-rus/releases/download/4.2/RHVoice-voice-Russian-Aleksandr-4.2.2017.12.nvda-addon' -OutFile "$t\al.zip"
+          Expand-Archive "$t\rh.zip" -DestinationPath "$ad\RHVoice" -Force
+          Expand-Archive "$t\al.zip" -DestinationPath "$ad\RHVoice-voice-Russian-Aleksandr" -Force
+          Invoke-WebRequest 'https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/espeak-ng.msi' -OutFile "$t\espeak.msi"
+          Start-Process msiexec.exe -Wait -ArgumentList '/i', "$t\espeak.msi", '/qn'
+          Get-ChildItem "$env:ProgramFiles\eSpeak NG" -ErrorAction SilentlyContinue | Select-Object -First 3
+
+      - name: Start old and new versions in the same Windows account
+        shell: bash
+        run: |
+          set -euo pipefail
+          for root in old new new; do
+            exe=$(find "$root" -mindepth 2 -maxdepth 2 -type f -iname '*.exe' -print -quit)
+            test -f "$exe"
+            export LAB_LOG="$RUNNER_TEMP/voice-$root.log"
+            rm -f "$LAB_LOG"
+            STEP=""
+            for i in 1 2 3 4 5 6; do
+              rc=0
+              timeout 330 "./$exe" --lab-selftest $STEP || rc=$?
+              if [ "$rc" != 7 ]; then break; fi
+              STEP="--$(grep -o 'lab-gpu-step=[0-9]' "$LAB_LOG" | tail -1)"
+            done
+            echo "$root: $rc"
+            grep -E 'selftest (ok|FAIL)|самопроверка речи: done' "$LAB_LOG" | tail -6
+            test "$rc" = 0
+            grep -q 'selftest ok' "$LAB_LOG"
+            if [ "$root" = new ]; then
+              grep 'selftest ok' "$LAB_LOG" | grep -q 'речь после быстрых действий: .* с'
+            fi
+          done
