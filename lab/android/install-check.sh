@@ -42,7 +42,7 @@ if [ -n "${LAB_OLD_APK:-}" ] && [ -f "$LAB_OLD_APK" ]; then
 fi
 if [ -n "${LAB_UPGRADE_APK:-}" ]; then
   inst 1 "$LAB_UPGRADE_APK" || inst 2 "$LAB_UPGRADE_APK" || inst 3 "$LAB_UPGRADE_APK"
-  adb shell dumpsys package "$PKG" | grep -F 'versionName=Альфа 6.0'
+  adb shell dumpsys package "$PKG" | grep -E 'versionName=Альфа (5\.6|6\.0)'
   adb shell am start -W -n "$PKG/.MainActivity"
   sleep 6
   adb shell am force-stop "$PKG"

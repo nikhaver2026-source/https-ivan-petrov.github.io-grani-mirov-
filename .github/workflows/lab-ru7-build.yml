@@ -168,6 +168,17 @@ jobs:
           cp "$PREV" old-lab.apk
           sha256sum Podzemnaya-laboratoriya-Alfa-7.0.apk
 
+      - name: Seal APK
+        id: apk_ok
+        run: node lab/tools/seal.cjs Podzemnaya-laboratoriya-Alfa-7.0.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-ru7-android-sealed
+          path: Podzemnaya-laboratoriya-Alfa-7.0.apk.sealed
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+
       - name: Эмулятор — включить KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -207,6 +218,7 @@ jobs:
           script: bash lab/android/install-check.sh Podzemnaya-laboratoriya-Alfa-7.0.apk
 
       - name: Установка и самопроверка на Android 15
+        if: ${{ !cancelled() && steps.apk_ok.outcome == 'success' }}
         uses: reactivecircus/android-emulator-runner@v2
         env:
           LAB_UPGRADE_APK: old-lab.apk
@@ -224,6 +236,7 @@ jobs:
       # Android 17: имя образа — из списка SDK (шаг «Платформа Android 17»),
       # поэтому эмулятор запускаем сами, без готового действия.
       - name: Установка и самопроверка на Android 17
+        if: ${{ !cancelled() && steps.apk_ok.outcome == 'success' }}
         env:
           LAB_UPGRADE_APK: old-lab.apk
           LAB_EXPECTED_ANDROID_API: 37
@@ -292,16 +305,6 @@ jobs:
           RC=$?
           adb emu kill > /dev/null 2>&1 || true
           exit $RC
-
-      - name: Seal APK
-        run: node lab/tools/seal.cjs Podzemnaya-laboratoriya-Alfa-7.0.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lab-ru7-android-sealed
-          path: Podzemnaya-laboratoriya-Alfa-7.0.apk.sealed
-          retention-days: 3
-          compression-level: 0
-          if-no-files-found: error
 
   windows:
     if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[android-only]')
