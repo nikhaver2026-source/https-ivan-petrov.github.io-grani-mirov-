@@ -125,6 +125,24 @@ const staticDocClues={
     uk:/сорок осіб зі зміни В.*Колиска.*Ліхтарі.*Сорок разів.*Годинники.*наручні.*неправду.*насінням.*не знімати.*за голосом.*поки спали.*той, хто чує.*складка.*Професор.*усі сорок.*хор.*Сорок пар.*віддаляється.*вітер.*бути не може.*Шестаков/s,
     zh:/丙班四十人.*摇篮.*手电筒.*四十下.*钟表.*手表.*骗你们.*种子.*不要摘.*听声音.*睡梦中.*听得见的人.*褶层变宽.*教授.*四十个人.*合唱团.*四十双.*渐渐远去.*不可能有风.*舍斯塔科夫/s,
   },
+  kd_047:{
+    ru:/двадцать два ноль-ноль.*Чайник общий.*каждые два часа.*Плач.*постучать.*без приглашения не входить.*Разговор.*Не стучать.*не будить.*номер каюты и время.*Не подпевать.*останавливаются вместе.*включить свет.*до утра не продолжать.*не сгонять.*тёплым/s,
+    en:/ten in the evening sharp.*kettle is for everyone.*every two hours.*crying.*knock.*unless invited.*Conversation.*Don’t knock.*don’t wake.*cabin number and the time.*Don’t sing along.*footsteps stop when you do.*turn on the light.*until morning.*let him sleep.*warm/s,
+    uk:/двадцять другій рівно.*Чайник спільний.*кожні дві години.*плач.*постукати.*без запрошення не заходити.*Розмова.*Не стукати.*не будити.*номер каюти й час.*Не підспівувати.*одночасно з вашими.*увімкнути світло.*До ранку обхід не продовжувати.*не зганяти.*теплим/s,
+    zh:/二十二点整.*水壶是公用的.*每两小时.*哭声.*敲门.*未经邀请不得入内.*交谈声.*不要敲门.*不要叫醒.*舱室号和时间.*不要跟着唱.*跟着停了.*开灯.*天亮前不要再去巡视.*不要赶它走.*温的/s,
+  },
+  kd_048:{
+    ru:/не двигайтесь первые десять секунд.*уши — привыкнут.*ваша карта.*правую руку.*не отрывая ладони.*вслух.*у развилки уходит в сторону.*у открытой двери пропадает.*Не бегите.*лбом.*по имени.*сквозняку.*холодом.*бетоном.*только когда нашли своих.*не только людям.*через две минуты.*через две минуты.*не включится.*до конца/s,
+    en:/stay still for the first ten seconds.*ears will.*your map.*right hand.*keeping your palm.*aloud.*fork.*one side.*open door it disappears.*Don’t run.*forehead.*by name.*draught.*cold.*concrete.*Only switch on.*found your people.*humans aren’t the only.*after two minutes.*after two minutes, it won’t.*to the end/s,
+    uk:/перші десять секунд не рухайтеся.*вуха звикнуть.*ваша карта.*праву руку.*не відриваючи долоні.*вголос.*роздоріжжі відходить убік.*відчинених дверей зникає.*Не біжіть.*чолом.*на ім’я.*протягом.*холодом.*бетоном.*лише коли знайдете своїх.*не тільки людям.*за дві хвилини.*за дві хвилини.*не ввімкнеться.*до кінця/s,
+    zh:/头十秒钟.*别动.*耳朵却能适应.*地图.*右手.*手掌始终贴着墙.*大声数.*岔路口.*偏向一侧.*敞开的门旁.*消失.*不要跑.*额头.*喊名字.*穿堂风.*冷风.*混凝土.*找到自己人以后才能.*不止是人.*两分钟后.*两分钟.*不会再亮.*到底/s,
+  },
+  kd_049:{
+    ru:/не видят.*в десятки раз.*назовите себя вслух.*Не бегать.*добыча.*с пятки.*Не кричать.*весь день.*ладонью вверх.*робот.*не едят.*только для уборки.*не дольше десяти минут.*не привыкают.*не давать.*зачёркнут.*Лаптевой.*Давать.*имя.*пробирке.*на колени.*не нападение.*доверие.*Маркова.*Лаптева/s,
+    en:/blind.*dozens of times.*name aloud.*No running.*prey.*heel first.*No shouting.*rest of the day.*palm up.*won’t eat.*robot.*only for cleaning.*no longer than ten minutes.*never get used.*Do not give.*crossed out.*Lapteva.*Give them names.*test tube.*lap.*isn’t an attack.*trust.*Markova.*Lapteva/s,
+    uk:/не бачать.*у десятки разів.*назвіть себе вголос.*Не бігати.*здобич.*з п’яти.*Не кричати.*увесь день.*долонею догори.*робот.*не їдять.*лише для прибирання.*не довше ніж на десять хвилин.*не звикають.*Не давати.*закреслено.*Лаптєвої.*Давати.*ім’я.*пробірці.*на коліна.*не напад.*довіра.*Маркова.*Лаптєва/s,
+    zh:/看不见.*几十倍.*大声报出.*禁止奔跑.*猎物.*脚跟先着地.*禁止喊叫.*一整天.*掌心朝上.*机器人.*不吃.*仅在清扫时.*不得超过十分钟.*习惯不了.*不得给样本起昵称.*划掉.*拉普捷娃.*要起名字.*试管里.*膝上.*不是攻击.*信任.*马尔科娃.*拉普捷娃/s,
+  },
   kd_046:{
     ru:/грузовую пневмомагистраль.*тихо.*всё выше.*щелчок.*предупреждение.*второго щелчка.*прижата.*заперта.*на повороте.*весь этаж.*этаж, помещение, фамилия.*не прибавляют.*живых животных.*не помещается.*кот ходит сам.*на шаг.*выбила дежурной зуб.*шлюз-стерилизатор.*тёплыми.*Холодная.*сообщить/s,
     en:/pneumatic freight line.*Quietly.*higher and higher.*click.*warning.*second click.*pressed down.*locked.*at a bend.*whole floor.*Floor, room, surname.*won’t make.*live animals.*won’t fit.*own way.*one step back.*tooth.*sterilising airlock.*warm.*cold.*report/s,
@@ -498,12 +516,14 @@ const staticDocClues={
     zh:/气闸旁那架起重机顶上.*门卡.*地面就能听见信标.*三觉.*六声，停一下；再六声，再停一下/s
   }
 };
+load("js/annex_gen.js");
 for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(staticDocClues).map(id=>[id,"docs"])]){
   const q=L.LIB.items.find(record=>record.id===id), state={["lib_"+fixture]:[id],memo:0};
   let panel,menu,xp=0;
-  L.agen={eraOf:()=>q.era};
+  const level={K:3,P:15,C:29,O:49,M:70,I:84}[q.era[0]];
+  assert.ok(q.era.includes(L.agen.eraOf(level)),id);
   L.ui={menu(t,items){menu=items;},note(t,x){panel={t,x};}};
-  L.game={G:{L:49,notes:{},noteList:[],stats:{},codes:{}},CUR:{fl:{objs:[],doors:[],rooms:[]},fs:{}},advanceTime(){},gainXP(n){xp+=n;},objState(){return state;},placeName(){return "Test";}};
+  L.game={G:{L:level,notes:{},noteList:[],stats:{},codes:{}},CUR:{fl:{objs:[],doors:[],rooms:[]},fs:{}},advanceTime(){},gainXP(n){xp+=n;},objState(){return state;},placeName(){return "Test";}};
   const open=()=>{L.library.act({id:"archive-test"},{}, "lib",{lib:fixture});menu[1].fn();};
   L.settings.language="ru";
   open();
@@ -572,12 +592,23 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
       assert.equal(L.library.hiddenDocs().length,0);
     }
   }
+  // A second copy in the Reflection must keep the original archive location.
+  if(q.era==="KO" && q.kind==="doc"){
+    L.game.G.L=49;
+    assert.equal(L.agen.eraOf(49),"O");
+    state.memo=0;
+    for(const lang of ["uk","zh","en","ru"]){
+      L.settings.language=lang;
+      open();
+      assert.ok(panel.x.includes(archive().x),id+" "+lang);
+      assert.equal(L.game.G.noteList[0].L,3);
+    }
+  }
   assert.equal(xp,originalXP);
   assert.equal(L.game.G.noteList.length,1);
 }
 console.log("OK: static archive documents and vivarium card, localized display after reload and reveal without duplicate credit");
 
-load("js/annex_gen.js");
 for(const f of [false,true]){
   const id="c_d16", q=L.LIB.items.find(record=>record.id===id), tm=f?1442:307;
   const savedContext={a:[10,f?"лаборант":"инженер",f?1:0], t:[20,"врач",0],s:[30,"оператор",0],tm,e:"C"};

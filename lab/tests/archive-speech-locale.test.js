@@ -107,9 +107,9 @@ for (const [label, expected] of [["Русский", "ru"], ["English", "en"], ["
 console.log("OK: Ukrainian exhibit, newspaper and alphabet book, archive reload, swipes, unchanged synth input and picker/fallback");
 
 // Exercise the same menu and note reader with a document from each narrator.
-for (const id of ["kd_001", "kd_002", "kd_003", "kd_004", "kd_005", "kd_006", "kd_007", "kd_008", "kd_009", "kd_011", "kd_012", "kd_013", "kd_014", "kd_015", "kd_016", "kd_017", "kd_018", "kd_019", "kd_020", "kd_021", "kd_022", "kd_029", "kd_030", "kd_031", "kd_032", "kd_035", "kd_036", "kd_037", "kd_038", "kd_039", "kd_040", "kd_042", "kd_043", "kd_044", "kd_045", "kd_046", "kd_026", "kd_027", "kd_028", "kd_023", "kd_024", "kd_025", "ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16", "i_d01", "i_d02", "i_d03", "i_d04", "i_d07", "i_d08", "i_d09", "i_d10"]) {
+for (const id of ["kd_001", "kd_002", "kd_003", "kd_004", "kd_005", "kd_006", "kd_007", "kd_008", "kd_009", "kd_011", "kd_012", "kd_013", "kd_014", "kd_015", "kd_016", "kd_017", "kd_018", "kd_019", "kd_020", "kd_021", "kd_022", "kd_029", "kd_030", "kd_031", "kd_032", "kd_035", "kd_036", "kd_037", "kd_038", "kd_039", "kd_040", "kd_042", "kd_043", "kd_044", "kd_045", "kd_046", "kd_047", "kd_048", "kd_049", "kd_026", "kd_027", "kd_028", "kd_023", "kd_024", "kd_025", "ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16", "i_d01", "i_d02", "i_d03", "i_d04", "i_d07", "i_d08", "i_d09", "i_d10"]) {
   const q = lab.LIB.items.find(record => record.id === id);
-  lab.agen.eraOf = () => q.era;
+  lab.agen.eraOf = () => q.era[0];
   const checkReader = (language, revealed) => {
     lab.settings.language = language;
     const chunks = readAt(id, "docs");
@@ -128,6 +128,10 @@ for (const id of ["kd_001", "kd_002", "kd_003", "kd_004", "kd_005", "kd_006", "k
     }
   };
   for (const language of ["en", "uk", "zh"]) checkReader(language, false);
+  if (q.era === "KO") {
+    lab.agen.eraOf = () => "O";
+    for (const language of ["zh", "en", "uk"]) checkReader(language, false);
+  }
   if (q.hid) {
     assert.equal(lab.library.reveal(id).x, lab.i18n.text(q.hid));
     lab.game.G = JSON.parse(JSON.stringify(lab.game.G));
