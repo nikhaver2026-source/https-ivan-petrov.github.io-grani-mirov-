@@ -9,6 +9,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [core, play, browser, puzzles, deep, world0, world2, world4]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,17 +22,4 @@ jobs:
         with:
           node-version: '22'
       - name: Russian game tests
-        if: "!contains(github.event.head_commit.message, '[lab-focus]')"
-        run: bash lab/tools/test-ru7.sh
-      - name: Browser and level regression
-        if: contains(github.event.head_commit.message, '[lab-focus]')
-        run: |
-          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/lab-tools" playwright@1.48.2
-          export NODE_PATH="$RUNNER_TEMP/lab-tools/node_modules"
-          "$RUNNER_TEMP/lab-tools/node_modules/.bin/playwright" install --with-deps chromium
-          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
-          rc=0
-          for t in level-growth.test signal-order.test play.test; do
-            node "lab/tests/$t.js" || rc=1
-          done
-          exit "$rc"
+        run: bash lab/tools/test-ru7.sh ${{ matrix.suite }}

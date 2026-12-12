@@ -37,7 +37,7 @@ function err(m) { console.error("✗ " + m); fails++; }
 const starter = LAB.getFloor("guard-density-50", 1, 1);
 if (starter.foes.filter(f => f.beat).length < 5) err("Стартовый этаж остался без пятого патруля");
 for (let si = 0; si < seeds; si++) {
-  const seed = "test" + si;
+  const seed = "test" + (si + Number(process.argv[4] || 0));
   let tier = 0, elevpass = {};
   for (let L = 1; L <= LAB.LEVELS_N; L++) {
     /* при шаге по уровням проверяются первый, десятый, последний и каждый stepL-й */
