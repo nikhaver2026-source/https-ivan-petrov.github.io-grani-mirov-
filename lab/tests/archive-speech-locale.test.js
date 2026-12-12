@@ -1,0 +1,106 @@
+"use strict";
+const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
+const lab = { K: (_touch, desktop) => desktop, desktop: true, ITEMS: {}, PARTS: [] };
+const ctx = vm.createContext({ window: { LAB: lab }, document: { getElementById: () => null },
+  setTimeout: () => 1, clearTimeout: () => {}, requestAnimationFrame: () => {}, console });
+for (const f of ["engine", "texts", "locales", "locale-library-legacy", "locale-clues", "locale-ark-museum", "library_texts", "locale-depth-museums", "locale-papers-cradle", "locale-books-cradle", "library", "ui"]) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../js", f + ".js"), "utf8"), ctx, { filename: f + ".js" });
+}
+
+const speech = lab.Speech, synth = [];
+let voice, src;
+lab.AE.ensure = () => true;
+lab.AE.setDuck = () => {};
+lab.AE.ctx = {
+  createBuffer: () => ({ duration: 0.001, getChannelData: () => new Float32Array(1) }),
+  createBufferSource: () => (src = { connect() {}, start() {}, stop() {} })
+};
+speech.backend = "espeak";
+speech.espSt = "ready";
+speech.esp = {
+  set_voice(v) { voice = v; }, set_rate() {}, set_pitch() {}, get_samplerate() { return 22050; },
+  synthesize(t, data) { synth.push({ voice, input: t, chunk: speech.cur.text, locale: speech.cur.item.speechLocale }); data(new Int16Array(1)); }
+};
+function finish() {
+  for (let i = 0; speech.cur; ++i) {
+    assert.ok(i < 100, "speech queue did not drain");
+    src.onended();
+  }
+  return synth.splice(0);
+}
+function checkUk(chunks) {
+  assert.ok(chunks.length > 0);
+  for (const c of chunks) {
+    assert.equal(c.voice, "uk");
+    assert.equal(c.locale, "uk");
+    assert.equal(c.input, c.chunk);
+  }
+  return chunks.map(c => c.input).join(" ");
+}
+let room = {}, xp = 0;
+lab.settings.language = "uk";
+lab.agen = { eraOf: () => "C" };
+lab.game = {
+  G: { L: 12, F: 1, tut: {}, notes: {}, noteList: [], stats: {}, weapons: [], armors: [], implants: [], inv: {}, ammo: {}, samples: {} },
+  entered: true, CUR: { fl: { objs: [], doors: [], rooms: [] }, fs: {} },
+  advanceTime() {}, gainXP(n) { xp += n; }, bodyApply() {}, objState: () => room, placeName: () => "Test",
+  activeQuests: () => [], docInfo: n => ({ ...n, ...lab.library.noteText(n.src) }),
+  archivedNoteForDisplay(n, raw) { raw = raw || this.docInfo(n); return lab.library.readingDisplay(n.src, raw) || raw; }
+};
+function select(match) {
+  const w = lab.ui.top();
+  w.i = w.items.findIndex(match);
+  assert.ok(w.i >= 0, w.title);
+  lab.ui.activate();
+  return finish();
+}
+function readAt(id, fixture) {
+  lab.ui.closeAll();
+  room = { ["lib_" + fixture]: [id] };
+  lab.library.act({ id: "speech-test" }, {}, "lib", { lib: fixture });
+  finish();
+  const w = lab.ui.top();
+  w.i = 1;
+  lab.ui.activate();
+  return finish();
+}
+const clue = /двох крапок|дві крапки/iu;
+function checkSign(chunks) {
+  const line = checkUk(chunks);
+  assert.match(line, /[іїє]/u);
+  assert.match(line, /«ё»/u);
+  assert.match(line, clue);
+}
+checkSign(readAt("c_e05", "exhibit"));
+assert.equal(lab.game.G.noteList[0].id, "lib:c_e05");
+const savedXP = xp;
+lab.game.G = JSON.parse(JSON.stringify(lab.game.G));
+assert.ok(!Object.hasOwn(lab.game.G.noteList[0].src, "speechLocale"), "speech locale is not persisted in saves");
+lab.ui.closeAll();
+lab.ui.inventory(0, true);
+select(it => it.label.startsWith("Архив документов"));
+select(it => it.id === "archive-all");
+checkSign(select(it => it.label.includes("Перша табличка")));
+assert.equal(xp, savedXP);
+
+const w = lab.ui.top();
+const clueIndex = w.items.findIndex(it => typeof it.label === "string" && it.label.includes("«ё»"));
+assert.ok(clueIndex >= 0);
+lab.ui.move(clueIndex - w.i);
+assert.match(checkUk(finish()), /«ё»/u);
+assert.match(checkUk(select(it => it.label.includes("«ё»"))), /«ё»/u);
+
+for (const [id, fixture] of [["c_p01", "paper"], ["c_b19", "shelf"]]) checkUk(readAt(id, fixture));
+
+// The implicit path still detects a genuinely Russian fallback and standalone
+// self-names in the picker, even while the interface is Ukrainian.
+lab.ui.closeAll();
+lab.say("Здесь не было русского перевода. Шёпот, съём и выход.");
+assert.ok(finish().every(c => c.voice === "ru"));
+for (const [label, expected] of [["Русский", "ru"], ["English", "en"], ["Українська", "uk"], ["简体中文", "cmn"]]) {
+  lab.say(label + ".");
+  const spoken = finish();
+  assert.equal(spoken.length, 1);
+  assert.equal(spoken[0].voice, expected);
+}
+console.log("OK: Ukrainian exhibit, newspaper and alphabet book, archive reload, swipes, unchanged synth input and picker/fallback");

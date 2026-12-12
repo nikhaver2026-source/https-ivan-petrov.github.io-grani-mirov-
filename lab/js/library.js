@@ -94,7 +94,7 @@ function localizedDiary(q) {
 }
 function localizedReading(q, c) {
   if (q && q.tpl && c && LAB.i18n.code() !== "ru" && LAB.localizedArchiveTemplates && LAB.localizedArchiveTemplates[q.id]) return LAB.localizedArchiveTemplates[q.id](renderContext(c));
-  if (q && (q.kind === "specimen" || q.kind === "labbook" || q.kind === "tape" || q.kind === "photo" || ((q.kind === "film" || q.kind === "paper" || q.kind === "book" || q.kind === "doc" || q.kind === "cage") && LAB.i18n.code() !== "ru")) && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
+  if (q && (q.kind === "specimen" || q.kind === "labbook" || q.kind === "tape" || q.kind === "photo" || ((q.kind === "film" || q.kind === "paper" || q.kind === "book" || q.kind === "doc" || q.kind === "cage" || q.kind === "exhibit") && LAB.i18n.code() !== "ru")) && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
   return localizedDiary(q);
 }
 /* Hidden writing is separate from the main translation and is read only
@@ -125,7 +125,15 @@ function readingDisplay(it, original) {
   if (it.note !== "lib") return null;
   var q = byId(it.lib), body = localizedReading(q, it.c);
   if (body === null) return null;
-  return Object.assign({}, original, { t: LAB.i18n.text(q.t), a: LAB.i18n.text(q.a || ""), x: readingWithContext(q, body) + hiddenTail(q, false) });
+  return Object.assign({}, original, { t: LAB.i18n.text(q.t), a: LAB.i18n.text(q.a || ""), x: readingWithContext(q, body) + hiddenTail(q, false), speechLocale: readingSpeechLocale(q, body) });
+}
+/* Explicit speech language for a complete translation, not a partial diary or a Russian hidden passage. */
+function readingSpeechLocale(q, body) {
+  var lang = LAB.i18n.code();
+  if (body === null || lang === "ru") return null;
+  if (q.pages && !q.pages.every(function (page) { return LAB.i18n.hasExact(page); })) return null;
+  if (q.hid && rec().rev && rec().rev[q.id] && !LAB.i18n.hasExact(q.hid)) return null;
+  return lang;
 }
 function note(q) {
   var e = era(), ee = String(q.era || "");
@@ -422,7 +430,7 @@ function readText(q, o) {
   var effectLine = fx ? (q.kind === "book" && q.cat === "science"
     ? LAB.archiveLabel("«Эхо»: {message}", {message: fx})
     : LAB.i18n.text("«Эхо»: " + fx)) : "";
-  UIx("note", LAB.i18n.text(head), by+(preserved === null ? flat(LAB.i18n.text(note(q))+localizedBody) : readingWithContext(q, preserved))+hiddenTail(q, true)+(effectLine?" "+effectLine:""));
+  UIx("note", LAB.i18n.text(head), by+(preserved === null ? flat(LAB.i18n.text(note(q))+localizedBody) : readingWithContext(q, preserved))+hiddenTail(q, true)+(effectLine?" "+effectLine:""), null, { speechLocale: readingSpeechLocale(q, preserved) });
   if (first && LAB.oko && LAB.oko.react && q.kind !== "exhibit") LAB.oko.react("note");
 }
 /* окно вещи: тексты, что в ней лежат; собирается заново, когда к нему возвращаются */

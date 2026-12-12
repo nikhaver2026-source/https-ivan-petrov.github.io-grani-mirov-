@@ -85,7 +85,7 @@ if(process.env.CHROMIUM_PATH)(async function browser(){
    g.newGame();LAB.Speech.hush();
    window.L10N_BUFFERS=[];
    const original=LAB.Speech.espBuffer;
-   LAB.Speech.espBuffer=function(t,robot){const snd=original.call(this,t,robot);L10N_BUFFERS.push({text:t,locale:LAB.i18n.speechCode(t),size:snd&&snd.length});return snd;};
+   LAB.Speech.espBuffer=function(t,robot,locale){const snd=original.call(this,t,robot,locale);L10N_BUFFERS.push({text:t,locale:locale||LAB.i18n.speechCode(t),size:snd&&snd.length});return snd;};
    const n=LAB.STORY["1-1"];
    g.CUR.fl.items.push({id:"localized-story-pickup",kind:"note",note:"story",L:1,F:1,x:g.G.x,y:g.G.y});
    g.autoPickup();

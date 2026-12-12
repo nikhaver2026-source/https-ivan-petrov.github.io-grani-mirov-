@@ -227,7 +227,7 @@ function move(step) {
      и звучит выбранный абзац (прежде ходили молча, и на компьютере это выглядело
      как зависание: стрелки нажимаются, а ответа нет, пока не нажать Ctrl) */
   if (w.note && LAB.Speech.noteBusy()) LAB.Speech.endNote();
-  say(itemText(w.items[w.i]));
+  say(itemText(w.items[w.i]), w.items[w.i].speech);
 }
 function cycle(it, step) {
   var opts = it.options, cur = it.get(), k = 0;
@@ -264,7 +264,7 @@ function adjust(it, dir) {
 function readAll() {
   var w = top(); if (!w) return;
   /* пункт, что кончается точкой или другим знаком, второй точки не получает («ступени.. 2.») */
-  say(dot(w.title) + " " + w.items.map(function (it, i) { return (i + 1) + ". " + dot(itemText(it)); }).join(" "));
+  say(dot(w.title) + " " + w.items.map(function (it, i) { return (i + 1) + ". " + dot(itemText(it)); }).join(" "), w.note && w.items[0].speech);
 }
 
 /* ════════ ОТРИСОВКА (для зрячих помощников) ════════
@@ -1153,6 +1153,7 @@ function openDoc(n, back) {
   var d = gm().archivedNoteForDisplay(n, raw);
   var author = d.a ? loc(d.a) : "";
   note(loc(d.t), (author ? author.charAt(0).toUpperCase() + author.slice(1) + ". " : "") + loc(d.x) + (links.length ? " " + loc("Связанных документов в архиве") + ": " + links.length + "." : ""), back, {
+    speechLocale: d.speechLocale,
     extra: links.map(function (l) { return { label: "Связано: «" + l.d.t + "»" + (l.d.a ? ", " + l.d.a : ""), fn: function () { LAB.Speech.endNote(); openDoc(l.n, back); } }; })
   });
 }
@@ -1276,13 +1277,14 @@ function note(title, text, after, opts) {
   var paras = [], curp = "", limit = LAB.i18n.code() === "zh" ? 100 : 220;
   parts.forEach(function (p) { if ((curp + p).length > limit && curp) { paras.push(curp.trim()); curp = p; } else curp += p; });
   if (curp.trim()) paras.push(curp.trim());
-  var items = paras.map(function (p) { return { label: p, keep: true, fn: function () { say(p); } }; });
+  var spoken = opts.speechLocale ? { speechLocale: opts.speechLocale } : undefined;
+  var items = paras.map(function (p) { return { label: p, keep: true, speech: spoken, fn: function () { say(p, spoken); } }; });
   if (opts.extra) items = items.concat(opts.extra);
   items.push({ label: opts.closeLabel || "Закрыть", fn: function () { LAB.Speech.endNote(); if (after) after(); else if (!top() && screen === "game") say("Игра."); } });
   A("play", "paper");
   var w = menu(title, items, { silent: true, puzzle: !!opts.puzzle, onClose: opts.onClose });
   if (w) w.note = true;
-  say(dot(title) + " " + text, { interrupt: !opts.queue, read: true, note: true });
+  say(dot(title) + " " + text, { interrupt: !opts.queue, read: true, note: true, speechLocale: opts.speechLocale });
 }
 
 /* ════════ МАСТЕРСКАЯ ════════ */

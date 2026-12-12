@@ -820,8 +820,8 @@ var Speech = {
       });
     });
   },
-  espClean: function (t) {
-    if(fogSpeechLocale(t)!=="ru")return String(t||"");
+  espClean: function (t, locale) {
+    if((locale || fogSpeechLocale(t))!=="ru")return String(t||"");
     t = String(t == null ? "" : t);
     t = t.replace(/[«»“”„"]/g, "").replace(/[—–]/g, ", ").replace(/×/g, " на ").replace(/№/g, "номер ");
     t = t.replace(/[^\x20-\x7EА-яЁё\n.,!?:;()-]/g, " ");
@@ -831,14 +831,14 @@ var Speech = {
     });
     return t.replace(/\s+/g, " ").trim();
   },
-  espBuffer: function (text, robot) {
+  espBuffer: function (text, robot, locale) {
     var w = this.esp; if (!w || !AE.ensure()) return null;
     try {
-      var locale=fogSpeechLocale(text); w.set_voice(locale==="zh"?"cmn":locale);
+      locale=locale || fogSpeechLocale(text); w.set_voice(locale==="zh"?"cmn":locale);
       w.set_rate(Math.max(80, Math.min(530, Math.round(175 * (+settings.rate || 1)))));
       try { w.set_pitch(robot ? 30 : 50); } catch (e) { /* */ }
       var parts = [], n = 0;
-      w.synthesize(this.espClean(text), function (s) { if (s && s.length) { parts.push(s); n += s.length; } });
+      w.synthesize(this.espClean(text, locale), function (s) { if (s && s.length) { parts.push(s); n += s.length; } });
       if (!n) return null;
       var sr = w.get_samplerate() || 22050;
       var buf = AE.ctx.createBuffer(1, n, sr), d = buf.getChannelData(0), o = 0;
@@ -846,8 +846,8 @@ var Speech = {
       return buf;
     } catch (e) { return null; }
   },
-  _chunk: function (text) {
-    text = (fogSpeechLocale(text)==="ru"?keysSpoken(String(text == null ? "" : text)):String(text)).replace(/\s+/g, " ").trim();
+  _chunk: function (text, locale) {
+    text = ((locale || fogSpeechLocale(text))==="ru"?keysSpoken(String(text == null ? "" : text)):String(text)).replace(/\s+/g, " ").trim();
     if (!text) return [];
     var sents = text.match(/[^.!?…。！？]+[.!?…。！？]*/g) || [text], out = [];
     sents.forEach(function (s) {
@@ -932,12 +932,12 @@ var Speech = {
     if (start >= 0) {
       var before = text.slice(0, start).replace(/[:«\s]+$/, "");
       var after = text.slice(start + resident.line.length).replace(/^[»\s]+/, "");
-      parts = this._chunk(before);
+      parts = this._chunk(before, request.speechLocale);
       recordedPart = parts.length;
       parts.push(resident.line);
-      parts = parts.concat(this._chunk(after));
-    } else parts = this._chunk(text);
-    var items = parts.map(function (p) { return { text: p, full: request.text, robot: request.robot, prio: request.prio, key: request.key, t: now, ttl: ttl, tries: 0, keep: request.keep }; });
+      parts = parts.concat(this._chunk(after, request.speechLocale));
+    } else parts = this._chunk(text, request.speechLocale);
+    var items = parts.map(function (p) { return { text: p, speechLocale: request.speechLocale, full: request.text, robot: request.robot, prio: request.prio, key: request.key, t: now, ttl: ttl, tries: 0, keep: request.keep }; });
     if (recordedPart >= 0) items[recordedPart].clip = resident.file;
     return items;
   },
@@ -967,7 +967,9 @@ var Speech = {
     /* (голос ОКО) реплику ОКО говорит его записанный голос (okovoice.js): здесь — только история
        объявлений и субтитры, без синтезатора и без живой области чтеца экрана */
     if (opts.recorded) { if (LAB.showCaption) LAB.showCaption(text); return; }
-    var request = { text: text, robot: !!opts.robot, prio: prio, keep: !!opts.keep, key: opts.key || "", resident: !LAB.i18n || LAB.i18n.code() === "ru" ? opts.resident : null };
+    /* Only callers with a known translated passage set this. Mixed-language menus and Russian fallback still auto-detect. */
+    var speechLocale = /^(ru|en|uk|zh)$/.test(opts.speechLocale) ? opts.speechLocale : null;
+    var request = { text: text, speechLocale: speechLocale, robot: !!opts.robot, prio: prio, keep: !!opts.keep, key: opts.key || "", resident: !LAB.i18n || LAB.i18n.code() === "ru" ? opts.resident : null };
     var noteOn = this.noteBusy() && !opts.note;
     var readOn = this.reading && (this.speaking || this.queue.length > 0) && !user && prio < P.urgent && !opts.note;
     if (noteOn || readOn) {
@@ -1122,7 +1124,8 @@ var Speech = {
        при запуске, и до перезапуска машины говорили обычным голосом. Эта фраза — обычным, следующие — роботом */
     if (item.robot && settings.robotVoice && this.espSt === "off") this.loadESpeak();
     var useClip = !!item.clip;
-    var foreignSpeech=fogSpeechLocale(item.text)!=="ru" && this.backend!=="test";
+    var locale = item.speechLocale || fogSpeechLocale(item.text);
+    var foreignSpeech=locale!=="ru" && this.backend!=="test";
     var useEsp = !useClip && (foreignSpeech || this.backend === "espeak" || (item.robot && settings.robotVoice && this.espSt === "ready") || (item.viaEsp && this.backend !== "test"));
     if (useEsp && this.espSt !== "ready") {
       if (this.espSt === "failed") {
@@ -1148,7 +1151,7 @@ var Speech = {
     }
     this._arm(id, item.text, false);
     if (useEsp) {
-      var buf = this.espBuffer(item.text, item.robot);
+      var buf = this.espBuffer(item.text, item.robot, locale);
       if (!buf) { this._done(true); return; }
       this.cur.started = true;
       clearTimeout(this.timer);
@@ -1179,7 +1182,6 @@ var Speech = {
       try {
         this.webUsed = true;
         var u = new SpeechSynthesisUtterance(item.text);
-        var locale=fogSpeechLocale(item.text);
         var voice=locale==="ru"?this.webVoice:(this.webVoices||[]).filter(function(v){return v.lang.toLowerCase().split("-")[0]===locale;})[0];
         if(voice){u.voice=voice;u.lang=voice.lang;}
         else u.lang=({ru:"ru-RU",en:"en-GB",uk:"uk-UA",zh:"zh-CN"})[locale]||"ru-RU";
