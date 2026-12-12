@@ -140,13 +140,18 @@ jobs:
           python3 lab/tools/check_package.py Podzemnaya-laboratoriya-Alfa-7.0.apk
           ls -la Podzemnaya-laboratoriya-Alfa-7.0.apk
 
-      - name: Совпадение подписи с Альфой 6.0
+      - name: Совпадение подписи с предыдущей версией
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          PREV="$RUNNER_TEMP/Podzemnaya-laboratoriya-Alfa-6.0.apk"
-          gh release download lab-alpha-6.0-personal-builds --repo "$GITHUB_REPOSITORY" \
-            --pattern Podzemnaya-laboratoriya-Alfa-6.0.apk --output "$PREV"
+          PREV="$RUNNER_TEMP/lab-previous.apk"
+          if gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/800264106" > "$PREV"; then
+            echo "01b26f9edec5c581878b170a6541ecd6d656899836dfc1909c3be66082564ed4  $PREV" | sha256sum -c -
+          else
+            gh release download lab-android-5.6 --repo "$GITHUB_REPOSITORY" --pattern Podzemnaya-laboratoriya-Alfa-5.6.apk --output - > "$PREV"
+            echo "ccf4bef7c778971e311add2a400b25a4a5ffb5baa2d3c2975c4f220003d30e5c  $PREV" | sha256sum -c -
+          fi
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$PREV" | head -1
           SIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           cert() {
             "$SIGNER" verify --print-certs "$1" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p'
@@ -154,10 +159,10 @@ jobs:
           BEFORE=$(cert "$PREV")
           AFTER=$(cert Podzemnaya-laboratoriya-Alfa-7.0.apk)
           if [ -z "$BEFORE" ] || [ "$BEFORE" != "$AFTER" ]; then
-            echo "::error::Сертификат APK Альфы 7.0 отличается от сертификата выпущенной Альфы 6.0"
+            echo "::error::Сертификат APK Альфы 7.0 отличается от сертификата проверяемой предыдущей версии"
             exit 1
           fi
-          echo "Сертификат соответствует Альфе 6.0. SHA-256: $AFTER"
+          echo "Сертификат соответствует предыдущей версии. SHA-256: $AFTER"
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging Podzemnaya-laboratoriya-Alfa-7.0.apk > "$RUNNER_TEMP/lab-badging.txt"
           grep -m1 "versionName='Альфа 7.0'" "$RUNNER_TEMP/lab-badging.txt"
           cp "$PREV" old-lab.apk
@@ -299,6 +304,7 @@ jobs:
           if-no-files-found: error
 
   windows:
+    if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[android-only]')
     needs: transfer
     name: Сборка ${{ matrix.bits }} бит
     runs-on: windows-latest
