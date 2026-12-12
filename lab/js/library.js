@@ -438,7 +438,7 @@ function libItems(o, which) {
   var night=nightTypes&&LAB.fourthHorn?{id:"night-shift-documents",label:LAB.fourthHorn.docsLabel(),fn:function(){LAB.fourthHorn.docs(null,nightTypes);}}:null;
   if (!list.length) {
     var empty = EMPTY[which] || "Пусто.";
-    if (which === "photo" || which === "specimen" || which === "paper") empty = LAB.i18n.text(empty);
+    if (which === "photo" || which === "specimen" || which === "cage" || which === "paper") empty = LAB.i18n.text(empty);
     var e0 = [{ label: empty, info: true, keep: true, fn: function () { say(empty); } }];
     /* (3.8) коробка с монтажной лентой лежит у магнитофона и тогда, когда бобин в нём не осталось
        (последнюю, порванную, забрали на продажу) — прежде её было не взять */
@@ -480,7 +480,7 @@ function libMenu(o, which, p) {
   if (p && p.power && noPower()) { LAB.UI.error && LAB.UI.error(); say("Экран тёмный, лампа не горит: на этаже нет питания. Запустите магнетронную установку — и аппарат оживёт."); return; }
   if (which === "case" && G().libNav && G().libNav.id === o.id && G().libNav.key === CUR().key) G().libNav = null; /* дошли до шкафа из каталога */
   var build = function () { return libItems(o, which); };
-  UIx("menu", (which === "photo" || which === "specimen") ? LAB.i18n.text(TITLE[which]) : TITLE[which] || "Тексты", build(), { rebuild: build });
+  UIx("menu", (which === "photo" || which === "specimen" || which === "cage") ? LAB.i18n.text(TITLE[which]) : TITLE[which] || "Тексты", build(), { rebuild: build });
 }
 /* дневник — по записям или подряд */
 function diaryMenu(o, q) {

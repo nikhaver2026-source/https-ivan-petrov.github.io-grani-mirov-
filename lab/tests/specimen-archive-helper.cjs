@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const read = f => fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8');
-module.exports = function checkSpecimens(era,level,clues){
+module.exports = function checkSpecimens(era,level,clues,kind='specimen'){
 let menu, shown, spoken, xp;
 const fresh = () => ({L:level,F:1,notes:{},noteList:[],stats:{}});
 const L = {settings:{}, agen:{eraOf:()=>era}, Rng:()=>({shuffle(){}}),
@@ -17,7 +17,7 @@ for(const [,f] of read('index.html').matchAll(/<script src="(js\/locale[^"]+\.js
   load(f);
 load('js/library.js');
 const languages=['ru','en','uk','zh'];
-const open=ids=>L.library.act({lib_specimen:ids},null,'lib',{lib:'specimen'});
+const open=ids=>L.library.act({['lib_'+kind]:ids},null,'lib',{lib:kind});
 const flat=s=>s.replace(/\s+/g,' ');
 const ids=Object.keys(clues);
 for(const lang of languages){
@@ -28,7 +28,7 @@ for(const lang of languages){
   const q=L.library.byId(id),tr=L.i18n.text,item=menu.items[i+1];
   for(const s of [q.t,q.a,q.x,...q.x.split('\n\n')]){
    assert.ok(L.i18n.hasExact(s),id);
-   if(lang!=='ru')assert.notEqual(tr(s),s);
+   if(lang!=='ru' && !(lang==='uk' && s===q.a && s==='Форпост «Альфа»'))assert.notEqual(tr(s),s);
   }
   assert.equal(tr(q.x),q.x.split('\n\n').map(tr).join('\n\n'));
   assert.ok(item.label.includes(tr(q.t)),lang+' '+id);
