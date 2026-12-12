@@ -107,6 +107,18 @@ const staticDocClues={
     uk:/у вівторок.*дванадцятеро працівників.*третьої грибниці.*За годину.*безпричинний сміх.*За три години.*кольорові сни.*темна вода.*на тому березі.*Двоє.*без слів.*зварювальник.*супу не їла.*Гриценко.*світилися.*для особливих умов.*вилучити.*передати.*Уночі.*зникли.*сліди лап.*Кіт\?/s,
     zh:/星期二.*十二名.*第三号菌床.*一小时.*无故发笑.*三小时.*彩色.*幽暗的水.*对岸.*两人.*没有歌词.*焊工.*没喝过.*格里岑科.*发光.*特殊条件.*剔除.*送交.*夜里.*消失.*爪印.*猫？/s,
   },
+  kd_042:{
+    ru:/двадцать часов.*четырнадцать жалоб.*с характером.*Бак пресный.*по графику.*двадцать шесть.*через три двери.*до двадцати двух.*само.*вентиляцию.*дети думают.*Поправляется.*жильцы думают.*Не поёт.*одиннадцать.*рыжий кот.*травой.*двадцать один пятнадцать/s,
+    en:/eight in the evening.*fourteen complaints.*character.*Fresh water.*on a schedule.*twenty-six.*three doors down.*until ten in the evening.*all by themselves.*ventilation.*children think.*Corrects himself.*residents think.*It isn’t.*eleven.*ginger cat.*grass.*quarter past nine in the evening/s,
+    uk:/двадцята година.*чотирнадцять скарг.*з характером.*прісна.*за графіком.*двадцять шість.*за трьома дверима.*до двадцять другої.*саме.*вентиляцію.*діти думають.*Виправляється.*мешканці думають.*Не співає.*одинадцять.*рудий кіт.*травою.*двадцять першій п’ятнадцять/s,
+    zh:/二十点整.*十四起投诉.*有个性.*水是淡的.*按时清洗.*二十六号.*三道门.*二十二点.*自己就会响.*通风系统.*孩子们以为.*改口.*居民们以为.*没唱.*十一号.*橘猫.*青草味.*二十一点十五分/s,
+  },
+  kd_043:{
+    ru:/две недели.*Четыре песни и одна без слов.*слова каждый слышит свои.*Мёд.*с поверхности.*утренник.*Пауза.*Вычёркиваю.*наверх во вторник.*капсулой.*открытку.*на плёнку.*Только не ту.*Пауза.*Шахматный.*снова.*не боится проиграть.*допустить.*до двадцати трёх.*просьба жильцов.*не слышно остального/s,
+    en:/two weeks.*Four songs and one without words.*everyone hears their own words.*honey.*surface.*morning party.*Pause.*crossing that out.*up on Tuesday.*capsule.*card.*tape.*Any song but that one.*Pause.*chess.*again.*isn’t afraid of losing.*approved.*until eleven in the evening.*residents asked.*can’t hear the rest/s,
+    uk:/два тижні.*Чотири пісні й одна без слів.*слова кожен чує свої.*Мед.*з поверхні.*Дитячий ранок.*Пауза.*Викреслюю.*нагору у вівторок.*капсулою.*листівку.*на плівку.*Тільки не ту.*Пауза.*Шаховий.*знову.*не боїться програти.*допустити.*до двадцять третьої.*прохання мешканців.*решти не чути/s,
+    zh:/两个星期.*四首歌.*一首没歌词.*各自的歌词.*地表.*蜂蜜.*晨间联欢会.*停顿.*划掉.*星期二.*送上去.*胶囊.*贺卡.*磁带.*唯独那首不行.*停顿.*国际象棋.*又报名.*不怕输.*准许参赛.*二十三点.*居民们要求.*听不见别的/s,
+  },
   kd_040:{
     ru:/Ночь Разлома.*от руки.*двадцать три пятьдесят.*Исток.*двести сорок процентов.*без команды людей.*Орлова.*Глушение отключено.*Не мешайте.*пятьдесят восемь.*ушёл вниз.*сердце.*ноль часов ноль минут.*хлопок без звука.*изнутри.*над кольцом.*края.*шевелились.*нет травы.*ноль часов две минуты.*Стерильность.*снаружи.*поёт.*записывать это не буду/s,
     en:/night of the Rift.*by hand.*twenty-three fifty.*Wellspring.*two hundred and forty per cent.*No human.*Orlova.*Shutdown disabled.*Do not interfere.*fifty-eight.*went down.*heart.*midnight.*soundless bang.*inside.*above the reactor ring.*edges.*moving.*no grass.*two minutes past midnight.*Sterility.*outside.*singing.*won’t put that in writing/s,
@@ -674,6 +686,12 @@ const gardenCues = {
   }
 };
 const arkCues = {
+  kd_041: {
+    ru:/Пятые сутки.*субботу.*десять ноль пять.*номер 37.*фильтр и половину своей воды.*шахте лифта наверх.*Связи нет с первой ночи.*сверху.*три галеты.*на столе.*не спросят.*в сторону лестницы.*Роботов.*слышно не было.*не пропавш.*домой/s,
+    en:/Fifth day.*Saturday at 10:05.*room 37.*filter and half.*water.*lift shaft leading up.*No contact since the first night.*from above.*three hard biscuits.*on the table.*no one would ask.*heading for the stairs.*couldn’t hear any robots.*isn’t missing.*went home/s,
+    uk:/П’ята доба.*У суботу, о 10:05.*номер 37.*фільтр і половину своєї води.*шахти ліфта.*нагору.*Зв’язку немає з першої ночі.*згори.*три галети.*на столі.*не спитають.*у бік сходів.*Роботів.*не було чути.*не зник.*додому/s,
+    zh:/隔离第五天.*星期六，10:05.*37号.*过滤器.*一半的水.*通往上面的电梯井.*第一夜起就断了联系.*上面.*三块硬饼干.*桌上.*没人会查.*朝楼梯.*听不到机器人的声音.*没有失踪.*回家去了/s
+  },
   kd_033: {
     ru:/с сегодняшнего дня.*Зовут.*не упаковывать.*не освобождать.*не менять.*не мыть.*Переведён в проект.*мужском роде.*нераспечатанными.*не нужно.*в субботу.*десять ноль пять.*к лифту.*носках.*без слов.*заранее.*сорок человек/s,
     en:/as of today.*Summoned.*Do not pack.*Do not clear.*wash the mug.*He has been transferred.*masculine.*unopened.*No reply.*Saturday at 10:05.*towards the lift.*stocking feet.*without words.*in advance.*forty people/s,
@@ -712,8 +730,8 @@ for (const [id,cues] of Object.entries({...gardenCues,...arkCues})) for (const o
     assert.match(entry.x,cues[lang]);
     assert.doesNotMatch(entry.x,/\{|\[|undefined|null/);
     if(lang!=="ru") {
-      assert.equal(entry.x.split("\n\n").length,ark?7:id==="i_d05"?5:4);
       const record=L.LIB.items.find(q=>q.id===id);
+      assert.equal(entry.x.split("\n\n").length,record.x.split("\n\n").length);
       assert.notEqual(entry.t,record.t);
       assert.notEqual(entry.a,record.a);
     }
@@ -721,16 +739,25 @@ for (const [id,cues] of Object.entries({...gardenCues,...arkCues})) for (const o
       if(lang==="en"||lang==="zh") assert.doesNotMatch(entry.t+entry.a+entry.x,/\p{Script=Cyrillic}/u);
       if(lang==="uk"){
         assert.doesNotMatch(entry.x,/[ыэёъ]/iu);
+        if(id==="kd_034" || id==="kd_041"){
+          const author=id==="kd_034"?(a.f?"Старший укриття":"Старша укриття"):(a.f?"Черговий в укритті":"Чергова в укритті");
+          assert.equal(entry.a,author);
+          assert.ok(entry.x.includes(author));
+        }
         if(offset===0) assert.match(entry.x,/Яна Володимирівна Караваєва/);
         if(offset===1) assert.match(entry.x,/Валентин Семенович Караваєв/);
         if(id==="kd_033") assert.match(entry.x,a.f?/переведена.*чоловік.*її бачила.*ішла.*наспівувала.*Валентине,/s:/переведений.*дружина.*його бачила.*ішов.*наспівував.*Яно,/s);
+        else if(id==="kd_041") assert.match(entry.x,a.f?/пішла.*здала.*одягла.*чоловік.*сиділа.*взяла.*залишила.*не зникла безвісти, а пішла додому.*Черговий в укритті В. Караваєв/s:/пішов.*здав.*одягнув.*дружина.*сидів.*взяв.*залишив.*не зник безвісти, а пішов додому.*Чергова в укритті Я. Караваєва/s);
         else assert.match(entry.x,a.f?/не побігла.*Дванадцятий.*Федір Павлович Зимогоров.*сама.*спитала.*В. Караваєв/s:/не побіг\..*Дванадцята.*Клавдія Аркадіївна Логінова.*сам\..*спитав.*Я. Караваєва/s);
       }
-      if(id==="kd_033" && lang!=="ru"){
+      if((id==="kd_033" || id==="kd_041") && lang!=="ru"){
         const child={uk:["син ","донька "],en:["son ","daughter "],zh:["儿子","女儿"]};
         assert.ok(entry.x.includes(child[lang][+a.kidF]));
-        if(lang==="en") assert.match(entry.x,a.f?/her husband.*she is away.*see her/s:/his wife.*he is away.*see him/s);
-        if(lang==="zh") assert.match(entry.x,a.f?/她的丈夫.*她出长差.*见到她/s:/他的妻子.*他出长差.*见到他/s);
+        if(id==="kd_041") {
+          if(lang==="en") assert.match(entry.x,a.f?/her husband.*She took.*She went home/s:/his wife.*He took.*He went home/s);
+          if(lang==="zh") assert.match(entry.x,a.f?/她的丈夫.*她带了.*她回家去了/s:/他的妻子.*他带了.*他回家去了/s);
+        } else if(lang==="en") assert.match(entry.x,a.f?/her husband.*she is away.*see her/s:/his wife.*he is away.*see him/s);
+        else if(lang==="zh") assert.match(entry.x,a.f?/她的丈夫.*她出长差.*见到她/s:/他的妻子.*他出长差.*见到他/s);
       }
     } else if(lang==="uk"){
       assert.doesNotMatch(entry.x,/[ыэёъ]/iu);
@@ -755,6 +782,7 @@ for (const [id,cues] of Object.entries({...gardenCues,...arkCues})) for (const o
     state.libc={[id]:src.c};
     open();
     assert.ok(panel.x.endsWith(entry.x));
+    if(ark) assert.ok(panel.x.startsWith(entry.a));
     if(lang==="ru") assert.equal(panel.x,initial);
     assert.deepEqual(src.c,c);
   }
@@ -775,6 +803,9 @@ for (const [lang, days] of Object.entries({
     const first=["Игорь","Дарья","Илья","Фёдор","Ксения","Олеся","Пётр"][wd];
     const c={au:arkPerson,to:{first},s3:arkPerson,wd,tm:wd===0?0:wd===6?1439:665};
     const text=L.localizedArchiveTemplates.kd_033(c);
+    const departure=L.localizedArchiveTemplates.kd_041(c);
+    assert.ok(departure.includes(day));
+    assert.ok(departure.includes(wd===0?"00:00":wd===6?"23:55":"11:05"));
     assert.ok(text.includes(day));
     assert.ok(text.includes(wd===0?"00:00":wd===6?"23:55":"11:05"));
     if(lang==="uk") assert.ok(text.includes("«"+["Ігорю","Дар’є","Ілле","Федоре","Ксеніє","Олесю","Петре"][wd]+","));

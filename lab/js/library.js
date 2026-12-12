@@ -92,6 +92,14 @@ function localizedDiary(q) {
       !q.pages.some(function (entry) { return LAB.i18n.hasExact(entry); })) return null;
   return q.pages.map(LAB.i18n.text).join("\n\n");
 }
+function readingAuthor(q, c) {
+  var byline = LAB.localizedArchiveBylines && LAB.localizedArchiveBylines[q.id];
+  if (byline && c && c.t && LAB.i18n.code() !== "ru") {
+    var author = byline(personOf(c.t, c.e || era()), LAB.i18n.code());
+    if (author) return author;
+  }
+  return LAB.i18n.text(q.a || "");
+}
 function localizedReading(q, c) {
   if (q && q.tpl && c && LAB.i18n.code() !== "ru" && LAB.localizedArchiveTemplates && LAB.localizedArchiveTemplates[q.id]) return LAB.localizedArchiveTemplates[q.id](renderContext(c));
   if (q && (q.kind === "specimen" || q.kind === "labbook" || q.kind === "tape" || q.kind === "photo" || ((q.kind === "film" || q.kind === "paper" || q.kind === "book" || q.kind === "doc" || q.kind === "cage" || q.kind === "exhibit") && LAB.i18n.code() !== "ru")) && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
@@ -125,7 +133,7 @@ function readingDisplay(it, original) {
   if (it.note !== "lib") return null;
   var q = byId(it.lib), body = localizedReading(q, it.c);
   if (body === null) return null;
-  return Object.assign({}, original, { t: LAB.i18n.text(q.t), a: LAB.i18n.text(q.a || ""), x: readingWithContext(q, body) + hiddenTail(q, false), speechLocale: readingSpeechLocale(q, body) });
+  return Object.assign({}, original, { t: LAB.i18n.text(q.t), a: readingAuthor(q, it.c), x: readingWithContext(q, body) + hiddenTail(q, false), speechLocale: readingSpeechLocale(q, body) });
 }
 /* Explicit speech language for a complete translation, not a partial diary or a Russian hidden passage. */
 function readingSpeechLocale(q, body) {
@@ -425,7 +433,7 @@ function readText(q, o) {
   if (q.a && q.kind !== "exhibit") {
     /* Resolve the complete byline before adding the sentence break; an initial
        followed by a period is part of the name, not the end of the label. */
-    by = (q.kind === "tape" ? LAB.i18n.text("Говорит:") + " " : "") + LAB.i18n.text(q.a) + (LAB.i18n.code() === "zh" ? "。" : ". ");
+    by = (q.kind === "tape" ? LAB.i18n.text("Говорит:") + " " : "") + readingAuthor(q, c) + (LAB.i18n.code() === "zh" ? "。" : ". ");
   }
   var effectLine = fx ? (q.kind === "book" && q.cat === "science"
     ? LAB.archiveLabel("«Эхо»: {message}", {message: fx})
