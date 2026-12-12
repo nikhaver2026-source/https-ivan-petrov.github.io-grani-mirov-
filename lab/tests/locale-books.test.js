@@ -9,10 +9,10 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
-  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:(book.cat==="nature"||book.cat==="children")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
+  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   L.agen={eraOf:n=>n===42?"C":"I"};
@@ -291,6 +291,27 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/чотирьох хвилин.*сорок років.*дві секунди.*сто двадцять разів.*23:40.*Пил мовчить.*шістдесят два.*але не пам’ять/s,
         zh:/四分钟.*四十年.*约两秒.*一百二十个来回.*23点40分.*灰不出声.*六十二.*却留不住记忆/s
       }[lang]);
+    } else if (id==="i_b12") {
+      assert.match(display.x,{
+        ru:/Заглушку.*не было выключателя.*Дыра и дверь.*Сорок лет.*Это была не рана/s,
+        en:/Stopper.*have no switch.*A hole and a door.*forty years.*It wasn’t a wound/s,
+        uk:/Заглушку.*не було вимикача.*Діра й двері.*сорок років.*Це була не рана/s,
+        zh:/封堵器.*没有开关.*洞和门.*四十年.*那不是伤口/s
+      }[lang]);
+    } else if (id==="i_b13") {
+      assert.match(display.x,{
+        ru:/ячейки номер один.*тихо щёлкало.*первую ночь.*не к свету, а к песне.*за сутки на ладонь.*два низа.*Колыбель.*не годы, а песни.*ровно.*тревожно/s,
+        en:/compartment number one.*clicked softly.*first night.*song instead of the light.*palm’s breadth a day.*two downs.*Cradle.*songs, not years.*steady.*uneasy/s,
+        uk:/комірки номер один.*тихенько клацала.*першу ніч.*не до світла, а до пісні.*на долоню за добу.*два низи.*Колиску.*не роки, а пісні.*рівно.*тривожно/s,
+        zh:/特别储格一号.*轻轻咔哒.*第一夜.*不是光，是歌.*一天挪一掌宽.*两个下面.*摇篮.*不是年，是歌.*声稳.*声就不安了/s
+      }[lang]);
+    } else if (id==="i_b14") {
+      assert.match(display.x,{
+        ru:/Смена А.*голосом реки.*Учитель.*не вернулся.*Ухо.*садовником.*Омегу.*сторожем.*второй голос не опаздывает.*мимо Смены А, мимо учителя, мимо уха, мимо Омеги и мимо меня/s,
+        en:/Shift A.*voice of the river.*teacher.*never came back.*Ear.*gardener.*Omega.*guard.*second voice isn’t late.*Shift A, my teacher, the Ear, Omega and me/s,
+        uk:/Зміна А.*голосом річки.*Учитель.*не повернувся.*Вухо.*садівником.*Омегу.*сторожем.*другий голос не запізнюється.*повз зміну А, повз учителя, повз Вухо, повз Омегу й повз мене/s,
+        zh:/甲班.*河的声音.*老师.*再没回来.*耳朵.*园丁.*欧米伽.*门槛.*第二声部没有来晚.*甲班、老师、那只耳朵、欧米伽，还有我/s
+      }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -367,4 +388,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books and nine Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books and twelve Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
