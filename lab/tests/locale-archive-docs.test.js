@@ -1,11 +1,11 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
-const L={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:L}});
+const L={settings:{language:"ru"}},ctx=vm.createContext({window:{LAB:L},LAB:L});
 const read=f=>fs.readFileSync(path.join(__dirname,"..",f),"utf8");
 function load(f){vm.runInContext(read(f),ctx,{filename:f});}
 load("js/texts.js");
 load("js/library_texts.js");
-for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-legacy|-labbooks-ark|-diary-wellspring|-labbooks-wellspring|-ark-museum|-clues|-films-ark|-archive-docs)\.js)"/g))load(f);
+for(const [,f] of read("index.html").matchAll(/src="(js\/locale[^"]+\.js)"/g))load(f);
 load("js/library.js");
 
 function checkArchiveFields(q, lang) {
@@ -82,6 +82,24 @@ const staticDocClues={
     en:/repair or remove.*one hundred and fourteen.*EYE is silent.*turning pages.*cup.*sighing.*chair.*ten to forty minutes.*disconnected.*six months.*during the day.*night before last.*listening too.*removed.*wires cut.*ventilation grille/s,
     uk:/відремонтувати або зняти.*сто чотирнадцять.*ОКО мовчить.*гортає.*чашку.*зітхає.*стілець.*десяти до сорока хвилин.*пів року.*від’єднаний.*вдень.*Позавчора.*теж хтось дослухається.*знято.*обрізано.*вентиляційна решітка/s,
     zh:/维修或拆除.*一百一十四.*监控之眼也没说话.*翻书.*杯子.*叹.*椅子.*十到四十分钟.*半年没接.*白天.*前天夜里.*也有人在侧耳听.*已拆除.*已剪断.*通风格栅播送寂静/s,
+  },
+  kd_035:{
+    ru:/номер два.*девятнадцать сорок.*пятью.*между этажами.*до одной минуты.*час и семь минут.*не я.*ОКО.*не шевелились.*сороковой.*снизу.*без слов.*за руку.*никогда.*шестьдесят седьмой.*без команды.*пятеро.*шесть.*без пропуска и без имени/s,
+    en:/number two.*nineteen forty.*between floors.*five.*up to one minute.*hour and seven minutes.*EYE.*instead of me.*kept still.*fortieth.*from below.*no words.*took her hand.*never heard.*sixty-seventh.*without any command.*five.*six.*No pass, no name/s,
+    uk:/номер два.*дев’ятнадцятій сорок.*п’ятьма.*між поверхами.*щонайбільше хвилину.*годину й сім хвилин.*ОКО замість мене.*не ворушилися.*сороковій.*знизу.*без слів.*за руку.*ніколи.*шістдесят сьомій.*без команди.*п’ятеро.*шістьох.*Ні перепустки, ні імені/s,
+    zh:/二号.*十九点四十分.*两层楼之间.*五名.*最多用一分钟.*一个小时零七分钟.*监控之眼.*不是我.*一动也没动.*第四十分钟.*下方.*没有歌词.*握住她的手.*从没听过.*第六十七分钟.*没接到任何指令.*五人.*六人.*没有通行证.*没有姓名/s,
+  },
+  kd_036:{
+    ru:/ночь на четверг.*номер пять.*Тихоня.*не взломан.*сигналом системы.*не записано.*три сорок.*сырые котлеты.*рыжий кот.*одновременно.*не побежала.*запела.*фартук.*лёг у ног.*Корнеева.*двадцать минут.*Пострадавших нет.*спит на нём.*не установлено.*тесно/s,
+    en:/Wednesday and Thursday.*Quiet One.*number five.*hadn’t been forced.*signal from the system.*doesn’t say.*three forty.*raw meat patties.*ginger cat.*exactly the same time.*didn’t run.*began to sing.*apron.*lay down at her feet.*Korneeva.*twenty minutes.*No one was hurt.*sleeps on it.*haven’t established.*felt cramped/s,
+    uk:/ніч на четвер.*номер п’ять.*Тихоня.*не зламано.*сигналом системи.*не записано.*третій сорок.*сирі котлети.*рудий кіт.*одночасно.*не побігла.*заспівала.*фартух.*ліг біля ніг.*двадцять хвилин.*Корнєєва.*Постраждалих немає.*спить на ньому.*не встановлено.*тісно/s,
+    zh:/星期四凌晨.*小安静.*五号围栏.*没有被撬.*系统信号.*没记.*三点四十分.*生肉饼.*橘猫.*同时.*没有跑.*唱起了歌.*围裙.*脚边.*二十分钟.*科尔涅耶娃.*无人受伤.*睡觉.*没查明.*太挤/s,
+  },
+  kd_037:{
+    ru:/Вторые сутки.*шесть утра.*Котова.*изнутри.*заперта с вечера.*людей внутри не было.*зеленоватый.*с кошку.*Спины светятся.*на окошко.*на него.*не открывали.*двумя шкафами.*по коробу дальше.*вежливо.*вручную.*на трубах.*из вивария.*месяц назад.*письменно.*в столе/s,
+    en:/Second day.*six in the morning.*Kotova.*from the inside.*previous evening.*nobody.*greenish.*size of a cat.*Glowing backs.*watching the window.*watching the one on the rack.*didn’t open.*two cupboards.*along the duct.*knock politely.*by hand.*on the pipes.*from the vivarium.*a month ago.*in writing.*in my desk/s,
+    uk:/Друга доба.*шостій ранку.*Котова.*зсередини.*звечора.*людей усередині не було.*зеленкувате.*з кішку.*Спини світяться.*на віконце.*на нього.*не відчиняли.*двома шафами.*коробом далі.*стукають чемно.*вручну.*на трубах.*з віварію.*місяць тому.*письмово.*в столі/s,
+    zh:/隔离第二天.*早上六点.*科托娃.*滚筒里面.*前一天晚上.*没有人.*发绿.*跟猫一样大.*背上发着光.*盯着观察窗.*盯着它.*没开门.*两个柜子.*通风管道往前爬.*很有礼貌.*用手洗.*管道上.*从动物房.*一个月前.*书面.*办公桌里/s,
   },
   kd_032:{
     ru:/Сергей Петрович.*субботу.*двенадцать.*три минуты.*шапку.*носки.*форму.*Иголки.*Отказать.*ОКО.*пять минут.*девятнадцать ноль-ноль.*не надо.*из-за двери.*Грачёв/s,
