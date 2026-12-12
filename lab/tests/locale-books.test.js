@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -333,6 +333,27 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/Перший куплет, вечірній.*Другий, ранковий.*Третій співає тільки сама річка.*Четвертого куплету немає.*другий нижчий.*Три короткі, три довгі й коротких ще три.*Раз — канат, два — крок, три — вдих, чотири/s,
         zh:/第一段是傍晚唱的.*第二段是清早唱的.*第三段只有河自己唱.*没有第四段.*第二声部低一些.*三短、三长、又三短.*一是绳，二是步，三吸气，四/s
       }[lang]);
+    } else if(id==="i_b18"){
+      assert.match(display.x,{
+        ru:/на одном дыхании.*Неделю.*двадцать шесть имён.*ре минором/s,
+        en:/in one breath.*A week.*twenty-six names.*D minor/s,
+        uk:/на одному подиху.*Тиждень.*двадцять шість імен.*ре мінором/s,
+        zh:/一口气.*一星期.*二十六个名字.*D 小调/s
+      }[lang]);
+    } else if(id==="i_b19"){
+      assert.match(display.x,{
+        ru:/сорок голосов и собачий лай.*три удара на строчку.*а ты своя.*а ты свой.*Обратно, милый, не вожу/s,
+        en:/forty voices and a dog barking.*three knocks to a line.*my girl.*my boy.*I don’t ferry back/s,
+        uk:/сорок голосів і собачий гавкіт.*три удари на рядок.*а ти своя.*а ти свій.*Назад, мій любий, не вожу/s,
+        zh:/四十个声音，还有狗叫.*每行敲三下.*姑娘.*小伙子.*不渡回头客/s
+      }[lang]);
+    } else if(id==="i_b20"){
+      assert.match(display.x,{
+        ru:/размером с яблоко.*через сутки, чужим голосом.*Тихий шаг не оседает.*полную горсть.*во второй — ничего/s,
+        en:/the size of an apple.*a day later in somebody else’s voice.*A quiet step doesn’t settle.*whole handful.*second time, nothing/s,
+        uk:/завбільшки з яблуко.*за добу повертається чужим голосом.*Тихий крок не осідає.*повну жменю.*другого — нічого/s,
+        zh:/苹果大小.*一天后用别人的嗓音回来.*轻轻的脚步什么也不留下.*满满一把.*一团也没有/s
+      }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -409,4 +430,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books and fifteen Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books and eighteen Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
