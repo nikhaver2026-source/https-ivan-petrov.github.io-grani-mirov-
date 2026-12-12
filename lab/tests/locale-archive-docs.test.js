@@ -23,6 +23,24 @@ function checkArchiveFields(q, lang) {
   }
 }
 const staticDocClues={
+  kd_011:{
+    ru:/номер шесть.*девять ноль-ноль.*холостом ходу.*девять двадцать.*примерно раз в секунду.*девять сорок.*без согласия.*десять ноль пять.*ниже рабочего.*одиннадцать минут.*вниз.*до ремонта.*не было.*Орловой/s,
+    en:/unit six.*nine in the morning.*no load.*nine twenty.*roughly once a second.*nine forty.*without the agreement.*ten oh five.*lower than the operating note.*eleven minutes.*downwards.*no such peculiarity before the repairs.*Orlova/s,
+    uk:/номер шість.*дев’ятій рівно.*холостому ходу.*дев’ятій двадцять.*Приблизно раз на секунду.*дев’ятій сорок.*без згоди.*десятій нуль п’ять.*нижчий за робочий.*одинадцять хвилин.*вниз.*до ремонту.*не мало.*Орлової/s,
+    zh:/六号.*九点整.*空载.*九点二十分.*大约每秒一次.*九点四十分.*未经.*同意.*十点零五分.*比工作音低.*十一分钟.*下方.*检修前.*没有这种特性.*奥尔洛娃/s
+  },
+  kd_012:{
+    ru:/номер сорок.*лабиринт номер два.*два курьера.*не задев стен.*четыре секунды.*щелчок, пауза, ответ стены, движение.*половину.*сорок минут.*выключил микрофоны.*последний человек.*исправлять не нужно.*Он слушал/s,
+    en:/number forty.*maze number two.*two couriers.*without touching.*four seconds.*Click, pause, the wall answers, movement.*halfway.*forty minutes.*switched off its microphones.*last person had left.*left as they are.*He was listening/s,
+    uk:/номер сорок.*лабіринт номер два.*два кур’єри.*не зачепивши стін.*чотири секунди.*клацання, пауза, відповідь стіни, рух.*половину.*сорок хвилин.*вимкнув мікрофони.*остання людина.*Виправляти не треба.*Він слухав/s,
+    zh:/第四十号.*二号迷宫.*两台信使.*没有碰到墙.*四秒钟.*咔哒，停顿，墙壁回应，然后移动.*一半.*四十分钟.*关掉了麦克风.*最后一个人走出.*不必改动.*他在听/s
+  },
+  kd_013:{
+    ru:/восемнадцатый.*номер семь.*на ребро.*вправо.*три человека.*Двое.*один.*левое колено.*левое колено.*Занесено.*Четыре минуты тишины.*далеко внизу.*не фиксируют.*выбыло шесть.*оставаться собой/s,
+    en:/Session eighteen.*number seven.*on its edge.*right.*Three people.*Two in boots, one.*left knee.*left knee.*Duly recorded.*Four minutes of silence.*a long way down.*detect no sound of water.*Six previous.*remain himself/s,
+    uk:/вісімнадцятий.*номер сім.*на ребро.*праворуч.*троє людей.*Двоє.*один.*ліве коліно.*ліве коліно.*Внесено.*Чотири хвилини тиші.*далеко внизу.*не фіксують.*вибуло шестеро.*залишатися собою/s,
+    zh:/第十八次.*七号.*边缘先着地.*往右.*三个人.*两个人穿靴子，一个人穿软鞋.*左膝疼.*左膝疼.*已记入.*静默四分钟.*很远的下方.*没有检测到水声.*六人.*做他自己/s
+  },
   kd_007:{
     ru:/девяносто.*замечание.*ночного дежурства.*выиграл.*не является.*теплицы номер два.*выговор.*изъять.*всю ночь.*строгий выговор.*дочери в субботу.*сорок минут.*лишение премии отменить.*не кормить.*кормят все/s,
     en:/ninety.*warning.*night duty.*won the game.*not a mitigating.*Reprimand.*Greenhouse Two.*Confiscate.*all night.*severe reprimand.*daughter’s birthday was on Saturday.*forty minutes.*keep his bonus.*not to feed.*everyone does it/s,
