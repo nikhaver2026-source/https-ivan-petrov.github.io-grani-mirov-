@@ -38,7 +38,7 @@ function rig(root) {
   LAB.clearFloorCache();
   
 
-  return {LAB,g,slots};
+  return {LAB,g,slots,context};
 }
 if (!process.argv[2]) throw new Error("Pass the original 6.0 lab directory");
 const oldGame=rig(path.resolve(process.argv[2]));
@@ -69,4 +69,55 @@ for (const [L,F,back] of [[1,5],[2,19],[2,20],[2,20,17],[3,20],[11,16],[99,20],[
   assert.ok(cur.loadSlot(2));lab.combat.stop();
   assert.deepEqual(extract(cur.G),was);
   console.log("OK",L,back||F,"end",lab.floorCount(L));
+}
+
+// Продолжить именно старую игру через её шлюз. На новом уровне
+// после перезапуска должен появиться проход с двадцатого этажа на 21-й.
+for (const L of [2,3,4,11,44,101]) {
+  const old = oldGame.g;
+  old.newGame();
+  oldGame.LAB.combat.stop();
+  old.G.seed = "legacy-exit-" + L;
+  oldGame.LAB.clearFloorCache();
+  old.enterFloor(L,20,"down",true);
+  oldGame.LAB.combat.stop();
+  old.G.gate[L] = true;
+  old.G.credits = 582;
+  assert.ok(old.saveSlot(2));
+  const {LAB,g,slots,context} = current;
+  slots.set(g.slotKey(2),oldGame.slots.get(old.slotKey(2)));
+  assert.ok(g.loadSlot(2));
+  LAB.combat.stop();
+  assert.equal(LAB.floorCount(L),20);
+  const gate = g.CUR.fl.objs.find(o=>o.type==="gate_down");
+  assert.ok(gate);
+  LAB.ui.closeAll();
+  const deferred = [], original = context.setTimeout;
+  try {
+    context.setTimeout = (fn,ms) => { if (ms===5200) deferred.push(fn); return 0; };
+    g.objMenu(gate);
+    LAB.ui.top().i = 0;
+    LAB.ui.activate();
+    const w = LAB.ui.top();
+    w.i = w.items.findIndex(o=>/^Спуститься/.test(o.label));
+    assert.ok(w.i>=0,w.title);
+    LAB.ui.activate();
+    assert.equal(deferred.length,1);
+    deferred[0]();
+  } finally {
+    context.setTimeout = original;
+  }
+  LAB.combat.stop();
+  assert.deepEqual([g.G.L,g.G.F,g.G.credits],[L+1,1,582]);
+  assert.ok(g.saveSlot(2));
+  g.newGame();
+  LAB.combat.stop();
+  assert.ok(g.loadSlot(2));
+  LAB.combat.stop();
+  assert.equal(LAB.floorCount(L+1),(L+1)*20);
+  assert.equal(g.G.quests.find(q=>q.type==="main").F,(L+1)*20);
+  g.enterFloor(L+1,20,"down",true);
+  LAB.combat.stop();
+  assert.ok(g.CUR.fl.objs.some(o=>o.type==="stairs_down" && o.to.F===21));
+  console.log("OK legacy gate",L,"next",L+1,"max",LAB.floorCount(L+1),"stairs 20->21");
 }
