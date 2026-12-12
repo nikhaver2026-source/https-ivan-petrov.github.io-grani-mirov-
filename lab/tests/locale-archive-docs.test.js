@@ -83,6 +83,12 @@ const staticDocClues={
     uk:/відремонтувати або зняти.*сто чотирнадцять.*ОКО мовчить.*гортає.*чашку.*зітхає.*стілець.*десяти до сорока хвилин.*пів року.*від’єднаний.*вдень.*Позавчора.*теж хтось дослухається.*знято.*обрізано.*вентиляційна решітка/s,
     zh:/维修或拆除.*一百一十四.*监控之眼也没说话.*翻书.*杯子.*叹.*椅子.*十到四十分钟.*半年没接.*白天.*前天夜里.*也有人在侧耳听.*已拆除.*已剪断.*通风格栅播送寂静/s,
   },
+  kd_032:{
+    ru:/Сергей Петрович.*субботу.*двенадцать.*три минуты.*шапку.*носки.*форму.*Иголки.*Отказать.*ОКО.*пять минут.*девятнадцать ноль-ноль.*не надо.*из-за двери.*Грачёв/s,
+    en:/Sergei Petrovich.*Saturday.*twelve.*three minutes.*hat.*socks.*uniforms.*needles.*Denied.*EYE.*five minutes.*nineteen hundred.*No need.*behind the door.*Grachyov/s,
+    uk:/Сергію Петровичу.*суботу.*дванадцять.*три хвилини.*шапку.*шкарпетки.*форму.*Голки.*Відмовити.*ОКА.*п’ять хвилин.*дев’ятнадцятій рівно.*не треба.*з-за дверей.*Грачов/s,
+    zh:/谢尔盖·彼得罗维奇.*星期六.*十二岁.*三分钟.*帽子.*袜子.*制服.*针.*驳回.*监控之眼.*十九点整.*五分钟.*免了.*门后.*格拉乔夫/s,
+  },
   kd_031:{
     ru:/Колыбель.*сорока процентов.*трое суток.*каждого десятого.*двумя стенами.*этажом выше.*не ожидалось.*троих.*травы.*нет.*Вторая.*рекой.*Третий.*улыбается.*не ставить.*ночные смены.*шахт.*лично профессору Ветрову.*Копий не остаётся.*не нравится/s,
     en:/Cradle.*Forty percent.*three days.*One in ten.*two walls.*one floor above.*unexpected.*Three members.*no grass.*second.*She calls it a river.*third.*smiles.*not to assign.*night shifts.*lift shafts.*Professor Vetrov.*No copies.*don’t like/s,
@@ -631,14 +637,30 @@ const gardenCues = {
     zh:/嫁接.*从没见过光.*脚步.*37号房间.*从不上锁.*三次.*松果警告过一次.*浇两次水.*界线旁.*两人一组/s
   }
 };
-for (const [id,cues] of Object.entries(gardenCues)) for (const offset of [0,1,3,4]) {
-  const g = L.floorNo(84,3)*512;
-  const a = L.agen.personByG(77,g+offset,"оператор","I");
-  const c = {a:[a.g,a.post,+a.f],t:[g+(a.f?1:0),"врач",+!a.f],s:[g+2,"техник",1],n1:37,e:"I"};
+const arkCues = {
+  kd_033: {
+    ru:/с сегодняшнего дня.*Зовут.*не упаковывать.*не освобождать.*не менять.*не мыть.*Переведён в проект.*мужском роде.*нераспечатанными.*не нужно.*в субботу.*десять ноль пять.*к лифту.*носках.*без слов.*заранее.*сорок человек/s,
+    en:/as of today.*Summoned.*Do not pack.*Do not clear.*wash the mug.*He has been transferred.*masculine.*unopened.*No reply.*Saturday at 10:05.*towards the lift.*stocking feet.*without words.*in advance.*forty people/s,
+    uk:/відсьогодні.*Кличуть.*не пакувати.*не звільняти.*не міняти.*не мити.*Переведений до проєкту.*чоловічому роді.*нерозпечатаними.*Відповідати не треба.*у суботу, о 10:05.*до ліфта.*шкарпетках.*без слів.*заздалегідь.*сорок осіб/s,
+    zh:/即日.*召唤.*不要收拾.*不要腾空.*不要更换.*不要洗.*他已调入.*男性代词.*不得拆封.*无需回信.*星期六，10:05.*袜子.*往电梯走.*没有歌词.*早就印好了.*四十人份/s
+  },
+  kd_034: {
+    ru:/номер 37.*первую ночь.*Кладовая.*вниз, к нам.*не побежал.*правой стены.*вслух.*одиннадцать.*заклинило.*сорок минут.*три раза.*жив.*обожжёнными.*все ли на месте.*журнал охраны.*запомнить/s,
+    en:/room 37.*first night.*Supply closet.*down the steps towards us.*didn’t run.*right-hand wall.*aloud.*Eleven.*jammed.*back alone.*Forty minutes.*three knocks.*alive.*hands burned.*everyone was there.*security log.*remember/s,
+    uk:/номер 37.*Першої ночі.*Комора.*вниз, до нас.*не побіг.*правої стіни.*уголос.*одинадцять.*заклинило.*сорок хвилин.*тричі.*жива.*обпеченими.*всі на місці.*журналу охорони.*запам’ятати/s,
+    zh:/37号.*第一夜.*储藏室.*往下流.*朝我们.*没有跑.*右边的墙.*大声.*十一人.*卡住了.*独自.*四十分钟.*三下.*还活着.*灼伤.*到齐.*安保日志.*记住/s
+  }
+};
+for (const [id,cues] of Object.entries({...gardenCues,...arkCues})) for (const offset of [0,1,2,3,4]) {
+  const ark = id.startsWith("kd_"), level = ark?3:84, era = ark?"K":"I";
+  const g = L.floorNo(level,3)*512;
+  const a = L.agen.personByG(77,g+offset,"оператор",era);
+  const c = {a:[a.g,a.post,+a.f],t:[g+(a.f?1:0),"врач",+!a.f],s:[g+(ark && a.f?9:ark?4:2),"техник",ark?+!a.f:1],n1:37,e:era};
+  if(ark) Object.assign(c,{rn:"Кладовая",tm:605,wd:5});
   const state = {lib_docs:[id],memo:0,libc:{[id]:c}};
   let panel, menu, xp=0;
   L.ui={menu(t,items){menu=items;},note(t,x){panel={t,x};}};
-  L.game={G:{seed:77,L:84,F:3,notes:{},noteList:[],stats:{},codes:{}},CUR:{key:id,fl:{objs:[],doors:[],rooms:[]},fs:{}},
+  L.game={G:{seed:77,L:level,F:3,notes:{},noteList:[],stats:{},codes:{}},CUR:{key:id,fl:{objs:[],doors:[],rooms:[]},fs:{}},
     advanceTime(){},gainXP(n){xp+=n;},objState(){return state;},placeName(){return "Test";}};
   const open=()=>{L.library.act({id},{}, "lib",{lib:"docs"});menu[1].fn();};
   L.settings.language="ru";
@@ -654,12 +676,27 @@ for (const [id,cues] of Object.entries(gardenCues)) for (const offset of [0,1,3,
     assert.match(entry.x,cues[lang]);
     assert.doesNotMatch(entry.x,/\{|\[|undefined|null/);
     if(lang!=="ru") {
-      assert.equal(entry.x.split("\n\n").length,id==="i_d05"?5:4);
+      assert.equal(entry.x.split("\n\n").length,ark?7:id==="i_d05"?5:4);
       const record=L.LIB.items.find(q=>q.id===id);
       assert.notEqual(entry.t,record.t);
       assert.notEqual(entry.a,record.a);
     }
-    if(lang==="uk"){
+    if(ark) {
+      if(lang==="en"||lang==="zh") assert.doesNotMatch(entry.t+entry.a+entry.x,/\p{Script=Cyrillic}/u);
+      if(lang==="uk"){
+        assert.doesNotMatch(entry.x,/[ыэёъ]/iu);
+        if(offset===0) assert.match(entry.x,/Яна Володимирівна Караваєва/);
+        if(offset===1) assert.match(entry.x,/Валентин Семенович Караваєв/);
+        if(id==="kd_033") assert.match(entry.x,a.f?/переведена.*чоловік.*її бачила.*ішла.*наспівувала.*Валентине,/s:/переведений.*дружина.*його бачила.*ішов.*наспівував.*Яно,/s);
+        else assert.match(entry.x,a.f?/не побігла.*Дванадцятий.*Федір Павлович Зимогоров.*сама.*спитала.*В. Караваєв/s:/не побіг\..*Дванадцята.*Клавдія Аркадіївна Логінова.*сам\..*спитав.*Я. Караваєва/s);
+      }
+      if(id==="kd_033" && lang!=="ru"){
+        const child={uk:["син ","донька "],en:["son ","daughter "],zh:["儿子","女儿"]};
+        assert.ok(entry.x.includes(child[lang][+a.kidF]));
+        if(lang==="en") assert.match(entry.x,a.f?/her husband.*she is away.*see her/s:/his wife.*he is away.*see him/s);
+        if(lang==="zh") assert.match(entry.x,a.f?/她的丈夫.*她出长差.*见到她/s:/他的妻子.*他出长差.*见到他/s);
+      }
+    } else if(lang==="uk"){
       assert.doesNotMatch(entry.x,/[ыэёъ]/iu);
       assert.match(entry.x,a.f?/операторка/:/оператор(?!ка)/);
       assert.ok(entry.x.includes(a.kidF?"донька":"син"));
@@ -674,7 +711,7 @@ for (const [id,cues] of Object.entries(gardenCues)) for (const offset of [0,1,3,
         if(offset===3) assert.ok(entry.x.endsWith("О. Кречетова."));
       }
     }
-    if(lang==="en"||lang==="zh"){
+    if(!ark && (lang==="en"||lang==="zh")){
       assert.doesNotMatch(entry.t+entry.a+entry.x,/\p{Script=Cyrillic}/u);
       assert.ok(entry.x.includes(lang==="en"?(a.kidF?"daughter":"son"):(a.kidF?"女儿":"儿子")));
       if(id==="i_d06") assert.ok(entry.x.includes(lang==="en"?(a.f?"husband":"wife"):(a.f?"丈夫":"妻子")));
@@ -688,4 +725,22 @@ for (const [id,cues] of Object.entries(gardenCues)) for (const offset of [0,1,3,
   assert.equal(xp,3);
   assert.equal(L.game.G.noteList.length,1);
 }
-console.log("OK: garden minutes and references, seeded names, signatures, family roles, room and duty rules after reload");
+console.log("OK: Ark reports, garden minutes and references, seeded names, signatures, family roles, room and duty rules after reload");
+
+// The postscript addresses the manager personally. The printed slip stays masculine.
+const arkPerson = L.agen.personByG(77,L.floorNo(3,3)*512,"оператор","K");
+for (const [lang, days] of Object.entries({
+  en:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+  uk:["понеділок","вівторок","середу","четвер","п’ятницю","суботу","неділю"],
+  zh:Array.from("一二三四五六日",d=>"星期"+d)
+})) {
+  L.settings.language=lang;
+  days.forEach((day,wd)=>{
+    const first=["Игорь","Дарья","Илья","Фёдор","Ксения","Олеся","Пётр"][wd];
+    const c={au:arkPerson,to:{first},s3:arkPerson,wd,tm:wd===0?0:wd===6?1439:665};
+    const text=L.localizedArchiveTemplates.kd_033(c);
+    assert.ok(text.includes(day));
+    assert.ok(text.includes(wd===0?"00:00":wd===6?"23:55":"11:05"));
+    if(lang==="uk") assert.ok(text.includes("«"+["Ігорю","Дар’є","Ілле","Федоре","Ксеніє","Олесю","Петре"][wd]+","));
+  });
+}
