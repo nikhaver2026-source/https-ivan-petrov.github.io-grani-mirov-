@@ -17,7 +17,7 @@ check(){
   echo "::endgroup::"
 }
 check lab/tools/check_blocks.js
-for t in fourth-horn.test hybrid-signals.unit fog-adapt.test logistics.check curio-cache.check minigame-solvability.test puzzles-base-audit.test gestures.test hero.test engineer.test curios.test sound.test play.test chempuz.check puzzles2.check puzzles3.check puzzles4.check puzzles5.check oko_lines_a.check oko_lines_b.check deep_gear.check; do
+for t in fourth-horn.test signal-order.test hybrid-signals.unit fog-adapt.test logistics.check curio-cache.check minigame-solvability.test puzzles-base-audit.test gestures.test hero.test engineer.test curios.test sound.test play.test chempuz.check puzzles2.check puzzles3.check puzzles4.check puzzles5.check oko_lines_a.check oko_lines_b.check deep_gear.check; do
   check "lab/tests/$t.js"
 done
 check lab/tests/arsenal.check.js --fast
