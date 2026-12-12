@@ -5,10 +5,28 @@ const read=f=>fs.readFileSync(path.join(__dirname,"..",f),"utf8");
 function load(f){vm.runInContext(read(f),ctx,{filename:f});}
 load("js/texts.js");
 load("js/library_texts.js");
-for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-legacy|-labbooks-ark|-ark-museum|-clues|-archive-docs)\.js)"/g))load(f);
+for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-legacy|-labbooks-ark|-labbooks-wellspring|-ark-museum|-clues|-archive-docs)\.js)"/g))load(f);
 load("js/library.js");
 
 const staticDocClues={
+  ri_d07:{
+    ru:/Двенадцатое октября.*кто не ответил.*«здесь».*не отправлять.*сорок лет подряд.*Тринадцатого не бывает.*Колени болят.*Пункт шестой исполнен/s,
+    en:/12 October.*failed to answer.*‘Here’.*Don’t send it.*forty years running.*no such day as the thirteenth.*knees ache.*Item six carried out/s,
+    uk:/Дванадцяте жовтня.*хто не відповів.*«Тут».*не надсилати.*сорок років поспіль.*Тринадцятого не буває.*Коліна болять.*Шостий пункт виконано/s,
+    zh:/十月十二日.*谁没应声.*「到」.*不寄.*四十年.*哪有什么十三日.*膝盖疼.*第六项已执行/s
+  },
+  ri_d08:{
+    ru:/Вереск.*стальной пол.*сутки.*шесть часов — ноль.*двадцать четыре, двадцать пять, двадцать шесть.*втором куплете.*не только вниз.*не стирать.*Отклонено/s,
+    en:/Heather.*steel floor.*twenty-four hours.*six hours, zero.*twenty-four, twenty-five, twenty-six.*second verse.*don’t just grow downwards.*Do not erase.*Denied/s,
+    uk:/Верес.*сталеву підлогу.*добу.*шість годин — нуль.*двадцять чотири, двадцять п’ять, двадцять шість.*другому куплеті.*не лише вниз.*не стирати.*Відхилено/s,
+    zh:/石南.*钢地板.*一昼夜.*六个小时，零.*二十四，二十五，二十六.*第二段.*不光往下长.*不得抹去.*驳回/s
+  },
+  ri_d09:{
+    ru:/вверх на шаг в неделю.*вниз на полметра в сутки.*шестую неделю.*ни на шаг.*на шесть шагов.*ноте «ре».*не слышен.*ежедневно.*сорок лет.*Полив разрешаю/s,
+    en:/up one step a week.*downwards half a metre a day.*sixth week.*a single step.*six steps.*note D.*can’t hear it.*daily.*forty years.*Watering authorised/s,
+    uk:/вгору на крок за тиждень.*вниз на пів метра за добу.*шостий тиждень.*ні на крок.*на шість кроків.*ноті «ре».*не чуєш.*щодня.*сорок років.*Полив дозволяю/s,
+    zh:/每周向上挪一步.*每天向下长半米.*第六周.*一步也没挪.*六步.*音高是 D.*却听不见.*每天.*四十年.*准许浇水/s
+  },
   ri_d04:{
     ru:/Масса: ноль.*на расстоянии ладони.*на высокой ноте.*Сердцебиение: шестьдесят.*сорок одну секунду.*Каша горячая/s,
     en:/Mass: zero.*a palm’s breadth.*on the high note.*Heartbeat: sixty.*forty-one seconds.*Porridge is hot/s,

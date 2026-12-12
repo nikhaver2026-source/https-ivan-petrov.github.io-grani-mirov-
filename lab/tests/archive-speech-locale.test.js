@@ -3,7 +3,7 @@ const assert = require("node:assert/strict"), fs = require("node:fs"), path = re
 const lab = { K: (_touch, desktop) => desktop, desktop: true, ITEMS: {}, PARTS: [] };
 const ctx = vm.createContext({ window: { LAB: lab }, document: { getElementById: () => null },
   setTimeout: () => 1, clearTimeout: () => {}, requestAnimationFrame: () => {}, console });
-for (const f of ["engine", "texts", "locales", "locale-library-legacy", "locale-clues", "locale-ark-museum", "library_texts", "locale-depth-museums", "locale-papers-cradle", "locale-books-cradle", "library", "ui"]) {
+for (const f of ["engine", "texts", "locales", "locale-library-legacy", "locale-clues", "locale-ark-museum", "library_texts", "locale-depth-museums", "locale-papers-cradle", "locale-books-cradle", "locale-labbooks-wellspring", "locale-archive-docs", "library", "ui"]) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../js", f + ".js"), "utf8"), ctx, { filename: f + ".js" });
 }
 
@@ -56,7 +56,7 @@ function select(match) {
 }
 function readAt(id, fixture) {
   lab.ui.closeAll();
-  room = { ["lib_" + fixture]: [id] };
+  room = { ["lib_" + fixture]: [id], memo: 0 };
   lab.library.act({ id: "speech-test" }, {}, "lib", { lib: fixture });
   finish();
   const w = lab.ui.top();
@@ -104,3 +104,26 @@ for (const [label, expected] of [["Русский", "ru"], ["English", "en"], ["
   assert.equal(spoken[0].voice, expected);
 }
 console.log("OK: Ukrainian exhibit, newspaper and alphabet book, archive reload, swipes, unchanged synth input and picker/fallback");
+
+// Exercise the same menu and note reader with a document from each narrator.
+lab.agen.eraOf = () => "I";
+for (const id of ["ri_d07", "ri_d08", "ri_d09"]) {
+  const q = lab.LIB.items.find(record => record.id === id);
+  for (const language of ["en", "uk", "zh"]) {
+    lab.settings.language = language;
+    const chunks = readAt(id, "docs");
+    assert.ok(chunks.length, id);
+    for (const c of chunks) {
+      assert.equal(c.voice, language === "zh" ? "cmn" : language, id);
+      assert.equal(c.locale, language, id);
+      assert.equal(c.input, c.chunk, id);
+    }
+    const spoken = chunks.map(c => c.input).join(" ").replace(/\s+/g, "");
+    for (const field of [q.t, q.a, q.x]) {
+      const translated = lab.i18n.text(field);
+      assert.notEqual(translated, field, id);
+      assert.ok(spoken.includes(translated.replace(/\s+/g, "")), id + " " + language + " " + field.slice(0, 24));
+    }
+  }
+}
+console.log("OK: Wellspring document reader passes localized titles, authors and bodies to the chosen synth voice");
