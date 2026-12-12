@@ -1,0 +1,536 @@
+name: Lab Alpha 7 Russian private candidates
+on:
+  push:
+    branches: ['codex/lab-ru-7']
+    paths: ['.github/workflows/lab-ru7-build.yml', 'lab/tools/ru7-build.txt']
+permissions:
+  contents: read
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lab/tools/owner.pub
+            /lab/tools/seal.cjs
+            /lab/desktop/package.json
+      - run: node lab/tools/seal.cjs lab/desktop/package.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verify-transfer
+          path: lab/desktop/package.json.sealed
+          retention-days: 1
+          if-no-files-found: error
+
+  android:
+    needs: transfer
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      # (3.5) задан ли постоянный ключ — для условия шага (секреты в if не читаются)
+      HAS_KS: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
+    steps:
+      - name: Забрать репозиторий
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            lab
+            .github
+
+      # (3.5) Подпись — в начале сборки APK: неверный секрет
+      # останавливает сборку сразу, а заметка задания через минуту говорит, каким
+      # ключом будет подписан APK, и называет отпечаток сертификата.
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Ключ подписи
+        env:
+          KS_SECRET_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_SECRET_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          KS_SECRET_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KS_SECRET_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: |
+          # Постоянный ключ — из секретов репозитория (lab/android/SIGNING.md): один
+          # и тот же во всех сборках. Тогда Android ставит новую версию поверх прежней,
+          # а Play Protect узнаёт приложение и не проверяет его заново при установке.
+          if [ -n "$KS_SECRET_B64" ] && [ -n "$KS_SECRET_PASS" ]; then
+            # постоянный ключ — во временную папку задания, а не в кэшируемую: в кэш Actions он не попадёт
+            KS="$RUNNER_TEMP/lab-release.keystore"; umask 077
+            # из секрета — самая длинная строка знаков base64: пробелы, переводы строк,
+            # кавычки и имя секрета, попавшие при вставке, не мешают
+            B64="$(printf '%s' "$KS_SECRET_B64" | tr -d ' \t\r\n' | grep -oE '[A-Za-z0-9+/]{64,}={0,2}' | awk '{ if (length($0) > length(b)) b = $0 } END { print b }')"
+            [ -n "$B64" ] && echo "::add-mask::$B64"
+            if [ -z "$B64" ] || ! printf '%s' "$B64" | base64 -d > "$KS" 2>/dev/null; then
+              HINT=""; [ "${#KS_SECRET_PASS}" -gt 200 ] && HINT=" Похоже, секреты перепутаны местами: в ANDROID_KEYSTORE_PASS — длинная строка."
+              echo "::error title=Ключ подписи::Секрет ANDROID_KEYSTORE_B64 не раскодируется: длина значения — ${#KS_SECRET_B64}, самой длинной строки base64 в нём — ${#B64}; нужна одна строка целиком, её длина делится на 4. Вставьте в секрет всё содержимое файла ANDROID_KEYSTORE_B64.txt, ничего не добавляя и не обрезая.$HINT Как задать ключ: lab/android/SIGNING.md"
+              exit 1
+            fi
+            P="$(printf '%s' "$KS_SECRET_PASS" | tr -d '\r\n')"
+            A="$(printf '%s' "${KS_SECRET_ALIAS:-lab}" | tr -d '\r\n')"
+            KP="$(printf '%s' "${KS_SECRET_KEY_PASS:-$KS_SECRET_PASS}" | tr -d '\r\n')"
+            SRC="постоянный ключ из секретов репозитория"; DIAG=" Длина пароля — ${#P}, строки base64 — ${#B64}."
+          else
+            echo "::error::No permanent Android key"; exit 1
+          fi
+          echo "::add-mask::$P"; echo "::add-mask::$KP"
+          # ключ читается и псевдоним верный — иначе сборка падает сразу, а не выдаёт APK без подписи
+          if ! keytool -list -keystore "$KS" -storepass "$P" -alias "$A" > /dev/null 2>&1; then
+            echo "::error title=Ключ подписи::$SRC не открывается: не тот пароль (ANDROID_KEYSTORE_PASS), хранилище из ANDROID_KEYSTORE_B64 испорчено или обрезано, или псевдоним ключа не «$A» (ANDROID_KEY_ALIAS).$DIAG Как задать ключ: lab/android/SIGNING.md"
+            exit 1
+          fi
+          FP=$(keytool -list -v -keystore "$KS" -storepass "$P" -alias "$A" | grep -m1 "SHA256:" | sed 's/.*SHA256: *//')
+          echo "Подпись: $SRC. SHA-256 сертификата: ${FP:-?}"
+          echo "::notice title=Ключ подписи::$SRC; SHA-256 сертификата: ${FP:-?}"
+          {
+            echo "KS_FILE=$KS"
+            echo "KS_PASS=$P"
+            echo "KS_ALIAS=$A"
+            echo "KS_KEY_PASS=$KP"
+          } >> "$GITHUB_ENV"
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+
+      # Android 17 — API 37. Точные имена пакетов берём из списка SDK: у новых
+      # версий бывает и «android-37», и «android-37.0». Нет платформы в списке —
+      # её скачает сам AGP 9.4 (он знает свою compileSdk 37).
+      - name: Платформа Android 17 (API 37)
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --list > "$RUNNER_TEMP/sdk-list.txt" 2>/dev/null || true
+          grep -oE '(platforms|system-images);android-37[^ |]*' "$RUNNER_TEMP/sdk-list.txt" | sort -u || true
+          PLAT=$(grep -oE 'platforms;android-37(\.[0-9]+)?' "$RUNNER_TEMP/sdk-list.txt" | sort -u | head -1)
+          if [ -n "$PLAT" ]; then echo "платформа: $PLAT"; "$SDKM" "$PLAT" "build-tools;36.0.0" > /dev/null
+          else echo "::warning::платформы API 37 в списке SDK нет — её скачает AGP"; "$SDKM" "build-tools;36.0.0" > /dev/null; fi
+          IMG=$(grep -oE 'system-images;android-37(\.[0-9]+)?;google_apis(_ps16k)?;x86_64' "$RUNNER_TEMP/sdk-list.txt" | sort -u | head -1)
+          echo "образ эмулятора Android 17: ${IMG:-нет}"
+          echo "$IMG" > "$RUNNER_TEMP/img37"
+          ls "$ANDROID_HOME/platforms"
+
+      - name: Сложить игру внутрь приложения
+        run: |
+          W=lab/android/app/src/main/assets/www
+          rm -rf "$W" && mkdir -p "$W"
+          cp lab/index.html lab/icon-192.png lab/icon-512.png "$W"/
+          cp -r lab/js lab/espeak lab/sounds "$W"/
+          # Голос ОКО — только целиком: пока записаны не все реплики (oko_voiced.js, ready),
+          # записей в сборке нет, игра говорит за ОКО синтезатором
+          if ! grep -q 'ready: true' lab/js/oko_voiced.js; then rm -rf "$W"/sounds/oko; echo "голос ОКО записан не весь — записи не в сборке"; fi
+          du -sh "$W" "$W"/sounds
+          find "$W" -type f | wc -l
+
+      - name: APK
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          (cd lab/android && gradle --no-daemon :app:assembleRelease)
+          cp lab/android/app/build/outputs/apk/release/app-release.apk Podzemnaya-laboratoriya-Alfa-7.0.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs Podzemnaya-laboratoriya-Alfa-7.0.apk | grep -E "^Verified using v[123]|certificate SHA-256|certificate DN"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging Podzemnaya-laboratoriya-Alfa-7.0.apk | head -4
+          python3 lab/tools/check_package.py Podzemnaya-laboratoriya-Alfa-7.0.apk
+          ls -la Podzemnaya-laboratoriya-Alfa-7.0.apk
+
+      - name: Совпадение подписи с Альфой 6.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PREV="$RUNNER_TEMP/Podzemnaya-laboratoriya-Alfa-6.0.apk"
+          gh release download lab-alpha-6.0-personal-builds --repo "$GITHUB_REPOSITORY" \
+            --pattern Podzemnaya-laboratoriya-Alfa-6.0.apk --output "$PREV"
+          SIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          cert() {
+            "$SIGNER" verify --print-certs "$1" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p'
+          }
+          BEFORE=$(cert "$PREV")
+          AFTER=$(cert Podzemnaya-laboratoriya-Alfa-7.0.apk)
+          if [ -z "$BEFORE" ] || [ "$BEFORE" != "$AFTER" ]; then
+            echo "::error::Сертификат APK Альфы 7.0 отличается от сертификата выпущенной Альфы 6.0"
+            exit 1
+          fi
+          echo "Сертификат соответствует Альфе 6.0. SHA-256: $AFTER"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging Podzemnaya-laboratoriya-Alfa-7.0.apk > "$RUNNER_TEMP/lab-badging.txt"
+          grep -m1 "versionName='Альфа 7.0'" "$RUNNER_TEMP/lab-badging.txt"
+          cp "$PREV" old-lab.apk
+          sha256sum Podzemnaya-laboratoriya-Alfa-7.0.apk
+
+      - name: Эмулятор — включить KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Эмулятор и образы Android скачиваются заранее, с повтором: архив с
+      # серверов Google иногда приходит битым, и без повтора сборка падает,
+      # не дойдя до проверки игры.
+      - name: Эмулятор и образы Android 9, 15 и 17 — скачать
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          IMG37=$(cat "$RUNNER_TEMP/img37" 2>/dev/null || true)
+          for i in 1 2 3 4; do
+            if "$SDKM" --install emulator --channel=0 \
+                 "system-images;android-28;google_apis;x86_64" \
+                 "system-images;android-35;google_apis;x86_64" ${IMG37:+"$IMG37"} > "$RUNNER_TEMP/sdk.log" 2>&1; then
+              echo "скачано с попытки $i"; break
+            fi
+            tail -3 "$RUNNER_TEMP/sdk.log"; echo "попытка $i не удалась"; sleep $((i * 15))
+          done
+          "$ANDROID_HOME/emulator/emulator" -version | head -1
+
+      - name: Установка и самопроверка на Android 9
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          LAB_UPGRADE_APK: old-lab.apk
+          LAB_EXPECTED_ANDROID_API: 28
+        with:
+          api-level: 28
+          target: google_apis
+          arch: x86_64
+          disk-size: 6G
+          ram-size: 2048M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash lab/android/install-check.sh Podzemnaya-laboratoriya-Alfa-7.0.apk
+
+      - name: Установка и самопроверка на Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          LAB_UPGRADE_APK: old-lab.apk
+          LAB_EXPECTED_ANDROID_API: 35
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disk-size: 6G
+          ram-size: 2048M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash lab/android/install-check.sh Podzemnaya-laboratoriya-Alfa-7.0.apk
+
+      # Android 17: имя образа — из списка SDK (шаг «Платформа Android 17»),
+      # поэтому эмулятор запускаем сами, без готового действия.
+      - name: Установка и самопроверка на Android 17
+        env:
+          LAB_UPGRADE_APK: old-lab.apk
+          LAB_EXPECTED_ANDROID_API: 37
+        run: |
+          IMG=$(cat "$RUNNER_TEMP/img37" 2>/dev/null || true)
+          [ -n "$IMG" ] || { echo "::error::в списке SDK нет образа эмулятора Android 17 (API 37)"; exit 1; }
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          echo "образ эмулятора: $IMG"
+          # Готовые cmdline-tools раннера (12.0) не понимают дробный номер API
+          # («android-37.0»): avdmanager пишет в устройство target=android-0, и
+          # эмулятор настраивает графику как для древнего образа — surfaceflinger
+          # Android 17 падает по кругу (mapper.ranchu, hasReadColorBufferDma),
+          # а установка APK — с «Broken pipe». Свежие (20.0 и новее) пишут
+          # target=android-37.0. sdkmanager не перезаписывает каталог, из которого
+          # запущен, и ставит рядом (latest-2) — переносим на место latest.
+          # инструменты — на Java 21 раннера, если она есть (свежим может не
+          # хватить 17); прежние остаются запасными в latest-old
+          CT="$ANDROID_HOME/cmdline-tools"
+          J="${JAVA_HOME_21_X64:-$JAVA_HOME}"
+          echo "cmdline-tools раннера: $(sed -n 's/^Pkg.Revision=//p' "$CT/latest/source.properties" 2>/dev/null)"
+          yes | JAVA_HOME="$J" "$CT/latest/bin/sdkmanager" --install "cmdline-tools;latest" > "$RUNNER_TEMP/cmdline.log" 2>&1 || tail -5 "$RUNNER_TEMP/cmdline.log"
+          OLD=""
+          if [ -x "$CT/latest-2/bin/avdmanager" ]; then rm -rf "$CT/latest-old"; mv "$CT/latest" "$CT/latest-old"; mv "$CT/latest-2" "$CT/latest"; OLD="$CT/latest-old"; fi
+          echo "cmdline-tools для Android 17: $(sed -n 's/^Pkg.Revision=//p' "$CT/latest/source.properties" 2>/dev/null)"
+          if ! echo "no" | JAVA_HOME="$J" "$CT/latest/bin/avdmanager" create avd -n a37 -k "$IMG" --force; then
+            [ -n "$OLD" ] || { echo "::error::avdmanager не создал устройство Android 17"; exit 1; }
+            echo "::warning::свежий avdmanager не создал устройство — создаю прежним, target поправлю ниже"
+            echo "no" | JAVA_HOME="$J" "$OLD/bin/avdmanager" create avd -n a37 -k "$IMG" --force
+          fi
+          # устройство должно знать свою версию: target=android-37.0, не android-0
+          API=$(echo "$IMG" | sed -E 's/^system-images;android-([0-9.]+);.*/\1/')
+          AVDI=""
+          for f in "${ANDROID_AVD_HOME:-$HOME/.android/avd}/a37.ini" "$HOME/.android/avd/a37.ini"; do
+            if [ -f "$f" ]; then AVDI="$f"; break; fi
+          done
+          if [ -n "$AVDI" ]; then
+            TGT=$(sed -n 's/^target=//p' "$AVDI" | tr -d '\r')
+            echo "устройство ($AVDI): target=$TGT"
+            if [ "$TGT" != "android-$API" ]; then
+              echo "::warning::avdmanager записал target=$TGT — исправляю на android-$API"
+              sed -i "s/^target=.*/target=android-$API/" "$AVDI"
+            fi
+          else
+            echo "::warning::не нашёл a37.ini — проверить target устройства нельзя"
+          fi
+          # прежний эмулятор (Android 15) мог ещё не уйти из adb
+          adb kill-server > /dev/null 2>&1 || true; adb start-server
+          # готовность — не только «загрузился», но и службы пакетов и настроек
+          # отвечают (emu-ready.sh); не поднялись — другой режим графики
+          READY=""
+          for GPU in swiftshader_indirect swangle_indirect guest; do
+            echo "== эмулятор Android 17, графика: $GPU"
+            emulator -avd a37 -no-window -gpu "$GPU" -noaudio -no-boot-anim -camera-back none -no-snapshot \
+              -memory 3072 -partition-size 6144 > "$RUNNER_TEMP/emu37.log" 2>&1 &
+            timeout 300 adb wait-for-device || true
+            if bash lab/android/emu-ready.sh 420; then READY="$GPU"; break; fi
+            tail -40 "$RUNNER_TEMP/emu37.log"
+            adb emu kill > /dev/null 2>&1 || true
+            sleep 20; pkill -f qemu-system > /dev/null 2>&1 || true; sleep 5
+          done
+          [ -n "$READY" ] || { echo "::error::эмулятор Android 17 не поднял системные службы ни в одном режиме графики"; exit 1; }
+          adb devices
+          for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 0 || true; done
+          set +e
+          bash lab/android/install-check.sh Podzemnaya-laboratoriya-Alfa-7.0.apk
+          RC=$?
+          adb emu kill > /dev/null 2>&1 || true
+          exit $RC
+
+      - name: Seal APK
+        run: node lab/tools/seal.cjs Podzemnaya-laboratoriya-Alfa-7.0.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-ru7-android-sealed
+          path: Podzemnaya-laboratoriya-Alfa-7.0.apk.sealed
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+
+  windows:
+    needs: transfer
+    name: Сборка ${{ matrix.bits }} бит
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - bits: '64'
+            arch: x64
+            electron: '44.5.1'
+            appdir: Подземная лаборатория Альфа 7.0
+            zip: Podzemnaya-laboratoriya-Alfa-7.0-windows-64bit.zip
+          - bits: '32'
+            arch: ia32
+            electron: '22.3.27'
+            appdir: Подземная лаборатория Альфа 7.0 (32 бит)
+            zip: Podzemnaya-laboratoriya-Alfa-7.0-windows-32bit.zip
+    defaults:
+      run:
+        shell: bash
+    env:
+      APPDIR: ${{ matrix.appdir }}
+      EXE: Подземная лаборатория.exe
+      ZIP: ${{ matrix.zip }}
+      ARCH: ${{ matrix.arch }}
+      ELECTRON: ${{ matrix.electron }}
+    steps:
+      - name: Забрать репозиторий
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            lab
+            desktop
+            .github
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Мост голосов — общий с «Гранью Миров»
+        run: cp desktop/sapi.js desktop/sapi-build.js lab/desktop/
+
+      # Сам Electron упаковщик скачивает нужной версии и разрядности.
+      - name: Упаковщик
+        working-directory: lab/desktop
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: npm install --no-audit --no-fund
+
+      # Готовой библиотекой: у игрока мост не собирается и отвечает за секунду.
+      - name: Готовый мост голосов Windows
+        working-directory: lab/desktop
+        run: node sapi-build.js
+
+      # Голос чтеца экрана: синтезаторы, поставленные дополнениями NVDA, — не
+      # голоса Windows; игра говорит ими через NVDA (nvdaControllerClient, LGPL 2.1).
+      - name: Библиотека NVDA для голоса чтеца экрана
+        shell: pwsh
+        run: |
+          $v = '2024.4.2'
+          $z = "$env:RUNNER_TEMP\nvcc.zip"; $d = "$env:RUNNER_TEMP\nvcc"
+          for ($i = 1; $i -le 4; $i++) {
+            try { Invoke-WebRequest "https://download.nvaccess.org/releases/$v/nvda_${v}_controllerClient.zip" -OutFile $z; break }
+            catch { Write-Host "попытка $i не удалась: $_"; Start-Sleep -Seconds (10 * $i) }
+          }
+          Expand-Archive $z -DestinationPath $d -Force
+          foreach ($a in 'x64','x86') {
+            $f = Get-ChildItem $d -Recurse -Filter 'nvdaControllerClient*.dll' | Where-Object { $_.FullName -match "[\\/]$a[\\/]" -or $_.Name -match ($(if ($a -eq 'x64') {'64'} else {'32'})) } | Select-Object -First 1
+            if ($f) { New-Item -ItemType Directory -Force "lab\desktop\sr\$a" | Out-Null; Copy-Item $f.FullName "lab\desktop\sr\$a\nvdaControllerClient.dll"; Write-Host "$a -> $($f.FullName)" }
+          }
+          if (-not (Test-Path 'lab\desktop\sr\x64\nvdaControllerClient.dll')) { throw 'нет библиотеки NVDA на 64 бита' }
+          if (-not (Test-Path 'lab\desktop\sr\x86\nvdaControllerClient.dll')) { throw 'нет библиотеки NVDA на 32 бита' }
+
+      - name: Значок приложения
+        working-directory: lab/desktop
+        run: |
+          magick ../icon-512.png -define icon:auto-resize=256,128,64,48,32,16 icon.ico && echo "ICON=icon.ico" >> "$GITHUB_ENV" || echo "значок не собран — приложение будет со значком Electron"
+
+      - name: Упаковать приложение
+        working-directory: lab/desktop
+        run: |
+          ICONARG=""; [ -n "$ICON" ] && ICONARG="--icon=$ICON"
+          # Версия в свойствах программы — номер игры, 7.0, без номера запуска сборки (просьба автора:
+          # игрок видит только номер версии); прежде было 4.1.0 и номер запуска, до 3.7 — 1.0.0.
+          npx @electron/packager . lab --platform=win32 --arch=$ARCH --electron-version=$ELECTRON --out=out --overwrite \
+            --executable-name="${EXE%.exe}" --app-version=7.0 --build-version=7.0 \
+            --win32metadata.ProductName="Подземная лаборатория" --win32metadata.FileDescription="Подземная лаборатория Альфа 7.0" \
+            --win32metadata.CompanyName="Грани Миров" \
+            --extra-resource=sapi --extra-resource=sr \
+            --ignore='^/out(/|$)' --ignore='icon\.ico' --ignore='sapi-build\.js' --ignore='^/sapi(/|$)' --ignore='^/sr(/|$)' $ICONARG
+          D=out/lab-win32-$ARCH
+          ls "$D"
+          ls "$D"/resources/sapi/grani-sapi-*.dll "$D"/resources/sr/x64/nvdaControllerClient.dll "$D"/resources/sr/x86/nvdaControllerClient.dll
+          # Вся игра — рядом с приложением, в resources/game: страница, код, eSpeak, все записи.
+          G="$D/resources/game"; mkdir -p "$G"
+          cp ../index.html ../icon-192.png ../icon-512.png "$G"/
+          cp -r ../js ../espeak ../sounds "$G"/
+          # Голос ОКО — только целиком: пока записаны не все реплики (oko_voiced.js, ready), записей в сборке нет.
+          if ! grep -q 'ready: true' ../js/oko_voiced.js; then rm -rf "$G"/sounds/oko; echo "голос ОКО записан не весь — записи не в сборке"; fi
+          # Языки интерфейса Chromium: русский и английский.
+          find "$D/locales" -name '*.pak' ! -name 'ru.pak' ! -name 'en-US.pak' -delete
+          # «Прочти меня» — с меткой UTF-8: её понимает и Блокнот Windows 7.
+          { printf '\xEF\xBB\xBF'; cat README.txt; } > "$D/Прочти меня.txt"
+          mv "$D" "out/$APPDIR"
+          du -sh "out/$APPDIR" "out/$APPDIR/resources"/*
+          find "out/$APPDIR/resources/game" -type f | wc -l
+
+      # Разрядность: все программы и библиотеки рядом с игрой — нужной
+      # разрядности; 32-битная сборка должна открываться и в Windows 7 (6.1).
+      - name: Разрядность программ
+        working-directory: lab/desktop/out
+        run: |
+          node - "$APPDIR" <<'EOF'
+          const fs = require('fs'), path = require('path');
+          const dir = process.argv[2], arch = process.env.ARCH;
+          const want = arch === 'ia32' ? 0x14c : 0x8664;
+          let bad = 0;
+          for (const f of fs.readdirSync(dir).filter(n => /\.(exe|dll)$/i.test(n))) {
+            const b = Buffer.alloc(4096), fd = fs.openSync(path.join(dir, f), 'r');
+            fs.readSync(fd, b, 0, 4096, 0); fs.closeSync(fd);
+            const pe = b.readUInt32LE(0x3c), m = b.readUInt16LE(pe + 4);
+            const sub = [b.readUInt16LE(pe + 24 + 48), b.readUInt16LE(pe + 24 + 50)];
+            console.log(f, '— машина 0x' + m.toString(16) + ', подсистема ' + sub.join('.'));
+            if (m !== want) { console.log('  не та разрядность'); bad++; }
+            if (arch === 'ia32' && /\.exe$/i.test(f) && (sub[0] > 6 || (sub[0] === 6 && sub[1] > 1))) { console.log('  не откроется в Windows 7'); bad++; }
+          }
+          if (bad) process.exit(1);
+          EOF
+
+      - name: Самопроверка — без голосов игрока (встроенный eSpeak)
+        working-directory: lab/desktop/out
+        run: |
+          export LAB_LOG="$RUNNER_TEMP/selftest1.log"
+          # Код выхода 7: процесс графики Chromium падает на этом образе Windows —
+          # игра просит запустить её снова со следующей ступенью (--lab-gpu-step=N).
+          STEP=""
+          for i in 1 2 3 4 5 6; do
+            set +e
+            timeout 330 "./$APPDIR/$EXE" --lab-selftest $STEP
+            code=$?
+            set -e
+            cat "$LAB_LOG" || true
+            echo "код выхода: $code"
+            [ "$code" = 7 ] || break
+            STEP="--$(grep -o 'lab-gpu-step=[0-9]' "$LAB_LOG" | tail -1)"
+            echo "запуск снова: $STEP"
+          done
+          grep -q "Electron $ELECTRON, $ARCH" "$LAB_LOG"
+          grep -q "selftest ok" "$LAB_LOG"
+          grep "selftest ok" "$LAB_LOG" | grep -q "движок речи: espeak (ready)"
+
+      # Голоса, поставленные так же, как у игрока: RHVoice — дополнением NVDA
+      # (движок и голос Aleksandr), eSpeak NG — обычной установкой. Мост должен
+      # найти их сам, и игра должна заговорить ими (движок речи — мост).
+      - name: Голоса игрока — RHVoice из дополнения NVDA и eSpeak NG
+        id: voices
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ad = Join-Path $env:APPDATA 'nvda\addons'
+          New-Item -ItemType Directory -Force $ad | Out-Null
+          $t = $env:RUNNER_TEMP
+          Invoke-WebRequest 'https://github.com/RHVoice/RHVoice/releases/download/1.18.2/RHVoice-1.18.201.nvda-addon' -OutFile "$t\rh.zip"
+          Invoke-WebRequest 'https://github.com/RHVoice/aleksandr-rus/releases/download/4.2/RHVoice-voice-Russian-Aleksandr-4.2.2017.12.nvda-addon' -OutFile "$t\al.zip"
+          Expand-Archive "$t\rh.zip" -DestinationPath "$ad\RHVoice" -Force
+          Expand-Archive "$t\al.zip" -DestinationPath "$ad\RHVoice-voice-Russian-Aleksandr" -Force
+          Invoke-WebRequest 'https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/espeak-ng.msi' -OutFile "$t\espeak.msi"
+          Start-Process msiexec.exe -Wait -ArgumentList '/i', "$t\espeak.msi", '/qn'
+          Get-ChildItem "$env:ProgramFiles\eSpeak NG" -ErrorAction SilentlyContinue | Select-Object -First 3
+
+      - name: Самопроверка — с голосами игрока (мост голосов)
+        if: steps.voices.outcome == 'success'
+        working-directory: lab/desktop/out
+        run: |
+          export LAB_LOG="$RUNNER_TEMP/selftest2.log"
+          STEP=""
+          for i in 1 2 3 4 5 6; do
+            set +e
+            timeout 330 "./$APPDIR/$EXE" --lab-selftest $STEP
+            code=$?
+            set -e
+            cat "$LAB_LOG" || true
+            echo "код выхода: $code"
+            [ "$code" = 7 ] || break
+            STEP="--$(grep -o 'lab-gpu-step=[0-9]' "$LAB_LOG" | tail -1)"
+            echo "запуск снова: $STEP"
+          done
+          grep -q "selftest ok" "$LAB_LOG"
+          grep "selftest ok" "$LAB_LOG" | grep -q "движок речи: android"
+          grep -E "голоса: ready, [1-9]" "$LAB_LOG"
+
+      - name: Архив
+        working-directory: lab/desktop/out
+        run: |
+          if [ "$ARCH" = "ia32" ]; then CP="-mcp=866"; else CP=""; fi
+          7z a -tzip -mx=0 $CP "../../../$ZIP" "$APPDIR" > /dev/null
+          python -X utf8 ../../tools/check_package.py "../../../$ZIP"
+          ls -la "../../../$ZIP"
+
+      # Имена в 32-битном архиве — в кодировке 866, без метки UTF-8: так их
+      # верно показывает встроенная распаковка Windows 7. Рядом 7-Zip кладёт
+      # те же имена в Юникоде (поле Info-ZIP) — их берут 7-Zip, WinRAR и
+      # новые Windows. Проверяется основное имя: его видит распаковка Windows.
+      - name: Имена в архиве
+        if: matrix.arch == 'ia32'
+        run: |
+          python -X utf8 - "$ZIP" "$APPDIR" "$EXE" <<'EOF'
+          import sys, zipfile
+          zf, appdir, exe = sys.argv[1], sys.argv[2], sys.argv[3]
+          items = zipfile.ZipFile(zf).infolist()
+          utf = [i for i in items if i.flag_bits & 0x800]
+          # orig_filename — основное имя записи (zipfile читает его как cp437).
+          names = [i.orig_filename.encode('cp437').decode('cp866') for i in items if not i.flag_bits & 0x800]
+          uni = sum(1 for i in items if b'\x75\x70' in i.extra)
+          print('записей', len(items), '— с меткой UTF-8:', len(utf), '— с юникодным именем рядом:', uni)
+          need = [appdir + '/' + exe, appdir + '/Прочти меня.txt']
+          miss = [n for n in need if n not in names]
+          print('нет имён:', miss) if miss else print('имена верны:', need)
+          sys.exit(1 if utf or miss else 0)
+          EOF
+
+      - name: Seal Windows ZIP
+        run: |
+          sha256sum "$ZIP"
+          node lab/tools/seal.cjs "$ZIP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-ru7-win-${{ matrix.bits }}-sealed
+          path: ${{ env.ZIP }}.sealed
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error

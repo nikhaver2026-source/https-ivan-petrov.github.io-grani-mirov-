@@ -2,7 +2,7 @@ name: Lab Russian Alpha 7 checks
 on:
   push:
     branches: ['codex/lab-ru-7']
-    paths: ['lab/**']
+    paths: ['lab/js/**', 'lab/tests/**', 'lab/index.html', 'lab/tools/test-ru7.sh', '.github/workflows/lab-ru7-check.yml']
 permissions:
   contents: read
 jobs:

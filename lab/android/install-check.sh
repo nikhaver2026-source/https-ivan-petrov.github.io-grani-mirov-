@@ -40,12 +40,20 @@ if [ -n "${LAB_OLD_APK:-}" ] && [ -f "$LAB_OLD_APK" ]; then
   # новый APK проверяется на чистой установке, как и без сравнения
   adb uninstall $PKG > /dev/null 2>&1 || true
 fi
+if [ -n "${LAB_UPGRADE_APK:-}" ]; then
+  inst 1 "$LAB_UPGRADE_APK" || inst 2 "$LAB_UPGRADE_APK" || inst 3 "$LAB_UPGRADE_APK"
+  adb shell dumpsys package "$PKG" | grep -F 'versionName=Альфа 6.0'
+  adb shell am start -W -n "$PKG/.MainActivity"
+  sleep 6
+  adb shell am force-stop "$PKG"
+fi
 for t in 1 2 3; do
   inst $t && break
   echo "установка не удалась (попытка $t) — жду системные службы"
   bash "$(dirname "$0")/emu-ready.sh" 180 || true
 done
 adb shell pm path $PKG | grep -q "^package:" || { echo "APK не поставился"; adb logcat -d -b crash 2>/dev/null | tail -30 || true; exit 1; }
+adb shell dumpsys package "$PKG" | grep -F 'versionName=Альфа 7.0'
 adb shell dumpsys package $PKG | grep -E "versionName|targetSdk|minSdk" | head -3 || true
 adb shell dumpsys package com.google.android.webview 2>/dev/null | grep -m1 versionName || adb shell dumpsys package com.android.webview 2>/dev/null | grep -m1 versionName || true
 adb logcat -c
