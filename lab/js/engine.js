@@ -645,9 +645,20 @@ var Bank = {
     var rv = o.reverb == null ? (o.bus === "ui" || d.bus === "ui" || d.bus === "beacon" ? 0 : 0.25) : o.reverb;
     if (rv > 0 && !settings.lite) { var sg = c.createGain(); sg.gain.value = rv; g.connect(sg); sg.connect(AE.conv); }
     if (o.fadeIn) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + o.fadeIn); }
-    try { src.start(t, o.offset || 0); } catch (e) { return null; }
+    /* Ночная смена хранит сцены в одной записи. Не переходить за границу
+       улики, даже если игрок оставил окно открытым. */
+    var offset = Number(o.offset) || 0, duration = Number(o.duration) || 0;
+    var slice = !o.loop && duration > 0;
+    if (slice) {
+      if (!isFinite(duration) || offset < 0 || offset >= src.buffer.duration) return null;
+      duration = Math.min(duration, src.buffer.duration - offset);
+    }
+    try {
+      if (slice) src.start(t, offset, duration);
+      else src.start(t, offset);
+    } catch (e) { return null; }
     var h = {
-      src: src, gain: g, dur: src.buffer.duration / rate, stopped: false,
+      src: src, gain: g, dur: (slice ? duration : src.buffer.duration) / rate, stopped: false,
       stop: function (fade) {
         if (h.stopped) return; h.stopped = true;
         var tt = c.currentTime; fade = fade == null ? 0.12 : fade;

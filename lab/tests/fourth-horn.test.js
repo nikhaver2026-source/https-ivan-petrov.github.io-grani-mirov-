@@ -209,12 +209,23 @@ if(process.env.CHROMIUM_PATH)(async function browserSmoke(){
   await p.evaluate(()=>{
    window.cues=[];
    const play=LAB.Bank.play;
-   LAB.Bank.play=function(id,o){const h=play.call(this,id,o);if(id==="nightshift"&&h)cues.push({offset:o.offset,duration:o.duration,actual:h.dur});return h;};
+   LAB.Bank.play=function(id,o){const h=play.call(this,id,o);if(id==="nightshift"&&h){
+    const cue={offset:o.offset,duration:o.duration,actual:h.dur,start:h.src.context.currentTime,handle:h};
+    h.src.addEventListener("ended",()=>{cue.elapsed=h.src.context.currentTime-cue.start;});
+    cues.push(cue);
+   }return h;};
   });
   await select("Послушать звук без речи");
   await p.waitForFunction(()=>cues.length>0);
   assert.ok(await p.evaluate(()=>cues[0].duration>1&&cues[0].actual<=cues[0].duration+0.01));
+  await p.waitForFunction(()=>cues[0].elapsed>0,null,{timeout:12000});
+  const heard=await p.evaluate(()=>({seconds:cues[0].elapsed,want:cues[0].duration}));
+  assert.ok(Math.abs(heard.seconds-heard.want)<0.35,JSON.stringify(heard));
+  console.log("Web Audio ended:",heard);
+  await select("Послушать звук без речи");
+  await p.waitForFunction(()=>cues.length===2);
   await select("Проверить обстановку: выбрать путь");
+  assert.ok(await p.evaluate(()=>cues[1].handle.stopped),"Changing scenes must stop the replay");
   const choice=await p.evaluate(()=>LAB.nightRoutes.canteen[1]);
   await select({id:choice.id});
   for(const step of choice.steps){

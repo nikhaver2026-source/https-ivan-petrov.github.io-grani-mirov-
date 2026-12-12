@@ -1,1 +1,1 @@
-Russian guide after length regression, RC 2
+Russian RC3. Respect clip boundaries and interrupt on close.

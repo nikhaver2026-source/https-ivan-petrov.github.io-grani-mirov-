@@ -1273,7 +1273,7 @@ function note(title, text, after, opts) {
   if (opts.extra) items = items.concat(opts.extra);
   items.push({ label: opts.closeLabel || "Закрыть", fn: function () { LAB.Speech.endNote(); if (after) after(); else if (!top() && screen === "game") say("Игра."); } });
   A("play", "paper");
-  var w = menu(title, items, { silent: true, puzzle: !!opts.puzzle });
+  var w = menu(title, items, { silent: true, puzzle: !!opts.puzzle, onClose: opts.onClose });
   if (w) w.note = true;
   say(dot(title) + " " + text, { interrupt: !opts.queue, read: true, note: true });
 }
