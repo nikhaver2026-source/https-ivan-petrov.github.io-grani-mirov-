@@ -107,6 +107,12 @@ function ok(cond, msg) { if (cond) console.log("  ✓ " + msg); else { fails++; 
   ok(g1.feelMin >= 10 && /не спеша/.test(g1.feelSaid), "ощупать не спеша — десять минут и находка наверняка (" + g1.feelMin + " мин)");
 
   console.log("Глобус: сам остановился, подсказка этажа, записка, булавки, глобус-бар");
+  // В предыдущем сценарии флажок мог уже открыться при ощупывании.
+  // Здесь нужен нетронутый глобус для сравнения первого и повторного осмотра.
+  {
+    const fresh = await setup({ L0: 1, L1: 3, fx: ["globe"] });
+    ok(!!fresh, "отдельное прохождение для проверки первой подсказки глобуса");
+  }
   const g2 = await page.evaluate(async () => {
     const g = LAB.game, CU = LAB.curios, out = {};
     const said = () => { const s = SPOKEN.join(" | "); SPOKEN.length = 0; return s; };
