@@ -16,11 +16,25 @@ try { tts = ipcRenderer.sendSync('lab-tts-info') || tts; } catch (_) { tts = { s
 let speakingId = null; // фраза, которую мост говорит сейчас (её конец придёт сам)
 let endHandler = null, pendingEnd = null;
 
+// Первую фразу отправляем сразу. При быстрой прокрутке отменяем ещё не
+// отправленные пункты здесь, чтобы не забивать системный голос парами stop/speak.
+let pendingSpeech = null, interruptedAt = -Infinity;
+function stopSpeech() {
+  if (speakingId !== null) {
+    interruptedAt = performance.now();
+    if (pendingSpeech !== null) clearTimeout(pendingSpeech);
+    else ipcRenderer.send('lab-tts-stop');
+  }
+  pendingSpeech = null;
+  speakingId = null;
+  pendingEnd = null;
+}
+
 const log = m => ipcRenderer.send('lab-log', String(m));
 const quit = () => ipcRenderer.send('lab-quit');
 
 contextBridge.exposeInMainWorld('LabDesktop', {
-  version: 'Альфа 6.0', platform: process.platform,
+  version: 'Альфа 7.0', platform: process.platform,
   exit: quit, log: log,
   // (2.2) окно без фокуса, а звук в фоне выключен — свернуть окно
   minimize: () => ipcRenderer.send('lab-minimize'),
@@ -33,11 +47,19 @@ contextBridge.exposeInMainWorld('LabDesktop', {
 
 contextBridge.exposeInMainWorld('LabTTS', {
   speak: (text, rate, volume, id) => {
-    speakingId = String(id);
+    if (speakingId !== null) stopSpeech();
+    const token = speakingId = String(id);
     pendingEnd = null;
-    ipcRenderer.send('lab-tts-speak', String(text), Number(rate), Number(volume), speakingId);
+    const send = () => {
+      if (speakingId !== token) return;
+      pendingSpeech = null;
+      ipcRenderer.send('lab-tts-speak', String(text), Number(rate), Number(volume), token);
+    };
+    const delay = 75 - (performance.now() - interruptedAt);
+    if (delay > 0) pendingSpeech = setTimeout(send, delay);
+    else send();
   },
-  stop: () => { speakingId = null; pendingEnd = null; ipcRenderer.send('lab-tts-stop'); },
+  stop: stopSpeech,
   onEnd: fn => {
     endHandler = fn;
     const ended = pendingEnd;

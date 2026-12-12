@@ -1,4 +1,4 @@
-name: Lab Russian 7 private Windows upgrade retest
+name: Lab Russian 7 private Windows speech fix
 on:
   push:
     branches: ['codex/lab-ru-7']
@@ -8,7 +8,7 @@ jobs:
   windows:
     if: github.repository_owner == 'nikhaver2026-source' && github.event_name == 'push'
     permissions:
-      contents: write # download private draft assets, no writes from this job
+      contents: write # only for private drafts, no publishing
     runs-on: windows-latest
     timeout-minutes: 25
     strategy:
@@ -39,7 +39,52 @@ jobs:
           gh api -H 'Accept: application/vnd.github.raw+json' "$repo/contents/lab/docs/alpha-7-ru.md?ref=$GITHUB_SHA" > qa.md
           grep -Fq "$(sha256sum "$f" | cut -d' ' -f1)  $f" qa.md
           7z x -y -oold old.zip > /dev/null
+          mv "$f" base.zip
+          for p in desktop/preload.js tools/verify-desktop-speech.cjs; do
+            mkdir -p "lab/$(dirname "$p")"
+            gh api -H 'Accept: application/vnd.github.raw+json' "$repo/contents/lab/$p?ref=$GITHUB_SHA" > "lab/$p"
+          done
+      - name: Package only the lab speech fix and verify every other file
+        shell: bash
+        env:
+          BITS: ${{ matrix.bits }}
+        run: |
+          set -euo pipefail
+          node lab/tools/verify-desktop-speech.cjs
+          f="Podzemnaya-laboratoriya-Alfa-7.0-windows-${BITS}bit.zip"
+          7z x -y -ostaging base.zip > /dev/null
+          app=(staging/*)
+          test "${#app[@]}" = 1
+          test -f "$app/resources/app/preload.js"
+          cp lab/desktop/preload.js "$app/resources/app/preload.js"
+          CP=""
+          if [ "$BITS" = 32 ]; then CP="-mcp=866"; fi
+          (cd staging && 7z a -tzip -mx=0 $CP "../$f" * > /dev/null)
+          python -X utf8 - "$f" "$BITS" <<'PY'
+          import sys, hashlib, zipfile, pathlib, struct
+          def digest(z, item):
+              with z.open(item) as fp:
+                  return hashlib.file_digest(fp, 'sha256').digest()
+          def files(z):
+              entries = {i.filename:i for i in z.infolist() if not i.is_dir()}
+              assert len(entries)==sum(not i.is_dir() for i in z.infolist())
+              return entries
+          with zipfile.ZipFile("base.zip") as z, zipfile.ZipFile(sys.argv[1]) as out:
+              before, after=files(z), files(out)
+              assert before.keys()==after.keys()
+              changed=[n for n in before if digest(z,before[n])!=digest(out,after[n])]
+              assert len(changed)==1 and changed[0].endswith("/resources/app/preload.js"),changed
+              assert out.read(changed[0]) == pathlib.Path("lab/desktop/preload.js").read_bytes()
+              exe,=[n for n in after if n.count("/")==1 and n.lower().endswith(".exe")]
+              with out.open(exe) as fp:
+                  fp.seek(60)
+                  fp.seek(int.from_bytes(fp.read(4),'little'))
+                  assert fp.read(4)==b'PE\x00\x00'
+                  assert int.from_bytes(fp.read(2),'little')=={32:332,64:34404}[int(sys.argv[2])]
+              print("OK: CRC, SHA256 of every entry, PE, preload replacement")
+          PY
           7z x -y -onew "$f" > /dev/null
+          sha256sum "$f"
       - name: Голоса игрока — RHVoice из дополнения NVDA и eSpeak NG
         id: voices
         shell: pwsh
@@ -79,3 +124,32 @@ jobs:
               grep 'selftest ok' "$LAB_LOG" | grep -q 'речь после быстрых действий: .* с'
             fi
           done
+
+      - name: Deliver the checked ZIP only to the sole owner in an unpublished draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BITS: ${{ matrix.bits }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          owner_only() {
+            gh api --paginate "$repo/collaborators?affiliation=all&per_page=100" --jq '.[]|select(.permissions.push or .permissions.admin or .permissions.maintain)|.login' > "$RUNNER_TEMP/lab-access"
+            test "$(cat "$RUNNER_TEMP/lab-access")" = "$GITHUB_REPOSITORY_OWNER"
+          }
+          owner_only
+          tag="lab-alpha-7.0-ru-windows-$BITS-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          f="Podzemnaya-laboratoriya-Alfa-7.0-windows-${BITS}bit.zip"
+          hash=$(sha256sum "$f" | cut -d' ' -f1)
+          id=$(gh api --method POST "$repo/releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" -f name="Подземная лаборатория. Альфа 7.0. Windows $BITS для Никиты" -f body='Только для владельца. Не публиковать.' -F draft=true -F prerelease=true --jq 'select(.draft and .published_at==null)|.id')
+          [[ "$id" =~ ^[0-9]+$ ]]
+          owner_only
+          gh api "$repo/releases/$id" | jq -e '.draft and .published_at==null' >/dev/null
+          curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" --data-binary "@$f" "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$f" > meta
+          asset=$(jq -er --arg sha "sha256:$hash" --arg name "$f" 'select(.state=="uploaded" and .digest==$sha and .name==$name)|.id' meta)
+          gh api -H 'Accept: application/octet-stream' "$repo/releases/assets/$asset" > verify.bin
+          echo "$hash  verify.bin" | sha256sum -c -
+          link=$(jq -er .browser_download_url meta)
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -I "$link")" = 404
+          gh api "$repo/releases/$id" | jq -e '.draft and .published_at==null and (.assets|length)==1'
+          echo "OK private verified $asset $hash"
