@@ -134,3 +134,61 @@ for (const id of ["kd_001", "kd_002", "kd_003", "kd_004", "kd_005", "kd_006", "k
   }
 }
 console.log("OK: Archive document reader passes localized titles, authors and bodies to the chosen synth voice");
+
+// The linked document is found by a Russian surname in the source. All visible
+// fields and the spoken link must use the language selected after the reload.
+lab.ui.closeAll();
+const saved = JSON.parse(JSON.stringify(lab.game.G));
+const findRecord = id => saved.noteList.find(n => n.id === "lib:" + id);
+saved.noteList = [
+  { ...findRecord("kd_016"), L: 3, F: 12, dname: "«Ковчег»", pl: "помещение «Кладовая»" },
+  { ...findRecord("ri_d10"), L: 84, F: 9, dname: "«Исток»", pl: "коридор у двери «Кладовая»" }
+];
+const beforeArchive = JSON.stringify(saved.noteList), beforeXP = xp;
+lab.game.G = JSON.parse(JSON.stringify(saved));
+const expected = {
+  en: [/Archive documents.*The Wellspring.*level 84, floor 9.*corridor by the door to Supply closet/i, /Related: “Observation Record.*Professor Vetrov/],
+  uk: [/Архівні документи.*Витік.*рівень 84, поверх 9.*коридор біля дверей приміщення «Комора»/, /Пов’язаний документ: «Карта спостереження.*Професор Вєтров/],
+  zh: [/档案文件.*源泉.*第 84 级，第 9 层.*通往储藏室的门旁走廊/, /关联文档：《观察记录.*韦特罗夫教授/],
+  ru: [/Документы архива.*Исток.*уровень 84, этаж 9.*коридор у двери Кладовая/, /Связано: Карта наблюдения.*Профессор Ветров/]
+};
+function checkVoice(chunks, language) {
+  assert.ok(chunks.length);
+  for (const c of chunks) assert.equal(c.voice, language === "zh" ? "cmn" : language, c.input);
+  const line = chunks.map(c => c.input).join(" ");
+  if (language === "en" || language === "zh") assert.doesNotMatch(line, /\p{Script=Cyrillic}/u);
+  return line;
+}
+function archiveMenu() {
+  lab.ui.closeAll();
+  lab.ui.inventory(0, true);
+  select(it => it.label.startsWith("Архив документов"));
+}
+for (const lang of ["en", "uk", "zh", "ru"]) {
+  lab.settings.language = lang;
+  const tr = lab.i18n.text;
+  const title = id => tr(lab.LIB.items.find(q => q.id === id).t);
+  archiveMenu();
+  const heard = checkVoice(select(it => it.id === "archive-all"), lang);
+  assert.match(heard, expected[lang][0]);
+  const entry = lab.ui.top().items.find(it => it.label.includes(title("kd_016")));
+  assert.ok(entry.label.includes(tr("Дирекция объекта")));
+  assert.ok(entry.label.includes(tr("уровень 3, этаж 12")));
+  assert.ok(entry.label.includes(tr("Кладовая")));
+  checkVoice(select(it => it === entry), lang);
+  const w = lab.ui.top();
+  const at = w.items.findIndex(it => it.label.includes(title("ri_d10")));
+  assert.ok(at >= 0);
+  lab.ui.move(at - w.i);
+  assert.match(checkVoice(finish(), lang), expected[lang][1]);
+  checkVoice(select(it => it === w.items[at]), lang);
+  assert.equal(lab.game.G.lastDoc, "lib:ri_d10");
+  for (const [group, key] of [["По глубине", "«Ковчег»"], ["По категории", "Документы архива"], ["По автору", "Профессор Ветров"]]) {
+    archiveMenu();
+    checkVoice(select(it => it.label === group), lang);
+    assert.ok(lab.ui.top().items.some(it => it.label.startsWith(tr(key) + ": ")), group + " " + lang);
+  }
+  assert.equal(JSON.stringify(lab.game.G.noteList), beforeArchive);
+  assert.equal(xp, beforeXP);
+}
+console.log("OK: archive metadata, depth, category, author, linked navigation and speech after language changes");

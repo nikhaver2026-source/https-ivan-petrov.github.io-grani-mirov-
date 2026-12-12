@@ -1143,9 +1143,22 @@ function passesItems() {
   return items;
 }
 /* ── АРХИВ ДОКУМЕНТОВ: всё найденное, с поиском ── */
+function archiveCitation(display) {
+  var title = loc(display.t), lang = LAB.i18n.code();
+  var quoted = lang === "zh" ? "《" + title + "》" : lang === "en" ? "“" + title + "”" : "«" + title + "»";
+  return quoted + (display.a ? (lang === "zh" ? "，" : ", ") + loc(display.a) : "");
+}
+function archivePlace(place) {
+  if (LAB.i18n.code() === "ru" || LAB.i18n.hasExact(place)) return loc(place);
+  var room = /^(помещение|коридор у двери) «(.+)»$/.exec(place);
+  if (!room) return loc(place);
+  return LAB.archiveLabel(room[1] + " «{room}»", {room: loc(room[2])});
+}
 function docLabel(n, d) {
   var display = gm().archivedNoteForDisplay(n, d);
-  return "«" + display.t + "»" + (d.a ? ", " + d.a : "") + ". " + d.cat + ". " + (d.dname ? d.dname + ", " : "") + "уровень " + n.L + ", этаж " + n.F + (d.pl ? ", " + d.pl : "");
+  var location = loc("уровень " + n.L + ", этаж " + n.F);
+  return archiveCitation(display) + ". " + loc(d.cat) + ". " +
+    (d.dname ? loc(d.dname) + ", " : "") + location + (d.pl ? ", " + archivePlace(d.pl) : "");
 }
 function openDoc(n, back) {
   var raw = gm().docInfo(n), links = docLinks(n, raw);
@@ -1154,7 +1167,12 @@ function openDoc(n, back) {
   var author = d.a ? loc(d.a) : "";
   note(loc(d.t), (author ? author.charAt(0).toUpperCase() + author.slice(1) + ". " : "") + loc(d.x) + (links.length ? " " + loc("Связанных документов в архиве") + ": " + links.length + "." : ""), back, {
     speechLocale: d.speechLocale,
-    extra: links.map(function (l) { return { label: "Связано: «" + l.d.t + "»" + (l.d.a ? ", " + l.d.a : ""), fn: function () { LAB.Speech.endNote(); openDoc(l.n, back); } }; })
+    extra: links.map(function (l) {
+      // Match on the source name above, but render the target in the active locale.
+      var related = gm().archivedNoteForDisplay(l.n, l.d);
+      return { label: LAB.archiveLabel("Связано: {document}", {document: archiveCitation(related)}),
+        fn: function () { LAB.Speech.endNote(); openDoc(l.n, back); } };
+    })
   });
 }
 /* Перекрёстные ссылки: документы архива, чьих авторов упоминает этот,
@@ -1201,9 +1219,14 @@ function notesMenu() {
   var g = G(), last = g.lastDoc && g.noteList.filter(function (n) { return n.id === g.lastDoc; })[0];
   var items = [
     { id: "archive-all", label: LAB.archiveLabel("Все документы, новые сверху: {count}", {count: g.noteList.length}), fn: function () { docListMenu("Все документы", g.noteList, notesMenu); } },
-    { label: "По глубине", fn: function () { docGroups("Документы по глубине", function (n, d) { return d.dname || "«Ковчег»"; }); } },
+    { label: "По глубине", fn: function () { docGroups("Документы по глубине", function (n, d) { return loc(d.dname || "«Ковчег»"); }); } },
     { label: "По категории", fn: function () { docGroups("Документы по категории", function (n, d) { return loc(d.cat); }); } },
-    { label: "По автору", fn: function () { docGroups("Документы по автору", function (n, d) { return d.a ? loc(d.a).split(",")[0] : loc("без подписи"); }); } },
+    { label: "По автору", fn: function () {
+      docGroups("Документы по автору", function (n, d) {
+        var a = gm().archivedNoteForDisplay(n, d).a;
+        return a ? loc(a).split(/[,，]/)[0] : loc("без подписи");
+      });
+    } },
     { label: "По первой букве названия", fn: function () { docGroups("Документы по первой букве", function (n, d) { var c = String(loc(gm().archivedNoteForDisplay(n, d).t) || "").replace(/^[«"„“\s]+/, "").charAt(0).toUpperCase(); return c ? LAB.archiveLabel("на «{letter}»", {letter:c}) : ""; }); } }
   ];
   if (last) items.push({ label: LAB.archiveLabel("Прослушать снова: «{title}»", {title: loc(gm().archivedNoteForDisplay(last).t)}), fn: function () { openDoc(last, notesMenu); } });
