@@ -9,7 +9,7 @@ for(const [,f] of read("index.html").matchAll(/src="(js\/locale[^"]+\.js)"/g))lo
 load("js/library.js");
 
 function checkArchiveFields(q, lang) {
-  if (lang === "ru" || !/^(?:(?:ri|i)_d|kd_)/.test(q.id)) return;
+  if (lang === "ru" || !/^(?:(?:ri|i|o)_d|kd_)/.test(q.id)) return;
   for (const key of ["t", "a", "x", "hid"]) {
     if (!q[key]) continue;
     const label = q.id + " " + lang + " " + key;
@@ -22,6 +22,26 @@ function checkArchiveFields(q, lang) {
     if (lang === "zh") assert.match(value, /\p{Script=Han}/u, label);
   }
 }
+// The warden, inventory, reflection and exhibit refer to the same block.
+// Keep the Russian ID in saved sources, with one spelling per display language.
+const blockFields=[L.NOTES_L[2][0].x];
+for(const id of ["kd_051","o_d06","o_e01"]){
+  const record=L.LIB.items.find(q=>q.id===id);
+  blockFields.push(record.x);
+  if(id==="kd_051") blockFields.push(record.t);
+}
+for(const lang of ["ru","en","uk","zh"]){
+  L.settings.language=lang;
+  if(lang==="uk") assert.match(L.i18n.text(L.LIB.items.find(q=>q.id==="o_e01").x),/о третій ночі.*за хвилину.*двічі/s);
+  if(lang==="zh") assert.equal(L.i18n.text(L.NOTES_L[2][0].t),"管理员的便条");
+  for(const field of blockFields){
+    assert.ok(field.includes("2-Ж"));
+    const translated=L.i18n.text(field);
+    assert.ok(translated.includes(lang==="en"||lang==="zh"?"2-Zh":"2-Ж"));
+    if(lang==="zh"||lang==="en") assert.doesNotMatch(translated,/\p{Script=Cyrillic}/u);
+  }
+}
+L.settings.language="ru";
 const staticDocClues={
   kd_020:{
     ru:/три ноль-ноль.*четыре секунды.*мокрой землёй.*без переключений.*девятая.*до тридцати процентов.*вниз.*без подписи человека.*шестом зале.*на полтона ниже.*номер два с полуночи.*Будить не стал.*восемь ноль-ноль.*приняла Р. Бондарь/s,
@@ -136,6 +156,36 @@ const staticDocClues={
     en:/stay still for the first ten seconds.*ears will.*your map.*right hand.*keeping your palm.*aloud.*fork.*one side.*open door it disappears.*Don’t run.*forehead.*by name.*draught.*cold.*concrete.*Only switch on.*found your people.*humans aren’t the only.*after two minutes.*after two minutes, it won’t.*to the end/s,
     uk:/перші десять секунд не рухайтеся.*вуха звикнуть.*ваша карта.*праву руку.*не відриваючи долоні.*вголос.*роздоріжжі відходить убік.*відчинених дверей зникає.*Не біжіть.*чолом.*на ім’я.*протягом.*холодом.*бетоном.*лише коли знайдете своїх.*не тільки людям.*за дві хвилини.*за дві хвилини.*не ввімкнеться.*до кінця/s,
     zh:/头十秒钟.*别动.*耳朵却能适应.*地图.*右手.*手掌始终贴着墙.*大声数.*岔路口.*偏向一侧.*敞开的门旁.*消失.*不要跑.*额头.*喊名字.*穿堂风.*冷风.*混凝土.*找到自己人以后才能.*不止是人.*两分钟后.*两分钟.*不会再亮.*到底/s,
+  },
+  kd_050:{
+    ru:/почти весь звук.*сетке над пустотой.*не дольше сорока минут.*Минут через двадцать.*своего сердца.*Через полчаса.*поручень.*не отвечайте.*Запишите время и выйдите.*шаги продолжаются.*нет тени.*одних не оставлять.*не спорить.*слово в слово.*минуту в коридоре.*Ланской/s,
+    en:/almost all sound.*mesh.*no more than forty minutes.*about twenty minutes.*your own heart.*half an hour.*handrail.*don’t answer.*Note the time and leave.*footsteps keep going.*no shadow.*Never leave.*alone.*don’t argue.*every word.*corridor for a minute.*Lanskoy/s,
+    uk:/майже весь звук.*сітці над порожнечею.*не довше сорока хвилин.*Хвилин за двадцять.*свого серця.*пів години.*поручень.*не відповідайте.*Запишіть час і вийдіть.*кроки не стихають.*немає тіні.*Не залишайте.*самих.*не сперечайтеся.*слово в слово.*хвилину в коридорі.*Ланський/s,
+    zh:/几乎所有声音.*网下空无一物.*不得超过四十分钟.*大约二十分钟.*自己的心跳.*半小时.*扶手.*不要回应.*记下时间.*离开.*脚步声却还在继续.*没有影子.*不得.*独自.*不要争辩.*一字不漏.*走廊里坐一分钟.*兰斯科伊/s,
+  },
+  kd_051:{
+    ru:/2-Ж.*сорок человек.*Колыбель.*три ночи.*в шести.*шесть тридцать.*сорок пар.*носами к двери.*все выключены.*тридцать девять листов.*Сороковая.*Не беспокойтесь.*ещё нет.*возражает.*бельевой.*отказался.*чужие письма.*Вдруг вернутся/s,
+    en:/2-Zh.*forty residents.*Cradle.*three nights.*Six still.*six thirty.*forty pairs.*toes pointing towards the door.*all switched off.*Thirty-nine sheets.*fortieth.*Don’t worry.*no things yet.*objects.*linen room.*refused.*other people’s letters.*in case they come back/s,
+    uk:/2-Ж.*сорок осіб.*Колиска.*три ночі.*у шести.*шосту тридцять.*сорок пар.*носками до дверей.*усі вимкнені.*Тридцять дев’ять аркушів.*Сорокова.*Не хвилюйтеся.*іще немає.*заперечує.*білизняній.*відмовився.*чужі листи.*раптом повернуться/s,
+    zh:/2-Zh.*四十名住户.*摇篮.*三夜.*六只.*六点半.*四十双.*鞋尖朝门.*全都关着.*三十九页.*第四十间.*别担心.*还没有东西.*反对.*布草间.*拒绝.*别人的信.*万一他们回来/s,
+  },
+  kd_052:{
+    ru:/сто двенадцать.*три дня.*двое суток.*сегодня утром.*десять ноль-ноль.*изнутри.*размером с ладонь.*Не ищите.*трёх часах ровно.*сорок листов.*без берегов, без неба.*речной водой.*четыре часа тишины.*плеск.*повторно.*смену В.*до вскрытия.*дрожали руки/s,
+    en:/one hundred and twelve.*three days.*two days.*this morning.*ten o’clock sharp.*from the inside.*size of a palm.*Don’t look for me.*three o’clock sharp.*forty sheets.*no banks and no sky.*river water.*four hours of silence.*splash.*Reseal.*Shift C.*before the cabin was opened.*hands were shaking/s,
+    uk:/сто дванадцять.*три дні.*дві доби.*сьогодні вранці.*о десятій рівно.*зсередини.*завбільшки з долоню.*Не шукайте.*рівно о третій.*сорок аркушів.*без берегів, без неба.*річковою водою.*чотири години тиші.*сплеск.*повторно.*зміни В.*до відкриття каюти.*тремтіли руки/s,
+    zh:/一百一十二号.*三天前.*整整两天.*今天早上.*十点整.*从里面.*巴掌大.*别找我.*三点整.*四十张.*没有河岸.*没有天空.*河水.*四个小时的寂静.*水响.*重新.*启封前.*丙班.*手一直在抖/s,
+  },
+  o_d06:{
+    ru:/не случилось.*Исток.*не показали.*не открывалось.*не объявлялся.*ни один не поднял.*все двенадцать.*откликаются.*Смена В.*2-Ж.*исправен.*Кварк.*не был.*обычной.*без подписи.*Считать.*никто не погиб.*бумага рвётся.*не написал.*совсем другое/s,
+    en:/no incidents.*Wellspring.*no deviations.*No Rift.*No quarantine.*Not one raised.*All twelve.*answer to their own names.*Shift C.*2-Zh.*working order.*Quark.*not detained.*ordinary night.*unsigned.*So deemed.*Nobody died.*paper tears.*never did write.*quite different/s,
+    uk:/нічого не сталося.*Витік.*не показали.*не відкривався.*не оголошували.*жоден не підняв.*Усі дванадцятеро.*відгукуються.*Зміна В.*2-Ж.*справний.*Кварка.*Не затримували.*звичайною.*без підпису.*Вважати.*ніхто не загинув.*рветься папір.*не написав.*зовсім інше/s,
+    zh:/未发生任何事故.*源泉.*未显示.*没有出现裂隙.*未宣布隔离.*没有一台.*十二名.*人人都应声.*丙班.*2-Zh.*运行正常.*夸克.*未予扣留.*平常的一夜.*没有署名.*照准.*没有一个人死去.*纸都戳破.*没能写.*完全不同/s,
+  },
+  kd_053:{
+    ru:/Девятые сутки.*шесть сорок.*тёплая.*Карантин-3.*цела.*шесть бутылей.*две коробки.*сорок штук.*десять пачек.*один пакет.*по очереди.*вчетверо.*без марки.*Папе.*одной цифре.*мать-и-мачехи.*не читала.*обоим.*не ему.*долго молчал.*двое.*Мы живы.*не знаем/s,
+    en:/Ninth day.*six forty.*warm.*Quarantine-3.*intact.*six large bottles.*two boxes.*Batteries, forty.*ten packs.*one packet.*took turns.*folded in four.*No stamp.*Dad.*one digit wrong.*coltsfoot.*did not read.*both men.*wasn’t for him.*silent for a long time.*two people.*We’re alive.*don’t know/s,
+    uk:/Дев’ята доба.*о шостій сорок.*тепла.*Карантин-3.*ціла.*шість бутлів.*дві коробки.*сорок штук.*десять пачок.*один пакет.*по черзі.*вчетверо.*без марки.*Татові.*одній цифрі.*мати-й-мачухи.*не читала.*обом.*не йому.*довго мовчав.*двоє.*Ми живі.*не знаємо/s,
+    zh:/第九天.*六点四十分.*温热.*隔离三号仓库.*完好.*六大瓶.*两盒.*四十节.*十包.*一袋.*轮流.*四层.*没贴邮票.*爸爸.*一位数字写错.*款冬花.*没有读信.*这两个人.*不是写给他的.*很久都没说话.*两个人.*我们还活着.*不知道/s,
   },
   kd_049:{
     ru:/не видят.*в десятки раз.*назовите себя вслух.*Не бегать.*добыча.*с пятки.*Не кричать.*весь день.*ладонью вверх.*робот.*не едят.*только для уборки.*не дольше десяти минут.*не привыкают.*не давать.*зачёркнут.*Лаптевой.*Давать.*имя.*пробирке.*на колени.*не нападение.*доверие.*Маркова.*Лаптева/s,
