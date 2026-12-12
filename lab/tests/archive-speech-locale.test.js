@@ -107,9 +107,9 @@ console.log("OK: Ukrainian exhibit, newspaper and alphabet book, archive reload,
 
 // Exercise the same menu and note reader with a document from each narrator.
 lab.agen.eraOf = () => "I";
-for (const id of ["ri_d07", "ri_d08", "ri_d09"]) {
+for (const id of ["ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12"]) {
   const q = lab.LIB.items.find(record => record.id === id);
-  for (const language of ["en", "uk", "zh"]) {
+  const checkReader = (language, revealed) => {
     lab.settings.language = language;
     const chunks = readAt(id, "docs");
     assert.ok(chunks.length, id);
@@ -119,11 +119,18 @@ for (const id of ["ri_d07", "ri_d08", "ri_d09"]) {
       assert.equal(c.input, c.chunk, id);
     }
     const spoken = chunks.map(c => c.input).join(" ").replace(/\s+/g, "");
+    if (q.hid) assert.equal(spoken.includes(lab.i18n.text(q.hid).replace(/\s+/g, "")), revealed);
     for (const field of [q.t, q.a, q.x]) {
       const translated = lab.i18n.text(field);
       assert.notEqual(translated, field, id);
       assert.ok(spoken.includes(translated.replace(/\s+/g, "")), id + " " + language + " " + field.slice(0, 24));
     }
+  };
+  for (const language of ["en", "uk", "zh"]) checkReader(language, false);
+  if (q.hid) {
+    assert.equal(lab.library.reveal(id).x, lab.i18n.text(q.hid));
+    lab.game.G = JSON.parse(JSON.stringify(lab.game.G));
+    for (const language of ["uk", "zh", "en"]) checkReader(language, true);
   }
 }
 console.log("OK: Wellspring document reader passes localized titles, authors and bodies to the chosen synth voice");

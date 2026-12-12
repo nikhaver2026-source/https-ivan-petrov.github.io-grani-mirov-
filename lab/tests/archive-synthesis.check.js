@@ -1,0 +1,64 @@
+"use strict";
+// Offline PCM check. Uses the bundled synth, but no audio device or recorded clips.
+const assert = require("node:assert/strict");
+const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
+const lab = { K: (_touch, desktop) => desktop, desktop: true, ITEMS: {}, PARTS: [] };
+const location = { href: "file:///lab/index.html", pathname: "/lab/index.html" };
+const window = { LAB: lab, location, encodeURIComponent };
+const document = {
+  currentScript: { src: "file:///lab/espeak/espeak-ng.js" },
+  getElementById: () => null, createElement: () => ({}),
+  head: { appendChild(script) { load(script.src); script.onload(); } }
+};
+const ctx = vm.createContext({
+  window, document, location, self: window, console, TextDecoder, TextEncoder, atob, btoa,
+  URL, performance, setTimeout, clearTimeout, requestAnimationFrame: () => {}
+});
+function load(file) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), ctx, { filename: file });
+}
+for (const name of ["engine", "texts", "library_texts", "locales", "locale-labbooks-wellspring", "locale-archive-docs"]) {
+  load("js/" + name + ".js");
+}
+const speech = lab.Speech;
+lab.AE.ensure = () => true;
+lab.AE.ctx = {
+  createBuffer(channels, length, sampleRate) {
+    const samples = new Float32Array(length);
+    return { sampleRate, getChannelData: () => samples };
+  }
+};
+async function check() {
+  await new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error("Synth load timed out")), 30000);
+    speech._pump = () => {
+      clearTimeout(timeout);
+      if (speech.espSt === "ready") resolve();
+      else reject(new Error("Synth failed to load"));
+    };
+    speech.loadESpeak();
+  });
+  const ids = ["ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12"];
+  for (const lang of ["ru", "en", "uk", "zh"]) {
+    lab.settings.language = lang;
+    let count = 0;
+    for (const id of ids) {
+      const q = lab.LIB.items.find(r => r.id === id);
+      for (const field of [q.t, q.a, q.x, q.hid].filter(Boolean)) {
+        const text = lab.i18n.text(field);
+        if (lang !== "ru") assert.notEqual(text, field, id + " " + lang);
+        const chunks = speech._chunk(text, lang);
+        assert.ok(chunks.length, id);
+        for (const chunk of chunks) {
+          const buffer = speech.espBuffer(chunk, false, lang);
+          const samples = buffer && buffer.getChannelData(0);
+          assert.ok(buffer && buffer.sampleRate > 0 && samples.every(Number.isFinite) &&
+            samples.some(v => Math.abs(v) > 0.001), id + " " + lang + " " + chunk.slice(0, 40));
+          count++;
+        }
+      }
+    }
+    console.log("OK: %s, %d non-silent archive chunks", lang, count);
+  }
+}
+check().catch(error => { console.error(error); process.exitCode = 1; });

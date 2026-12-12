@@ -9,6 +9,24 @@ for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-leg
 load("js/library.js");
 
 const staticDocClues={
+  ri_d10:{
+    ru:/Суббота, ночь.*сорок, ровный.*сердце одно.*вчетверо.*На меня не направлена.*Воскресенье.*за секунду до.*Понедельник, утро.*Трижды.*трижды.*не приказ.*пойдём туда.*пойдём вдвоём/s,
+    en:/Saturday night.*forty, steady.*One heart.*four times.*Not at me.*Sunday.*a second before.*Monday morning.*Three times.*Three times.*no order.*let’s go there.*going together/s,
+    uk:/Субота, ніч.*сорок, рівний.*Серце одне.*вчетверо.*На мене не спрямована.*Неділя.*за секунду до.*Понеділок, ранок.*Тричі.*тричі.*не наказ.*ходімо туди.*підемо вдвох/s,
+    zh:/星期六，夜里.*四十，平稳.*心脏一颗.*四倍.*没冲着我.*星期日.*前一秒.*星期一，早晨.*三次.*三次.*并非.*咱们去那儿吧.*我们俩一起去/s
+  },
+  ri_d11:{
+    ru:/не проводился ни разу.*до порога и нельзя после.*бастион не открывать.*не рубить.*Ирине Ветровой.*наклоном вправо.*без всякого наклона.*прорвавшим бумагу.*свежее/s,
+    en:/never been attempted.*before crossing the threshold, but not after.*left sealed.*left standing.*Irina Vetrova.*slanting to the right.*perfectly upright.*tore the paper.*fresher/s,
+    uk:/не проводили жодного разу.*до порога, а після — ні.*бастіон не відчиняти.*не рубати.*Ірині Вєтровій.*нахилом праворуч.*без жодного нахилу.*папір прорвано.*свіжіше/s,
+    zh:/从未进行过.*跨过门槛之前.*跨过之后则不行.*不要打开堡垒.*请勿砍伐.*伊琳娜·韦特罗娃.*向右倾斜.*丝毫不斜.*划破了纸.*比第一个新/s
+  },
+  ri_d12:{
+    ru:/Стерильность.*ведомый.*ведущий.*выйти из бастиона.*зал «Истока».*войти в Разлом.*не останавливаться.*Руку не отпускать.*номер один.*нагрудном кармане.*Фонарь не брать.*Оружие не брать.*вошли оба.*одна не войдёт.*Невозвращение.*Руку не отпускать/s,
+    en:/Sterility.*follows.*leads.*Leave the bastion.*Wellspring hall.*enter the Rift.*Do not stop.*Do not let go.*number one.*breast pocket.*No torch.*No weapons.*both go in.*won’t go in alone.*failure to return.*Do not let go/s,
+    uk:/Стерильність.*ведений.*ведучий.*Вийти з бастіону.*залу Витоку.*увійти в Розлом.*не зупинятися.*Руку не відпускати.*номер один.*нагрудній кишені.*Ліхтаря не брати.*Зброї не брати.*увійшли обоє.*сама не ввійде.*Неповернення.*Руку не відпускати/s,
+    zh:/无菌协议.*跟随.*领路.*走出堡垒.*源泉大厅.*进入裂隙.*不要在门槛前停下.*别松手.*一号.*胸袋.*不带手电筒.*不带武器.*两人都进去了.*独自一人不会进去.*没回来本身就是结果.*别松手/s
+  },
   ri_d07:{
     ru:/Двенадцатое октября.*кто не ответил.*«здесь».*не отправлять.*сорок лет подряд.*Тринадцатого не бывает.*Колени болят.*Пункт шестой исполнен/s,
     en:/12 October.*failed to answer.*‘Here’.*Don’t send it.*forty years running.*no such day as the thirteenth.*knees ache.*Item six carried out/s,
@@ -191,6 +209,13 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
       }[lang]);
 
       assert.ok(panel.x.endsWith(L.i18n.text(q.hid)));
+      if(id==="ri_d11") assert.match(archive().x,{
+        ru:/Ира, если ты это проявишь.*Вторую подпись я не ставил.*её рукой.*она моей.*никто не спрашивал.*«испытуемый».*«кто-то».*первое согласие.*хуже любого отказа/s,
+        en:/Ira, if you.*didn’t sign a second time.*her hand.*with mine.*Nobody ever asked.*‘subject’.*‘someone’.*first time in her life.*worse than any refusal/s,
+        uk:/Іро, якщо ти це проявиш.*Другого підпису я не ставив.*її рукою.*вона моєю.*ніхто не питав.*«піддослідний».*«хтось».*перша згода.*гірше за будь-яку відмову/s,
+        zh:/伊拉，要是你.*第二个签名不是我写的.*她的手.*我的手.*没人问过.*「受试者」.*「某个人」.*头一次表示同意.*比任何拒绝都糟/s
+      }[lang]);
+
       if(id==="ri_d06") assert.match(archive().x,{
         ru:/Это не вещество, а память.*Заглушка.*сорок голосов/s,
         en:/It isn’t a substance.*It’s memory.*Stopper.*forty voices/s,
