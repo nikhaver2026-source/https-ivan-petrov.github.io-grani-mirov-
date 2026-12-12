@@ -5,11 +5,11 @@ const read=f=>fs.readFileSync(path.join(__dirname,"..",f),"utf8");
 function load(f){vm.runInContext(read(f),ctx,{filename:f});}
 load("js/texts.js");
 load("js/library_texts.js");
-for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-legacy|-labbooks-ark|-labbooks-wellspring|-ark-museum|-clues|-archive-docs)\.js)"/g))load(f);
+for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-legacy|-labbooks-ark|-diary-wellspring|-labbooks-wellspring|-ark-museum|-clues|-archive-docs)\.js)"/g))load(f);
 load("js/library.js");
 
 function checkWellspringFields(q, lang) {
-  if (lang === "ru" || !q.id.startsWith("ri_d")) return;
+  if (lang === "ru" || !/^(?:ri|i)_d/.test(q.id)) return;
   for (const key of ["t", "a", "x", "hid"]) {
     if (!q[key]) continue;
     const label = q.id + " " + lang + " " + key;
@@ -23,6 +23,30 @@ function checkWellspringFields(q, lang) {
   }
 }
 const staticDocClues={
+  i_d01:{
+    ru:/двадцать три сорок.*без сахара.*папку слева.*никого не пускать.*Пункт третий отменить.*от Ветрова.*Отмена не принята.*без рубильника.*Даже чайник/s,
+    en:/23:40.*no sugar.*folder on the left.*Admit no one.*Revoke item three.*sent by Vetrov.*Revocation denied.*without an off switch.*Even the kettle/s,
+    uk:/двадцять третій сорок.*без цукру.*теку ліворуч.*Нікого не впускати.*Пункт третій скасувати.*від Вєтрова.*Скасування не прийнято.*без рубильника.*Навіть чайник/s,
+    zh:/二十三点四十分.*不加糖.*左边的文件夹.*谁也不许进来.*撤销第三条.*韦特罗夫.*不予受理.*没装断电开关.*连水壶也是/s
+  },
+  i_d02:{
+    ru:/перекличку не прекращать.*двадцать ноль-ноль.*Сухову А. И.*своим голосом.*Это вы.*Берг Ф. М.*одно на всех.*Зотову Н. П.*пятнадцати лет.*держаться отца.*трижды.*Ответа нет.*Ответ есть.*Они поют.*Двадцать три сорок/s,
+    en:/Keep calling the roll.*20:00.*A. I. Sukhov.*his own voice.*It’s you.*F. M. Berg.*share one.*N. P. Zotov.*fifteen.*close to his father.*three times.*No reply.*There is a reply.*They’re singing.*23:40/s,
+    uk:/Переклички не припиняти.*двадцятій нуль-нуль.*Сухову А. І.*власним голосом.*Це ви.*Берг Ф. М.*одне на всіх.*Зотову М. П.*п’ятнадцяти років.*триматися батька.*Тричі.*Відповіді немає.*Відповідь є.*Вони співають.*Двадцять третя сорок/s,
+    zh:/不得停止点名.*二十点整.*A. I. 苏霍夫.*自己的声音.*少的就是您.*F. M. 贝格.*共用一颗心.*十五岁.*N. P. 佐托夫.*跟紧父亲.*三遍.*没有回应.*有回应.*他们在唱歌.*二十三点四十分/s
+  },
+  i_d03:{
+    ru:/сорок по списку, один сверх списка, пёс.*Сорок первый голос.*раньше, чем построили мост.*Возвращён.*сорок лет.*три дня.*Оба правы.*сгущёнка не кончается.*Смену сдал.*мох, сапоги у воды, тени.*как получится/s,
+    en:/forty on the roster, one off the roster, a dog.*Forty-first voice.*before the bridge was built.*Brought back.*forty years.*three days.*Both are right.*condensed milk never runs out.*Handing over.*moss, boots by the water, shadows.*we’ll see/s,
+    uk:/сорок за списком, один поза списком, пес.*Сорок перший голос.*раніше, ніж збудували міст.*повернули.*сорок років.*три дні.*Обоє мають рацію.*згущене молоко не закінчується.*Зміну здав.*мох, чоботи біля води, тіні.*як вийде/s,
+    zh:/名单上四十人，名单外一人，狗一条.*第四十一个声音.*桥还没建好.*已带回.*四十年.*三天.*两人都对.*炼乳怎么也吃不完.*交班人.*苔藓，水边的靴子，影子.*到时候再说/s
+  },
+  i_d04:{
+    ru:/Агния Лыкова.*сорок одна.*сорок семь.*ежечасно.*первое дерево не передаётся.*подрезать людей запрещается без крайней необходимости.*только вдали.*Кот не передаётся.*и так не уходят/s,
+    en:/Agniya Lykova.*forty-one.*forty-seven.*hourly.*first tree is excluded.*must not prune humans unless absolutely necessary.*only well away.*cat is not being handed over.*aren’t leaving anyway/s,
+    uk:/Агнія Ликова.*сорок одна.*сорок сім.*щогодини.*дерево не передається.*підрізати людей заборонено без крайньої потреби.*лише подалі.*Кіт не передається.*й так не йдуть/s,
+    zh:/阿格妮娅·雷科娃.*四十一棵.*四十七个.*每小时.*第一棵树不移交.*除非万不得已，禁止园丁修剪人类.*只能离第一棵树远远的.*猫不移交.*没打算走/s
+  },
   ri_d15:{
     ru:/следующих… не бояться.*За сутки.*вдвое.*Скелета нет.*Сердце одно.*ре миноре.*три вросшие алюминиевые.*Злобы в нём не найдено.*страх.*с кулак.*Голос Истока/s,
     en:/won’t be afraid.*twenty-four hours.*half its height.*No skeleton.*One large heart.*D minor.*Three small aluminium.*No malice found.*Fear found.*fist-sized.*Voice of the Wellspring/s,
