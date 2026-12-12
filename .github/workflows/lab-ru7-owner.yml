@@ -1,0 +1,162 @@
+name: Lab owner draft, no publication
+on:
+  push:
+    branches: ['codex/lab-ru-7']
+    paths: ['.github/workflows/lab-ru7-owner.yml']
+permissions: {}
+concurrency: lab-ru7-draft
+jobs:
+  personal:
+    if: github.run_attempt == 1 && github.repository_owner == 'nikhaver2026-source'
+    permissions:
+      actions: read
+      contents: write # GitHub requires write access even for an unpublished draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Require a single writer and prepare one-time recipient
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cat > "$RUNNER_TEMP/only-owner" <<'END'
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_OWNER" = nikhaver2026-source
+          gh api --paginate "repos/$GITHUB_REPOSITORY/collaborators?affiliation=all&per_page=100" --jq '.[]|select(.permissions.push or .permissions.admin or .permissions.maintain)|.login' > "$RUNNER_TEMP/lab-access"
+          test "$(cat "$RUNNER_TEMP/lab-access")" = "$GITHUB_REPOSITORY_OWNER"
+          END
+          bash "$RUNNER_TEMP/only-owner"
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$RUNNER_TEMP/once.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/once.pem" -pubout -out recipient.pem
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lab-ru7-recipient
+          path: recipient.pem
+          retention-days: 1
+      - name: Fetch sealed files by immutable artifact IDs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          while read -r id hash; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$id.zip"
+            echo "$hash  $id.zip" | sha256sum -c -
+            unzip -q "$id.zip" 'Podzemnaya-laboratoriya-Alfa-7.0*.sealed'
+            rm "$id.zip"
+          done <<'END'
+          16625867256 efc3a0456eb87f2b15298fe5b93c190a0204709f570c1e5bb141ef85b6d21fe6
+          16625409608 5ba93cee02ff1ce75244cc802dd92e4b97a23c3a7401dcc4bed153ebbd3cb338
+          16626067524 d551829edd56ee3017df46a423f949d23804d01dba5541bf1619b39a9d1295a9
+          END
+      - name: Wait for owner delivery checks and an envelope for this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 80); do
+            if gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/lab/tools/ru7-envelope.json?ref=codex%2Flab-ru-7" > envelope.json 2>/dev/null && jq -e --arg run "$GITHUB_RUN_ID" '.run==$run' envelope.json >/dev/null; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+      - name: Verify authenticated bytes and expected file digests
+        run: |
+          set -euo pipefail
+          umask 077
+          node <<'JS'
+          const {createDecipheriv,privateDecrypt,createHash}=require("node:crypto");
+          const fs=require("node:fs"),{pipeline}=require("node:stream/promises");
+          const env=JSON.parse(fs.readFileSync("envelope.json"));
+          const key=fs.readFileSync(process.env.RUNNER_TEMP+"/once.pem");
+          (async()=>{
+            for(const ext of [".apk","-windows-32bit.zip","-windows-64bit.zip"]){
+              const file="Podzemnaya-laboratoriya-Alfa-7.0"+ext, src=file+".sealed";
+              const aes=privateDecrypt({key,oaepHash:"sha256"},Buffer.from(env.files[file],"base64"));
+              const fd=fs.openSync(src,"r"), len=fs.fstatSync(fd).size;
+              const iv=Buffer.alloc(12),tag=Buffer.alloc(16);
+              fs.readSync(fd,iv,0,12,384); fs.readSync(fd,tag,0,16,len-16); fs.closeSync(fd);
+              const dec=createDecipheriv("aes-256-gcm",aes,iv); dec.setAuthTag(tag);
+              await pipeline(fs.createReadStream(src,{start:396,end:len-17}),dec,fs.createWriteStream(file,{flags:"wx"}));
+              const h=createHash("sha256");
+              for await(const chunk of fs.createReadStream(file)) h.update(chunk);
+              if(h.digest("hex")!==env.sha256[file])throw Error("Wrong package");
+              fs.unlinkSync(src);
+            }
+          })().catch(()=>process.exit(1));
+          JS
+          rm "$RUNNER_TEMP/once.pem"
+          sha256sum Podzemnaya-laboratoriya-Alfa-7.0*
+      - name: Verify upgrade from the signed private 6.0 APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/800264106" > old-lab.apk
+          echo "01b26f9edec5c581878b170a6541ecd6d656899836dfc1909c3be66082564ed4  old-lab.apk" | sha256sum -c -
+          for f in old-lab.apk Podzemnaya-laboratoriya-Alfa-7.0.apk; do
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$f" | grep -F 'Signer #1 certificate SHA-256 digest: 58ed564bca621adbf2f955be4355bea0c0fde96b2f829994cf3d93c51c1655ae'
+          done
+          mkdir -p lab/android
+          for s in install-check.sh emu-ready.sh relaunch-check.sh; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/lab/android/$s?ref=e9c7d2bb2001de092519f6041ed3d922025be49d" > "lab/android/$s"
+          done
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Android 15, install 6.0 and upgrade to 7.0
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        env:
+          LAB_UPGRADE_APK: old-lab.apk
+          LAB_EXPECTED_ANDROID_API: 35
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disk-size: 6G
+          ram-size: 2048M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash lab/android/install-check.sh Podzemnaya-laboratoriya-Alfa-7.0.apk
+      - name: Wait for explicit QA record for these exact hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 150); do
+            if gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/lab/docs/alpha-7-ru.md?ref=codex%2Flab-ru-7" > qa.md 2>/dev/null && grep -Fxq "QA approved $GITHUB_RUN_ID" qa.md; then
+              for f in Podzemnaya-laboratoriya-Alfa-7.0*; do grep -Fq "$(sha256sum "$f")" qa.md || exit 1; done
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
+      - name: Owner-only draft. Verify draft status and re-download each asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash "$RUNNER_TEMP/only-owner"
+          repo="repos/$GITHUB_REPOSITORY"
+          tag="lab-alpha-7.0-ru-personal-$GITHUB_RUN_ID"
+          if gh api "$repo/git/ref/tags/$tag" --silent 2>/dev/null; then exit 1; fi
+          id=$(gh api --method POST "$repo/releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" -f name='Подземная лаборатория. Альфа 7.0. Для Никиты' -f body='Только для владельца. Не публиковать.' -F draft=true -F prerelease=true --jq 'select(.draft and .published_at==null)|.id')
+          [[ "$id" =~ ^[0-9]+$ ]]
+          echo "draft $id"
+          for f in Podzemnaya-laboratoriya-Alfa-7.0.apk Podzemnaya-laboratoriya-Alfa-7.0-windows-{32,64}bit.zip; do
+            bash "$RUNNER_TEMP/only-owner"
+            gh api "$repo/releases/$id" | jq -e '.draft and .published_at==null' >/dev/null
+            hash=$(sha256sum "$f" | cut -d' ' -f1)
+            url="https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$f"
+            curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" --data-binary "@$f" "$url" > meta
+            asset=$(jq -er --arg sha "sha256:$hash" --arg name "$f" 'select(.state=="uploaded" and .digest==$sha and .name==$name)|.id' meta)
+            gh api -H 'Accept: application/octet-stream' "$repo/releases/assets/$asset" > verify.bin
+            echo "$hash  verify.bin" | sha256sum -c -
+            rm verify.bin
+            link=$(jq -er .browser_download_url meta)
+            status=$(curl -sS -o /dev/null -w '%{http_code}' -I "$link")
+            test "$status" = 404
+            echo "$f $asset private verified"
+          done
+          gh api "$repo/releases/$id" | jq -e '.draft and .published_at==null and (.assets|length)==3'
