@@ -1,0 +1,81 @@
+name: Lab Russian 7 private Windows upgrade retest
+on:
+  push:
+    branches: ['codex/lab-ru-7']
+    paths: ['.github/workflows/lab-ru7-retest.yml']
+permissions: {}
+jobs:
+  windows:
+    if: github.repository_owner == 'nikhaver2026-source' && github.event_name == 'push'
+    permissions:
+      contents: write # download private draft assets, no writes from this job
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - bits: 32
+            old: 800265125
+            oldsha: a2fcd54afcc96f2608abb9d4c8a06d13985428fba37d7a073c034b8b6cd0f43c
+          - bits: 64
+            old: 800266401
+            oldsha: eb996b391a0e10c1eb7338c6de6e82c9a306e80a1d17fb3f460ace0e4a0d03da
+    steps:
+      - name: Fetch original 6.0 and QA-approved 7.0 Windows packages
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BITS: ${{ matrix.bits }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          f="Podzemnaya-laboratoriya-Alfa-7.0-windows-${BITS}bit.zip"
+          gh api -H 'Accept: application/octet-stream' "$repo/releases/assets/${{ matrix.old }}" > old.zip
+          echo "${{ matrix.oldsha }}  old.zip" | sha256sum -c -
+          gh api "$repo/releases?per_page=100" > metadata.json
+          id=$(jq -er --arg tag "lab-alpha-7.0-ru-personal-48999822822" --arg f "$f" '.[]|select(.draft and .published_at==null and .tag_name==$tag)|.assets[]|select(.name==$f)|.id' metadata.json)
+          gh api -H 'Accept: application/octet-stream' "$repo/releases/assets/$id" > "$f"
+          gh api -H 'Accept: application/vnd.github.raw+json' "$repo/contents/lab/docs/alpha-7-ru.md?ref=$GITHUB_SHA" > qa.md
+          grep -Fq "$(sha256sum "$f" | cut -d' ' -f1)  $f" qa.md
+          7z x -y -oold old.zip > /dev/null
+          7z x -y -onew "$f" > /dev/null
+      - name: Голоса игрока — RHVoice из дополнения NVDA и eSpeak NG
+        id: voices
+        shell: pwsh
+        run: |
+          $ad = Join-Path $env:APPDATA 'nvda\addons'
+          New-Item -ItemType Directory -Force $ad | Out-Null
+          $t = $env:RUNNER_TEMP
+          Invoke-WebRequest 'https://github.com/RHVoice/RHVoice/releases/download/1.18.2/RHVoice-1.18.201.nvda-addon' -OutFile "$t\rh.zip"
+          Invoke-WebRequest 'https://github.com/RHVoice/aleksandr-rus/releases/download/4.2/RHVoice-voice-Russian-Aleksandr-4.2.2017.12.nvda-addon' -OutFile "$t\al.zip"
+          Expand-Archive "$t\rh.zip" -DestinationPath "$ad\RHVoice" -Force
+          Expand-Archive "$t\al.zip" -DestinationPath "$ad\RHVoice-voice-Russian-Aleksandr" -Force
+          Invoke-WebRequest 'https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/espeak-ng.msi' -OutFile "$t\espeak.msi"
+          Start-Process msiexec.exe -Wait -ArgumentList '/i', "$t\espeak.msi", '/qn'
+          Get-ChildItem "$env:ProgramFiles\eSpeak NG" -ErrorAction SilentlyContinue | Select-Object -First 3
+
+      - name: Start old and new versions in the same Windows account
+        shell: bash
+        run: |
+          set -euo pipefail
+          for root in old new new new; do
+            exe=$(find "$root" -mindepth 2 -maxdepth 2 -type f -iname '*.exe' -print -quit)
+            test -f "$exe"
+            export LAB_LOG="$RUNNER_TEMP/voice-$root.log"
+            rm -f "$LAB_LOG"
+            STEP=""
+            for i in 1 2 3 4 5 6; do
+              rc=0
+              timeout 330 "./$exe" --lab-selftest $STEP || rc=$?
+              if [ "$rc" != 7 ]; then break; fi
+              STEP="--$(grep -o 'lab-gpu-step=[0-9]' "$LAB_LOG" | tail -1)"
+            done
+            echo "$root: $rc"
+            grep -E 'selftest (ok|FAIL)|самопроверка речи: done' "$LAB_LOG" | tail -6
+            test "$rc" = 0
+            grep -q 'selftest ok' "$LAB_LOG"
+            if [ "$root" = new ]; then
+              grep 'selftest ok' "$LAB_LOG" | grep -q 'речь после быстрых действий: .* с'
+            fi
+          done
