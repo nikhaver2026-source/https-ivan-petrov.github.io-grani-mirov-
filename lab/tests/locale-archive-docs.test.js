@@ -8,7 +8,25 @@ load("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-legacy|-labbooks-ark|-ark-museum|-clues|-archive-docs)\.js)"/g))load(f);
 load("js/library.js");
 
-const staticCradleClues={
+const staticDocClues={
+  ri_d01:{
+    ru:/сорок человек.*пятница.*Пульс: шестьдесят.*через минуту.*У шестерых.*октавой ниже.*пятнадцати лет/s,
+    en:/forty people.*Friday.*Pulse: sixty.*within a minute.*six members.*an octave lower.*fifteen/s,
+    uk:/сорок людей.*п’ятниця.*Пульс: шістдесят.*за хвилину.*У шістьох.*на октаву нижче.*п’ятнадцять років/s,
+    zh:/四十人.*星期五.*脉搏：全员六十.*一分钟后.*六人.*低一个八度.*十五岁/s
+  },
+  ri_d02:{
+    ru:/двадцать ноль-ноль.*после последнего «здесь».*середины площадки.*Сорок лет спустя.*сорок голосов и лай/s,
+    en:/20:00.*after the last ‘Here.’.*middle of the platform.*Forty years later.*Forty voices and a bark/s,
+    uk:/20:00.*після останнього «тут».*середини помосту.*Сорок років потому.*сорок голосів і гавкіт/s,
+    zh:/20点整.*最后一声「到」之后.*平台中央.*四十年后.*四十个声音，还有一声狗叫/s
+  },
+  ri_d03:{
+    ru:/среда.*пятница.*двадцать ноль-ноль.*левом фланге.*сорок первый.*Тень кивнула.*В четверг.*не досчиталась одного/s,
+    en:/Wednesday.*Friday.*20:00.*left flank.*forty-first.*shadow nodded.*Thursday.*one short/s,
+    uk:/середа.*п’ятниця.*20:00.*лівому фланзі.*сорок перша.*Тінь кивнула.*У четвер.*недорахувалася одного/s,
+    zh:/星期三.*星期五.*20点整.*左翼.*第四十一声.*影子点了点头.*星期四.*又少了一个/s
+  },
   c_d10:{
     ru:/раз в сон.*если на ней висит ярлык.*каждые шесть минут.*водой.*Колыбельную петь не рекомендую.*замрите/s,
     en:/once per sleep.*has a tag.*every six minutes.*cold water.*don’t recommend lullabies.*hold still/s,
@@ -88,7 +106,7 @@ const staticCradleClues={
     zh:/气闸旁那架起重机顶上.*门卡.*地面就能听见信标.*三觉.*六声，停一下；再六声，再停一下/s
   }
 };
-for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(staticCradleClues).map(id=>[id,"docs"])]){
+for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(staticDocClues).map(id=>[id,"docs"])]){
   const q=L.LIB.items.find(record=>record.id===id), state={["lib_"+fixture]:[id],memo:0};
   let panel,menu,xp=0;
   L.agen={eraOf:()=>q.era};
@@ -110,8 +128,8 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
     assert.ok(entry.x.startsWith(lang==="ru"?body.replaceAll("\n\n"," "):body));
     assert.ok(panel.t.includes(L.i18n.text(q.t)));
     assert.ok(entry.a===L.i18n.text(q.a) && panel.x.includes(entry.a));
-    if(staticCradleClues[id]) {
-      assert.match(entry.x,staticCradleClues[id][lang]);
+    if(staticDocClues[id]) {
+      assert.match(entry.x,staticDocClues[id][lang]);
       if(lang!=="ru") assert.equal(entry.x.split("\n\n").length,q.x.split("\n\n").length);
       if(lang==="en"||lang==="zh") assert.doesNotMatch(entry.t+entry.a+entry.x,/\p{Script=Cyrillic}/u);
     }
@@ -129,6 +147,13 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
       L.settings.language=lang;
       open();
       assert.ok(archive().x.endsWith(L.i18n.text(q.hid)));
+      if(id==="ri_d01") assert.match(archive().x,{
+        ru:/трое в первую неделю.*четвёртая.*одно сердце на всех/s,
+        en:/Three refused in the first week.*I was fourth.*one heart for all of us/s,
+        uk:/троє першого тижня.*я четверта.*одне серце на всіх/s,
+        zh:/第一周有三人拒绝.*我是第四个.*全班共用的一颗心/s
+      }[lang]);
+
       assert.ok(panel.x.endsWith(L.i18n.text(q.hid)));
       assert.equal(L.library.hiddenDocs().length,0);
     }
