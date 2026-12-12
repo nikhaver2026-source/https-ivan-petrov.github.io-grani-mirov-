@@ -1,0 +1,72 @@
+#!/usr/bin/env node
+// Run with: node lab/tools/verify-save-upgrade.cjs /path/to/alpha6/lab
+// Use the lab directory at 6fc2315ef3eea4202e6a9f5789d6cb43811185f9.
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const path = require("node:path");
+function rig(root) {
+  const noop = () => {};
+  const slots = new Map(), spoken = [], sounds = [];
+  const context = vm.createContext({
+    console, performance, TextDecoder, TextEncoder,
+    setTimeout: () => 0, setInterval: () => 0, clearTimeout: noop, clearInterval: noop,
+    addEventListener: noop, removeEventListener: noop,
+    document: { body: { setAttribute: noop }, addEventListener: noop, removeEventListener: noop, getElementById: () => null },
+    navigator: { userAgent: "Node" }, location: { protocol: "http:" },
+    localStorage: { getItem: key => slots.get(key) || null, setItem: (key, val) => slots.set(key, val), removeItem: key => slots.delete(key) }
+  });
+  context.window = context;
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  for (const [, file] of html.matchAll(/<script src="(js\/[^"]+)"/g)) {
+    if (!/^js\/(?:main|input|atmos|sound)\.js$/.test(file)) {
+      vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
+    }
+  }
+  const LAB = context.LAB, g = LAB.game, CU = LAB.curios;
+  LAB.say = text => spoken.push(String(text));
+  LAB.atmos = {};
+  LAB.Sound = { has: () => false, tone: noop, play: (id, options) => sounds.push({ id, options }) };
+  let danger = false;
+  LAB.combat.danger = () => danger;
+  LAB.deepLevelsN();
+  LAB.enrichLevelFoes();
+  g.newGame();
+  LAB.combat.stop();
+  g.G.seed = "lab-level-growth.test";
+  LAB.clearFloorCache();
+  
+
+  return {LAB,g,slots};
+}
+if (!process.argv[2]) throw new Error("Pass the original 6.0 lab directory");
+const oldGame=rig(path.resolve(process.argv[2]));
+const current=rig(path.resolve(__dirname,".."));
+console.log(oldGame.LAB.VERSION,"to",current.LAB.VERSION);
+assert.equal(oldGame.LAB.VERSION,"Альфа 6.0");
+assert.equal(current.LAB.VERSION,"Альфа 7.0");
+for (const [L,F,back] of [[1,5],[2,19],[2,20],[2,20,17],[3,20],[11,16],[99,20],[101,10]]) {
+  let {LAB,g,slots}=oldGame;
+  g.newGame(); LAB.combat.stop();g.G.seed="archive-ru7";LAB.clearFloorCache();
+  g.enterFloor(L,F,"down",true);LAB.combat.stop();g.mainQuest();
+  if(back) {g.enterFloor(L,back,"up",true);LAB.combat.stop();}
+  g.G.credits=9084;g.G.stats.steps=2357;
+  const extract=o=>[o.L,o.F,o.x,o.y,o.stats.steps,o.credits,o.seed,o.hp,o.lvl,o.diff,o.worldV];
+  let was=extract(g.G);
+  assert.ok(g.saveSlot(2));
+  const k=g.slotKey(2);
+  let raw=slots.get(k);
+  assert.ok(raw.includes("Альфа 6.0"));
+  let cur=current.g, lab=current.LAB;
+  current.slots.set(k,raw);assert.ok(cur.loadSlot(2));lab.combat.stop();
+  assert.deepEqual(extract(cur.G),was);
+  assert.equal(lab.floorCount(L),F===20?20:L*20);
+  assert.equal(lab.floorCount(L+1),(L+1)*20);
+  assert.equal(cur.G.quests.find(q=>q.type==="main").F,lab.floorCount(L));
+  assert.equal(!!cur.CUR.fl.objs.find(x=>x.type==="gate_down"),F===20 && !back);
+  assert.ok(cur.saveSlot(2));cur.newGame();lab.combat.stop();
+  assert.ok(cur.loadSlot(2));lab.combat.stop();
+  assert.deepEqual(extract(cur.G),was);
+  console.log("OK",L,back||F,"end",lab.floorCount(L));
+}
