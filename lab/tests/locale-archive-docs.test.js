@@ -8,8 +8,8 @@ load("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/src="(js\/locale(?:s|-library-legacy|-labbooks-ark|-diary-wellspring|-labbooks-wellspring|-ark-museum|-clues|-archive-docs)\.js)"/g))load(f);
 load("js/library.js");
 
-function checkWellspringFields(q, lang) {
-  if (lang === "ru" || !/^(?:ri|i)_d/.test(q.id)) return;
+function checkArchiveFields(q, lang) {
+  if (lang === "ru" || !/^(?:(?:ri|i)_d|kd_)/.test(q.id)) return;
   for (const key of ["t", "a", "x", "hid"]) {
     if (!q[key]) continue;
     const label = q.id + " " + lang + " " + key;
@@ -23,6 +23,24 @@ function checkWellspringFields(q, lang) {
   }
 }
 const staticDocClues={
+  kd_001:{
+    ru:/сорок один.*шесть тридцать.*три коротких.*не подаётся.*восьми до шестнадцати.*полуночи до восьми.*полчаса.*течение часа.*один длинный.*два длинных.*двадцати трёх до шести.*двадцати двух.*девяти до часу.*Хомякова/s,
+    en:/forty-one.*half past six.*Three short.*not be repeated.*eight in the morning until four.*midnight until eight.*half an hour.*one hour.*One long ring.*two long rings.*eleven at night until six.*ten at night.*nine in the morning until one.*Khomyakov/s,
+    uk:/сорок один.*шостій тридцять.*три короткі.*не повторюють.*восьмої до шістнадцятої.*півночі до восьмої.*пів години.*протягом години.*один довгий.*два довгі.*двадцять третьої до шостої.*двадцять другої.*дев’ятої до тринадцятої.*Хом’якова/s,
+    zh:/第四十一号.*六点半.*三声短促的鸣响.*只发一次.*八点到十六点.*午夜到早上八点.*半小时.*一小时内.*一声长铃.*两声长铃.*二十三点到次日六点.*二十二点.*九点开放到十三点.*霍米亚科夫/s
+  },
+  kd_002:{
+    ru:/пятьдесят семь.*Зелёный.*Приёмный шлюз.*Жилой сектор.*Синий.*Гидропонику.*Генетические.*Жёлтый.*Робототехнику.*Энергоблок.*Красный.*Криохранилище.*Оружейные.*Чёрный.*Омега.*один раз — проход разрешён.*дважды — пропуск не того цвета.*Молчит.*дежурному.*вдвойне/s,
+    en:/fifty-seven.*Green.*Reception Airlock.*Residential Sector.*Blue.*Hydroponics.*Genetics.*Yellow.*Robotics.*Power Sector.*Red.*Cryostorage.*Weapons.*black Omega.*One beep.*may pass.*Two beeps.*wrong colour.*silent.*duty officer.*double the penalty/s,
+    uk:/п’ятдесят сім.*Зелена.*Приймальний шлюз.*Житловий сектор.*Синя.*Гідропоніку.*Генетичні.*Жовта.*Робототехніку.*Енергоблок.*Червона.*Кріосховище.*Збройові.*Чорну.*Омега.*один раз — прохід дозволено.*двічі — перепустка не того кольору.*Мовчить.*чергового.*подвійне стягнення/s,
+    zh:/第五十七号.*绿证.*接待气闸.*生活区.*蓝证.*水培区.*遗传实验室.*黄证.*机器人技术区.*动力区.*红证.*冷冻库.*武器实验室.*黑色的欧米伽.*响一声，准予通行.*响两声，通行证颜色不对.*没有响声.*值班员.*处分加倍/s
+  },
+  kd_003:{
+    ru:/шестьдесят два.*только в пределах своего уровня.*пропуску лифта этого уровня.*гермошлюзы.*ключ-картам.*семь утра и в девятнадцать.*между этажами.*до одной минуты.*не дышать громко.*заново.*Лозовому/s,
+    en:/sixty-two.*floors within its own level.*lift pass for that level.*keycards.*sealed airlocks.*seven in the morning and seven in the evening.*between floors.*up to one minute.*do not speak, move or breathe loudly.*starts again.*Lozovoy/s,
+    uk:/шістдесят два.*лише в межах свого рівня.*перепусткою до ліфта цього рівня.*гермошлюзи.*ключ-картками.*сьомій ранку та о дев’ятнадцятій.*між поверхами.*до однієї хвилини.*не дихати голосно.*спочатку.*Лозового/s,
+    zh:/第六十二号.*只在本级.*本级电梯通行证.*门卡.*密封气闸.*早上七点和晚上七点.*两层楼之间.*不超过一分钟.*勿说话、移动或大声呼吸.*从头清点.*洛佐沃伊/s
+  },
   i_d07:{
     ru:/Коля со мной.*керном.*вниз.*накричал, потом обнял.*не растёт.*Три раза.*Ему отвечают.*ты меня не услышишь, а я тебя — да.*держать его за руку.*Не жди нас к ужину.*ждать не переставай/s,
     en:/Kolya’s with me.*core samples.*down.*shouted.*hugged.*he isn’t.*Three times.*Someone answers.*you won’t hear me, but I’ll hear you.*hold his hand.*supper.*don’t ever quite give up waiting/s,
@@ -269,7 +287,7 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
     assert.ok(panel.t.includes(L.i18n.text(q.t)));
     assert.ok(entry.a===L.i18n.text(q.a) && panel.x.includes(entry.a));
     if(staticDocClues[id]) {
-      checkWellspringFields(q, lang);
+      checkArchiveFields(q, lang);
       assert.match(entry.x,staticDocClues[id][lang]);
       if(lang!=="ru") assert.equal(entry.x.split("\n\n").length,q.x.split("\n\n").length);
       if(lang==="en"||lang==="zh") assert.doesNotMatch(entry.t+entry.a+entry.x,/\p{Script=Cyrillic}/u);

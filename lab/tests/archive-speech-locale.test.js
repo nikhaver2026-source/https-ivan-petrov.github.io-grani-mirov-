@@ -106,9 +106,9 @@ for (const [label, expected] of [["Русский", "ru"], ["English", "en"], ["
 console.log("OK: Ukrainian exhibit, newspaper and alphabet book, archive reload, swipes, unchanged synth input and picker/fallback");
 
 // Exercise the same menu and note reader with a document from each narrator.
-lab.agen.eraOf = () => "I";
-for (const id of ["ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16", "i_d01", "i_d02", "i_d03", "i_d04", "i_d07", "i_d08", "i_d09", "i_d10"]) {
+for (const id of ["kd_001", "kd_002", "kd_003", "ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16", "i_d01", "i_d02", "i_d03", "i_d04", "i_d07", "i_d08", "i_d09", "i_d10"]) {
   const q = lab.LIB.items.find(record => record.id === id);
+  lab.agen.eraOf = () => q.era;
   const checkReader = (language, revealed) => {
     lab.settings.language = language;
     const chunks = readAt(id, "docs");
@@ -133,4 +133,4 @@ for (const id of ["ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "r
     for (const language of ["uk", "zh", "en"]) checkReader(language, true);
   }
 }
-console.log("OK: Wellspring document reader passes localized titles, authors and bodies to the chosen synth voice");
+console.log("OK: Archive document reader passes localized titles, authors and bodies to the chosen synth voice");
