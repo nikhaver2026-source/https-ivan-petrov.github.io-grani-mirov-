@@ -5639,7 +5639,7 @@ LAB.ui.closeAll();
         out.warn = SPOKEN.find(t => /^ОКО, шёпотом, прямо в ухо: «/.test(t)) || SPOKEN.join(" | ").slice(0, 200); out.warnName = String(q.name || "").split(",")[0]; out.warnChime = chimes.length;
       } else out.warn = "нет места за стеной: " + !!spot + "/" + !!q;
       /* на краю Истока ОКО простилось и молчит */
-      G.L = 99; G.F = 20; out.silent99 = F.silent(); G.L = 99; G.F = 19; out.talk99 = !F.silent();
+      G.L = 99; G.F = 20; out.talk99 = !F.silent(); G.F = LAB.floorCount(99) - 1; out.talk99 = out.talk99 && !F.silent(); G.F++; out.silent99 = F.silent();
       /* каждую перемену «Эхо» объясняет один раз — при входе на уровень */
       fresh(41, 2); SPOKEN.length = 0; O.state().formSaid = null; const j0 = G.journal.length;
       fast(() => F.entered()); await sleep(300);

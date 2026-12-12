@@ -119,3 +119,61 @@ g.newGame();LAB.combat.stop();assert.equal(LAB.floorCount(2),40);
 const f=LAB.getFloor("test0",60,1200), shop=f.objs.find(o=>o.id===f.shop);
 assert.ok(shop && !f.foes.some(v=>v.room===shop.room && !v.ally));
 console.log("OK: level growth, stairs, elevators, end gates, archive, save slots and compatibility");
+
+// Walk every flight of the first three levels. Isolate the transitions from
+// combat, room navigation, gathering cards, waiting and digging animations.
+g.newGame(); LAB.combat.stop();
+g.G.seed="lab-ru7-walk"; LAB.clearFloorCache(); enter(1,1);
+LAB.combat.chaser=()=>null;
+vm.runInContext("let clock = Date.now(); Date.now = () => clock += 1000",context);
+const deferred=[];
+context.setTimeout=(fn,ms)=>{ if(ms===5200) deferred.push(fn); return 0; };
+function nextFlight(o) {
+  LAB.ui.closeAll();
+  if(g.stairBlocked(o)) LAB.rubble._finish(o,"hands");
+  g.useStairs(o);
+  assert.ok(g.onStairs());
+  const steps=g.G.stair.n;
+  for(let n=0;n<steps;n++) g.tryMove("N",false);
+  assert.ok(!g.onStairs(),g.G.L+"-"+g.G.F);
+  LAB.combat.stop();
+}
+for(let L=1;L<=3;L++) {
+  for(let F=1;F<=L*20;F++) {
+    assert.deepEqual([g.G.L,g.G.F],[L,F]);
+    assert.ok(g.liftOk(L,F));
+    const find=t=>g.CUR.fl.objs.find(o=>o.type===t);
+    if(F===21) {
+      nextFlight(find("stairs_up"));
+      assert.equal(g.G.F,20);
+      nextFlight(find("stairs_down"));
+      assert.equal(g.G.F,21);
+      assert.ok(g.saveSlot(3)); assert.ok(g.loadSlot(3)); LAB.combat.stop();
+      assert.deepEqual([g.G.L,g.G.F],[L,21]);
+    }
+    if(F<L*20) {
+      assert.ok(!find("gate_down"));
+      nextFlight(find("stairs_down"));
+    } else {
+      const gate=find("gate_down");
+      assert.ok(gate && !find("stairs_down"));
+      LAB.ui.closeAll();
+      spoken.length=0;
+      g.objMenu(gate); LAB.ui.top().i=0; LAB.ui.activate();
+      assert.match(spoken.join(" "),/ключ-карт/);
+      LAB.ui.closeAll();
+      g.G.gate[L]=true;
+      g.objMenu(gate); LAB.ui.top().i=0; LAB.ui.activate();
+      assert.equal(LAB.ui.top().title,"Спуск на уровень "+(L+1));
+      deferred.length=0;
+      choose(/^Спуститься/);
+      assert.equal(deferred.length,1);
+      deferred.shift()(); LAB.combat.stop();
+      assert.deepEqual([g.G.L,g.G.F],[L+1,1]);
+      assert.ok(find("gate_sealed"));
+      assert.ok(g.saveSlot(3)); assert.ok(g.loadSlot(3)); LAB.combat.stop();
+      assert.deepEqual([g.G.L,g.G.F,g.G.checkpoint.L],[L+1,1,L+1]);
+    }
+  }
+}
+console.log("OK: stair steps and gates through levels 1–3, checkpoints on level 4");

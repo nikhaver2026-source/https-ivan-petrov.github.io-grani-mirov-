@@ -1,0 +1,20 @@
+name: Lab owner-only delivery preflight
+on:
+  push:
+    branches: ['codex/lab-ru-7']
+    paths: ['.github/workflows/lab-ru7-access.yml']
+permissions:
+  contents: read
+jobs:
+  owner:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm only the lab owner has access to drafts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_OWNER" = nikhaver2026-source
+          gh api --paginate "repos/$GITHUB_REPOSITORY/collaborators?affiliation=all&per_page=100" --jq '.[] | select(.permissions.push or .permissions.admin or .permissions.maintain) | .login' > "$RUNNER_TEMP/lab-access"
+          test "$(cat "$RUNNER_TEMP/lab-access")" = "$GITHUB_REPOSITORY_OWNER"
+          echo "Verified sole writer"
