@@ -23,6 +23,24 @@ function checkArchiveFields(q, lang) {
   }
 }
 const staticDocClues={
+  kd_020:{
+    ru:/три ноль-ноль.*четыре секунды.*мокрой землёй.*без переключений.*девятая.*до тридцати процентов.*вниз.*без подписи человека.*шестом зале.*на полтона ниже.*номер два с полуночи.*Будить не стал.*восемь ноль-ноль.*приняла Р. Бондарь/s,
+    en:/three in the morning.*four seconds.*wet earth.*without a single switch.*ninth night.*to thirty percent.*downwards.*without a human signature.*Hall Six.*a semitone too low.*transformer two since midnight.*let him sleep.*eight in the morning.*R. Bondar took over/s,
+    uk:/третій рівно.*чотири секунди.*мокрою землею.*без перемикань.*дев’ята.*до тридцяти відсотків.*вниз.*без підпису людини.*шостій залі.*на пів тону нижче.*номер два з півночі.*Будити не став.*восьмій рівно.*прийняла Р. Бондар/s,
+    zh:/凌晨三点整.*持续四秒.*湿土味.*没动任何开关.*连续第九晚.*降至百分之三十.*调往下方.*没有人类的签名.*六号大厅.*低了半音.*午夜起.*二号变压器.*没叫醒.*八点整交班.*邦达尔/s
+  },
+  kd_021:{
+    ru:/теплице номер два.*Грибница номер три.*не отпускаем.*на треть.*ведут вниз.*запрещает.*к полу.*над ними.*Л-14.*на голос.*замирает на шаги.*номер три.*выключена.*сорок новых лотков, пять мешков субстрата и одного энтомолога.*Это не жук/s,
+    en:/Greenhouse Two.*Mycelium three.*stopped sending.*by a third.*leads down.*forbids.*towards the floor.*above them.*L-14.*towards voices.*freezes at the sound of footsteps.*Greenhouse Three.*ventilation is off.*forty new trays, five sacks of growing medium and one entomologist.*It’s not a beetle/s,
+    uk:/теплиці номер два.*Грибниця номер три.*не відпускаємо.*на третину.*ведуть униз.*забороняє.*до підлоги.*над ними.*Л-14.*на голос.*завмирає від звуку кроків.*номер три.*вимкнено.*сорок нових лотків, п’ять мішків субстрату й одного ентомолога.*Це не жук/s,
+    zh:/二号温室.*三号菌丝体.*不再供应.*增加了三分之一.*通往下方.*不许剪根.*转向了地面.*挂在它们上方.*L-14.*人声.*脚步声就一动不动.*三号温室.*关了.*四十个新托盘、五袋栽培基质和一名昆虫学家.*那不是甲虫/s
+  },
+  kd_022:{
+    ru:/третьи сутки.*вниз.*вручную.*по два часа.*Красные пропуска.*не пускают.*у стены.*Колосс.*снаружи.*трое.*пять суток.*неделю.*двумя одеялами.*номер семь пуста.*наверх.*не ходите через третий зал/s,
+    en:/third day.*downwards.*by hand.*two hours at a time.*red passes.*won’t let people.*against the wall.*Colossus.*outside.*three of us.*five days.*a week.*two blankets.*Chamber seven has been empty.*took her up.*don’t go through Hall Three/s,
+    uk:/третю добу.*вниз.*вручну.*по дві години.*Червоні перепустки.*не пускають.*біля стіни.*Колос.*ззовні.*троє.*п’ять діб.*тиждень.*двома ковдрами.*номер сім порожня.*нагору.*не йдіть через третю залу/s,
+    zh:/隔离第三天.*往下漏.*手动.*两个小时.*红色通行证.*不让人进大厅.*靠墙站着.*巨像.*从外面.*三个人.*五天.*一周.*两条毯子.*送到上面.*七号舱.*空着.*别走第三大厅/s
+  },
   kd_017:{
     ru:/сорок семь жалоб.*в стихах.*не в вентиляции, не в насосах и не в лифтовой шахте.*снизу.*у пола.*долгий подъём и долгий спад.*ложился лаборант.*Семьдесят три процента.*не регистрировать.*вместо обследования.*Шесть вдохов в минуту/s,
     en:/Forty-seven complaints.*in verse.*neither from the ventilation system nor from the pumps nor from the lift shaft.*from below.*close to the floor.*long rise and a long fall.*lab assistant did.*Seventy-three percent.*do not register.*In place of the examination.*Six breaths a minute/s,
