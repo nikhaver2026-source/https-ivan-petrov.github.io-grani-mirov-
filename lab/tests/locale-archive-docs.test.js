@@ -23,6 +23,24 @@ function checkArchiveFields(q, lang) {
   }
 }
 const staticDocClues={
+  kd_007:{
+    ru:/девяносто.*замечание.*ночного дежурства.*выиграл.*не является.*теплицы номер два.*выговор.*изъять.*всю ночь.*строгий выговор.*дочери в субботу.*сорок минут.*лишение премии отменить.*не кормить.*кормят все/s,
+    en:/ninety.*warning.*night duty.*won the game.*not a mitigating.*Reprimand.*Greenhouse Two.*Confiscate.*all night.*severe reprimand.*daughter’s birthday was on Saturday.*forty minutes.*keep his bonus.*not to feed.*everyone does it/s,
+    uk:/дев’яносто.*зауваження.*нічного чергування.*виграв.*не є обставиною.*теплиці номер два.*догану.*вилучити.*усю ніч.*сувору догану.*доньки в суботу.*сорок хвилин.*позбавлення премії скасувати.*не годувати.*годують усі/s,
+    zh:/第九十号.*值夜班.*告诫.*赢了.*不足以从轻.*二号温室.*申诫.*没收.*整夜.*严厉申诫.*星期六是女儿的生日.*四十分钟.*撤销扣发奖金.*不要拿香肠喂猫.*人人都喂/s
+  },
+  kd_008:{
+    ru:/девяносто четыре.*Стерильность.*не ходить.*только на знакомый голос.*между уровнями закрыты.*Закрыты не мной.*всё равно.*при себе.*Помощь будет.*ноль часов сорок минут.*Связи с Ядром нет.*Связи с поверхностью нет.*ровнее обычного.*четвёртый.*не уверен/s,
+    en:/ninety-four.*Sterility.*Stay out.*only to a voice you recognise.*between levels are closed.*I didn’t close them.*anyway.*keep them on you.*Help will come.*forty minutes past midnight.*No contact with the Core.*No contact with the surface.*more even than usual.*item four.*not so sure/s,
+    uk:/дев’яносто чотири.*Стерильність.*не ходити.*лише на знайомий голос.*між рівнями зачинено.*Зачинив їх не я.*все одно.*при собі.*Допомога буде.*нуль годин сорок хвилин.*Ядром немає.*поверхнею немає.*рівніші.*Четвертий пункт.*не певен/s,
+    zh:/第九十四号.*无菌.*不要在走廊.*只有听到熟悉的声音.*各级之间.*不是我关的.*也要列好名单.*随身保管.*救我们的.*零点四十分.*核心区联系不上.*地表联系不上.*比平时还整齐.*第四条.*没有把握/s
+  },
+  kd_009:{
+    ru:/девяносто пять.*между помещениями прекращается.*двадцати двух до шести.*остальное время — тоже.*с имплантами связи.*без имплантов.*стук по трубам, пение и плач.*бережно.*Колыбель.*включая сохранение персонала.*момента прочтения.*Электронная подпись.*является временной/s,
+    en:/ninety-five.*between rooms shall cease.*ten at night until six in the morning.*all other times as well.*with communication implants.*without implants.*knocking on pipes, singing and crying.*gently.*Project Cradle.*including keeping staff alive.*upon reading.*electronic signature.*unavailability is temporary/s,
+    uk:/дев’яносто п’ять.*між приміщеннями припиняється.*двадцять другої до шостої.*решту часу — теж.*з імплантами зв’язку.*без імплантів.*стукіт по трубах, спів і плач.*дбайливо.*Колиска.*включно зі збереженням персоналу.*моменту прочитання.*Електронний підпис.*є тимчасовою/s,
+    zh:/第九十五号.*各房间之间移动.*二十二点至次日六点.*其余时间也锁闭.*装有通信植入体.*未装植入体.*敲击管道、唱歌和哭泣.*轻柔.*摇篮项目.*包括维持员工的生命.*读到之时起生效.*电子签名.*状态是暂时的/s
+  },
   kd_004:{
     ru:/семьдесят.*нижних уровнях.*недействительными.*до шестнадцати.*ближайшим подъёмом.*Зиминой.*не разрешается.*Письма будут доходить.*незапечатанной.*гул, сон о реке.*Колыбель.*только с разрешения.*семь утра.*опечатан.*Глобус я унесла.*Ланская/s,
     en:/seventy.*lower levels.*void.*under sixteen.*next lift up.*Zimina.*may not accompany.*letters will get through.*unsealed.*hum, a dream about the river.*Cradle.*only with permission.*seven this morning.*sealed.*I took the globe.*Lanskaya/s,
