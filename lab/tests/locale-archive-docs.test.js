@@ -23,6 +23,24 @@ function checkArchiveFields(q, lang) {
   }
 }
 const staticDocClues={
+  kd_017:{
+    ru:/сорок семь жалоб.*в стихах.*не в вентиляции, не в насосах и не в лифтовой шахте.*снизу.*у пола.*долгий подъём и долгий спад.*ложился лаборант.*Семьдесят три процента.*не регистрировать.*вместо обследования.*Шесть вдохов в минуту/s,
+    en:/Forty-seven complaints.*in verse.*neither from the ventilation system nor from the pumps nor from the lift shaft.*from below.*close to the floor.*long rise and a long fall.*lab assistant did.*Seventy-three percent.*do not register.*In place of the examination.*Six breaths a minute/s,
+    uk:/сорок сім скарг.*віршами.*не у вентиляції, не в насосах і не в шахті ліфта.*знизу.*біля підлоги.*Довге наростання й довге спадання.*Лягав лаборант.*Сімдесят три відсотки.*не реєструвати.*замість обстеження.*Шість вдихів за хвилину/s,
+    zh:/四十七份.*用诗写.*不是从通风系统.*不是来自水泵或电梯井.*从下方.*靠近地面.*缓缓升起，又缓缓落下.*趴下去的是实验员.*百分之七十三.*不登记.*不做检查.*每分钟吸气六次/s
+  },
+  kd_018:{
+    ru:/смена В.*фамилию назвать отказался.*сорок человек.*Личных дел нет, медицинских карт нет, фотографий нет.*месяц назад все трое.*неподписанными.*Ветровым.*ОКО.*Бумаги им не понадобятся.*не ответил.*Личные дела не заводить.*трёх заявлениях.*Я выглянула — коридор пуст/s,
+    en:/Shift C.*declined to give his surname.*Forty people.*No personnel files, no medical records, no photographs.*month ago all three.*unsigned.*Vetrov.*EYE.*won’t need any paperwork.*no answer.*Do not open personnel files.*three letters.*corridor was empty/s,
+    uk:/зміна В.*відмовився назвати прізвище.*сорок осіб.*Особових справ немає, медичних карток немає, фотографій немає.*Місяць тому всі троє.*непідписані.*Вєтров.*ОКО.*Папери їм не знадобляться.*не відповів.*Особових справ не заводити.*три заяви.*Я визирнула — коридор порожній/s,
+    zh:/丙班.*拒绝透露姓氏.*四十人.*没有人事档案，没有病历，没有照片.*一个月前.*三个人.*没有签批.*韦特罗夫.*监控之眼.*用不着这些文件.*没有回答.*不建立人事档案.*三份辞职申请.*走廊里空无一人/s
+  },
+  kd_019:{
+    ru:/ноль двадцать.*номер три.*четыре раза, без пропуска.*час сорок.*над постом.*Кварк.*в сторону шлюза.*десять минут.*с той же стороны.*три ноль-ноль.*трансляций не было.*Пашков тоже слышал.*пять пятнадцать.*невозможно не заснуть.*невозможно не упасть.*восемь ноль-ноль, не спал/s,
+    en:/twenty past midnight.*number three.*four times.*without a pass.*one forty.*Quark.*above the post.*towards the airlock.*Ten minutes later.*same side.*three in the morning.*no broadcasts.*Pashkov heard it too.*five fifteen.*without falling asleep.*impossible not to fall off.*eight in the morning.*Stayed awake/s,
+    uk:/нуль годин двадцять хвилин.*номер три.*чотири рази, без перепустки.*першій сорок.*над постом.*Кварк.*у бік шлюзу.*десять хвилин.*того самого боку.*третій рівно.*трансляцій не було.*Пашков теж чув.*п’ятій п’ятнадцять.*неможливо не заснути.*неможливо не впасти.*восьмій рівно, не спав/s,
+    zh:/零点二十分.*三号闸机.*没刷通行证.*四声.*一点四十分.*夸克.*岗亭上方.*朝气闸方向.*十分钟后.*同一侧.*三点整.*没有播过.*帕什科夫也听见了.*五点十五分.*不可能不睡着.*不可能不摔下来.*八点整交班.*没睡/s
+  },
   kd_014:{
     ru:/одиннадцатая.*пятеро.*ни у кого.*независимо.*Зоркий, Тихоня, Хвост, Пушинка и Гидра.*меньше чем за минуту.*две головы.*два языка.*замолкают.*снова щёлкают.*урчание.*настороженность.*полное безразличие.*спала.*ботинке/s,
     en:/Batch Eleven.*Five young.*None developed eyes.*independently.*Sharp-Eye, Quiet One, Tail, Fluff and Hydra.*less than a minute.*two heads.*both tongues.*fall silent.*start clicking.*purr.*on their guard.*complete indifference.*slept on my boot/s,
