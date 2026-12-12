@@ -9,10 +9,10 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
-  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
+  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   L.agen={eraOf:n=>n===42?"C":"I"};
@@ -26,7 +26,7 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
   open();
   assert.match(menu.items[0].label,/Books: 1\. Read: 0\./);
   menu.items[1].fn();
-  if(book.cat==="med"||book.cat==="acoustic") assert.doesNotMatch(panel.x,/Echo:/);
+  if(book.cat==="med"||book.cat==="acoustic"||book.cat==="manual") assert.doesNotMatch(panel.x,/Echo:/);
   else assert.match(panel.x, book.cat==="tech"?/Echo: Nothing new for the workshop\./:book.cat==="science"?/Echo: Science books left to read before intelligence increases: 4\./:/Echo: The book helps you relax\./);
   assert.ok(xp>0);
   const originalXP=xp;
@@ -312,6 +312,27 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/Зміна А.*голосом річки.*Учитель.*не повернувся.*Вухо.*садівником.*Омегу.*сторожем.*другий голос не запізнюється.*повз зміну А, повз учителя, повз Вухо, повз Омегу й повз мене/s,
         zh:/甲班.*河的声音.*老师.*再没回来.*耳朵.*园丁.*欧米伽.*门槛.*第二声部没有来晚.*甲班、老师、那只耳朵、欧米伽，还有我/s
       }[lang]);
+    } else if (id==="i_b15") {
+      assert.match(display.x,{
+        ru:/где звенит — там пол, где шепчет — туда не надо.*дольше минуты.*подходить вдвоём/s,
+        en:/where it rings, there’s a floor.*Where it whispers, don’t go.*more than one minute.*going there in pairs/s,
+        uk:/де дзвенить, там підлога; де шепоче, туди не треба.*довше хвилини.*підходити вдвох/s,
+        zh:/清脆的响声，哪儿就有地板.*只有低语，就别往哪儿去.*超过一分钟.*两个人结伴/s
+      }[lang]);
+    } else if (id==="i_b16") {
+      assert.match(display.x,{
+        ru:/к Камню.*к Машине.*к Дереву.*наполовину.*сорок человек, собака и мальчишка.*настил звенит/s,
+        en:/to Stone.*to Machine.*to Tree.*half hear.*forty people, a dog and a boy.*walkway ringing/s,
+        uk:/до Каменя.*до Машини.*до Дерева.*наполовину.*сорок людей, собака й хлопчина.*настил дзвенить/s,
+        zh:/石头跟前.*机器跟前.*树跟前.*听得见你一半.*四十个人、一条狗、一个男孩.*栈道响/s
+      }[lang]);
+    } else if (id==="i_b17") {
+      assert.match(display.x,{
+        ru:/Первый куплет, вечерний.*Второй, утренний.*Третий поёт только сама река.*Четвёртого куплета нет.*второй — ниже.*Три — покороче, три — дольше, и снова.*Раз — канат, два — шаг, три — вдох, четыре/s,
+        en:/first verse, the evening one.*morning verse.*Only the river sings the third.*no fourth verse.*second lower.*Three short, three long, then short three more.*One, the rope; two, a step; three, breathe in; four/s,
+        uk:/Перший куплет, вечірній.*Другий, ранковий.*Третій співає тільки сама річка.*Четвертого куплету немає.*другий нижчий.*Три короткі, три довгі й коротких ще три.*Раз — канат, два — крок, три — вдих, чотири/s,
+        zh:/第一段是傍晚唱的.*第二段是清早唱的.*第三段只有河自己唱.*没有第四段.*第二声部低一些.*三短、三长、又三短.*一是绳，二是步，三吸气，四/s
+      }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -388,4 +409,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books and twelve Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books and fifteen Wellspring books, sound clues, five edition notices, original rewards and archive reopening");
