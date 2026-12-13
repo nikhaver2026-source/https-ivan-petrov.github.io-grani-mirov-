@@ -204,7 +204,7 @@ for (const file of ["data", "world", "annex_gen"]) {
 Object.assign(lab.game.G, { seed: 77, L: 3, F: 3 });
 lab.agen.eraOf = () => "K";
 const base = lab.floorNo(3, 3) * 512;
-for (const id of ["kd_033", "kd_034", "kd_041", "kd_054", "kd_060", "kd_061"]) for (const signer of [0,1]) {
+for (const id of ["kd_033", "kd_034", "kd_041", "kd_054", "kd_060", "kd_061", "kd_065", "kd_066", "kd_067"]) for (const signer of [0,1]) {
   const c = { a: [base, "оператор", 1], t: [base+1, "врач", signer], s: [base+2, "техник", 0],
     wd: 5, tm: 605, rn: "Кладовая", n1: 37, n2: 16, e: "K" };
   for (const lang of ["uk", "zh", "en"]) {

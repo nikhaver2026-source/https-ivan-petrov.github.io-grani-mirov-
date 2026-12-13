@@ -2,6 +2,10 @@
 (function(L){
 "use strict";
 L.addLocaleRows([
+  ["Характеристика для представления к премии","Appraisal for a Bonus Nomination","Характеристика для подання на премію","奖金提名鉴定书"],
+  ["Личное дело: раздел о дисциплине","Personnel File: Disciplinary Record","Особова справа. Розділ про дисципліну","人事档案：纪律记录"],
+  ["Личное дело, изъятое в архив проекта","Personnel File Removed to the Project Archive","Особова справа, вилучена для архіву проєкту","被调往项目档案室的人事档案"],
+  ["Архив отдела кадров","Personnel Department Archive","Архів відділу кадрів","人事科档案室"],
   ["Ответ на запрос о сотруднике","Reply to an Enquiry about a Staff Member","Відповідь на запит про співробітника","关于员工下落的查询答复"],
   ["Совет укрытия","Shelter Council","Рада укриття","避难所理事会"],
   ["Накладная по заявке смены В","Delivery Note for Shift C’s Requisition","Накладна за заявкою зміни В","丙班申领物资出库单"],
@@ -757,6 +761,109 @@ L.localizedArchiveTemplates.kd_061 = function(c) {
       "避难所理事会秘书 " + sign + "。"
     ].join("\n\n");
   }
+  return null;
+};
+L.localizedArchiveTemplates.kd_065 = function(c) {
+  var lang = L.i18n.code(), au = c.au, a = family(c,lang), f = au.f;
+  var io = name(au.io || au.first,lang), room = name(c.rn || "Кладовая",lang), sign = signature(c.to,lang);
+  if (lang === "en") {
+    var he = f ? "She" : "He";
+    return [
+      "Staff appraisal. Nomination for the quarterly bonus.",
+      "Staff member: " + a.person + ", " + a.post + ". Place of work: room marked ‘" + room + "’.",
+      "In five years at the facility, never once late, no disciplinary action and not a single complaint from the neighbours, a rarity in itself. " + io + " carries out all duties conscientiously, without prompting. The handwriting in the log is so clear you can read it aloud without stumbling.",
+      "Beyond the call of duty: fixed the kettle for the whole shift, taught newcomers to find their way along dark corridors with one hand on the wall and brought something to the duty room for tea every Friday. " + he + " says the recipe for the cabbage pie came from " + (f ? "her" : "his") + " grandmother. The canteen says it was pinched from the canteen.",
+      "Family on the surface: " + (f ? "husband " : "wife ") + a.spouse + " and " + (au.kidF ? "daughter " : "son ") + a.child + ". " + he + " writes home every Sunday. The letters are short and cheerful.",
+      "Conclusion: merits a bonus equal to basic pay.",
+      sign + ", Head of Division.",
+      "Added later in pencil: ‘The bonus was never paid. We ran out of time. " + io + " stayed on the floor. On the first night of quarantine " + (f ? "she" : "he") + " gathered everyone nearby in the room marked “" + room + "” and put the kettle on. The kettle runs on batteries. No pie, but there’s tea. If you make it here, knock three times.’"
+    ].join("\n\n");
+  }
+  if (lang === "uk") return [
+    "Характеристика. Для подання на квартальну премію.",
+    (f ? "Працівниця: " : "Працівник: ") + a.person + ", " + a.post + ". Місце роботи — приміщення «" + room + "».",
+    "За п’ять років на об’єкті — жодного запізнення, жодного стягнення й жодної скарги від сусідів, що вже саме по собі рідкість. Посадові обов’язки " + io + " виконує сумлінно, без нагадувань. Журнал веде таким почерком, що його можна читати вголос, не затинаючись.",
+    "Поза службовими обов’язками: " + (f ? "лагодила" : "лагодив") + " чайник усій зміні, " + (f ? "учила" : "учив") + " новачків ходити коридорами в темряві, тримаючись за стіну, і щоп’ятниці " + (f ? "приносила" : "приносив") + " до чергової кімнати щось до чаю. Пиріг із капустою пече за рецептом, який, за " + (f ? "її" : "його") + " словами, дістався від бабусі, а за словами їдальні, був поцуплений з їдальні.",
+    "Родина: на поверхні " + (f ? "чоловік " : "дружина ") + a.spouse + " і " + (au.kidF ? "донька " : "син ") + a.child + ". Додому пише щонеділі, листи короткі й веселі.",
+    "Висновок: " + (f ? "гідна" : "гідний") + " премії в розмірі посадового окладу.",
+    (c.to.f ? "Керівниця" : "Керівник") + " підрозділу " + sign + ".",
+    "Пізніша приписка олівцем: «Премії не виплатили. Не встигли. " + io + (f ? " залишилася" : " залишився") + " на поверсі. Першої ночі карантину " + (f ? "зібрала" : "зібрав") + " усіх, хто був поруч, у приміщенні „" + room + "“ і " + (f ? "поставила" : "поставив") + " чайник. Чайник працює від батарей. Пирога немає, але чай є. Хто дістанеться — стукайте тричі»."
+  ].join("\n\n");
+  var who = f ? "她" : "他";
+  if (lang === "zh") return [
+    "员工鉴定书。供季度奖金提名用。",
+    "员工：" + a.person + "，" + a.post + "。工作地点：“" + room + "”。",
+    "在设施工作五年，一次也没迟到过，没受过一次处分，连邻居的投诉也没接到过一回。光是这最后一条就很难得。" + io + "履行职责认真细致，从不用人提醒。日志上的字写得清清楚楚，照着大声念，一次也不会卡壳。",
+    "本职工作以外，还给整个班组修过水壶，教新人怎么在黑暗中扶着墙走过走廊，每逢星期五都会带点茶点到值班室来。" + who + "烤的卷心菜馅饼，按" + who + "的说法，配方是祖母传下来的。按食堂的说法，是从食堂顺走的。",
+    "家属：" + (f ? "丈夫" : "妻子") + a.spouse + "和" + (au.kidF ? "女儿" : "儿子") + a.child + "都在地表。" + who + "每个星期天都给家里写信，信很短，读着让人开心。",
+    "结论：应予奖励，奖金相当于一份基本工资。",
+    "部门主管 " + sign + "。",
+    "后来用铅笔补写：“奖金没发。没来得及。" + io + "留在了这一层。隔离的第一夜，" + who + "把附近的人都叫到‘" + room + "’里，烧上了水。水壶用电池供电。没有馅饼，茶倒是有。谁能走到这儿，就敲三下门。”"
+  ].join("\n\n");
+  return null;
+};
+L.localizedArchiveTemplates.kd_066 = function(c) {
+  var lang = L.i18n.code(), au = c.au, a = family(c,lang), f = au.f, io = name(au.io || au.first,lang);
+  if (lang === "en") return [
+    "Personnel file. Disciplinary record. Extract for the Security Service.",
+    "Staff member: " + a.person + ", " + a.post + ".",
+    "Disciplinary action. Caution for singing in the lift. Caution for arguing with EYE over the public address system in front of witnesses. " + io + " won the argument, a fact recorded separately. Reprimand for refusing a vaccination under the Cradle project. Reprimand for unauthorised repairs to a vent grille, after which the grille stopped singing at night. Severe reprimand for refusing, on three occasions, the communications implant recommended to all staff on the floor.",
+    "Verbatim explanation of the last item: ‘I don’t want someone talking inside my head in my own voice. Even if it’s for my own good. Especially if it’s for my own good.’",
+    "Assessment by the Head of Division: stubborn, sharp-tongued, disrespectful to superiors. That said, " + (f ? "she" : "he") + " knows the job better than anyone else on the floor and is indispensable in an emergency. I recommend we put up with " + (f ? "her" : "him") + " instead of sacking " + (f ? "her" : "him") + ".",
+    "Security Service note after the first day of quarantine: ‘The only members of the division left without an implant are " + io + " and the cat. Strike all penalties from the record. Appoint as senior officer on the floor until someone more senior can be found. No one more senior could be found.’"
+  ].join("\n\n");
+  if (lang === "uk") return [
+    "Особова справа, розділ «Дисципліна». Витяг для служби безпеки.",
+    (f ? "Працівниця: " : "Працівник: ") + a.person + ", " + a.post + ".",
+    "Стягнення. Зауваження за спів у ліфті. Зауваження за суперечку з ОКОМ через гучномовець у присутності свідків. Суперечку " + io + (f ? " виграла" : " виграв") + ", що зафіксовано окремо. Догана за відмову від щеплення в межах проєкту «Колиска». Догана за самовільний ремонт вентиляційної решітки, після якого решітка перестала співати ночами. Сувора догана за три відмови від імпланта зв’язку, рекомендованого всім працівникам поверху.",
+    "Пояснення " + (f ? "працівниці" : "працівника") + " щодо останнього пункту, дослівно: «Я не хочу, щоб хтось говорив у мене в голові моїм голосом. Навіть якщо для мого ж блага. Особливо якщо для блага».",
+    "Характеристика керівника підрозділу: " + (f ? "вперта, гостра на язик, нешаноблива" : "впертий, гострий на язик, нешанобливий") + " до керівництва. Водночас знає свою роботу краще за всіх на поверсі, а в аварійній ситуації " + (f ? "незамінна" : "незамінний") + ". Рекомендую не звільняти, а терпіти.",
+    "Позначка служби безпеки після першої доби карантину: «З працівників підрозділу без імпланта залишилися тільки " + io + " і кіт. Усі стягнення зняти. Призначити старшим на поверсі, доки не знайдеться хтось старший. Старшого не знайшлося»."
+  ].join("\n\n");
+  var who = f ? "她" : "他";
+  if (lang === "zh") return [
+    "人事档案，纪律部分。摘录供安保处使用。",
+    "员工：" + a.person + "，" + a.post + "。",
+    "处分记录。因在电梯里唱歌，提醒一次。因当着证人的面通过广播系统与监控之眼争辩，提醒一次。那场争论是" + io + "赢了，此事另有记录。因拒绝接种“摇篮”项目的疫苗，记过一次。因擅自修理通风格栅，记过一次。修完后，格栅夜里就不再唱歌了。因三次拒绝植入通信装置，记大过一次。设施曾建议本层全体员工植入这一装置。",
+    "本人对最后一项的解释，原话如下：“我不想让别人用我的声音在我脑子里说话。哪怕是为我好。尤其是为我好。”",
+    "部门主管评语：固执，嘴尖，对上级不恭。不过，论业务，这一层谁也比不上" + who + "。出了事故，更是少不了" + who + "。建议别辞退，忍着吧。",
+    "隔离满一天后，安保处批注：“本部门没有植入通信装置的员工只剩" + io + "和猫。撤销全部处分。指定本层负责人，直到找到资历更老的人。没找到资历更老的。”"
+  ].join("\n\n");
+  return null;
+};
+L.localizedArchiveTemplates.kd_067 = function(c) {
+  var lang = L.i18n.code(), au = c.au, a = family(c,lang), f = au.f;
+  if (lang === "en") return [
+    "Personnel file. Almost empty.",
+    "On the cover: " + a.person + ", " + a.post + ". Below, a stamp: ‘Removed. He has been transferred to the Cradle project.’ The same stamp for everyone, in the masculine.",
+    "Three sheets left inside. They must have been overlooked when the file was removed.",
+    "First sheet. A leave request filed a month before the transfer: ‘Please allow me three days on the surface. My " + (au.kidF ? "daughter " : "son ") + a.child + " is finishing school and I promised I’d be there for graduation.’ Decision: ‘Denied. Restrictions in force.’",
+    "Second sheet. Psychologist’s note: ‘The staff member describes a recurring dream. A warm river, darkness, many voices, no one quarrelling with anyone. Asked if it’s frightening, " + (f ? "she" : "he") + " replies, “No. They’re waiting there. They need me there.”’",
+    "Third sheet. Inventory of items handed in on transfer: pass, watch, torch, wedding ring. The ring has been crossed out. Written above it: ‘" + (f ? "She took it with her. Said she’d" : "He took it with him. Said he’d") + " have a use for it there. To remember.’",
+    "The ‘Transferred to’ field is blank. Under ‘Date of return’ someone pencilled in a question mark, then rubbed it out. Not quite all of it.",
+    "In pencil on the inside cover: ‘Found behind the card index. Put back in its slot when the staff member returns. M. Gurov, archivist.’"
+  ].join("\n\n");
+  if (lang === "uk") return [
+    "Тека особової справи. Майже порожня.",
+    "На обкладинці: " + a.person + ", " + a.post + ". Нижче штамп: «Вилучено. Переведений до проєкту „Колиска“». Штамп для всіх один, у чоловічому роді.",
+    "Усередині залишилося три аркуші. Мабуть, їх не помітили під час вилучення.",
+    "Аркуш перший — заява на відпустку, подана за місяць до переведення: «Прошу відпустити мене на поверхню на три дні. У мене " + (au.kidF ? "донька " : "син ") + a.child + " закінчує школу, і я " + (f ? "пообіцяла" : "пообіцяв") + " бути на випускному». Резолюція: «Відмовити. Режим».",
+    "Аркуш другий — запис психолога: «" + (f ? "Працівниця" : "Працівник") + " розповідає сон, який постійно повторюється. Тепла річка, темрява, багато голосів, ніхто ні з ким не свариться. На запитання, чи страшно, відповідає: „Ні. Там чекають. Там я " + (f ? "потрібна" : "потрібен") + "“».",
+    "Аркуш третій — опис речей, зданих під час переведення: перепустка, годинник, ліхтар, обручка. Обручку в описі закреслено, згори дописано: «" + (f ? "Взяла із собою. Сказала" : "Взяв із собою. Сказав") + ", що там знадобиться — щоб пам’ятати».",
+    "У графі «Куди переведений» порожньо. У графі «Дата повернення» хтось поставив олівцем знак питання, потім стер його, але не до кінця.",
+    "На звороті обкладинки олівцем: «Знайдено за картотекою. Повернути до комірки, коли " + (f ? "працівниця" : "працівник") + " повернеться. М. Гуров, архівіст»."
+  ].join("\n\n");
+  var who = f ? "她" : "他";
+  if (lang === "zh") return [
+    "人事档案夹。几乎是空的。",
+    "封面上写着：" + a.person + "，" + a.post + "。下面盖着一个章：“已抽走。他已调入‘摇篮’项目。”所有人用的都是同一枚章，一律用男性代词“他”。",
+    "里面还剩三张纸。抽走档案时大概没注意到。",
+    "第一张，调动前一个月递交的休假申请：“请准我回地表三天。我的" + (au.kidF ? "女儿" : "儿子") + a.child + "快毕业了，我答应过要去参加毕业典礼。”批示：“不准。管制期间。”",
+    "第二张，心理医生的记录：“这名员工讲了一个反复做的梦。温暖的河水，黑暗，许多声音，谁也不跟谁吵架。问" + who + "怕不怕，" + who + "回答：‘不怕。那边有人在等。那边需要我。’”",
+    "第三张，调动时上交的物品清单：通行证、手表、手电筒、结婚戒指。清单上的戒指被划掉了，上方补了一行字：“" + who + "把戒指带走了。说到了那边用得上。好让自己别忘了。”",
+    "“调往何处”一栏空着。“返回日期”一栏，有人用铅笔画了个问号，后来又擦掉了，没擦干净。",
+    "封面背后有一行铅笔字：“在卡片柜后面找到的。等这名员工回来，再放回原来的格子里。档案员 M. 古罗夫。”"
+  ].join("\n\n");
   return null;
 };
 L.localizedArchiveTemplates.c_d14 = function(c) {
