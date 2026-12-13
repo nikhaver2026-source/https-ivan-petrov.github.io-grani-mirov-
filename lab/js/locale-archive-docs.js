@@ -2,6 +2,11 @@
 (function(L){
 "use strict";
 L.addLocaleRows([
+  ["Анкета кандидата на работу","Job Application Form","Анкета претендента на роботу","求职申请表"],
+  ["Заключение психолога о сотруднике","Psychologist’s Assessment of a Staff Member","Висновок психолога про працівника","员工心理评估报告"],
+  ["А. Лозовой, психолог объекта","A. Lozovoy, facility psychologist","А. Лозовий, психолог об’єкта","设施心理医生 A. 洛佐沃伊"],
+  ["Характеристика, выданная в укрытии","Reference Issued in the Shelter","Характеристика, видана в укритті","在避难所开具的证明"],
+  ["Совет Сопротивления","Resistance Council","Рада Опору","抵抗组织理事会"],
   ["Характеристика для представления к премии","Appraisal for a Bonus Nomination","Характеристика для подання на премію","奖金提名鉴定书"],
   ["Личное дело: раздел о дисциплине","Personnel File: Disciplinary Record","Особова справа. Розділ про дисципліну","人事档案：纪律记录"],
   ["Личное дело, изъятое в архив проекта","Personnel File Removed to the Project Archive","Особова справа, вилучена для архіву проєкту","被调往项目档案室的人事档案"],
@@ -864,6 +869,138 @@ L.localizedArchiveTemplates.kd_067 = function(c) {
     "“调往何处”一栏空着。“返回日期”一栏，有人用铅笔画了个问号，后来又擦掉了，没擦干净。",
     "封面背后有一行铅笔字：“在卡片柜后面找到的。等这名员工回来，再放回原来的格子里。档案员 M. 古罗夫。”"
   ].join("\n\n");
+  return null;
+};
+L.localizedArchiveTemplates.kd_068 = function(c) {
+  var lang = L.i18n.code(), au = c.au, a = family(c,lang), f = au.f;
+  if (lang === "en") return [
+    "Application for employment at the facility. To be completed in the applicant’s own hand.",
+    "Full name, including patronymic: " + a.person + ". Position: " + a.post + ".",
+    "Previous place of employment: filled in and neatly crossed out. A note from Personnel in the margin: ‘Don’t press for details. Everyone has their own reason for being here.’",
+    "Why do you want to work underground? ‘It’s too loud up there.’",
+    "How do you cope with darkness? ‘Well. You can hear better in the dark.’",
+    "How do you cope with silence? ‘Not so well. In the silence you can hear yourself.’",
+    "Who should we notify in the event of an accident? ‘My " + (f ? "husband" : "wife") + ", " + a.spouse + ". Don’t call at night. It gives " + (f ? "him" : "her") + " a fright.’",
+    "Do you have children? ‘My " + (au.kidF ? "daughter" : "son") + ", " + a.child + ", wants me to bring back a stone from underground that glows in the dark. If you have any down there, may I take one?’",
+    "Do you have an ear for music? ‘Yes. Why do you ask?’ Note from Personnel: ‘Musical ear tested. Excellent. Notify the sleep laboratory.’",
+    "Applicant’s signature: " + a.sign + ".",
+    "Decision: hired on three months’ probation.",
+    "Later, in the margin, in another hand: ‘Probation ended a week before quarantine. No one left to extend it. Found a stone. A glowing mushroom in resin, from the third mushroom bed. It’s in the desk, waiting for a lift to the surface.’"
+  ].join("\n\n");
+  if (lang === "uk") return [
+    "Анкета для працевлаштування на об’єкті. Заповнюється власноруч.",
+    "Прізвище, ім’я, по батькові: " + a.person + ". Посада: " + a.post + ".",
+    "Попереднє місце роботи: заповнено й акуратно закреслено. На полях позначка відділу кадрів: «Не розпитувати. У кожного своя причина бути тут».",
+    "Чому ви хочете працювати під землею? «Нагорі надто гучно».",
+    "Як ви переносите темряву? «Добре. У темряві краще чути».",
+    "Як ви переносите тишу? «Гірше. У тиші чуєш себе».",
+    "Кого повідомити в разі нещасного випадку? «" + (f ? "Чоловік" : "Дружина") + " — " + a.spouse + ". Уночі не телефонувати, бо лякається».",
+    "Чи є у вас діти? «" + (au.kidF ? "Донька" : "Син") + " — " + a.child + ". Просить привезти з-під землі камінь, що світиться в темряві. Якщо у вас такі трапляються, прошу дозволу взяти один».",
+    "Чи маєте ви музичний слух? «Маю. А навіщо вам?» Позначка відділу кадрів: «Слух перевірено. Чудовий. Повідомити лабораторію сну».",
+    (f ? "Підпис кандидатки: " : "Підпис кандидата: ") + a.sign + ".",
+    "Рішення: " + (f ? "прийнята" : "прийнятий") + " з випробувальним строком три місяці.",
+    "На полях, пізніше, іншим почерком: «Випробувальний строк закінчився за тиждень до карантину. Продовжити нікому. Камінь знайшовся — у смолі світиться гриб із третьої грибниці. Лежить у столі, чекає на підйом»."
+  ].join("\n\n");
+  if (lang === "zh") return [
+    "设施求职申请表。请本人亲笔填写。",
+    "姓名（含父称）：" + a.person + "。职位：" + a.post + "。",
+    "上一个工作单位：填过，又工工整整地划掉了。人事科在页边写道：“别追问。每个人来这里都有自己的理由。”",
+    "为什么想在地下工作？“上面太吵了。”",
+    "能适应黑暗吗？“能。黑暗中听得更清楚。”",
+    "能适应寂静吗？“不太行。太静了，就能听见自己。”",
+    "万一发生意外，通知谁？“" + (f ? "丈夫" : "妻子") + "，" + a.spouse + "。夜里别打电话，会吓着" + (f ? "他" : "她") + "。”",
+    "有孩子吗？“" + (au.kidF ? "女儿" : "儿子") + "，" + a.child + "。想让我从地下带一块在黑暗中会发光的石头回来。要是你们那儿有，能让我拿一块吗？”",
+    "你有乐感吗？“有。问这个干什么？”人事科批注：“已测试，辨音能力极佳。通知睡眠实验室。”",
+    "申请人签名：" + a.sign + "。",
+    "决定：录用，试用期三个月。",
+    "后来，页边多了另一种笔迹：“试用期在隔离前一周就满了。想延长也没人办了。石头找到了。是一朵封在树脂里的发光蘑菇，出自第三号菌床。放在办公桌抽屉里，等着上去。”"
+  ].join("\n\n");
+  return null;
+};
+L.localizedArchiveTemplates.kd_069 = function(c) {
+  var lang = L.i18n.code(), au = c.au, a = family(c,lang), f = au.f;
+  var io = name(au.io || au.first,lang), time = clock(c.tm == null ? 480 : c.tm);
+  if (lang === "en") {
+    var he = f ? "she" : "he";
+    return [
+      "Psychological assessment. Based on three interviews.",
+      "Staff member: " + a.person + ", " + a.post + ".",
+      "Came in voluntarily, without a referral. Complaints: insomnia and a hum. Reports hearing the hum with the ribs, not the ears. It’s strongest at three in the morning.",
+      "First interview. Guarded. Makes jokes but sits on the edge of the chair, listening all the while to the ventilation system. Says " + he + " has started recording the hum on a voice recorder ‘to prove it’s there’.",
+      "Second interview. Brought in the recordings. I listened to them. The hum is there. On one recording, made at " + time + ", a whisper can also be heard. The staff member insists " + he + " wasn’t whispering.",
+      "Third interview. " + io + " reports that " + he + " is no longer afraid. Says the hum sounds like someone breathing in their sleep, and no one’s afraid of a sleeping person. For the past week " + he + " has slept well, had the same dream about a river and woken up smiling.",
+      "Conclusion: mentally sound. Anxiety has decreased. No recommendations.",
+      "A. Lozovoy, facility psychologist.",
+      "Below, in small writing, a note to myself: ‘Decreased. That’s for the report. The truth is, " + io + " hasn’t grown any calmer. " + (f ? "She" : "He") + " has grown more willing to agree. There’s a difference. Since Monday I’ve been dreaming of the same river.’"
+    ].join("\n\n");
+  }
+  if (lang === "uk") return [
+    "Психологічний висновок за підсумками трьох бесід.",
+    (f ? "Працівниця: " : "Працівник: ") + a.person + ", " + a.post + ".",
+    (f ? "Звернулася сама" : "Звернувся сам") + ", без направлення. Скарги на безсоння та гул. За словами " + (f ? "працівниці" : "працівника") + ", гул чути не вухами, а ребрами, і найдужче — о третій ночі.",
+    "Бесіда перша. " + (f ? "Стримана" : "Стриманий") + ", жартує, але сидить на краєчку стільця й весь час дослухається до вентиляції. Розповідає, що " + (f ? "почала" : "почав") + " записувати гул на диктофон, «щоб довести, що він є».",
+    "Бесіда друга. " + (f ? "Принесла" : "Приніс") + " записи. Я їх прослухав. Гул на записах є. Крім гулу, на одному записі, зробленому о " + time + ", чути шепіт. " + (f ? "Працівниця стверджує, що сама не шепотіла." : "Працівник стверджує, що сам не шепотів."),
+    "Бесіда третя. " + io + (f ? " повідомила, що перестала" : " повідомив, що перестав") + " боятися. Гул, за " + (f ? "її" : "його") + " словами, схожий на дихання людини уві сні, а тих, хто спить, не бояться. Останній тиждень спить добре, бачить той самий сон про річку й прокидається з усмішкою.",
+    "Висновок: психічно " + (f ? "здорова" : "здоровий") + ". Тривожність знизилася. Рекомендацій немає.",
+    "Психолог об’єкта А. Лозовий.",
+    "Нижче, для себе, дрібно: «Знизилася — це для звіту. Насправді " + io + (f ? " не стала спокійнішою. Вона стала" : " не став спокійнішим. Він став") + " охочіше погоджуватися. Це різні речі. З понеділка мені сниться та сама річка»."
+  ].join("\n\n");
+  var who = f ? "她" : "他";
+  if (lang === "zh") return [
+    "心理评估报告。根据三次面谈撰写。",
+    "员工：" + a.person + "，" + a.post + "。",
+    "主动前来，未经转介。主诉失眠，还能听到嗡鸣声。据" + who + "说，那声音不是用耳朵听见的，是用肋骨听见的，凌晨三点最响。",
+    "第一次面谈。态度拘谨，虽说也开玩笑，却只坐在椅子边上，一直留神听着通风管里的动静。" + who + "说已经开始用录音机录下嗡鸣声，“好证明它确实存在”。",
+    "第二次面谈。" + who + "带来了录音。我听了。录音里确实有嗡鸣声。其中一段录于" + time + "，除了嗡鸣声，还能听到耳语声。" + who + "坚持说自己当时并没有低声说话。",
+    "第三次面谈。" + io + "说自己不再害怕了。据" + who + "说，嗡鸣声就像人睡着时的呼吸声，而睡着的人没什么可怕的。过去一周睡得很好，反复做同一个关于河流的梦，醒来时面带微笑。",
+    "结论：精神健康。焦虑程度降低。无建议。",
+    "设施心理医生 A. 洛佐沃伊。",
+    "下面用小字写给自己看：“降低。那是报告里的说法。其实" + io + "并没有变得更平静。" + who + "只是更愿意表示同意了。这是两回事。从星期一开始，我也梦见了那条河。”"
+  ].join("\n\n");
+  return null;
+};
+L.localizedArchiveTemplates.kd_070 = function(c) {
+  var lang = L.i18n.code(), au = c.au, a = family(c,lang), f = au.f;
+  var first = signature(c.to,lang), second = signature(c.s3,lang);
+  if (lang === "en") {
+    var he = f ? "She" : "He";
+    return [
+      "Reference. Issued in the shelter, on the back of an old duty roster because there’s no other paper.",
+      "Issued to " + a.person + ", " + a.post + ". This is to certify that " + (f ? "she" : "he") + " has served with the Resistance since the first day of quarantine. Here is what " + (f ? "she" : "he") + " has done in that time.",
+      he + " carried water from the lower pump room, twenty litres a trip, past the robot post, taking advantage of the fact that the robots recharge every twelve minutes.",
+      he + " fixed two filters, one torch and one guitar, though nobody asked for the guitar to be fixed.",
+      he + " stood watch at the door at night and never once fell asleep. And if " + (f ? "she" : "he") + " did, it was with both ears open.",
+      he + " taught the rest of us to tell the robots apart by their footsteps. The guard’s tread is heavy and even, the cleaner rustles and the scout ticks like a metronome.",
+      "Character: reliable, stubborn, grumbles in the morning, shares the last of what " + (f ? "she" : "he") + " has. " + (f ? "Her" : "His") + " jokes are terrible, but in the dark you still want to hear them.",
+      "This reference is to be presented wherever required. If there’s no such place any more, present it to those who come after us.",
+      "On behalf of the Resistance: Z. Kravets. Also signed by everyone in the shelter: " + first + ", " + second + " and nineteen others. One signature is a cat’s paw print."
+    ].join("\n\n");
+  }
+  if (lang === "uk") return [
+    "Характеристика. Видана в укритті, на звороті старого графіка чергувань, бо іншого паперу немає.",
+    (f ? "Одержувачка: " : "Одержувач: ") + a.person + ", " + a.post + ". Засвідчуємо, що " + (f ? "вона" : "він") + " з першої доби карантину в лавах Опору. Ось що було зроблено за цей час.",
+    (f ? "Носила" : "Носив") + " воду з нижньої насосної, по двадцять літрів за раз, повз пост роботів, користуючись тим, що вони підзаряджаються кожні дванадцять хвилин.",
+    (f ? "Полагодила" : "Полагодив") + " два фільтри, один ліхтар і одну гітару, хоча про гітару ніхто не просив.",
+    (f ? "Чергувала" : "Чергував") + " біля дверей ночами й жодного разу не " + (f ? "заснула, а якщо й заснула" : "заснув, а якщо й заснув") + ", то з відкритими вухами.",
+    (f ? "Навчила" : "Навчив") + " решту розрізняти роботів за звуком кроків. Охоронець ступає важко й рівно, прибиральник шарудить, розвідник клацає, наче метроном.",
+    "Вдача: " + (f ? "надійна, уперта" : "надійний, упертий") + ", уранці бурчить, останнім ділиться. Жарти в " + (f ? "неї" : "нього") + " погані, але в темряві їх однаково хочеться слухати.",
+    "Характеристику видано для подання за місцем вимоги. Якщо такого місця більше немає — для тих, хто прийде потім.",
+    "Від імені Опору: З. Кравець. Підписали також усі, хто був в укритті: " + first + ", " + second + " і ще дев’ятнадцятеро. Один підпис — відбиток котячої лапи."
+  ].join("\n\n");
+  if (lang === "zh") {
+    var who = f ? "她" : "他";
+    return [
+      "表现证明。在避难所里开的，写在一张旧值班表背面，因为没有别的纸了。",
+      "兹证明，" + a.post + a.person + "自隔离第一天起就是抵抗组织的一员。在这段时间里，" + who + "做了以下这些事。",
+      "从下方的泵房运水，每趟二十升。趁机器人每隔十二分钟充一次电的空当，从机器人的岗哨前经过。",
+      "修好了两个过滤器、一支手电筒，还修好了一把吉他，尽管没人请" + who + "修吉他。",
+      "夜里在门边值守，一次也没睡着。就算睡着了，也是竖着耳朵睡的。",
+      "教会大家听脚步声分辨机器人。警卫机器人步子沉而稳，清洁机器人走起来沙沙响，侦察机器人像节拍器一样咔哒咔哒响。",
+      "为人可靠，固执，早上爱发牢骚，只剩最后一点东西也肯分给别人。" + who + "讲的笑话很差劲，可在黑暗里，还是想听。",
+      "此证明供需要时向有关单位出示。要是这样的单位已经不存在了，就给后来的人看。",
+      "代表抵抗组织签名：Z. 克拉韦茨。当时在避难所的人也都签了名，有" + first + "、" + second + "，还有另外十九个人。其中一个签名是猫爪印。"
+    ].join("\n\n");
+  }
   return null;
 };
 L.localizedArchiveTemplates.c_d14 = function(c) {

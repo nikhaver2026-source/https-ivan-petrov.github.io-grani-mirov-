@@ -833,6 +833,24 @@ const gardenCues = {
   }
 };
 const arkCues = {
+  kd_068: {
+    ru:/собственноручно.*зачёркнуто.*Не расспрашивать.*слишком громко.*лучше слышно.*слышно себя.*Ночью не звонить.*камень.*взять один.*лабораторию сна.*три месяца.*за неделю до карантина.*гриб в смоле.*третьей грибницы.*ждёт подъёма/s,
+    en:/own hand.*crossed out.*Don’t press.*too loud.*hear better.*hear yourself.*Don’t call at night.*stone.*take one.*sleep laboratory.*three months.*a week before quarantine.*mushroom in resin.*third mushroom bed.*waiting for a lift/s,
+    uk:/власноруч.*закреслено.*Не розпитувати.*надто гучно.*краще чути.*чуєш себе.*Уночі не телефонувати.*камінь.*взяти один.*лабораторію сну.*три місяці.*за тиждень до карантину.*смолі.*третьої грибниці.*чекає на підйом/s,
+    zh:/亲笔.*划掉.*别追问.*太吵.*听得更清楚.*听见自己.*夜里别打电话.*石头.*拿一块.*睡眠实验室.*三个月.*隔离前一周.*树脂.*第三号菌床.*等着上去/s
+  },
+  kd_069: {
+    ru:/трёх бесед.*без направления.*не ушами, а рёбрами.*в три часа ночи.*первая.*диктофон.*вторая.*Я их прослушал.*десять ноль пять.*шёпот.*не шептал.*третья.*перестал.*неделю.*улыбкой.*Рекомендаций нет.*А. Лозовой.*для отчёта.*спокойнее.*согласнее.*С понедельника.*та же река/s,
+    en:/three interviews.*without a referral.*ribs, not the ears.*three in the morning.*First interview.*voice recorder.*Second interview.*I listened.*10:05.*a whisper.*wasn’t whispering.*Third interview.*no longer afraid.*past week.*smiling.*No recommendations.*A. Lozovoy.*for the report.*calmer.*willing to agree.*Since Monday.*same river/s,
+    uk:/трьох бесід.*без направлення.*не вухами, а ребрами.*о третій ночі.*перша.*диктофон.*друга.*Я їх прослухав.*10:05.*шепіт.*не шепоті.*третя.*переста.*тиждень.*усмішкою.*Рекомендацій немає.*А. Лозовий.*для звіту.*спокійніш.*охочіше погоджуватися.*З понеділка.*та сама річка/s,
+    zh:/三次面谈.*未经转介.*不是用耳朵.*肋骨.*凌晨三点.*第一次.*录音机.*第二次.*我听了.*10:05.*耳语声.*并没有低声说话.*第三次.*不再害怕.*一周.*微笑.*无建议.*洛佐沃伊.*报告里.*更平静.*更愿意表示同意.*星期一.*那条河/s
+  },
+  kd_070: {
+    ru:/обороте.*первых суток.*Сопротивления.*нижней насосной.*двадцать литров.*каждые двенадцать минут.*два фильтра, один фонарь и одну гитару.*у двери.*с открытыми ушами.*тяжело и ровно.*шуршит.*щёлкает.*метроном.*З. Кравец.*ещё девятнадцать.*кошачьей лапы/s,
+    en:/back of an old duty roster.*Resistance.*first day.*lower pump room.*twenty litres.*every twelve minutes.*two filters, one torch and one guitar.*at the door.*both ears open.*heavy and even.*rustles.*ticks like a metronome.*Z. Kravets.*nineteen others.*cat’s paw print/s,
+    uk:/звороті.*першої доби.*Опору.*нижньої насосної.*двадцять літрів.*кожні дванадцять хвилин.*два фільтри, один ліхтар і одну гітару.*біля дверей.*з відкритими вухами.*важко й рівно.*шарудить.*клацає.*метроном.*З. Кравець.*ще дев’ятнадцятеро.*котячої лапи/s,
+    zh:/旧值班表背面.*隔离第一天.*抵抗组织.*下方的泵房.*每趟二十升.*每隔十二分钟.*两个过滤器、一支手电筒.*一把吉他.*门边.*竖着耳朵.*沉而稳.*沙沙响.*节拍器.*咔哒.*克拉韦茨.*十九个人.*猫爪印/s
+  },
   kd_065: {
     ru:/квартальной премии.*Кладовая.*пять лет.*ни одного опоздания.*за стену.*каждую пятницу.*от бабушки.*из столовой.*каждое воскресенье.*оклада.*не выплатили.*первую ночь.*Кладовая.*от батарей.*Пирога нет, но чай есть.*стучите три раза/s,
     en:/quarterly bonus.*Supply closet.*five years.*never once late.*wall.*every Friday.*grandmother.*from the canteen.*every Sunday.*basic pay.*never paid.*first night.*Supply closet.*on batteries.*No pie, but there’s tea.*knock three times/s,
@@ -933,6 +951,15 @@ for (const [id,cues] of Object.entries({...gardenCues,...arkCues})) for (const o
         else if(id==="kd_041") assert.match(entry.x,a.f?/пішла.*здала.*одягла.*чоловік.*сиділа.*взяла.*залишила.*не зникла безвісти, а пішла додому.*Черговий в укритті В. Караваєв/s:/пішов.*здав.*одягнув.*дружина.*сидів.*взяв.*залишив.*не зник безвісти, а пішов додому.*Чергова в укритті Я. Караваєва/s);
         else if(id==="kd_054") assert.match(entry.x,a.f?/Потерпіла.*Свідок: Федір Павлович Зимогоров.*почула.*поставила.*зняла.*простягнула.*упала.*В. Караваєв/s:/Потерпілий.*Свідкиня: Клавдія Аркадіївна Логінова.*почув.*поставив.*зняв.*простягнув.*упав.*Я. Караваєва/s);
         else if(id==="kd_060") assert.match(entry.x,a.f?/надіслала.*чоловік.*писала.*розповідала.*жива, здорова й рахую.*Сказали, що жива\./s:/надіслав.*дружина.*писав.*розповідав.*живий, здоровий і рахую.*Сказали, що живий\./s);
+        else if(id==="kd_068") assert.match(entry.x,a.f
+          ? /Чоловік — .*Підпис кандидатки: .*прийнята/s
+          : /Дружина — .*Підпис кандидата: .*прийнятий/s);
+        else if(id==="kd_069") assert.match(entry.x,a.f
+          ? /Звернулася сама.*Стримана.*почала.*Принесла.*сама не шепотіла.*повідомила, що перестала.*здорова.*не стала спокійнішою. Вона стала/s
+          : /Звернувся сам.*Стриманий.*почав.*Приніс.*сам не шепотів.*повідомив, що перестав.*здоровий.*не став спокійнішим. Він став/s);
+        else if(id==="kd_070") assert.match(entry.x,a.f
+          ? /Одержувачка.*вона.*Носила.*Полагодила.*Чергувала.*не заснула.*Навчила.*надійна, уперта.*в неї.*В. Караваєв, Ф. Зимогоров/s
+          : /Одержувач:.*він.*Носив.*Полагодив.*Чергував.*не заснув.*Навчив.*надійний, упертий.*в нього.*Я. Караваєва, К. Логінова/s);
         else if(id==="kd_065") assert.match(entry.x,a.f
           ? /Працівниця.*лагодила.*учила.*приносила.*її словами.*чоловік.*гідна.*Керівник підрозділу В. Караваєв.*залишилася.*зібрала.*поставила/s
           : /Працівник.*лагодив .*учив .*приносив .*його словами.*дружина.*гідний.*Керівниця підрозділу Я. Караваєва.*залишився.*зібрав.*поставив /s);
@@ -958,6 +985,16 @@ for (const [id,cues] of Object.entries({...gardenCues,...arkCues})) for (const o
           if(lang==="zh") assert.match(entry.x,a.f?/问她怕不怕.*她把戒指带走了/s:/问他怕不怕.*他把戒指带走了/s);
         }
       }
+      if(id==="kd_068" && lang!=="ru"){
+        const child={uk:["Син — ","Донька — "],en:["son, ","daughter, "],zh:["儿子，","女儿，"]};
+        assert.ok(entry.x.includes(child[lang][+a.kidF]));
+        if(lang==="en") assert.match(entry.x,a.f?/husband, .*gives him/s:/wife, .*gives her/s);
+        if(lang==="zh") assert.match(entry.x,a.f?/丈夫，.*吓着他/s:/妻子，.*吓着她/s);
+        if(lang==="uk" && offset===0) assert.match(entry.x,/Чоловік — Матвій.*Донька — Ася.*Я. Караваєва/s);
+      }
+      if(id==="kd_069" && lang!=="ru") assert.ok(entry.x.includes(entry.a.split(",")[0]));
+      if(id==="kd_070" && lang==="en") assert.match(entry.x,a.f?/She carried.*She stood.*Her jokes/s:/He carried.*He stood.*His jokes/s);
+      if(id==="kd_070" && lang==="zh") assert.match(entry.x,a.f?/她做了.*请她修吉他.*她讲的/s:/他做了.*请他修吉他.*他讲的/s);
       if(id==="kd_061" && lang!=="ru"){
         const child={uk:["син ","донька "],en:["son ","daughter "],zh:["儿子","女儿"]};
         assert.ok(entry.x.includes(child[lang][+a.kidF]));
@@ -1033,6 +1070,8 @@ for (const [lang, days] of Object.entries({
     const text=L.localizedArchiveTemplates.kd_033(c);
     const departure=L.localizedArchiveTemplates.kd_041(c);
     const accident=L.localizedArchiveTemplates.kd_054(c);
+    const assessment=L.localizedArchiveTemplates.kd_069(c);
+    assert.ok(assessment.includes(wd===0?"00:00":wd===6?"23:55":"11:05"));
     assert.ok(accident.includes(day));
     assert.ok(accident.includes(wd===0?"00:00":wd===6?"23:55":"11:05"));
     assert.ok(departure.includes(day));
