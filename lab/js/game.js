@@ -2419,7 +2419,7 @@ function puzzleMenu(o) {
 
 function listenStairs(o) {
   var L = G.L, F = o.type === "stairs_down" ? G.F + 1 : G.F - 1;
-  if (F < 1 || F > LAB.FLOORS_N) { say("Тишина."); return; }
+  if (F < 1 || F > LAB.floorCount(L)) { say("Тишина."); return; }
   var fl = LAB.getFloor(G.seed, L, F);
   /* (3.7, нелогичность) слышно тех, кто там жив сейчас: зачищенный этаж молчит, а присланные ОКО — слышны
      (прежде считался исходный план этажа); и снизу — только у лестницы вниз */
@@ -2572,7 +2572,7 @@ function mainQuest() {
   else if (b === 1) { q.short = "спуститься по Шву туда, откуда идёт гул"; q.text = "Ключ у пульта «Истока» не заглушил реактор, а раскрыл Шов. Спуститься по нему туда, откуда идёт гул."; }
   else if (L > 100) { q.short = "идти вниз, к Ядру Разлома: " + (B && B.name ? "«" + B.name + "»" : "глубже"); q.text = "Граница ляжет только там, где Разлом кончается: у его ядра, на самом дне. Идти вниз. Сейчас путь лежит через " + (B && B.name ? "«" + B.name + "»" : "неизвестные уровни") + ". Срезы в тайных комнатах и подсобках уводят вниз сразу на много уровней."; }
   else { q.short = "идти вниз: " + (B && B.name ? "«" + B.name + "»" : "глубже"); q.text = "Идти вниз, к Истоку. Сейчас путь лежит через " + (B && B.name ? "«" + B.name + "»" : "неизвестные уровни") + "."; }
-  q.L = L; q.F = LAB.FLOORS_N;
+  q.L = L; q.F = LAB.floorCount(L);
 }
 game.mainQuest = mainQuest;
 
@@ -2582,14 +2582,15 @@ function elevatorMenu() {
   /* лифт возит только на этажи, где вы уже были: остальные для него закрыты —
      туда спускаются по лестнице; сколько этажей всего, игрок узнаёт сам */
   var items = [], focus = 0;
-  for (var F = 1; F <= LAB.FLOORS_N; F++) {
-    (function (FF) {
+  Object.keys(G.visited).filter(function (k) { return k.indexOf(G.L + "-") === 0 && G.visited[k]; })
+    .map(function (k) { return Number(k.split("-")[1]); })
+    .filter(function (f) { return Number.isInteger(f) && f >= 1 && f <= LAB.floorCount(G.L); })
+    .sort(function (a, b) { return a - b; }).forEach(function (FF) {
       if (!liftOk(G.L, FF)) return;
       var here = FF === G.F;
       if (here) focus = items.length;
       items.push({ label: "Этаж " + FF + (here ? " — вы здесь" : ""), disabled: here, why: "Вы на этом этаже.", fn: function () { ride(FF); } });
-    })(F);
-  }
+    });
   items.push({ label: "Другие этажи — недоступно: лифт возит только туда, где вы уже были", info: true, keep: true, fn: function () { LAB.UI.error(); say("Недоступно. На этажах, где вы ещё не были, лифт не останавливается: туда спускаются по лестнице."); } });
   A("play", "elev_call");
   UIx("menu", "Лифт уровня " + G.L + " — выберите этаж", items, { focus: focus });
@@ -4498,7 +4499,8 @@ function validSave(raw) {
   /* сохранение другой версии игры не загружается: каждую версию проходят заново;
      (3.6, просьба игрока) записи «Альфы 3.0» и новее загружаются — их переносит migrate */
   if (!d.meta || !LAB.keepsSave(d.meta.ver)) return null;
-  if (!(g.L >= 1 && g.L <= LAB.LEVELS_N && g.F >= 1 && g.F <= LAB.FLOORS_N)) return null;
+  if (!Number.isInteger(g.L) || !Number.isInteger(g.F) || g.L < 1 || g.L > LAB.LEVELS_N ||
+      g.F < 1 || g.F > LAB.floorCount(g.L, g) || (LAB.verNum(d.meta.ver) < 7 && g.F > LAB.FLOORS_N)) return null;
   if (!Array.isArray(g.weapons) || !g.weapons.length || typeof g.seed !== "string") return null;
   if (typeof g.hp !== "number" || typeof g.hpMax !== "number" || !(g.hpMax > 0)) return null;
   if (g.fs && typeof g.fs !== "object") return null;
@@ -4587,7 +4589,10 @@ function loadSlot(n, fromBak) {
   var prevG = G, prevEntered = game.entered, prevCUR = { fl: CUR.fl, fs: CUR.fs, key: CUR.key, seen: CUR.seen }, prevDiff = S.difficulty, prevTB = S.turnBased, prevVoice = S.okoVoice, voiceSet = false;
   game.loading = true;
   try {
+    if (LAB.verNum(d.meta.ver) < 7 && d.g.L > 1 &&
+        (d.g.F === LAB.FLOORS_N || (d.g.visited && d.g.visited[d.g.L + "-" + LAB.FLOORS_N]))) d.g.legacyGate = d.g.L;
     G = migrate(d.g);
+    G.quests.forEach(function (q) { if (q.type === "main") q.F = LAB.floorCount(G.L); });
     var prior = G.chs && G.chs.milestones == null && !fromBak && validSave(LAB.store.get(SLOT_KEYS[n] + "_bak"));
     var legacyLvl = prior && prior.g.seed === G.seed && !prior.g.chs && prior.g.lvl <= G.lvl ? prior.g.lvl : 0;
     var restoredStats = LAB.stats ? LAB.stats.restoreMilestones(legacyLvl) : 0;

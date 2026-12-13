@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Проверка генератора комплекса: все уровни × 20 этажей строятся, каждый
+/* Проверка генератора комплекса: по двадцать первых этажей и конец каждого уровня строятся, каждый
    этаж проходим от прибытия до выхода вниз, лифт в начальной зоне, пропуска
    уровней доступа и пропуск лифта лежат там, где нужны; шлюзовая ключ-карта
    добывается на последнем этаже (у стража или спрятана), шлюз наверх на
@@ -37,12 +37,12 @@ function err(m) { console.error("✗ " + m); fails++; }
 const starter = LAB.getFloor("guard-density-50", 1, 1);
 if (starter.foes.filter(f => f.beat).length < 5) err("Стартовый этаж остался без пятого патруля");
 for (let si = 0; si < seeds; si++) {
-  const seed = "test" + si;
+  const seed = "test" + (si + Number(process.argv[4] || 0));
   let tier = 0, elevpass = {};
   for (let L = 1; L <= LAB.LEVELS_N; L++) {
     /* при шаге по уровням проверяются первый, десятый, последний и каждый stepL-й */
     const full = stepL === 1 || L === 1 || L === 10 || L === LAB.LEVELS_N || L % stepL === 0;
-    for (let F = 1; F <= LAB.FLOORS_N; F++) {
+    for (const F of new Set([...Array.from({length:20}, (_,i)=>i+1), LAB.floorCount(L)-1, LAB.floorCount(L)])) {
       if (!full) { if (F === 1) tier = Math.max(tier, LAB.LEVELS[L].tier); continue; }
       floors++;
       let fl;
@@ -67,8 +67,8 @@ for (let si = 0; si < seeds; si++) {
       } else if (fl.items.some(it => it.rub)) err(`${at}: домкрат или заряд для завала там, где завала нет`);
       tier = Math.max(tier, res.tier);
       if (tier < LAB.LEVELS[L].tier) err(`${at}: уровень доступа ${tier} ниже уровня ${LAB.LEVELS[L].tier}`);
-      if (F === LAB.FLOORS_N && !res.gatepass) err(`${at}: шлюзовую ключ-карту не добыть`);
-      if (F === LAB.FLOORS_N) {
+      if (F === LAB.floorCount(L) && !res.gatepass) err(`${at}: шлюзовую ключ-карту не добыть`);
+      if (F === LAB.floorCount(L)) {
         const boss = fl.foes.find(f => f.boss);
         const reactor = LAB.isReactorLevel(L);
         if (!boss) err(`${at}: нет стража`);
@@ -292,6 +292,7 @@ for (let si = 0; si < seeds; si++) {
      по проверкам перед сборкой (где стоят целители, выжившие и стража) — отпечатки новые;
      (3.6) шестой выпуск: помещения и кабинеты втрое просторнее, обстановки больше */
   const FP = { "fpA 1-1": "b670d18ecfd3a530", "fpA 10-13": "90bd5529ef5eac8b", "fpB 20-20": "776765200b8258d7", "fpB 21-7": "c22b2c5a76a40c5c", "fpC 30-2": "fb1a1340ff527141", "fpC 40-13": "7e03f3eb401664be" };
+  LAB.game = {G:{legacyGate:20}}; // отпечаток уже посещённого шлюза из Альфы 6
   for (const k in FP) {
     const m = k.match(/^(\S+) (\d+)-(\d+)$/), fl = LAB.getFloor(m[1], +m[2], +m[3]), h = crypto.createHash("sha1");
     h.update(Buffer.from(fl.t.buffer)); h.update(Buffer.from(fl.room.buffer)); h.update(Buffer.from(fl.corrAt.buffer));
@@ -304,6 +305,7 @@ for (let si = 0; si < seeds; si++) {
     if (got !== FP[k]) err(`этаж ${k} изменился (${got}): прежние этажи и сохранения расходятся`);
   }
   LAB.clearFloorCache();
+  delete LAB.game;
   console.log("проверено отпечатков этажей Ковчега, Подножия и Колыбели: " + Object.keys(FP).length);
 }
 const ms = Date.now() - t0;

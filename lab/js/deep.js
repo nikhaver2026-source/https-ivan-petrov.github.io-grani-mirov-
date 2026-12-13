@@ -66,7 +66,7 @@ LAB.depth = function (L, F) {
   F = F || 1;
   if (L <= BASE) return depth0 ? depth0(L, F) : (L - 1) * LAB.FLOORS_N + (F - 1);
   var e = LAB.effL(L), step = LAB.effL(L + 1) - e;
-  return Math.floor((e + step * (F - 1) / LAB.FLOORS_N) * LAB.FLOORS_N); /* сотый уровень кончается на 1999 — дальше от 2002 */
+  return Math.floor((e + step * Math.min(F - 1, LAB.FLOORS_N - 1) / LAB.FLOORS_N) * LAB.FLOORS_N); /* сотый уровень кончается на 1999 — дальше от 2002 */
 };
 /* Номер уровня в блоке, с единицы (для глубоких — внутри огромного блока). */
 LAB.levelInBlock = function (L) { var r = RANGE[LAB.blockOf(L)]; return r ? L - r.from + 1 : L; };

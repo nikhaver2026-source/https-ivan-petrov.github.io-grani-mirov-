@@ -170,14 +170,14 @@ LAB.selftest = function () {
   var heap = function () { try { return performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) + " МБ" : "?"; } catch (e) { return "?"; } };
   var tourLevel = function (L) {
     if (L % 10 === 1) log("selftest tour: уровень " + L + ", этажей " + floors + ", память " + heap());
-    var list = L === 1 ? [] : [1, (L % 18) + 2, LAB.FLOORS_N];
-    if (L === 1) for (var f0 = 1; f0 <= LAB.FLOORS_N; f0++) list.push(f0);
+    var list = L === 1 ? [] : [1, (L % 18) + 2, LAB.floorCount(L)];
+    if (L === 1) for (var f0 = 1; f0 <= LAB.floorCount(L); f0++) list.push(f0);
     for (var i = 0; i < list.length; i++) {
       var F = list[i];
       LAB.game.enterFloor(L, F, F === 1 && L > 1 ? "gatedown" : "down", true);
       for (var k = 0; k < 4; k++) LAB.combat.tick();
       LAB.game.lookAround();
-      if (F === LAB.FLOORS_N && LAB.combat.turretsLeft()) { LAB.combat.turretsOurs(); LAB.combat.tick(); LAB.combat.turretsOff(); LAB.combat.tick(); }
+      if (F === LAB.floorCount(L) && LAB.combat.turretsLeft()) { LAB.combat.turretsOurs(); LAB.combat.tick(); LAB.combat.turretsOff(); LAB.combat.tick(); }
       G = LAB.game.G; G.dead = false; G.hp = G.hpMax;
       floors++;
     }

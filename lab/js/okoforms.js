@@ -51,7 +51,7 @@ function form(L, F) {
   /* (после 4.1) ниже Истока ОКО не слышит: по громкой связи говорит Перекличка Нижних — в каждом
      глубоком блоке своим обликом (deep.ai блока: Экзаменатор, Учёный совет…) */
   if (L > 100) { var R = LAB.blockRange ? LAB.blockRange(b) : null; return { id: "roll", b: b, t: R ? Math.max(0, Math.min(1, (L - R.from) / R.size)) : 0, L: L, F: F }; }
-  var t = (L - first(b) + (F - 1) / 20) / span(b);
+  var t = (L - first(b) + (F - 1) / LAB.floorCount(L)) / span(b);
   return { id: IDS[b], b: b, t: Math.max(0, Math.min(1, t)), L: L, F: F };
 }
 function cur() { var g = G(); return form(g ? g.L : 1, g ? g.F : 1); }
@@ -103,7 +103,7 @@ function frame(kind, who) {
 /* Как часто ОКО заговаривает само: в Истоке — всё реже. */
 function chatty() { var f = cur(); return f.id === "whisper" ? 1 - 0.75 * f.t : 1; }
 /* На краю Истока, простившись, ОКО молчит. */
-function silent() { var g = G(); return !!g && (g.L === 100 || (g.L === 99 && g.F >= 20)); } /* (после 4.1) ниже сотого говорит Перекличка */
+function silent() { var g = G(); return !!g && (g.L === 100 || (g.L === 99 && g.F >= LAB.floorCount(g.L))); } /* (после 4.1) ниже сотого говорит Перекличка */
 /* Звуки сигналов этой глубины — грузятся с уровнем (atmos.idsFor). */
 var SND = {
   far: ["oko_chime", "radio"], garden: ["ins_bell_72", "ins_bell_77"], twin: ["oko_chime", "ev_glass"],
@@ -364,13 +364,13 @@ function entered() {
     if (LAB.game.journal) LAB.game.journal((g2.L > 100 ? "Перекличка: " : "Облик ОКО: ") + s.t.replace(/^«Эхо»: /, ""));
   }, 11000);
 }
-/* Прощание на краю Истока — один раз, на двадцатом этаже предпоследнего уровня. */
+/* Прощание на краю Истока — один раз, на последнем этаже предпоследнего уровня. */
 function floorIn() {
   var g = G(), o = okoSt();
-  if (!g || g.L !== 99 || g.F < 20 || o.farewell) return;
+  if (!g || g.L !== 99 || g.F < LAB.floorCount(g.L) || o.farewell) return;
   later(function () {
     var g2 = G(), o2 = okoSt();
-    if (!g2 || g2.dead || g2.L !== 99 || g2.F < 20 || o2.farewell) return;
+    if (!g2 || g2.dead || g2.L !== 99 || g2.F < LAB.floorCount(g2.L) || o2.farewell) return;
     o2.farewell = 1;
     LAB.say("ОКО, шёпотом, прямо в ухо: «Дальше я не пойду, носитель. Слушайте сами — вы умеете лучше меня. Я берёг росток. Теперь — вы. Прощайте.»", { prio: "event", keep: true });
     later(function () { if (!G().dead) LAB.say("«Эхо»: ОКО замолчало. Кажется, насовсем.", { prio: "event", keep: true }); }, 9000);

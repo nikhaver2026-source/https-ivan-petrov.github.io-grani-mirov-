@@ -84,9 +84,9 @@ function checkFloor(L, F, tag) {
 /* прибытие и дно */
 const f101 = LAB.getFloor(seed, 101, 1);
 ok(f101.rooms.some(r => r.type === "riftin"), "на 101-м уровне прибытие — «Край Разлома»");
-const f100 = LAB.getFloor(seed, 100, 20);
+const f100 = LAB.getFloor(seed, 100, LAB.floorCount(100));
 ok(f100.rooms.some(r => r.type === "source") && f100.objs.some(o => o.type === "reactor" && !o.final), "на сотом — настоящий Исток, и его пульт уже не финал");
-const fBot = LAB.getFloor(seed, LAB.LEVELS_N, 20);
+const fBot = LAB.getFloor(seed, LAB.LEVELS_N, LAB.floorCount(LAB.LEVELS_N));
 ok(fBot.rooms.some(r => r.type === "riftroot") && fBot.objs.some(o => o.type === "reactor" && o.final), "на самом дне — Ядро Разлома и финальный пульт");
 ok(LAB.ROOMS.riftroot && LAB.ROOMS.riftroot.n === "Ядро Разлома", "помещение на дне называется «Ядро Разлома»");
 /* пропуска глубин (LAB.TIERS[t] для t > 50, deep.js) — описания с именем: модули не перезаписывают LAB.deepTier */
@@ -102,7 +102,7 @@ for (let n = LAB.DEEP_FIRST; n <= LAB.blockOf(LAB.LEVELS_N); n++) {
   [...picks].sort((a, b) => a - b).forEach(L => {
     const lv = LAB.LEVELS[L];
     if (!lv || !lv.name || !LAB.BOSSES[lv.boss]) { bad++; return; }
-    for (const F of [1, 2 + (L % 9), 8 + (L % 7), 20]) {
+    for (const F of [1, 2 + (L % 9), 8 + (L % 7), 20, LAB.floorCount(L)]) {
       const fl = checkFloor(L, F, "блок " + n);
       if (!fl) continue;
       fl.objs.forEach(o => { if (o.type === "srez") stat.srez++; if (o.type === "trialst") stat.trial++; if (o.type === "dtrader") stat.trader++; });
