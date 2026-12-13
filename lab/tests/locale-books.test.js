@@ -420,7 +420,7 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       12:[/Ark library’s stamp/,/штамп бібліотеки «Ковчега»/,/方舟图书馆的印章/],
       42:[/spine has been reglued/,/корінець підклеєно/,/书脊重新粘过/],
       80:[/printed in mirror writing/,/надруковано дзеркально/,/镜像印刷/],
-      140:[/Memory Stores inventory number/,/інвентарний номер Складів пам’яті/,/记忆仓库的库存编号/],
+      140:[/Memory Stores inventory number/,/інвентарний номер Сховищ пам’яті/,/记忆仓库的库存编号/],
       250:[/dry leaves/,/сухе листя/,/干枯的树叶/]
     };
     for(const [depth,expected] of Object.entries(editions)){

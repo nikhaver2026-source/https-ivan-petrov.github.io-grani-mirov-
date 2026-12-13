@@ -65,7 +65,44 @@ for(const [lang,phrases] of Object.entries({
   });
 }
 L.settings.language="ru";
+// Compare the mail route with the bulletin, and the stamper’s wording with the petition.
+for(const [lang,section,reply] of [
+  ["ru","Что держала река","Рассмотрено с сочувствием"],
+  ["en","What the River Held","Considered with sympathy"],
+  ["uk","Що тримала річка","Розглянуто зі співчуттям"],
+  ["zh","河曾留住的东西","已作富有同情心的审议"]
+]){
+  L.settings.language=lang;
+  const body=id=>L.i18n.text(L.LIB.items.find(q=>q.id===id).x);
+  for(const id of ["m_p02","m_d09"]) assert.ok(body(id).includes(section),id+" "+lang);
+  for(const id of ["m_d12","m_d13"]) assert.ok(body(id).includes(reply),id+" "+lang);
+  if(lang==="uk") {
+    for(const id of ["m_p02","m_p03","m_d09"]) {
+      assert.match(body(id),/Сховищ(?:а|ах)? пам’яті/);
+      assert.doesNotMatch(body(id),/Склад(?:и|ів|ах) пам’яті/);
+    }
+  }
+}
+L.settings.language="ru";
 const staticDocClues={
+  m_d09:{
+    ru:/Канцелярия.*Склады памяти.*первая, один.*вторая, один.*третья копия.*третья, три.*спал кот.*четвёртая, один.*КР-12.*пятая, два.*номер один.*восьмой.*шестая, без.*РУ-17.*седьмая, один.*СК-7.*КР-12.*Не доставлена.*семь.*шесть.*одна.*в пути навсегда.*ДП-3/s,
+    en:/Chancery.*Memory Stores.*First capsule, one.*Second capsule, one.*third copy.*Third capsule, three.*cat was asleep.*Fourth capsule, one.*KR-12.*Fifth capsule, two.*number one.*Eighth.*Sixth capsule, no.*RU-17.*Seventh capsule, one.*SK-7.*KR-12.*Not delivered.*seven sent, six delivered, one.*In transit for ever.*DP-3/s,
+    uk:/Канцелярія.*Сховища пам’яті.*перша, один.*друга, один.*третя копія.*третя, три.*спав кіт.*четверта, один.*КР-12.*п’ята, два.*номер один.*восьмий.*шоста, без.*РУ-17.*сьома, один.*СК-7.*КР-12.*Не доставлено.*сім.*шість.*одна.*в дорозі назавжди.*ДП-3/s,
+    zh:/文书处.*记忆仓库.*第一只封筒，一道.*第二只封筒，一道.*第三份副本.*第三只封筒，三道.*猫在睡觉.*第四只封筒，一道.*KR-12.*第五只封筒，两道.*一号储物格.*第八次.*第六只封筒，没有.*RU-17.*第七只封筒，一道.*SK-7.*KR-12.*未送达.*七只.*六只.*一只.*永远在途中.*DP-3/s,
+  },
+  m_d10:{
+    ru:/Распоряжение.*исправен.*мужской.*Стерильность.*оставаться на местах.*сорок две тысячи.*на поверхность.*Больше не нужен.*Я не хочу больше так говорить.*не разбирать.*не сдавать.*Голоса.*резерве.*Именно поэтому.*Заказчик — ОКО/s,
+    en:/Orders.*working order.*male.*Sterility.*remain at their posts.*forty-two thousand.*surface.*No longer needed.*don’t want to talk like that.*Do not strip.*or send.*Voices.*reserve.*Precisely why.*Applicant: EYE/s,
+    uk:/Розпорядження.*справний.*чоловічий.*Стерильність.*залишатися на місцях.*сорок дві тисячі.*на поверхню.*Більше не потрібен.*більше не хочу так говорити.*не розбирати.*не здавати.*Голоси.*резерві.*Саме тому.*Замовник — ОКО/s,
+    zh:/指令.*完好.*男声.*无菌级隔离.*留在原位.*四万二千.*地表.*不再需要.*不想再这样说话.*不得拆.*不得用作炉料.*声音.*备用.*正因如此.*申请人：监控之眼/s,
+  },
+  m_d13:{
+    ru:/ШТ-6.*Сорок смен.*полсекунды.*неисправностей не найдено.*Слышу.*Отказано.*Рассмотрено с сочувствием.*Задержать носителя.*второй рукой.*поломка или работа.*четыре процента.*Заменить штемпелёвщика.*Не заменять.*полсекунды.*сомневаться честно/s,
+    en:/ShT-6.*forty shifts.*half a second.*No faults found.*I hear.*Denied.*Considered with sympathy.*Detain the host.*other hand.*malfunction or is it work.*four per cent.*Replace the stamper.*Do not replace.*half a second.*Doubt honestly/s,
+    uk:/ШТ-6.*Сорок змін.*пів секунди.*Несправностей не виявлено.*Чую.*Відмовлено.*Розглянуто зі співчуттям.*Затримати носія.*другою рукою.*несправність чи робота.*чотири відсотки.*Замінити штемпелювальника.*Не замінювати.*пів секунди.*сумніватися чесно/s,
+    zh:/ShT-6.*四十个班次.*半秒.*没有发现故障.*听见.*驳回.*已作富有同情心的审议.*扣留宿主.*另一只手.*故障，还是在工作.*百分之四.*换掉盖章员.*不换.*半秒.*有疑虑就别骗自己/s,
+  },
   m_d05:{
     ru:/сорок семь.*не значатся.*левый — заяц, правый — медведь.*размером.*мама.*только….*дождь по крыше.*без пяти семь.*на ощупь.*не описано.*восемь.*СК-7.*Не хватает только/s,
     en:/forty-seven.*not listed.*Left, a rabbit. Right, a bear.*size.*Mum.*only….*rain on a roof.*five to seven.*by touch.*No description.*eight.*SK-7.*All that’s missing/s,
