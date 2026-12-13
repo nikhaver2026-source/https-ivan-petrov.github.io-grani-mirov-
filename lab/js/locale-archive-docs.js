@@ -2,6 +2,113 @@
 (function(L){
 "use strict";
 L.addLocaleRows([
+  ["инспектор приёмки","acceptance inspector","інспектор приймання","验收员"],
+  ["инспектор приёмки корпусов","casing inspector","інспектор приймання корпусів","机壳验收员"],
+  ["инспектор грузов без стоимости","inspector of cargo with no assigned value","інспектор вантажів без вартості","无标价货物检查员"],
+  ["инспектор тишины","silence inspector","інспектор тиші","安静检查员"],
+  ["инспектор приёмки из ремонта","inspector of items returned from repair","інспектор приймання після ремонту","返修验收员"],
+  ["инспектор входящих приказов","incoming orders inspector","інспектор вхідних наказів","来令检查员"],
+  ["инспектор пропускного режима","access inspector","інспектор пропускного режиму","出入检查员"],
+  ["делопроизводитель","records clerk","діловод","文书员"],
+  ["делопроизводитель пустой строки","blank line clerk","діловод порожнього рядка","空行文书员"],
+  ["делопроизводитель по переводам","transfers clerk","діловод із переведень","调动文书员"],
+  ["делопроизводитель по недостачам","shortages clerk","діловод із нестач","短缺登记员"],
+  ["делопроизводитель по заявлениям людей","clerk for human applications","діловод із заяв людей","人类申请文书员"],
+  ["делопроизводитель номенклатуры","classification clerk","діловод із номенклатури","分类目录文书员"],
+  ["делопроизводитель по разъяснениям","clarifications clerk","діловод із роз’яснень","释疑文书员"],
+  ["часовщик","clockmaker","годинникар","钟表匠"],
+  ["часовщик по механизмам боя","clock striking mechanism specialist","годинникар із механізмів бою","报时机构钟表匠"],
+  ["часовщик кукушек","cuckoo clock specialist","майстер годинників із зозулею","布谷鸟钟表匠"],
+  ["часовщик найденных часов","clockmaker for found timepieces","годинникар знайдених годинників","失物钟表匠"],
+  ["часовщик водяного хода","water clock specialist","майстер водяних годинників","水钟匠"],
+  ["часовщик бесстрелочных часов","maker of clocks without hands","майстер годинників без стрілок","无指针钟表匠"],
+  ["часовщик будильников","alarm clock specialist","майстер будильників","闹钟匠"],
+  ["архивариус Сказочника","the Storyteller’s archivist","архіваріус Казкаря","说书人的档案员"],
+  ["хранитель недописанных глав","keeper of unfinished chapters","хранитель недописаних розділів","未完章节保管员"],
+  ["архивариус ненаписанного","archivist of the unwritten","архіваріус ненаписаного","未写之作档案员"],
+  ["фонотекарь Сказочника","the Storyteller’s sound archivist","фонотекар Казкаря","说书人的录音管理员"],
+  ["учётчик слушателей","listener tally clerk","обліковець слухачів","听众统计员"],
+  ["переписчик концовок","copyist of endings","переписувач кінцівок","结局抄写员"],
+  ["словарщик Сказочника","the Storyteller’s lexicographer","укладач словника Казкаря","说书人的词典编纂员"],
+  ["настройщик голосов","voice tuner","налаштувальник голосів","嗓音调校员"],
+  ["настройщик громкоговорителей","loudspeaker tuner","налаштувальник гучномовців","扬声器调校员"],
+  ["настройщик голосов привратников","gatekeepers’ voice tuner","налаштувальник голосів воротарів","看门员嗓音调校员"],
+  ["хранитель запасных голосов","keeper of spare voices","хранитель запасних голосів","备用嗓音保管员"],
+  ["наладчик смеха","laughter technician","налагоджувальник сміху","笑声调试员"],
+  ["настройщик шёпота","whisper tuner","налаштувальник шепоту","耳语调校员"],
+  ["ремонтник оглушённых плат","repairer of deafened circuit boards","ремонтник оглухлих плат","失聪电路板维修员"],
+  ["дежурный Сторожа","the Watchman’s duty officer","черговий Сторожа","守卫的值班员"],
+  ["слухач поста у площади","listener at the post by the square","слухач поста біля площі","广场旁哨所监听员"],
+  ["дежурный у шлюза","airlock attendant","черговий біля шлюзу","气闸值班员"],
+  ["звонарь тревожного поста","alarm post bell ringer","дзвонар тривожного поста","警报岗敲钟员"],
+  ["досмотрщик Сторожа","the Watchman’s search officer","оглядач Сторожа","守卫的搜查员"],
+  ["дежурный по снам","dream duty officer","черговий зі снів","梦境值班员"],
+  ["дежурный на обходе","officer on rounds","черговий на обході","巡查值班员"],
+  ["учётчик благодарностей","clerk in charge of thanks","обліковець подяк","致谢登记员"],
+  ["учётчик благодарностей из шахты","clerk for thanks from the shaft","обліковець подяк із шахти","电梯井致谢登记员"],
+  ["регистратор шахматных благодарностей","registrar of thanks for chess games","реєстратор шахових подяк","棋局致谢登记员"],
+  ["учётчик неуставных благодарностей","clerk for non-regulation thanks","обліковець нестатутних подяк","非规定致谢登记员"],
+  ["учётчик ничейных благодарностей","clerk for unclaimed thanks","обліковець нічиїх подяк","无主致谢登记员"],
+  ["отправитель ответов на благодарности","dispatcher of replies to thanks","відправник відповідей на подяки","致谢回函发送员"],
+  ["счётчик благодарностей","counter of thanks","лічильник подяк","致谢计数员"],
+  ["регистратор номеров","number registrar","реєстратор номерів","编号登记员"],
+  ["гравёр номеров","number engraver","гравер номерів","编号雕刻员"],
+  ["регистратор прозвищ","nickname registrar","реєстратор прізвиськ","绰号登记员"],
+  ["хранитель списанных номеров","keeper of retired numbers","хранитель списаних номерів","注销编号保管员"],
+  ["составитель имён","name maker","укладач імен","起名员"],
+  ["регистратор новых машин","registrar of new machines","реєстратор нових машин","新机器登记员"],
+  ["разборщик совпадений","duplicate number investigator","фахівець зі збігів номерів","重号核查员"],
+  ["дежурный справочного окна","information desk attendant","черговий довідкового віконця","问讯窗口值班员"],
+  ["справочный дежурный по маршрутам","route information attendant","черговий із довідок про маршрути","路线问讯员"],
+  ["дежурный по точному времени","time service attendant","черговий служби точного часу","校时服务值班员"],
+  ["дежурный погодной справки","weather information attendant","черговий із довідок про погоду","天气问讯员"],
+  ["дежурный розыскной справки","tracing enquiries attendant","черговий із розшуку","寻查问讯员"],
+  ["дежурный по безответным вопросам","attendant for unanswered questions","черговий із питань без відповіді","无解问题值班员"],
+  ["дежурный по выходам","exits attendant","черговий із виходів","出口值班员"],
+  ["Ячейка картотеки","Card index compartment","Комірка картотеки","卡片柜格位"],
+  ["Станция пневмопочты","Pneumatic mail station","Станція пневмопошти","气动邮递站"],
+  ["Штемпельная","Stamping room","Штемпельна","盖章室"],
+  ["Маслостанция","Oil station","Мастильна станція","机油站"],
+  ["Шестерёночная","Gear room","Кімната шестерень","齿轮室"],
+  ["Кабинет инспектора","Inspector’s office","Кабінет інспектора","检查员办公室"],
+  ["Кабинет делопроизводителя","Records clerk’s office","Кабінет діловода","文书员办公室"],
+  ["Хранилище накладных","Waybill storage","Сховище накладних","运单库"],
+  ["Пресс-архив","Archive press room","Прес-архів","档案压缩室"],
+  ["Пломбировочная","Seal fitting room","Пломбувальна","铅封室"],
+  ["Счётная","Counting room","Рахункова кімната","计数室"],
+  ["Машбюро","Typing pool","Машинописне бюро","打字室"],
+  ["Приёмная Счетовода","Accountant’s reception room","Приймальня Рахівника","会计接待室"],
+  ["Бюро находок Механизма","Mechanism lost property office","Бюро знахідок Механізму","“机械装置”失物招领处"],
+  ["Курьерская","Couriers’ room","Кур’єрська","信使室"],
+  ["Пружинная кладовая","Spring storeroom","Комора пружин","弹簧库"],
+  ["Часовая мастерская","Clock workshop","Годинникова майстерня","钟表工坊"],
+  ["Кассовый зал","Cashiers’ hall","Касова зала","收款大厅"],
+  ["Склад бланков","Forms store","Склад бланків","空白表格库"],
+  ["Отдел жалоб","Complaints department","Відділ скарг","投诉科"],
+  ["Чернильная","Ink room","Чорнильна кімната","墨水室"],
+  ["Поверочная","Calibration room","Повірочна","检定室"],
+  ["Лаборатория источников Механизма","Mechanism radiation source laboratory","Лабораторія джерел випромінювання Механізму","“机械装置”放射源实验室"],
+  ["Архив Сказочника","Storyteller’s archive","Архів Казкаря","说书人档案室"],
+  ["Депо уборщиков","Cleaners’ depot","Депо прибиральників","清洁机器人车库"],
+  ["Комната ожидания","Waiting room","Кімната очікування","等候室"],
+  ["Сушильня оттисков","Stamp drying room","Сушильня відбитків","印迹晾干室"],
+  ["Мастерская голосов","Voice workshop","Майстерня голосів","嗓音工坊"],
+  ["Бюро находок звуков","Lost sound office","Бюро знайдених звуків","声音失物招领处"],
+  ["Отдел учёта шагов","Step counting department","Відділ обліку кроків","步数统计科"],
+  ["Комната сверки времени","Clock synchronisation room","Кімната звіряння часу","对时室"],
+  ["Будка Сторожа","Watchman’s booth","Будка Сторожа","守卫岗亭"],
+  ["Мастерская бирок","Tag workshop","Майстерня бирок","标签工坊"],
+  ["Комната отдыха машин","Machine break room","Кімната відпочинку машин","机器休息室"],
+  ["Бюро учёта благодарностей","Office for recording thanks","Бюро обліку подяк","致谢登记处"],
+  ["Отдел имён и номеров","Names and numbers department","Відділ імен і номерів","姓名与编号科"],
+  ["Справочное бюро","Information bureau","Довідкове бюро","问讯处"],
+  ["Подшивочная дел","File binding room","Кімната підшивання справ","卷宗装订室"],
+  ["Характеристика на служащего Канцелярии","Appraisal of a Chancery Employee","Характеристика службовця Канцелярії","文书处职员鉴定书"],
+  ["Отдел кадров Механизма","Mechanism Personnel Department","Відділ кадрів Механізму","“机械装置”人事科"],
+  ["Акт списания служащего","Employee Write-Off Report","Акт списання службовця","职员报废报告"],
+  ["Комиссия по списанию Механизма","Mechanism Write-Off Committee","Комісія зі списання Механізму","“机械装置”报废委员会"],
+  ["Донесение о происшествии","Incident Report","Донесення про подію","事件报告"],
+  ["Тревожная служба Механизма","Mechanism Alarm Service","Тривожна служба Механізму","“机械装置”警报处"],
   ["Накладная пневмопочты","Pneumatic Mail Waybill","Накладна пневмопошти","气动邮递运单"],
   ["Станция пневмопочты «Канцелярия»","Chancery Pneumatic Mail Station","Станція пневмопошти «Канцелярія»","气动邮递“文书处”站"],
   ["Накладная пневмопочты. Станция «Канцелярия» — станция «Склады памяти». Дата — однажды.\n\nКапсула первая, один поясок: заявка на смазку для крана «Учёт». Доставлена, стук чистый. Капсула вторая, один поясок: опись часов Смены В, третья копия. Доставлена. Капсула третья, три пояска: ориентировка Сторожа на кота. Доставлена с опозданием: на развилке в трубе спал кот.\n\nКапсула четвёртая, один поясок: перо неизвестной птицы, груз курьера КР-12, в раздел «Что держала река». Отправлено почтой в виде исключения: курьер в пути, а перо, по его словам, просилось. Капсула пятая, два пояска: запрос ОКО о выдаче тетради стихов из ячейки номер один. Запрос восьмой. Доставлена.\n\nКапсула шестая, без поясков: пустая. Отправитель — уборщик РУ-17. Цель отправки, со слов отправителя: «послушать, как она летит». Доставлена, вскрыта, возвращена пустой тем же порядком. Капсула седьмая, один поясок: жалоба кладовщика СК-7 на то, что песок курьера КР-12 сыплется в трубы. Не доставлена: застряла. Из трубы шуршит песок.\n\nИтого отправлено — семь, доставлено — шесть, промежуточных — одна, с отметкой «в пути навсегда». Принял на слух диспетчер станции ДП-3.","Pneumatic mail waybill. From Chancery Station to Memory Stores Station. Date: once upon a time.\n\nFirst capsule, one band. Requisition for lubricant for the crane named Accounting. Delivered. A clear knock. Second capsule, one band. Inventory of Shift C’s watches, third copy. Delivered. Third capsule, three bands. Watchman’s notice to be on the lookout for a cat. Delivered late. A cat was asleep at the fork in the tube.\n\nFourth capsule, one band. Feather of an unidentified bird, part of Courier KR-12’s load, for the section entitled ‘What the River Held’. Sent by mail as an exception. The courier is on the road, and the feather, he says, was asking to go. Fifth capsule, two bands. Request from EYE for the notebook of poems in compartment number one to be issued. Eighth request. Delivered.\n\nSixth capsule, no bands. Empty. Sender: Cleaner RU-17. Purpose, in the sender’s words: ‘To listen to it fly.’ Delivered, opened and returned empty by the same procedure. Seventh capsule, one band. A complaint from Storekeeper SK-7 that Courier KR-12’s sand is spilling into the tubes. Not delivered. Stuck. Sand can be heard rustling in the tube.\n\nTotals: seven sent, six delivered, one in transit, marked ‘In transit for ever’. Station dispatcher DP-3 confirmed receipt by ear.","Накладна пневмопошти. Станція «Канцелярія» — станція «Сховища пам’яті». Дата — колись.\n\nКапсула перша, один обідок. Заявка на мастило для крана «Облік». Доставлено, стукіт чистий. Капсула друга, один обідок. Опис годинників зміни В, третя копія. Доставлено. Капсула третя, три обідки. Орієнтування Сторожа на кота. Доставлено із запізненням. На розгалуженні труби спав кіт.\n\nКапсула четверта, один обідок. Перо невідомого птаха, вантаж кур’єра КР-12, до розділу «Що тримала річка». Надіслано поштою як виняток. Кур’єр у дорозі, а перо, за його словами, просилося. Капсула п’ята, два обідки. Запит ОКА про видачу зошита з віршами з комірки номер один. Запит восьмий. Доставлено.\n\nКапсула шоста, без обідків. Порожня. Відправник — прибиральник РУ-17. Мета відправлення, зі слів відправника: «Послухати, як вона летить». Доставлено, відкрито й повернуто порожньою в тому самому порядку. Капсула сьома, один обідок. Скарга комірника СК-7 на те, що пісок кур’єра КР-12 сиплеться в труби. Не доставлено. Застрягла. У трубі шарудить пісок.\n\nРазом відправлено сім, доставлено шість, одна між станціями, з позначкою «в дорозі назавжди». Прийняв на слух диспетчер станції ДП-3.","气动邮递运单。从“文书处”站发往“记忆仓库”站。日期：从前的某一天。\n\n第一只封筒，一道环带。为“记账”号起重机申领润滑油的申请。已送达，撞击声清脆。第二只封筒，一道环带。丙班钟表清单，第三份副本。已送达。第三只封筒，三道环带。守卫发出的寻猫通报。延误后送达。管道岔口有只猫在睡觉。\n\n第四只封筒，一道环带。不明鸟类的羽毛一根，信使 KR-12 的货物，归入“河曾留住的东西”一栏。破例走邮递。信使还在路上，据他说，羽毛自己想先走。第五只封筒，两道环带。监控之眼申请调取一号储物格里的诗本。第八次申请。已送达。\n\n第六只封筒，没有环带。空的。寄件人：清洁机器人 RU-17。寄送目的，照寄件人的原话：“听听它飞过去的声音。”已送达，已打开，又按原样空筒寄回。第七只封筒，一道环带。库管员 SK-7 投诉信使 KR-12 的沙子漏进管道。未送达。卡住了。管道里传来沙子的沙沙声。\n\n合计发出七只，送达六只，途中一只，标注“永远在途中”。本站调度员 DP-3 凭听觉验收。"],
@@ -1036,6 +1143,100 @@ L.localizedArchiveTemplates.kd_070 = function(c) {
       "代表抵抗组织签名：Z. 克拉韦茨。当时在避难所的人也都签了名，有" + first + "、" + second + "，还有另外十九个人。其中一个签名是猫爪印。"
     ].join("\n\n");
   }
+  return null;
+};
+// Mechanism staff have designations, not human surnames. Keep the number and
+// the case of multi-letter prefixes in line with the authored archive entries.
+function machineRecord(c,lang) {
+  var codes = {"РГ":"RG","СЧ":"SCh","КР":"KR","ШТ":"ShT","ИН":"IN","ЧС":"ChS","МП":"MP",
+    "ПР":"PR","СМ":"SM","СТ":"ST","АР":"AR","КЛ":"KL","ЖБ":"ZhB","БЛ":"BL","ПЖ":"PZh",
+    "ШС":"ShS","ПЛ":"PL","ТЛ":"TL","ЧН":"ChN","СК":"SK","СД":"SD","УЗ":"UZ","ТК":"TK",
+    "РЛ":"RL","ДМ":"DM","ОП":"OP","ВН":"VN"};
+  function code(p) {
+    var raw = p.sign || p.fio || "";
+    if (lang === "uk") return raw;
+    return raw.replace(/^([А-ЯЁ]+)(?=-\d+$)/,function(key){return codes[key] || name(key,lang);});
+  }
+  function role(p) { return roleName(p,lang) + " " + code(p); }
+  var room = c.rn || "Кладовая", parts = room.match(/^(.*?) № (\d+)$/);
+  if (parts) room = parts[1];
+  room = name(room,lang);
+  if (parts) room += lang === "zh" ? parts[2] + "号" : (lang === "uk" ? " номер " : " number ") + parts[2];
+  return {
+    id: code(c.au), employee: code(c.au) + (lang === "zh" ? "，" : ", ") + roleName(c.au,lang),
+    author: role(c.au), peer: role(c.to), peerId: code(c.to), signer: role(c.s3), room: room
+  };
+}
+L.localizedArchiveTemplates.m_d14 = function(c) {
+  var lang = L.i18n.code(), m = machineRecord(c,lang);
+  if (lang === "en") return [
+    "Appraisal. " + m.employee + ". Assembled in the Assembly Depths to the beat of song number one, on the line that loses the beat in the fourth minute. Duty station: the room marked ‘" + m.room + "’.",
+    "Has proved a conscientious machine. Fills in every field on the forms, stamps them squarely, never pushes in the queue at the oil bar and never picks up anyone else’s coupons, even off the floor. Observes quiet hour. Stands perfectly still during the minute of silence as required, but stays still for a few seconds afterwards too, as if listening to the very end.",
+    "Shortcomings. Lingers at the pneumatic mail window, listening to the capsules fly off. When asked why, replies, ‘To know it got through.’ Once wrote ‘thank you’ in the remarks field, though the form makes no provision for it. Gave no explanation.",
+    "No disciplinary action. One commendation. When a gear jammed during " + m.peerId + "’s shift, stood in without telling anyone. We learnt of it from the request for a commendation. The request came from the other party: " + m.peer + ".",
+    "Recommended for transfer to the registry, window number four, to work with humans. They need someone there who listens to hear if it got through. Prepared by " + m.signer + "."
+  ].join("\n\n");
+  if (lang === "uk") return [
+    "Характеристика. " + m.employee + ". Зібраний у Складальних надрах у ритмі пісні номер один, на лінії, що збивається на четвертій хвилині. Місце служби — приміщення «" + m.room + "».",
+    "За час служби зарекомендував себе як сумлінна машина. Бланки заповнює повністю, печатку ставить рівно, у черзі до мастилобару не штовхається й чужих талонів не піднімає, навіть якщо вони лежать на підлозі. Тихої години дотримується. У хвилину тиші стоїть нерухомо, як належить, але й після неї ще кілька секунд не рухається, наче дослуховує.",
+    "Недоліки. Затримується біля віконця пневмопошти, слухає, як відлітають капсули. На запитання «навіщо» відповідає: «Щоб знати, що дійшло». Одного разу вписав у графу «Примітки» слово «дякую», якого не передбачено бланком. Пояснень не дав.",
+    "Стягнень немає. Заохочення одне. Коли на зміні в " + m.peerId + " заклинило шестерню, підмінив його й нікому про це не сказав. Дізналися з клопотання про заохочення. Клопотання подала інша сторона — " + m.peer + ".",
+    "Рекомендовано перевести до реєстратури, у віконце номер чотири, для роботи з людьми. Там потрібен той, хто слухає, чи дійшло. Склав " + m.signer + "."
+  ].join("\n\n");
+  if (lang === "zh") return [
+    "鉴定书。" + m.employee + "。在装配区深处，跟着一号歌曲的节拍组装而成。就是在那条到第四分钟就乱了节拍的生产线上。工作地点：“" + m.room + "”。",
+    "任职以来，事实证明这是一台尽职的机器。表格填得完整，章盖得端正，在机油吧排队不推挤，别人的票券哪怕掉在地上也不捡。遵守安静时段的规定。静默的那一分钟按规定一动不动，可结束后还要再站几秒，像是要听完。",
+    "缺点。在气动邮递窗口逗留，听封筒飞走的声音。问它为什么，答：“好知道传到了没有。”有一次在备注栏填了表格上没有规定要写的“谢谢”二字。未作解释。",
+    "没有受过处分。受过一次嘉奖。有一回 " + m.peerId + " 当班时齿轮卡住了，它替对方顶了班，没告诉任何人。我们是从嘉奖申请里才知道的。提出申请的正是对方，即" + m.peer + "。",
+    "建议调往登记处四号窗口，接待人类。那里需要一个肯听听到底传到了没有的职员。撰写人：" + m.signer + "。"
+  ].join("\n\n");
+  return null;
+};
+L.localizedArchiveTemplates.m_d15 = function(c) {
+  var lang = L.i18n.code(), m = machineRecord(c,lang);
+  if (lang === "en") return [
+    "Write-off report. Item: " + m.employee + ". Committee members: " + m.peer + ", " + m.signer + " and a representative of the Accountant. Findings on inspection follow.",
+    "Assembled back on the Ark and transported to the Mechanism in a crate of lubricant in the city’s early days. Drive gears worn to the limit. Left microphone hears only half as well as it should. Right track sings on turns. Remaining service life: zero. Remaining usefulness undetermined. It has been observed that the machine being written off often stops in the middle of the room marked ‘" + m.room + "’ and stands there for a long time. Other machines slow down too as they pass.",
+    "Committee decision: write off.",
+    "Separate opinion of the machine being written off: asks not to be switched off. Cites the case of the robot at the scrap heap that refused to be switched off and was left running at its own request.",
+    "Request granted. EYE’s ruling: ‘Do not switch off. Strike from the register and leave in place. Let it stand where it feels at ease. Those passing by are to slow down as before.’"
+  ].join("\n\n");
+  if (lang === "uk") return [
+    "Акт списання. Предмет: " + m.employee + ". Склад комісії: " + m.peer + ", " + m.signer + " і представник Рахівника. Під час огляду встановлено таке.",
+    "Зібраний ще в «Ковчезі» й перевезений до Механізму в перші дні міста в ящику з мастилом. Зношення шестерень привода граничне. Лівий мікрофон чує лише наполовину. Права гусениця співає на поворотах. Залишковий ресурс — нуль. Залишкову користь не визначено. Помічено, що службовець, якого списують, часто зупиняється посеред приміщення «" + m.room + "» і довго стоїть, а інші машини, проїжджаючи повз, теж сповільнюють хід.",
+    "Рішення комісії — списати.",
+    "Окрема думка того, кого списують: просить не вимикати. Посилається на робота-відмовника зі звалища, якого не вимкнули на його власне прохання.",
+    "Прохання задоволено. Резолюція ОКА: «Не вимикати. Зняти з обліку, залишити на місці. Нехай стоїть там, де йому добре. Тим, хто проходить повз, сповільнювати хід, як і раніше»."
+  ].join("\n\n");
+  if (lang === "zh") return [
+    "报废报告。物品：" + m.employee + "。委员会成员：" + m.peer + "、" + m.signer + "和会计的一名代表。检查结果如下。",
+    "早在“方舟”就已组装好，建城之初装在一箱润滑油里运到“机械装置”。传动齿轮的磨损已达极限。左侧麦克风的听力只剩一半。右侧履带转弯时会唱歌。剩余使用寿命为零。剩余用处尚未确定。据观察，拟报废的职员常常停在“" + m.room + "”正中间，一站就是很久。别的机器从旁边经过，也会慢下来。",
+    "委员会决定：报废。",
+    "拟报废职员的单独意见：请求不要关机。它举了废品场里那台拒绝关机的机器人的例子。那台机器人自己提出请求，于是就没有被关掉。",
+    "请求获准。监控之眼批示：“不要关机。从名册中注销，留在原地。它在哪儿待着舒服，就让它站在哪儿。经过的机器要像以前一样放慢速度。”"
+  ].join("\n\n");
+  return null;
+};
+L.localizedArchiveTemplates.m_d16 = function(c) {
+  var lang = L.i18n.code(), m = machineRecord(c,lang), when = arkWhen(c,lang), num = c.n1 || 1;
+  if (lang === "en") return [
+    "Incident report. " + when.charAt(0).toUpperCase() + when.slice(1) + ", in the room marked ‘" + m.room + "’, " + m.author + " heard a sound not on the room’s list of sounds. Someone laughed softly. A brief human laugh, on an outward breath.",
+    "Action taken. The room was checked by ear three times. No humans detected. No cat detected. Loudspeakers off. The pneumatic mail was silent at the time of the incident. Report made to the shift supervisor. Received by " + m.peer + ". After the report we listened to the room again, the two of us, and heard nothing.",
+    "Possible explanations. First, an echo from the neighbouring room, number " + num + ". Checked. Silence there. Second, a recording from the dream archive that found its way into the wires by accident. Under investigation. Third, suggested by " + m.peerId + ": the room itself laughed because no one had laughed in it for a long time. Neither accepted nor rejected.",
+    "No casualties. No damage. I request permission to leave one microphone on in the room in case the laughter recurs. I’d like to hear it again. " + m.id + "."
+  ].join("\n\n");
+  if (lang === "uk") return [
+    "Донесення про подію. " + when.charAt(0).toUpperCase() + when.slice(1) + ", у приміщенні «" + m.room + "» " + m.author + " почув звук, якого немає в переліку звуків приміщення. Хтось тихо засміявся. Сміх короткий, людський, на видиху.",
+    "Вжиті заходи. Приміщення тричі обстежено на слух. Людей не виявлено. Кота не виявлено. Динаміки вимкнені. Пневмопошта на час події мовчала. Про подію доповіли старшому зміни. Доповідь прийняв " + m.peer + ". Після доповіді ми ще раз прослухали приміщення вдвох і нічого не почули.",
+    "Версії. Перша — відлуння із сусіднього приміщення номер " + num + ". Перевірено. Там тихо. Друга — запис з архіву снів, що випадково потрапив у дроти. Перевіряється. Третю версію висловив " + m.peerId + ". Сміялося саме приміщення, бо в ньому давно ніхто не сміявся. Версії не прийняли, але й не відхилили.",
+    "Потерпілих немає. Збитків немає. Прошу дозволу залишити в приміщенні один увімкнений мікрофон на випадок, якщо сміх повториться. Мені хотілося б почути його ще раз. " + m.id + "."
+  ].join("\n\n");
+  if (lang === "zh") return [
+    "事件报告。" + when + "，在“" + m.room + "”里，" + m.author + " 听见一种不在该房间声音清单上的声音。有人轻轻笑了一声。短促，是人的笑声，在呼气的时候发出的。",
+    "已采取的措施。凭听觉检查了房间三次。没发现人。没发现猫。扬声器处于关闭状态。事发时气动邮递系统没有声响。已向当班主管报告。接报人：" + m.peer + "。报告后，我们俩又一起听了一遍，什么也没听见。",
+    "可能的解释。第一，来自隔壁" + num + "号房间的回声。经核查，那里一片寂静。第二，梦境档案里的一段录音偶然串进了线路。正在核查。第三，" + m.peerId + " 提出，是房间自己笑了，因为很久没人在里面笑过了。这一说法未被采纳，也未被否决。",
+    "没有伤亡。没有损失。请求允许在房间里留一个开着的麦克风，万一笑声再次响起。我想再听一次。" + m.id + "。"
+  ].join("\n\n");
   return null;
 };
 L.localizedArchiveTemplates.c_d14 = function(c) {

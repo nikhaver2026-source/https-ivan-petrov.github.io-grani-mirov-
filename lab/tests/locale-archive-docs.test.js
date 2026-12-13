@@ -1226,3 +1226,93 @@ for(let seed=1;seed<=12;seed++){
   menu[1].fn();
   assert.ok(panel.includes("соседнего помещения номер 97"));
 }
+
+// Actual seeded machines from the Mechanism. The author, other party and
+// third signatory must keep their designations across save and language changes.
+const machineCues={
+  m_d14:{
+    ru:/номер один.*четвёртой минуте.*Чтобы знать, что дошло.*СЧ-\d+.*СЧ-\d+.*номер четыре.*ЧС-\d+/s,
+    en:/song number one.*fourth minute.*To know it got through.*SCh-\d+.*SCh-\d+.*number four.*if it got through.*ChS-\d+/s,
+    uk:/пісні номер один.*четвертій хвилині.*Щоб знати, що дійшло.*СЧ-\d+.*СЧ-\d+.*номер чотири.*чи дійшло.*ЧС-\d+/s,
+    zh:/一号歌曲.*第四分钟.*传到了没有.*SCh-\d+.*SCh-\d+.*四号窗口.*传到了没有.*ChS-\d+/s
+  },
+  m_d15:{
+    ru:/СЧ-\d+.*ЧС-\d+.*Левый микрофон слышит вполовину.*Правая гусеница.*ноль.*списать.*Не выключать.*оставить на месте.*замедлять ход/s,
+    en:/SCh-\d+.*ChS-\d+.*Left microphone hears only half.*Right track.*zero.*write off.*Do not switch off.*leave in place.*slow down/s,
+    uk:/СЧ-\d+.*ЧС-\d+.*Лівий мікрофон чує лише наполовину.*Права гусениця.*нуль.*списати.*Не вимикати.*залишити на місці.*сповільнювати хід/s,
+    zh:/SCh-\d+.*ChS-\d+.*左侧麦克风.*一半.*右侧履带.*为零.*决定：报废.*不要关机.*留在原地.*放慢速度/s
+  },
+  m_d16:{
+    ru:/Во вторник.*одиннадцать ноль пять.*трижды.*Людей не обнаружено.*Кота не обнаружено.*СЧ-\d+.*номер 39.*СЧ-\d+.*не принята, но и не отклонена.*один микрофон.*ещё раз/s,
+    en:/Tuesday at 11:05.*three times.*No humans.*No cat.*SCh-\d+.*number 39.*SCh-\d+.*Neither accepted nor rejected.*one microphone.*hear it again/s,
+    uk:/У вівторок, об 11:05.*тричі.*Людей не виявлено.*Кота не виявлено.*СЧ-\d+.*номер 39.*СЧ-\d+.*не прийняли, але й не відхилили.*один увімкнений мікрофон.*ще раз/s,
+    zh:/星期二，11:05.*三次.*没发现人.*没发现猫.*SCh-\d+.*39号.*SCh-\d+.*未被采纳，也未被否决.*一个开着的麦克风.*再听一次/s
+  }
+};
+const machineBase=L.floorNo(70,3)*512;
+for(const [id,cues] of Object.entries(machineCues)){
+  const c={a:[machineBase,"инспектор приёмки",0],t:[machineBase+1,"учётчик благодарностей",0],s:[machineBase+2,"часовщик",0],
+    n1:39,wd:1,tm:665,rn:"Штемпельная № 2",e:"M"};
+  const state={lib_docs:[id],libc:{[id]:c},memo:0};
+  let panel,menu,xp=0;
+  L.ui={menu(t,items){menu=items;},note(t,x){panel=x;}};
+  L.game={G:{seed:77,L:70,F:3,notes:{},noteList:[],stats:{},codes:{}},CUR:{key:id,fl:{objs:[],doors:[],rooms:[]},fs:{}},
+    advanceTime(){},gainXP(n){xp+=n;},objState(){return state;},placeName(){return "Test";}};
+  const open=()=>{L.library.act({id},{}, "lib",{lib:"docs"});menu[1].fn();};
+  L.settings.language="ru";
+  open();
+  const earned=xp;
+  L.game.G=JSON.parse(JSON.stringify(L.game.G));
+  const src=L.game.G.noteList[0].src;
+  assert.deepEqual(src.c,c);
+  const original=L.LIB.items.find(q=>q.id===id);
+  for(const lang of ["uk","zh","en","ru"]){
+    L.settings.language=lang;
+    open();
+    const raw=L.library.noteText(src), doc=L.library.readingDisplay(src,raw)??raw;
+    assert.match(doc.x,cues[lang]);
+    assert.match(panel,cues[lang]);
+    const room={ru:"Штемпельная № 2",uk:"Штемпельна номер 2",en:"Stamping room number 2",zh:"盖章室2号"}[lang];
+    assert.ok(doc.x.includes(room));
+    const ids=raw.x.match(/[А-Я]+-\d+/gu);
+    const codes=ids.map(s=>lang==="uk"||lang==="ru"?s:s.replace("ИН","IN").replace("СЧ","SCh").replace("ЧС","ChS"));
+    assert.deepEqual(doc.x.match(/[А-ЯA-Za-z]+-\d+/gu),codes);
+    if(lang!=="ru"){
+      assert.notEqual(doc.t,original.t);
+      assert.notEqual(doc.a,original.a);
+      assert.equal(doc.x.split("\n\n").length,original.x.split("\n\n").length);
+      assert.doesNotMatch(doc.x,/[{}\[\]]|undefined|null|№/);
+      if(lang!=="uk") assert.doesNotMatch(doc.x,/\p{Script=Cyrillic}/u);
+    }
+    assert.equal(xp,earned);
+    assert.equal(L.game.G.noteList.length,1);
+  }
+}
+load("js/annex_rooms.js");
+load("js/annex_var.js");
+const posts=new Set(), roomsM=new Set(), baseM=new Set();
+for(const [k,d] of Object.entries(L.ANNEX_ROOMS)){
+  if(!d.era?.includes("M")) continue;
+  if(d.era==="M" && d.kind!=="secret") baseM.add(d.n);
+  for(const v of [d,...(L.ANNEX_V[k]||[])]){
+    if(v.e && !v.e.includes("M")) continue;
+    if(v.post||d.owner) posts.add(v.post||d.owner);
+    if(d.kind!=="secret") roomsM.add(v.n);
+  }
+}
+assert.ok(posts.size && baseM.size);
+for(const lang of ["uk","en","zh"]){
+  L.settings.language=lang;
+  let i=0;
+  for(const post of posts){
+    const p=L.agen.personByG(77,machineBase+i++,post,"M");
+    const rn=[...baseM][i%baseM.size];
+    assert.ok(L.i18n.hasExact(post) && L.i18n.hasExact(rn),post+" "+rn);
+    for(const id of Object.keys(machineCues)){
+      const body=L.localizedArchiveTemplates[id]({au:p,to:p,s3:p,rn,tm:0,wd:6,n1:91});
+      assert.ok(body.includes(L.i18n.text(post)) && body.includes(L.i18n.text(rn)));
+      assert.doesNotMatch(body,lang==="uk"?/[ыэёъ]/iu:/\p{Script=Cyrillic}/u);
+    }
+  }
+}
+console.log("Mechanism: roles",posts.size,"base rooms",baseM.size,"room labels without exact keys",[...roomsM].filter(s=>!L.i18n.hasExact(s)).length,"of",roomsM.size);

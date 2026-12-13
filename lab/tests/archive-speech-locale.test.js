@@ -227,3 +227,25 @@ for (const id of ["kd_033", "kd_034", "kd_041", "kd_054", "kd_060", "kd_061", "k
   }
 }
 console.log("OK: seeded personnel and shelter reports reach the selected voice in full");
+
+lab.agen.eraOf = () => "M";
+lab.game.G.L = 70;
+const machineBase = lab.floorNo(70, 3) * 512;
+for (const id of ["m_d14","m_d15","m_d16"]) {
+  const c={a:[machineBase,"инспектор приёмки",0],t:[machineBase+1,"учётчик благодарностей",0],s:[machineBase+2,"часовщик",0],
+    n1:39,wd:1,tm:665,rn:"Штемпельная № 2",e:"M"};
+  for (const lang of ["en","uk","zh"]) {
+    lab.settings.language=lang;
+    const chunks=readAt(id,"docs",c);
+    const ref={note:"lib",lib:id,c};
+    const item=lab.library.readingDisplay(ref,lab.library.noteText(ref));
+    assert.ok(chunks.length>1);
+    for(const chunk of chunks){
+      assert.equal(chunk.locale,lang);
+      assert.equal(chunk.voice,lang==="zh"?"cmn":lang);
+      assert.equal(chunk.input,chunk.chunk);
+    }
+    const spoken=chunks.map(x=>x.input).join("").replace(/\s/g,"");
+    for(const field of [item.t,item.a,item.x]) assert.ok(spoken.includes(field.replace(/\s/g,"")),id+" "+lang);
+  }
+}
