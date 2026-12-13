@@ -107,7 +107,7 @@ for (const [label, expected] of [["Русский", "ru"], ["English", "en"], ["
 console.log("OK: Ukrainian exhibit, newspaper and alphabet book, archive reload, swipes, unchanged synth input and picker/fallback");
 
 // Exercise the same menu and note reader with a document from each narrator.
-for (const id of ["kd_001", "kd_002", "kd_003", "kd_004", "kd_005", "kd_006", "kd_007", "kd_008", "kd_009", "kd_011", "kd_012", "kd_013", "kd_014", "kd_015", "kd_016", "kd_017", "kd_018", "kd_019", "kd_020", "kd_021", "kd_022", "kd_029", "kd_030", "kd_031", "kd_032", "kd_035", "kd_036", "kd_037", "kd_038", "kd_039", "kd_040", "kd_042", "kd_043", "kd_044", "kd_045", "kd_046", "kd_047", "kd_048", "kd_049", "kd_050", "kd_051", "kd_052", "kd_053", "kd_055", "kd_056", "o_d06", "kd_026", "kd_027", "kd_028", "kd_023", "kd_024", "kd_025", "ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16", "i_d01", "i_d02", "i_d03", "i_d04", "i_d07", "i_d08", "i_d09", "i_d10"]) {
+for (const id of ["kd_001", "kd_002", "kd_003", "kd_004", "kd_005", "kd_006", "kd_007", "kd_008", "kd_009", "kd_011", "kd_012", "kd_013", "kd_014", "kd_015", "kd_016", "kd_017", "kd_018", "kd_019", "kd_020", "kd_021", "kd_022", "kd_029", "kd_030", "kd_031", "kd_032", "kd_035", "kd_036", "kd_037", "kd_038", "kd_039", "kd_040", "kd_042", "kd_043", "kd_044", "kd_045", "kd_046", "kd_047", "kd_048", "kd_049", "kd_050", "kd_051", "kd_052", "kd_053", "kd_055", "kd_056", "kd_057", "kd_058", "kd_059", "o_d06", "kd_026", "kd_027", "kd_028", "kd_023", "kd_024", "kd_025", "ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16", "i_d01", "i_d02", "i_d03", "i_d04", "i_d07", "i_d08", "i_d09", "i_d10"]) {
   const q = lab.LIB.items.find(record => record.id === id);
   lab.agen.eraOf = () => q.era[0];
   const checkReader = (language, revealed) => {
@@ -204,7 +204,7 @@ for (const file of ["data", "world", "annex_gen"]) {
 Object.assign(lab.game.G, { seed: 77, L: 3, F: 3 });
 lab.agen.eraOf = () => "K";
 const base = lab.floorNo(3, 3) * 512;
-for (const id of ["kd_033", "kd_034", "kd_041", "kd_054"]) for (const signer of [0,1]) {
+for (const id of ["kd_033", "kd_034", "kd_041", "kd_054", "kd_060"]) for (const signer of [0,1]) {
   const c = { a: [base, "оператор", 1], t: [base+1, "врач", signer], s: [base+2, "техник", 0],
     wd: 5, tm: 605, rn: "Кладовая", n1: 37, e: "K" };
   for (const lang of ["uk", "zh", "en"]) {
