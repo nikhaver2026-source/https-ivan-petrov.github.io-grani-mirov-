@@ -176,7 +176,25 @@ function personOf(p, e) { return LAB.agen && LAB.agen.personByG ? LAB.agen.perso
 /* подстановки — запоминаются ссылкой (src.c), текст собирается заново */
 function ctxMake(o, q) {
   var r = rng(o, "tpl:" + q.id), rooms = CUR().fl.rooms.filter(function (m) { return m && m.num; }), rm = rooms.length ? rooms[r.int(0, rooms.length - 1)] : null;
-  return { a: anyone(r), t: anyone(r), s: anyone(r), n1: rm ? rm.num : 1, n2: rooms.length ? rooms[r.int(0, rooms.length - 1)].num : 2, rn: rm ? rm.name : "Кладовая", tm: 6 * 60 + r.int(0, 140) * 5, wd: r.int(0, 6), e: era() };
+  var number = rm ? rm.num : 1;
+  // Only the incident report uses {номер} for the source of a possible echo.
+  // Keep the original room name and RNG sequence. Prefer the nearest room on this corridor.
+  if (q.id === "m_d16" && rm && rooms.length > 1) {
+    var sameCorridor = false, best = Infinity;
+    rooms.forEach(function (other) {
+      if (other.num === rm.num) return;
+      var distance = Math.abs(other.cx - rm.cx) + Math.abs(other.cy - rm.cy);
+      if (!Number.isFinite(distance)) distance = Math.abs(other.num - rm.num);
+      var same = rm.corr != null && other.corr === rm.corr;
+      if (sameCorridor && !same) return;
+      if (same !== sameCorridor || distance < best) {
+        number = other.num;
+        sameCorridor = same;
+        best = distance;
+      }
+    });
+  }
+  return { a: anyone(r), t: anyone(r), s: anyone(r), n1: number, n2: rooms.length ? rooms[r.int(0, rooms.length - 1)].num : 2, rn: rm ? rm.name : "Кладовая", tm: 6 * 60 + r.int(0, 140) * 5, wd: r.int(0, 6), e: era() };
 }
 function render(q, c) {
   var x = bodyOf(q);

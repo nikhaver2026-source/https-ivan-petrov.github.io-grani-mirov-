@@ -1201,3 +1201,28 @@ for (const [lang, days] of Object.entries({
     if(lang==="uk") assert.ok(text.includes("«"+["Ігорю","Дар’є","Ілле","Федоре","Ксеніє","Олесю","Петре"][wd]+","));
   });
 }
+
+// m_d16 names the incident room but gives the number of a different room.
+for(let seed=1;seed<=12;seed++){
+  const id="m_d16", state={lib_docs:[id],memo:0};
+  const rooms=[["Кладовая",1,0],["Маслостанция",1,7],["Штемпельная",2,8],["Счётная",2,19]]
+    .map(([name,corr,cx],i)=>({name,corr,cx,cy:3,num:41+i}));
+  let menu,panel;
+  L.ui={menu(t,items){menu=items;},note(t,x){panel=x;}};
+  L.game={G:{seed,L:70,F:3,notes:{},noteList:[],stats:{},codes:{}},CUR:{key:"incident",fl:{objs:[],doors:[],rooms},fs:{}},
+    advanceTime(){},gainXP(){},objState(){return state;},placeName(){return "Test";}};
+  L.settings.language="ru";
+  L.library.act({id},{}, "lib",{lib:"docs"});
+  menu[1].fn();
+  const src=JSON.parse(JSON.stringify(L.game.G.noteList[0].src)), c=src.c;
+  const origin=rooms.find(r=>r.name===c.rn), near=rooms.find(r=>r.corr===origin.corr && r!==origin);
+  assert.equal(c.n1,near.num,"seed "+seed+" "+c.rn+" is room "+origin.num);
+  assert.ok(panel.includes("соседнего помещения номер "+near.num));
+  // Archive references and old container saves must retain their original numbers.
+  src.c.n1=97;
+  assert.ok(L.library.noteText(src).x.includes("соседнего помещения номер 97"));
+  state.libc={[id]:src.c};
+  L.library.act({id},{}, "lib",{lib:"docs"});
+  menu[1].fn();
+  assert.ok(panel.includes("соседнего помещения номер 97"));
+}
