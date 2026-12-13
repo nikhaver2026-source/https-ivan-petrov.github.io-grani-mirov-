@@ -221,6 +221,11 @@ function text(s){
  var lang=code();
  if(typeof s!=="string"||lang==="ru"||!s||!/[А-Яа-яЁё]/.test(s))return s;
  if(dict[s])return line(s);
+ // Duplicate room signs in saved archive locations and hidden code notes.
+ if(s.includes(" № ")){
+  var sign=/^(.+) № (\d+)$/.exec(s);
+  if(sign && dict[sign[1]])return line(sign[1])+(lang==="zh"?sign[2]+"号":(lang==="uk"?" номер ":" number ")+sign[2]);
+ }
  var num=numeric(s,lang);
  if(num!==s)return num;
  // Read whole authored phrases first, even when they contain punctuation.

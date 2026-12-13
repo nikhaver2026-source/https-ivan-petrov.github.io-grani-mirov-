@@ -3,7 +3,7 @@ const assert = require("node:assert/strict"), fs = require("node:fs"), path = re
 const lab = { K: (_touch, desktop) => desktop, desktop: true, ITEMS: {}, PARTS: [] };
 const ctx = vm.createContext({ window: { LAB: lab }, document: { getElementById: () => null },
   setTimeout: () => 1, clearTimeout: () => {}, requestAnimationFrame: () => {}, console });
-for (const f of ["engine", "texts", "locales", "locale-library-legacy", "locale-clues", "locale-ark-museum", "library_texts", "locale-depth-museums", "locale-papers-cradle", "locale-books-cradle", "locale-diary-wellspring", "locale-labbooks-wellspring", "locale-films-ark", "locale-archive-docs", "library", "ui"]) {
+for (const f of ["engine", "texts", "locales", "locale-library-legacy", "locale-clues", "locale-ark-museum", "library_texts", "locale-depth-museums", "locale-papers-cradle", "locale-books-cradle", "locale-diary-wellspring", "locale-labbooks-wellspring", "locale-films-ark", "locale-archive-docs", "locale-archive-rooms", "library", "ui"]) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../js", f + ".js"), "utf8"), ctx, { filename: f + ".js" });
 }
 
@@ -143,10 +143,14 @@ console.log("OK: Archive document reader passes localized titles, authors and bo
 // The linked document is found by a Russian surname in the source. All visible
 // fields and the spoken link must use the language selected after the reload.
 lab.ui.closeAll();
+const signs = [
+  {ru:"Шахматная комната РУ-4 № 2",en:"RU-4’s chess room number 2",uk:"Шахова кімната РУ-4 номер 2",zh:"RU-4 的国际象棋室2号"},
+  {ru:"Камера при реакторе «Котси» № 2",en:"Chamber by the Kotsi reactor number 2",uk:"Камера біля реактора «Котсі» номер 2",zh:"科齐反应堆旁的房间2号"}
+];
 const saved = JSON.parse(JSON.stringify(lab.game.G));
 const findRecord = id => saved.noteList.find(n => n.id === "lib:" + id);
 saved.noteList = [
-  { ...findRecord("kd_016"), L: 3, F: 12, dname: "«Ковчег»", pl: "помещение «Кладовая»" },
+  { ...findRecord("kd_016"), L: 3, F: 12, dname: "«Ковчег»", pl: "помещение «" + signs[1].ru + "»" },
   { ...findRecord("ri_d10"), L: 84, F: 9, dname: "«Исток»", pl: "коридор у двери «Кладовая»" }
 ];
 const beforeArchive = JSON.stringify(saved.noteList), beforeXP = xp;
@@ -179,7 +183,12 @@ for (const lang of ["en", "uk", "zh", "ru"]) {
   const entry = lab.ui.top().items.find(it => it.label.includes(title("kd_016")));
   assert.ok(entry.label.includes(tr("Дирекция объекта")));
   assert.ok(entry.label.includes(tr("уровень 3, этаж 12")));
-  assert.ok(entry.label.includes(tr("Кладовая")));
+  const room = signs[1][lang];
+  assert.ok(entry.label.includes(room),entry.label);
+  const src={note:"libhid",w:"сейфа",n:27,r:signs[1].ru,c:"0074"};
+  const secret=lab.library.readingDisplay(src,lab.library.noteText(src)) || lab.library.noteText(src);
+  assert.ok(secret.x.includes(room),secret.x);
+  assert.match(secret.x,/27.*0 0 7 4/);
   checkVoice(select(it => it === entry), lang);
   const w = lab.ui.top();
   const at = w.items.findIndex(it => it.label.includes(title("ri_d10")));
@@ -231,13 +240,13 @@ console.log("OK: seeded personnel and shelter reports reach the selected voice i
 lab.agen.eraOf = () => "M";
 lab.game.G.L = 70;
 const machineBase = lab.floorNo(70, 3) * 512;
-for (const id of ["m_d14","m_d15","m_d16"]) {
+for (const sign of signs) for (const id of ["m_d14","m_d15","m_d16"]) {
   const c={a:[machineBase,"инспектор приёмки",0],t:[machineBase+1,"учётчик благодарностей",0],s:[machineBase+2,"часовщик",0],
-    n1:39,wd:1,tm:665,rn:"Шахматная комната РУ-4 № 2",e:"M"};
+    n1:39,wd:1,tm:665,rn:sign.ru,e:"M"};
   for (const lang of ["en","uk","zh"]) {
     lab.settings.language=lang;
     const chunks=readAt(id,"docs",c);
-    const roomLabel={en:"RU-4’s chess room number 2",uk:"Шахова кімната РУ-4 номер 2",zh:"RU-4 的国际象棋室2号"}[lang];
+    const roomLabel=sign[lang];
     assert.ok(chunks.map(x=>x.input).join(" ").includes(roomLabel),id+" "+lang);
     const ref={note:"lib",lib:id,c};
     const item=lab.library.readingDisplay(ref,lab.library.noteText(ref));

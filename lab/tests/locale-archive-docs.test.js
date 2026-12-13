@@ -1295,7 +1295,7 @@ for(const [k,d] of Object.entries(L.ANNEX_ROOMS)){
   if(!d.era?.includes("M")) continue;
   if(d.era==="M" && d.kind!=="secret") baseM.add(d.n);
   for(const v of [d,...(L.ANNEX_V[k]||[])]){
-    if(v.e && !v.e.includes("M")) continue;
+    // annex.js may pick any unused variant of this room type on a duplicate.
     if(v.post||d.owner) posts.add(v.post||d.owner);
     if(d.kind!=="secret") roomsM.add(v.n);
   }
@@ -1331,6 +1331,7 @@ for(const lang of ["en","uk","zh"]){
     if(lang==="zh") assert.match(translated,/\p{Script=Han}/u);
     for(const suffix of [""," № 12"]){
       const place=translated+(suffix?{en:" number 12",uk:" номер 12",zh:"12号"}[lang]:"");
+      assert.equal(L.i18n.text(rn+suffix),place);
       const c={au:machine,to:machine,s3:machine,rn:rn+suffix,n1:45,wd:6,tm:1439};
       for(const id of Object.keys(machineCues)){
         const body=L.localizedArchiveTemplates[id](c);

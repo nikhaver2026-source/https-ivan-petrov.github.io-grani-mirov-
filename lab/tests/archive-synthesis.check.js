@@ -17,7 +17,7 @@ const ctx = vm.createContext({
 function load(file) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), ctx, { filename: file });
 }
-for (const name of ["data", "world", "engine", "texts", "library_texts", "annex_gen", "locales", "locale-clues", "locale-diary-wellspring", "locale-labbooks-wellspring", "locale-films-ark", "locale-archive-docs"]) {
+for (const name of ["data", "world", "engine", "texts", "library_texts", "annex_gen", "locales", "locale-clues", "locale-diary-wellspring", "locale-labbooks-wellspring", "locale-films-ark", "locale-archive-docs", "locale-archive-rooms"]) {
   load("js/" + name + ".js");
 }
 const speech = lab.Speech;
