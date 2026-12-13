@@ -85,6 +85,24 @@ for(const [lang,section,reply] of [
 }
 L.settings.language="ru";
 const staticDocClues={
+  o_d07:{
+    ru:/Сабурова Вера Андреевна.*сорок один.*абсолютный.*Одну страницу.*Двенадцать тактов.*Нетерпелива.*Наверху.*терпелива.*обожают.*изнанкой.*Мама.*Не смейся/s,
+    en:/Vera Andreyevna Saburova.*forty-one.*Perfect pitch.*One page.*Twelve bars.*Impatient.*Upstairs.*patient.*adored.*face down.*Mum.*Don’t laugh/s,
+    uk:/Сабурова Віра Андріївна.*сорок один.*абсолютний.*Одну сторінку.*Дванадцять тактів.*Нетерпляча.*Нагорі.*терпляча.*обожнюють.*донизу.*Мамо.*Не смійся/s,
+    zh:/薇拉·安德烈耶芙娜·萨布罗娃.*四十一岁.*绝对音感.*一页.*十二小节.*没耐心.*在上面.*有耐心.*都爱她.*正面朝下.*妈妈.*别笑/s
+  },
+  o_d08:{
+    ru:/Кедров Матвей Ильич.*тридцать восемь.*Двенадцать лет.*сорок три.*тридцать одного.*не отходит.*четыре.*девять.*Своих не оставляют.*Отказать.*Направить.*раньше даты прихода/s,
+    en:/Matvey Ilyich Kedrov.*thirty-eight.*Twelve years.*forty-three.*Thirty-one.*doesn’t pull back.*Four reprimands.*Nine commendations.*don’t leave our own behind.*Denied.*Send him.*before the date he arrived/s,
+    uk:/Кедров Матвій Ілліч.*тридцять вісім.*Дванадцять років.*сорок трьох.*тридцять одну.*не відходить.*чотири.*дев’ять.*Своїх не залишають.*Відмовити.*Направити.*раніше за дату прибуття/s,
+    zh:/马特维·伊里奇·凯德罗夫.*三十八岁.*十二年.*四十三个.*三十一个.*他就不撤.*四次.*九次.*不能丢下自己人.*不批准.*派他去.*到来的日期之前/s
+  },
+  o_d09:{
+    ru:/Щеглов Аркадий Петрович.*пятьдесят.*Щегол.*Тридцать лет.*трое суток.*двое.*не отходил.*Версия третья.*из-за складки.*я её ищу.*Логещ.*Попугая.*Щегол/s,
+    en:/Arkady Petrovich Shcheglov.*fifty.*Goldfinch.*Thirty years.*two people.*three days and nights.*Never left.*Version three.*beyond the Fold.*looking for it.*H C N I F D L O G.*Parrot.*Goldfinch/s,
+    uk:/Щеглов Аркадій Петрович.*п’ятдесят.*Щиглик.*Тридцять років.*три доби.*двоє.*не відходив.*Версія третя.*з-за складки.*його шукаю.*Килгищ.*Папуги.*Щиглик/s,
+    zh:/阿尔卡季·彼得罗维奇·谢格洛夫.*五十岁.*金翅雀.*三十年.*两个人.*三天三夜.*才离开.*第三版.*褶层另一侧.*我还在找.*雀翅金.*鹦鹉.*金翅雀/s
+  },
   o_d01:{
     ru:/Двенадцатое ноября.*сороковой секунде.*Двенадцатый доигран.*Десятое ноября.*Марк.*Второе октября.*раньше.*Пятнадцатое сентября.*Сабурова.*не отобрана.*Как тихо.*Как громко/s,
     en:/12 November.*fortieth second.*twelfth was played to the end.*10 November.*Mark.*2 October.*before.*15 September.*Saburova was not selected.*How quiet.*How loud/s,
@@ -779,6 +797,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
     if(staticDocClues[id]) {
       checkArchiveFields(q, lang);
       assert.match(entry.x,staticDocClues[id][lang]);
+      if(id==="o_d09"){
+        // Reverse the local call sign. English letters are spaced for the reader.
+        const call={ru:"Щегол",en:"Goldfinch",uk:"Щиглик",zh:"金翅雀"}[lang];
+        const backwards=Array.from(call.toLowerCase()).reverse().join("");
+        assert.ok(entry.x.toLowerCase().replace(/\s/g,"").includes(backwards),lang);
+      }
       if(lang!=="ru") assert.equal(entry.x.split("\n\n").length,q.x.split("\n\n").length);
       if(lang==="en"||lang==="zh") assert.doesNotMatch(entry.t+entry.a+entry.x,/\p{Script=Cyrillic}/u);
     }
