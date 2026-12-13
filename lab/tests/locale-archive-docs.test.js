@@ -45,13 +45,18 @@ L.settings.language="ru";
 // The diary quotes both hearings and the meal rule. Compare the actual display text.
 const mokhovDiary=L.LIB.items.find(q=>q.id==="m_y01");
 for(const [lang,phrases] of Object.entries({
-  ru:["приятного аппетита","петь тише","Нельзя похитить своё","РУ-17"],
-  en:["Enjoy your meal","sing more quietly","You cannot steal what’s yours","RU-17"],
-  uk:["смачного","співати тихіше","Не можна вкрасти своє","РУ-17"],
-  zh:["请慢用","唱轻一点","自己的东西，怎么能算偷？","RU-17"]
+  ru:["приятного аппетита","петь тише","Нельзя похитить своё","РУ-17","с сочувствием","вторую метлу"],
+  en:["Enjoy your meal","sing more quietly","You cannot steal what’s yours","RU-17","with sympathy","second broom"],
+  uk:["смачного","співати тихіше","Не можна вкрасти своє","РУ-17","зі співчуттям","другу мітлу"],
+  zh:["请慢用","唱轻一点","自己的东西，怎么能算偷？","RU-17","富有同情心的审议","第二把扫帚"]
 })){
   L.settings.language=lang;
-  const links=[["m_d02",0],["m_d03",3],["m_d04",1],["m_d03",4]];
+  const links=[["m_d02",0],["m_d03",3],["m_d04",1],["m_d03",4],["m_d12",5],["m_d12",5]];
+  const subject=L.i18n.text(mokhovDiary.a).split(/[,，]/)[0];
+  for(const id of ["m_d04","m_d11"]){
+    const record=L.LIB.items.find(q=>q.id===id);
+    assert.ok(L.i18n.text(record.x).includes(subject),id+" "+lang);
+  }
   links.forEach(([id,page],i)=>{
     const cue=phrases[i].toLowerCase();
     const record=L.LIB.items.find(q=>q.id===id);
@@ -61,6 +66,18 @@ for(const [lang,phrases] of Object.entries({
 }
 L.settings.language="ru";
 const staticDocClues={
+  m_d11:{
+    ru:/пятьдесят.*Кирилл Мохов.*подсудимому.*хранения, но не право владения.*Хищения нет.*выдано хозяину.*камеру девятнадцать.*не отпускать.*Ключи — можно.*СД-4.*оставил её хозяина.*С этим живут.*не снимать.*не спит/s,
+    en:/fifty.*Kirill Mokhov.*defendant.*safekeeping.*no right of ownership.*no theft.*Returned to owner.*Chamber Nineteen.*no humans.*Keys may leave.*SD-4.*kept its owner.*You live with it.*Leave the little bell.*awake/s,
+    uk:/п’ятдесят.*Кирило Мохов.*підсудному.*зберігати, але не має права ними володіти.*Крадіжки немає.*видано власникові.*камеру дев’ятнадцять.*не випускати.*Ключі — можна.*СД-4.*залишив її власника.*Із цим живуть.*не знімати.*не спить/s,
+    zh:/第五十号.*基里尔·莫霍夫.*归被告所有.*保管权，没有所有权.*盗窃不成立.*已交还物主.*十九号舱.*人类不得放出城.*钥匙可以.*SD-4.*留下了它的主人.*带着它活下去.*不要摘.*没睡着/s,
+  },
+  m_d12:{
+    ru:/РУ-17.*номер два.*девятнадцать.*Кирилла Мохова.*не виноват.*только когда я подметаю.*никогда.*надзиратель.*вхожу домой.*Дома у меня нет.*всё равно прошу.*с сочувствием.*Отпустить не могу.*вторую метлу.*вместе/s,
+    en:/RU-17.*Gallery Two.*Nineteen.*Kirill Mokhov.*isn’t guilty.*only when I’m sweeping.*never.*warder.*coming home.*don’t have a home.*asking anyway.*with sympathy.*can’t let him go.*second broom.*together/s,
+    uk:/РУ-17.*номер два.*дев’ятнадцять.*Кирила Мохова.*не винен.*тільки коли я підмітаю.*ніколи.*наглядач.*заходжу додому.*немає дому.*все одно прошу.*зі співчуттям.*Відпустити не можу.*другу мітлу.*разом/s,
+    zh:/二号长廊.*RU-17.*十九号舱.*基里尔·莫霍夫.*没罪.*只在我扫地.*看守.*从来不唱.*进家门.*我没有家.*还是要申请.*富有同情心的审议.*不能放他.*第二把扫帚.*一起扫/s,
+  },
   m_d01:{
     ru:/сорок три.*в тихий час.*одну минуту.*после тихого часа.*в мастерской не останавливать.*не торопить.*Против.*всех минутах сразу.*За»\..*Я тоже слушаю/s,
     en:/forty-three.*during quiet hour.*one minute.*after quiet hour.*Do not stop the clocks in the workshop.*not to be hurried.*Against.*all minutes at once.*In favour.*I listen too/s,
