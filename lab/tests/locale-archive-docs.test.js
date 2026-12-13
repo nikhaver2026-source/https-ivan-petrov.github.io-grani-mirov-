@@ -1316,3 +1316,28 @@ for(const lang of ["uk","en","zh"]){
   }
 }
 console.log("Mechanism: roles",posts.size,"base rooms",baseM.size,"room labels without exact keys",[...roomsM].filter(s=>!L.i18n.hasExact(s)).length,"of",roomsM.size);
+// Check the variant signs, including the suffix added by annex.js when a name repeats.
+const machine=L.agen.personByG(77,machineBase,"инспектор тишины","M");
+for(const lang of ["en","uk","zh"]){
+  L.settings.language=lang;
+  for(const rn of roomsM){
+    assert.ok(L.i18n.hasExact(rn),rn);
+    const translated=L.i18n.text(rn);
+    assert.ok(translated.trim(),rn);
+    // Both languages spell this sign identically. It still requires an exact key.
+    if(lang==="uk" && rn==="Будка Сторожа") assert.equal(translated,rn);
+    else assert.notEqual(translated,rn);
+    assert.doesNotMatch(translated,lang==="uk"?/[ыэёъ]/iu:/\p{Script=Cyrillic}/u);
+    if(lang==="zh") assert.match(translated,/\p{Script=Han}/u);
+    for(const suffix of [""," № 12"]){
+      const place=translated+(suffix?{en:" number 12",uk:" номер 12",zh:"12号"}[lang]:"");
+      const c={au:machine,to:machine,s3:machine,rn:rn+suffix,n1:45,wd:6,tm:1439};
+      for(const id of Object.keys(machineCues)){
+        const body=L.localizedArchiveTemplates[id](c);
+        assert.ok(body.includes(place),id+" "+lang+" "+place);
+        assert.doesNotMatch(body,/№|undefined|\uFFFD/);
+        if(id==="m_d16") assert.match(body,/23:55.*45/s);
+      }
+    }
+  }
+}

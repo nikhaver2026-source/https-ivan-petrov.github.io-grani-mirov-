@@ -233,10 +233,12 @@ lab.game.G.L = 70;
 const machineBase = lab.floorNo(70, 3) * 512;
 for (const id of ["m_d14","m_d15","m_d16"]) {
   const c={a:[machineBase,"инспектор приёмки",0],t:[machineBase+1,"учётчик благодарностей",0],s:[machineBase+2,"часовщик",0],
-    n1:39,wd:1,tm:665,rn:"Штемпельная № 2",e:"M"};
+    n1:39,wd:1,tm:665,rn:"Шахматная комната РУ-4 № 2",e:"M"};
   for (const lang of ["en","uk","zh"]) {
     lab.settings.language=lang;
     const chunks=readAt(id,"docs",c);
+    const roomLabel={en:"RU-4’s chess room number 2",uk:"Шахова кімната РУ-4 номер 2",zh:"RU-4 的国际象棋室2号"}[lang];
+    assert.ok(chunks.map(x=>x.input).join(" ").includes(roomLabel),id+" "+lang);
     const ref={note:"lib",lib:id,c};
     const item=lab.library.readingDisplay(ref,lab.library.noteText(ref));
     assert.ok(chunks.length>1);
