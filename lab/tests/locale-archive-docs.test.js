@@ -9,7 +9,7 @@ for(const [,f] of read("index.html").matchAll(/src="(js\/locale[^"]+\.js)"/g))lo
 load("js/library.js");
 
 function checkArchiveFields(q, lang) {
-  if (lang === "ru" || !/^(?:(?:ri|i|o)_d|kd_)/.test(q.id)) return;
+  if (lang === "ru" || !/^(?:(?:ri|i|o|m)_d|kd_)/.test(q.id)) return;
   for (const key of ["t", "a", "x", "hid"]) {
     if (!q[key]) continue;
     const label = q.id + " " + lang + " " + key;
@@ -42,7 +42,49 @@ for(const lang of ["ru","en","uk","zh"]){
   }
 }
 L.settings.language="ru";
+// The diary quotes both hearings and the meal rule. Compare the actual display text.
+const mokhovDiary=L.LIB.items.find(q=>q.id==="m_y01");
+for(const [lang,phrases] of Object.entries({
+  ru:["приятного аппетита","петь тише","Нельзя похитить своё","РУ-17"],
+  en:["Enjoy your meal","sing more quietly","You cannot steal what’s yours","RU-17"],
+  uk:["смачного","співати тихіше","Не можна вкрасти своє","РУ-17"],
+  zh:["请慢用","唱轻一点","自己的东西，怎么能算偷？","RU-17"]
+})){
+  L.settings.language=lang;
+  const links=[["m_d02",0],["m_d03",3],["m_d04",1],["m_d03",4]];
+  links.forEach(([id,page],i)=>{
+    const cue=phrases[i].toLowerCase();
+    const record=L.LIB.items.find(q=>q.id===id);
+    for(const line of [record.x,mokhovDiary.pages[page]])
+      assert.ok(L.i18n.text(line).toLowerCase().includes(cue),id+" "+lang+" "+cue);
+  });
+}
+L.settings.language="ru";
 const staticDocClues={
+  m_d01:{
+    ru:/сорок три.*в тихий час.*одну минуту.*после тихого часа.*в мастерской не останавливать.*не торопить.*Против.*всех минутах сразу.*За»\..*Я тоже слушаю/s,
+    en:/forty-three.*during quiet hour.*one minute.*after quiet hour.*Do not stop the clocks in the workshop.*not to be hurried.*Against.*all minutes at once.*In favour.*I listen too/s,
+    uk:/сорок три.*в тиху годину.*одну хвилину.*після тихої години.*у майстерні не зупиняти.*не підганяти.*Проти.*всіх хвилинах відразу.*За»\..*Я теж слухаю/s,
+    zh:/第四十三号.*在安静时段.*一分钟.*安静时段刚结束.*修理间里的钟不要停.*不得催促.*反对.*同时核查过每一分钟.*赞成.*我也在听/s,
+  },
+  m_d02:{
+    ru:/пятьдесят один.*пожалуйста.*спасибо.*отказ.*спасибо.*один раз.*не называть.*не стоять.*Я не человек.*Тебе тоже бывает страшно.*однажды/s,
+    en:/fifty-one.*please.*thank you.*refusal.*thank you.*once, not.*do not address.*do not stand.*I am not human.*You get scared too.*someday/s,
+    uk:/п’ятдесят один.*будь ласка.*дякую.*відмову.*дякую.*один раз.*Не називати.*не стояти.*Я не людина.*Тобі теж буває страшно.*колись/s,
+    zh:/第五十一号.*请.*谢谢.*拒绝.*谢谢.*说一次就够了.*不得用.*不要站.*我不是人类.*你也有害怕的时候.*有朝一日/s,
+  },
+  m_d03:{
+    ru:/сорок девять.*РУ-17.*СД-4.*ЛВ-7.*ЗЩ-2.*КЛ-27.*камера галереи.*четыре минуты.*Я не пел.*камере девятнадцать.*не распространяется.*петь тише.*три минуты.*не установлен/s,
+    en:/forty-nine.*RU-17.*SD-4.*LV-7.*ZShch-2.*KL-27.*gallery camera.*four minutes.*I wasn’t singing.*Chamber Nineteen.*does not apply.*sing more quietly.*three minutes.*Source unknown/s,
+    uk:/сорок дев’ять.*РУ-17.*СД-4.*ЛВ-7.*ЗЩ-2.*КЛ-27.*відеокамера.*чотири хвилини.*Я не співав.*камері дев’ятнадцять.*не поширюється.*співати тихіше.*три хвилини.*не встановлено/s,
+    zh:/第四十九号.*RU-17.*SD-4.*LV-7.*ZShch-2.*KL-27.*摄像头.*四分钟.*我没唱歌.*十九号舱.*不适用.*唱轻一点.*三分钟.*来源不明/s,
+  },
+  m_d04:{
+    ru:/пятьдесят.*Кирилл Мохов.*СД-4.*ЗЩ-2.*КЛ-27.*четырнадцать.*сорока шагов.*Без них не вернуться домой.*Нельзя похитить своё.*не допускает. Допускаю.*до ответа ОКО.*пустом кармане/s,
+    en:/fifty.*Kirill Mokhov.*SD-4.*ZShch-2.*KL-27.*fourteen.*forty steps.*Without them I can’t go home.*You cannot steal what’s yours.*permits no contradictions. I permit.*until EYE replies.*empty pocket/s,
+    uk:/п’ятдесят.*Кирило Мохов.*СД-4.*ЗЩ-2.*КЛ-27.*чотирнадцять.*сорока кроків.*Без них не повернутися додому.*Не можна вкрасти своє.*не допускає суперечностей. Допускаю.*до відповіді ОКА.*порожній кишені/s,
+    zh:/第五十号.*基里尔·莫霍夫.*SD-4.*ZShch-2.*KL-27.*十四号.*四十步.*没有钥匙就回不了家.*自己的东西，怎么能算偷？.*不允许有矛盾。这次我允许.*等候监控之眼答复.*空口袋/s,
+  },
   kd_020:{
     ru:/три ноль-ноль.*четыре секунды.*мокрой землёй.*без переключений.*девятая.*до тридцати процентов.*вниз.*без подписи человека.*шестом зале.*на полтона ниже.*номер два с полуночи.*Будить не стал.*восемь ноль-ноль.*приняла Р. Бондарь/s,
     en:/three in the morning.*four seconds.*wet earth.*without a single switch.*ninth night.*to thirty percent.*downwards.*without a human signature.*Hall Six.*a semitone too low.*transformer two since midnight.*let him sleep.*eight in the morning.*R. Bondar took over/s,
