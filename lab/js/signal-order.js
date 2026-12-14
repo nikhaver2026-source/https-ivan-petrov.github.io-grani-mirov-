@@ -34,6 +34,8 @@ var msg={
  extended:"В тренировке есть ещё тон и буква, а также частотный шифр. Буква перемещается вместе со своим тоном.|Practice also includes tone-letter pairs and a frequency cipher. Each letter moves with its tone.|У тренуванні також є пари «тон і літера» та частотний шифр. Літера рухається разом зі своїм тоном.|练习还包括音调字母对和频率密码。每个字母都跟随对应的音调移动。",
  hybrid:"Тоны с буквами|Tone-letter pairs|Тони з літерами|音调与字母",
  cipher:"Частотный шифр|Frequency cipher|Частотний шифр|频率密码",
+ pitchLabels:"Озвучивать частоты в головоломках с тонами и буквами|Read out frequencies in tone-letter puzzles|Озвучувати частоти в головоломках із тонами й літерами|朗读音调与字母谜题的频率",
+ pitchLabelsHelp:"Частоты указаны в герцах. Чем меньше число, тем ниже тон.|Frequencies are in hertz. The smaller the number, the lower the pitch.|Частоти подано в герцах. Що менше число, то нижчий тон.|频率以赫兹为单位，数值越小，音调越低。",
  pairPitch:"Расставьте пять сигналов от низкого к высокому. Буква перемещается вместе со своим тоном. В правильном порядке буквы образуют слово.|Sort the five signals from lowest to highest. Each letter moves with its tone. In the correct order the letters spell a word.|Розташуйте п’ять сигналів від найнижчого до найвищого. Літера рухається разом зі своїм тоном. У правильному порядку літери утворять слово.|将五个信号从低到高排列。每个字母随对应的音调移动。顺序正确后，字母组成一个词。",
  pairCipher:"Расставьте пять сигналов от низкого к высокому. Буква перемещается вместе со своим тоном. В правильном порядке буквы дадут шифровку.|Sort the five signals from lowest to highest. Each letter moves with its tone. In the correct order the letters form a coded word.|Розташуйте п’ять сигналів від найнижчого до найвищого. Літера рухається разом зі своїм тоном. У правильному порядку літери утворять шифрограму.|将五个信号从低到高排列。每个字母随对应的音调移动。顺序正确后，字母组成一组密文。",
  pairKeys:"Стрелки влево и вправо выбирают пару. Стрелка вверх меняет её с соседней справа. Пробел повторяет ряд парами, Enter проверяет, Escape закрывает.|Left and right select a pair. Up swaps it with the pair to its right. Space replays the row pair by pair, Enter checks, Escape closes.|Стрілки ліворуч і праворуч обирають пару. Стрілка вгору міняє її із сусідньою праворуч. Пробіл відтворює ряд парами, Enter перевіряє, Escape закриває.|左右方向键选择一对，上箭头与右邻交换。空格逐对重播，回车检查，Esc 退出。",
@@ -94,9 +96,26 @@ function create(n,opts){
  var prompt=pair?tr(shift?"pairCipher":"pairPitch"):mode==="tone"?tr("pitch"):word?tr("form")+" "+(locale==="zh"?word[1]+"（"+word[2]+"），使用五个字母，不标声调。":word[0]+"."):tr("sort");
  return {arr:arr,goal:goal,word:word,shift:shift,choices:choices,pair:pair,pairs:pairedLetters,limit:Math.max(bound,opts.limit||15),mode:mode,name:modeName(mode),prompt:prompt,letter:mode==="tone"||pair?null:letter, pronounce:letter};
 }
+function muted(){
+ var s=L.settings;
+ return !!s && s.puzzleVol!=null && Number(s.puzzleVol)<=0;
+}
+function hasPitchLabels(){
+ return muted() || !!(L.settings && L.settings.puzzlePitchLabels);
+}
+function hertz(hz){
+ var locale=lang();
+ if(locale==="zh")return hz+"赫兹";
+ if(locale==="en")return hz+" hertz";
+ if(locale==="uk"){
+   var last=hz%10;
+   return hz+" "+(hz%100>=11 && hz%100<=14?"герців":last===1?"герц":last>=2 && last<=4?"герци":"герців");
+ }
+ return hz+" герц";
+}
 function position(c,i){
  var b=c.board,ch=b.pair?b.pairs[b.goal.indexOf(c.arr[i])]:c.arr[i];
- return tr("slot")+" "+(i+1)+" — "+b.pronounce(ch);
+ return tr("slot")+" "+(i+1)+" — "+(b.pair && hasPitchLabels()?hertz(c.arr[i])+" — ":"")+b.pronounce(ch);
 }
 function spell(b,letters){return letters.map(b.pronounce).join(", ")+ ".";}
 function prettyWord(word){return lang()==="zh" && word[1] ? word[1]+"（"+(word[2]||word[0])+"）" : word[0];}
@@ -117,5 +136,5 @@ function practice(back){
  }
  menu();
 }
-L.signalOrder={create:create,position:position,read:read,tr:tr,modeFor:modeFor,modeName:modeName,practice:practice,choice:choice,clue:clue,result:result,resultText:resultText};
+L.signalOrder={create:create,position:position,lang:lang,pitchLabels:hasPitchLabels,muted:muted,read:read,tr:tr,modeFor:modeFor,modeName:modeName,practice:practice,choice:choice,clue:clue,result:result,resultText:resultText};
 })(window.LAB);

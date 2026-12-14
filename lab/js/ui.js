@@ -718,6 +718,7 @@ function mixerMenu() {
     vol("Окружение: фон уровня и помещений", "ambVol"),
     vol("Интерфейс: окна и сигналы", "uiVol"),
     vol("Сигналы головоломок: тоны взлома, реле, замков — на время головоломки музыка и фон стихают", "puzzleVol"),
+    LAB.signalOrder && tog(LAB.signalOrder.tr("pitchLabels"), "puzzlePitchLabels"),
     vol("Оружие: ваши выстрелы и удары", "weapVol"),
     vol("Противники: роботы, твари, турели, камеры", "foeVol"),
     vol("Музыка", "musicVol"),

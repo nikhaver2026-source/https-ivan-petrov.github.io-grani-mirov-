@@ -448,7 +448,8 @@ function sortTones(n, cb, opts) {
     p.cleanup=function(){stopSortAudio(p);};
     cur=p; puzzleDuck();
     var help=board.pair?LAB.K(order.tr("pairTouch"),order.tr("pairKeys")):LAB.K(order.tr(board.letter?"touch":"toneTouch"),order.tr(board.letter?"keys":"toneKeys"));
-    say(p.name+". "+(board.letter?order.read(p):board.prompt)+" "+help,{interrupt:true});
+    var pitchHelp=board.pair && order.pitchLabels() ? " "+order.tr("pitchLabelsHelp") : "";
+    say(p.name+". "+(board.letter?order.read(p):board.prompt)+pitchHelp+" "+help,{interrupt:true,speechLocale:order.lang()});
     if(!board.letter)waitSpeech(function(){if(cur===p && !p.played)sortPlay(p);});
     return;
   }
@@ -468,6 +469,13 @@ function stopSortAudio(c) {
 }
 function pairAudio(c,places,phrase) {
   stopSortAudio(c); c.played=true;
+  var order=LAB.signalOrder, speech={interrupt:true,speechLocale:order.lang()};
+  /* Muting the puzzle bus must not hide the ordering clue. Use one replay
+     caption/utterance for the current row, with no waits for inaudible tones. */
+  if(order.muted()){
+    say(places.map(function(pos){return order.position(c,pos);}).join(". ")+(phrase?". "+phrase:""),speech);
+    return;
+  }
   var i=0,serial=c.audioSerial,checkSince=Date.now();
   function alive(){return cur===c && c.audioSerial===serial;}
   function next(){
@@ -475,12 +483,12 @@ function pairAudio(c,places,phrase) {
     /* Never lay a tone over a spoken label. A new gesture invalidates this
        queue and can replay any pair immediately, without stale labels. */
     if(LAB.Speech.busy()){if(Date.now()-checkSince<10000)c.audioTimer=setTimeout(next,80);return;}
-    if(i===places.length){if(phrase)say(phrase,{interrupt:true});return;}
-    var pos=places[i++], label=LAB.signalOrder.position(c,pos);
+    if(i===places.length){if(phrase)say(phrase,speech);return;}
+    var pos=places[i++], label=order.position(c,pos);
     sortTone(c,c.arr[pos],0.27,0,0.17);
     c.audioTimer=setTimeout(function(){
       if(!alive())return;
-      say(label,{interrupt:true});
+      say(label,speech);
       checkSince=Date.now();
       c.audioTimer=setTimeout(next,190);
     },300);
