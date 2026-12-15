@@ -41,6 +41,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -83,7 +84,21 @@ public class MainActivity extends Activity {
        выбор, присланный игрой при запуске, пропадал — звучал голос основного движка. */
     private volatile String wantVoice = null;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final List<String[]> pending = new ArrayList<>();
+    /* Startup speech is replaced by the latest request, just like QUEUE_FLUSH when ready.
+       The WebView bridge posts speak/stop in order to the activity thread. */
+    private SpeechRequest pendingSpeech;
+    private TextToSpeech preferredEngine;
+    private Voice preferredVoice;
+    private final Set<String> warnedLocales = new HashSet<>();
+
+    private static final class SpeechRequest {
+        final String text, id, languageTag;
+        final float rate, volume;
+        SpeechRequest(String text, double rate, double volume, String id, String languageTag) {
+            this.text = text; this.id = id; this.languageTag = languageTag;
+            this.rate = (float) rate; this.volume = (float) volume;
+        }
+    }
     /* инструмент во весь экран: системные панели спрятаны, края экрана — игре */
     private volatile boolean full = false;
 
@@ -102,8 +117,11 @@ public class MainActivity extends Activity {
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        tts = new TextToSpeech(this, status -> {
-            if (status != TextToSpeech.SUCCESS) { state = "failed"; return; }
+        tts = new TextToSpeech(this, status -> main.post(() -> {
+            if (status != TextToSpeech.SUCCESS) {
+                finishSpeechInit(false);
+                return;
+            }
             try { tts.setLanguage(new Locale("ru", "RU")); } catch (Exception ignored) { }
             tts.setOnUtteranceProgressListener(prog);
             if (speaker == null) speaker = tts;
@@ -116,19 +134,16 @@ public class MainActivity extends Activity {
                     final String pkg = e.name;
                     labels.put(pkg, e.label != null ? e.label : pkg);
                     final TextToSpeech[] h = new TextToSpeech[1];
-                    h[0] = new TextToSpeech(this, st -> {
+                    h[0] = new TextToSpeech(this, st -> main.post(() -> {
                         if (st != TextToSpeech.SUCCESS) return;
                         h[0].setOnUtteranceProgressListener(prog);
                         synchronized (others) { others.put(pkg, h[0]); }
-                        if (wantVoice != null) main.post(() -> applyVoice());
-                    }, pkg);
+                        if (wantVoice != null) applyVoice();
+                    }), pkg);
                 }
             } catch (Exception ignored) { }
-            List<String[]> wait;
-            synchronized (pending) { state = "ready"; wait = new ArrayList<>(pending); pending.clear(); }
-            if (wantVoice != null) main.post(() -> applyVoice());
-            for (String[] p : wait) say(p[0], Float.parseFloat(p[1]), Float.parseFloat(p[2]), p[3]);
-        });
+            finishSpeechInit(true);
+        }));
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
@@ -311,8 +326,95 @@ public class MainActivity extends Activity {
         web.post(() -> web.evaluateJavascript(js, null));
     }
 
-    private void say(String text, float rate, float volume, String id) {
-        final TextToSpeech t = speaker != null ? speaker : this.tts;
+    private void finishSpeechInit(boolean ready) {
+        state = ready ? "ready" : "failed";
+        if (ready && wantVoice != null) applyVoice();
+        SpeechRequest q = pendingSpeech; pendingSpeech = null;
+        if (q != null) say(q);
+    }
+
+    private static boolean voiceMatches(Voice voice, Locale target) {
+        if (voice == null || target == null) return false;
+        Locale have = voice.getLocale();
+        if (!target.getLanguage().equals(have.getLanguage())) return false;
+        if ("zh".equals(target.getLanguage())) {
+            if ("Hant".equals(have.getScript())) return false;
+            String region = have.getCountry();
+            if (!"Hans".equals(have.getScript()) &&
+                    ("TW".equals(region) || "HK".equals(region) || "MO".equals(region))) return false;
+        }
+        Set<String> features = voice.getFeatures();
+        return features == null || !features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED);
+    }
+
+    private boolean setMatchingVoice(TextToSpeech t, Locale target) {
+        if (t == null) return false;
+        try {
+            Voice current = t.getVoice();
+            if (t == preferredEngine && voiceMatches(preferredVoice, target)) {
+                if (preferredVoice.equals(current) || t.setVoice(preferredVoice) == TextToSpeech.SUCCESS) return true;
+            }
+            if (voiceMatches(current, target)) return true;
+            if (t.isLanguageAvailable(target) >= TextToSpeech.LANG_AVAILABLE &&
+                    t.setLanguage(target) >= TextToSpeech.LANG_AVAILABLE && voiceMatches(t.getVoice(), target)) return true;
+            Set<Voice> voices = t.getVoices();
+            if (voices != null) for (Voice v : voices) {
+                if (!v.isNetworkConnectionRequired() && voiceMatches(v, target) &&
+                        t.setVoice(v) == TextToSpeech.SUCCESS) return true;
+            }
+        } catch (Exception ignored) { }
+        return false;
+    }
+
+    private TextToSpeech engineFor(Locale target) {
+        if (setMatchingVoice(preferredEngine, target)) return preferredEngine;
+        if (preferredEngine != tts && setMatchingVoice(tts, target)) return tts;
+        synchronized (others) {
+            for (TextToSpeech t : others.values()) if (t != preferredEngine && setMatchingVoice(t, target)) return t;
+        }
+        return null;
+    }
+
+    private void say(SpeechRequest q) {
+        if (!"ready".equals(state)) {
+            if ("failed".equals(state)) callJs("LabTTSError", q.id);
+            else pendingSpeech = q;
+            return;
+        }
+        String text = q.text;
+        TextToSpeech t;
+        if (q.languageTag == null || q.languageTag.isEmpty()) {
+            t = preferredEngine != null ? preferredEngine : tts;
+            if (preferredVoice != null) t.setVoice(preferredVoice);
+        } else {
+            Locale target = Locale.forLanguageTag(q.languageTag);
+            t = engineFor(target);
+            if (t == null) {
+                callJs("LabTTSLocaleMissing", q.id);
+                /* Don't speak foreign clues through the wrong voice. Say a brief
+                   notice in an available language once, and keep the clue in text. */
+                if (!warnedLocales.add(q.languageTag)) { callJs("LabTTSDone", q.id); return; }
+                t = engineFor(Locale.forLanguageTag("ru-RU"));
+                text = "Голос для этой фразы недоступен. Установите нужный голос в настройках синтеза речи Андроид.";
+                if (t == null) {
+                    t = engineFor(Locale.forLanguageTag("en-GB"));
+                    text = "The voice for this line is unavailable. Install the matching voice in Android text-to-speech settings.";
+                }
+                if (t == null) {
+                    t = engineFor(Locale.forLanguageTag("uk-UA"));
+                    text = "Голос для цієї фрази недоступний. Установіть потрібний голос у налаштуваннях синтезу мовлення Андроїд.";
+                }
+                if (t == null) {
+                    t = engineFor(Locale.forLanguageTag("zh-CN"));
+                    text = "这句话所需的语音不可用。请在安卓文字转语音设置中安装对应的语音。";
+                }
+                if (t == null) { callJs("LabTTSDone", q.id); return; }
+            } else warnedLocales.remove(q.languageTag);
+        }
+        if (speaker != null && speaker != t) speaker.stop();
+        speaker = t;
+        float rate = q.rate, volume = q.volume;
+        String id = q.id;
         /* темп приходит из ползунка «Скорость речи» (0–100 %): 0,5 … 3 */
         float r = rate > 0 ? rate : 1f;
         t.setSpeechRate(Math.max(0.3f, Math.min(4f, r)));
@@ -326,7 +428,7 @@ public class MainActivity extends Activity {
        список голосов ещё не готов. */
     private boolean applyVoice() {
         String name = wantVoice;
-        if (name == null) return true;
+        if (name == null) { preferredEngine = null; preferredVoice = null; return true; }
         if (!"ready".equals(state)) return false;
         try {
             int cut = name.indexOf("::");
@@ -336,11 +438,11 @@ public class MainActivity extends Activity {
                 if (t == null) return false;
                 String vn = name.substring(cut + 2);
                 Set<Voice> ov = t.getVoices();
-                if (ov != null) for (Voice v : ov) if (vn.equals(v.getName())) { if (speaker != t) tts.stop(); t.setVoice(v); speaker = t; return true; }
+                if (ov != null) for (Voice v : ov) if (vn.equals(v.getName())) { preferredEngine = t; preferredVoice = v; return true; }
                 return false;
             }
             Set<Voice> vs = tts.getVoices();
-            if (vs != null) for (Voice v : vs) if (name.equals(v.getName())) { TextToSpeech sp = speaker; if (sp != null && sp != tts) sp.stop(); tts.setVoice(v); speaker = tts; return true; }
+            if (vs != null) for (Voice v : vs) if (name.equals(v.getName())) { preferredEngine = tts; preferredVoice = v; return true; }
         } catch (Exception ignored) { }
         return false;
     }
@@ -353,22 +455,22 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface
         public void speak(String text, double rate, double volume, String id) {
-            synchronized (pending) {
-                if (!"ready".equals(state)) {
-                    if ("failed".equals(state)) { callJs("LabTTSError", id); return; }
-                    pending.add(new String[]{text, String.valueOf(rate), String.valueOf(volume), id});
-                    return;
-                }
-            }
-            say(text, (float) rate, (float) volume, id);
+            main.post(() -> say(new SpeechRequest(text, rate, volume, id, null)));
+        }
+
+        @JavascriptInterface
+        public void speakLocale(String text, double rate, double volume, String id, String languageTag) {
+            main.post(() -> say(new SpeechRequest(text, rate, volume, id, languageTag)));
         }
 
         @JavascriptInterface
         public void stop() {
-            synchronized (pending) { pending.clear(); }
-            if (!"ready".equals(state)) return;
-            TextToSpeech sp = speaker != null ? speaker : tts;
-            try { sp.playSilentUtterance(1, TextToSpeech.QUEUE_FLUSH, "__hush"); } catch (Throwable t) { sp.stop(); }
+            main.post(() -> {
+                pendingSpeech = null;
+                if (!"ready".equals(state)) return;
+                TextToSpeech sp = speaker != null ? speaker : tts;
+                try { sp.playSilentUtterance(1, TextToSpeech.QUEUE_FLUSH, "__hush"); } catch (Throwable t) { sp.stop(); }
+            });
         }
 
         @JavascriptInterface
@@ -436,8 +538,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setVoice(String name) {
             if (name == null) return;
-            wantVoice = name.isEmpty() ? null : name;
-            main.post(() -> retryVoice(40));
+            main.post(() -> {
+                wantVoice = name.isEmpty() ? null : name;
+                preferredEngine = null; preferredVoice = null;
+                retryVoice(40);
+            });
         }
 
         /* Отдача: узор «пауза, вибрация, пауза…» в миллисекундах через запятую. */

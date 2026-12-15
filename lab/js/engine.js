@@ -701,6 +701,13 @@ function fogSpeechLocale(text){
   if(lang==="uk" && !/[ыъэё]/i.test(text))return lang;
   return "ru";
 }
+var speechTags = {ru:"ru-RU",en:"en-GB",uk:"uk-UA",zh:"zh-CN"};
+var nativeVoiceMissing = {
+  ru:"Голос для этой фразы недоступен. Установите нужный голос в настройках синтеза речи Android.",
+  en:"The voice for this line is unavailable. Install the matching voice in Android text-to-speech settings.",
+  uk:"Голос для цієї фрази недоступний. Установіть потрібний голос у налаштуваннях синтезу мовлення Android.",
+  zh:"这句话所需的语音不可用。请在安卓文字转语音设置中安装对应的语音。"
+};
 var Speech = {
   backend: "none", queue: [], speaking: false, cur: null, seq: 0, timer: null, keepAlive: null,
   reading: false, noteReading: false, later: [], userUntil: 0, held: [], heldTimer: null, lastUser: 0,
@@ -724,6 +731,18 @@ var Speech = {
       window.LabTTSStart = function (id) { self._started(id); };
       window.LabTTSDone = function (id) { if (self.cur && self.cur.id === id) self._done(); };
       window.LabTTSError = function (id) { if (self.cur && self.cur.id === id) self._done(true); };
+      if (!LAB.desktop) window.LabTTSLocaleMissing = function (id) {
+        if (!self.cur || self.cur.id !== id) return;
+        var warning = nativeVoiceMissing[self.cur.locale] || nativeVoiceMissing.ru;
+        var label = warning + " " + self.cur.text;
+        var live = document.getElementById("liveRegion");
+        if (live) live.textContent = label;
+        if (LAB.showCaption) LAB.showCaption(label);
+      };
+      // A restored Android preference must reach the bridge before it drains startup speech.
+      if (!LAB.desktop && typeof window.LabTTS.speakLocale === "function" && settings.voice) {
+        try { window.LabTTS.setVoice(settings.voice); } catch (e) { /* */ }
+      }
       var poll = 0;
       var check = function () {
         var st = "";
@@ -860,7 +879,15 @@ var Speech = {
     });
     /* короткие фразы склеиваем — меньше пауз между ними */
     var merged = [];
-    out.forEach(function (p) { if (merged.length && (merged[merged.length - 1] + " " + p).length < 160) merged[merged.length - 1] += " " + p; else merged.push(p); });
+    out.forEach(function (p) {
+      // A closing quote after a long sentence is not a separate utterance.
+      if (/^[\s.!?…。！？,，、:：;；“”‘’«»„"()\[\]（）「」『』《》〈〉]+$/.test(p)) {
+        if (merged.length) merged[merged.length - 1] += p;
+        return;
+      }
+      if (merged.length && (merged[merged.length - 1] + " " + p).length < 160) merged[merged.length - 1] += " " + p;
+      else merged.push(p);
+    });
     return merged;
   },
   /* ════ ЕДИНЫЙ ОБРАБОТЧИК РЕЧИ ════
@@ -1129,7 +1156,11 @@ var Speech = {
     var useEsp = !useClip && (foreignSpeech || this.backend === "espeak" || (item.robot && settings.robotVoice && this.espSt === "ready") || (item.viaEsp && this.backend !== "test"));
     if (useEsp && this.espSt !== "ready") {
       if (this.espSt === "failed") {
-        if (this.backend === "espeak") { this.backend = this.hasWeb() && !this.webBad ? "web" : this.hasBridge() && !this.bridgeBad ? "android" : "none"; }
+        if (this.backend === "espeak") {
+          var localizedNative = !LAB.desktop && this.hasBridge() && !this.bridgeBad && this.bridgeState !== "failed" &&
+                                typeof window.LabTTS.speakLocale === "function";
+          this.backend = localizedNative ? "android" : this.hasWeb() && !this.webBad ? "web" : this.hasBridge() && !this.bridgeBad ? "android" : "none";
+        }
         if (item.viaEsp) { this.queue.shift(); this.dropped++; this._pump(); return; }
         useEsp = false;
       } else {
@@ -1143,7 +1174,7 @@ var Speech = {
     this.speaking = true;
     AE.setDuck(true);
     var id = "u" + (++this.seq), backend = useEsp ? "espeak" : this.backend;
-    this.cur = { id: id, text: item.text, full: item.full, prio: item.prio, item: item, t0: now, started: false, backend: backend };
+    this.cur = { id: id, text: item.text, full: item.full, prio: item.prio, item: item, t0: now, started: false, backend: backend, locale: locale };
     if (useClip) {
       this.cur.backend = "resident";
       this._startResident(id, item);
@@ -1175,7 +1206,11 @@ var Speech = {
     }
     if (backend === "test" && this.testEngine) { try { this.testEngine.speak(item.text, id); } catch (e) { this._done(true); } return; }
     if (backend === "android") {
-      try { window.LabTTS.speak(item.text, +settings.rate || 1, +settings.voiceVol, id); } catch (e) { this._done(true); }
+      try {
+        var bridge=window.LabTTS, rate=+settings.rate || 1, volume=+settings.voiceVol;
+        if (!LAB.desktop && typeof bridge.speakLocale === "function") bridge.speakLocale(item.text, rate, volume, id, speechTags[locale] || speechTags.ru);
+        else bridge.speak(item.text, rate, volume, id);
+      } catch (e) { this._done(true); }
       return;
     }
     if (backend === "web") {
@@ -1184,7 +1219,7 @@ var Speech = {
         var u = new SpeechSynthesisUtterance(item.text);
         var voice=locale==="ru"?this.webVoice:(this.webVoices||[]).filter(function(v){return v.lang.toLowerCase().split("-")[0]===locale;})[0];
         if(voice){u.voice=voice;u.lang=voice.lang;}
-        else u.lang=({ru:"ru-RU",en:"en-GB",uk:"uk-UA",zh:"zh-CN"})[locale]||"ru-RU";
+        else u.lang=speechTags[locale]||speechTags.ru;
         u.rate = +settings.rate || 1; u.volume = Math.min(1, +settings.voiceVol);
         u.onstart = function () { self._keepAliveOn(); self._started(id); };
         u.onend = function () { if (self.cur && self.cur.id === id) self._done(); };
