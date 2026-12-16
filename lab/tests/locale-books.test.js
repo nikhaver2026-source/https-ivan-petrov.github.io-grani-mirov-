@@ -5,11 +5,11 @@ const root = path.resolve(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 const L = {settings:{}}, ctx = vm.createContext({window:{LAB:L}});
 const run = f => vm.runInContext(read(f), ctx, {filename:f});
-const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-ark-museum|locale-films-foothills|locale-photos-cradle|locale-books-.+)\.js$/;
+const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-diary-reflection|locale-ark-museum|locale-films-foothills|locale-photos-cradle|locale-books-.+)\.js$/;
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b02","o_b07"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b02","o_b03","o_b07","o_b15"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -375,6 +375,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/сорок років.*два дзвінки — вгору.*три дзвінки — вниз.*Гармошка в цій книзі так і не заграла.*обвела двічі: «Два»/s,
         zh:/四十年.*两声铃，往上.*三声铃，往下.*手风琴始终没响.*圈了两遍：「二/s
       }[lang]);
+    } else if(id==="o_b03"){
+      assert.match(display.x,{
+        ru:/Агнии, которая не видит.*гравием.*«Я его вижу».*Ефима, который глохнет.*полвека.*плиты.*«Я его слышу».*Л\. Я\./s,
+        en:/a blind girl.*gravel.*‘I can see it,’.*losing his hearing.*half a century.*smooth slabs.*‘I can hear it,’.*L\. Y\./s,
+        uk:/Агнії, яка не бачить.*гравієм.*«Я його бачу».*Юхима, який утрачає слух.*пів століття.*плити.*«Я його чую».*Л\. Я\./s,
+        zh:/失明的小姑娘阿格尼娅.*碎石.*我看见它了.*渐渐听不见.*半个世纪.*石板.*我听见它了.*L\. Y\./s
+      }[lang]);
+    } else if(id==="o_b15"){
+      assert.match(display.x,{
+        ru:/выпуклыми точками.*первый звук.*сорок лет.*первым — никогда.*читайте шёпотом.*шахматы с зеркалом/s,
+        en:/raised dots.*the first sound.*forty years.*never first.*in a whisper.*chess with a mirror/s,
+        uk:/опуклими крапками.*перший звук.*сорок літ.*першим — ніколи.*читайте пошепки.*в шахи з дзеркалом/s,
+        zh:/凸点.*第一个声音.*四十年.*从不先开口.*请轻声念.*跟镜子下国际象棋/s
+      }[lang]);
     } else if(id==="o_b07"){
       assert.match(display.x,{
         ru:/кукушкой.*чайника.*залаяла собака.*даже колодец ответил.*«Котёнок, который потерял мяу».*нашло другого/s,
@@ -458,4 +472,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books, twenty Wellspring books and two Reflection books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books, twenty Wellspring books and four Reflection books, sound clues, five edition notices, original rewards and archive reopening");
