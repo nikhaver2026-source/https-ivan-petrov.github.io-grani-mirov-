@@ -9,10 +9,10 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b02","o_b03","o_b07","o_b15"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b07","o_b15"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
-  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
+  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   L.agen={eraOf:n=>n===42?"C":"I"};
@@ -368,6 +368,22 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/іноді тече вгору.*гладеньке й дзвенить.*мох пам’ятає опіки.*рівна нота.*деренчить.*тихо.*два оберти менше.*Перш ніж лагодити, вимкніть/s,
         zh:/有时往上流.*光滑.*清脆的响声.*苔藓记得烫伤.*音稳.*发颤.*没声.*少拧两圈.*动手修之前先关掉/s
       }[lang]);
+    } else if(id==="o_b01"){
+      assert.match(display.x,{
+        ru:/пятого июня.*третьем перроне.*опоздал на шесть часов.*Сорок коротких глав — сорок встреч.*глава сороковая.*Глава первая.*минута в минуту.*поезд опоздал на шесть часов.*пусть поезд опоздает/s,
+        en:/fifth of June.*platform three.*six hours late.*Forty short chapters, forty meetings.*chapter forty.*Chapter one.*to the minute.*six hours late.*Let the train be late/s,
+        uk:/п’ятого червня.*третьому пероні.*запізнився на шість годин.*Сорок коротких розділів — сорок зустрічей.*із сорокового розділу.*Перший розділ.*хвилина в хвилину.*шість годин.*хай потяг запізниться/s,
+        zh:/六月五日.*三号站台.*晚点了六个小时.*四十个短章，四十次见面.*开篇就是第四十章.*第一章在全书的最后.*一分钟不差.*晚点了六个小时.*让火车晚点吧/s
+      }[lang]);
+      if(lang!=="ru") assert.equal(display.x.split("\n\n").slice(1).length,5);
+    } else if(id==="o_b04"){
+      assert.match(display.x,{
+        ru:/двенадцать глав.*через год после кражи.*Часы на кухне тикают.*стружки.*две горелые спички.*Состав преступления отсутствует/s,
+        en:/twelve chapters.*a year after the theft.*clock is ticking.*pine shaving.*Two burnt matches.*No grounds for a finding of guilt/s,
+        uk:/дванадцять розділів.*через рік після крадіжки.*цокає годинник.*соснової стружки.*два обгорілі сірники.*Склад злочину відсутній/s,
+        zh:/十二章.*失窃一年后.*钟在滴答作响.*松木刨花.*两根烧过的火柴.*不构成犯罪/s
+      }[lang]);
+      if(lang!=="ru") assert.equal(display.x.split("\n\n").slice(1).length,4);
     } else if(id==="o_b02"){
       assert.match(display.x,{
         ru:/сорок лет.*два звонка — вверх.*три звонка — вниз.*Гармонь в этой книге так и не заиграла.*обвела его дважды: «Два»/s,
@@ -472,4 +488,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books, twenty Wellspring books and four Reflection books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books, twenty Wellspring books and six Reflection books, sound clues, five edition notices, original rewards and archive reopening");
