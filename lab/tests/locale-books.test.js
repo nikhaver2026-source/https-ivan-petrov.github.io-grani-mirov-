@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b07","o_b15"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b15"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -405,6 +405,28 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/опуклими крапками.*перший звук.*сорок літ.*першим — ніколи.*читайте пошепки.*в шахи з дзеркалом/s,
         zh:/凸点.*第一个声音.*四十年.*从不先开口.*请轻声念.*跟镜子下国际象棋/s
       }[lang]);
+    } else if(id==="o_b05"){
+      assert.match(display.x,{
+        ru:/пачек было пять.*годовое жалованье.*шаги были в тапочках.*и все сухие.*отставали на десять минут.*пять минут ходу.*радиоприёмника.*Подозреваемый рыжий/s,
+        en:/there were five bundles.*year’s wages.*someone in slippers.*all dry.*ten minutes slow.*five-minute walk.*waits for the time signal.*Suspect ginger/s,
+        uk:/пачок було п’ять.*річна платня.*ішли в капцях.*і всі сухі.*відставав на десять хвилин.*п’ять хвилин пішки.*сигналу точного часу.*Підозрюваний рудий/s,
+        zh:/五捆钞票.*一年的工资.*穿着拖鞋.*一双也没湿.*慢了十分钟.*要五分钟.*等电台报时.*嫌疑人一身橘毛/s
+      }[lang]);
+      assert.equal((display.x.match({ru:/Ответ:/g,en:/Answer:/g,uk:/Відповідь:/g,zh:/答案：/g}[lang])||[]).length,4);
+    } else if(id==="o_b06"){
+      // The mirror reverses seven semantic units, not the words inside them.
+      const units={"ru":["Мы — последние","и неправда, что","нас кто-то услышит","Я твёрдо знаю","здесь ничего не растёт","и глупо думать, что","однажды наступит утро"],"en":["We are the last","and it isn’t true that","someone will hear us","I know for certain","nothing grows here","and it’s foolish to think that","one day morning will come"],"uk":["Ми — останні","і неправда, що","нас хтось почує","Я точно знаю","тут нічого не росте","і нерозумно думати, що","колись настане ранок"],"zh":["我们是最后一批人","谁说","会有人听见我们","我心里清楚","这里什么都长不出来","别傻到以为","总有一天会天亮"]};
+      const normalize=s=>s.toLowerCase().replace(/[\p{P}\s]/gu,"");
+      const paragraphs=L.i18n.text(book.x).split("\n\n");
+      assert.ok(normalize(paragraphs[0]).includes(normalize(units[lang].join(""))));
+      assert.ok(normalize(paragraphs[1]).includes(normalize(units[lang].slice().reverse().join(""))));
+      const details={
+        ru:/в ноябре.*в марте.*помидоры.*жёлтый цветок.*гудок.*генератор.*большая пчела/s,
+        en:/in November.*in March.*tomatoes.*yellow flower.*whistle.*generator.*great bee/s,
+        uk:/в листопаді.*в березні.*помідори.*жовту квітку.*гудок.*генератор.*велика бджола/s,
+        zh:/十一月.*三月.*番茄.*黄花.*鸣笛.*发电机.*大蜜蜂/s
+      };
+      assert.match(display.x,details[lang]);
     } else if(id==="o_b07"){
       assert.match(display.x,{
         ru:/кукушкой.*чайника.*залаяла собака.*даже колодец ответил.*«Котёнок, который потерял мяу».*нашло другого/s,
@@ -488,4 +510,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books, twenty Wellspring books and six Reflection books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books, twenty Wellspring books and eight Reflection books, sound clues, five edition notices, original rewards and archive reopening");
