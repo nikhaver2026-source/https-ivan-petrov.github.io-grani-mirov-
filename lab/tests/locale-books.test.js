@@ -23,10 +23,11 @@ for (const [level, bothDepths, lateOnly] of [
     assert.equal(ids.includes("m_b19"),lateOnly,level+" "+lang);
   }
 }
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
-  const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual"||book.cat==="trade")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
+  const perkOnly=["med","acoustic","manual","trade","shoot","blast"].includes(book.cat);
+  const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||perkOnly)?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   const shelfLevel=id.startsWith("m_b")?Math.max(61,book.minL||0):42;
@@ -41,7 +42,7 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
   open();
   assert.match(menu.items[0].label,/Books: 1\. Read: 0\./);
   menu.items[1].fn();
-  if(book.cat==="med"||book.cat==="acoustic"||book.cat==="manual"||book.cat==="trade") assert.doesNotMatch(panel.x,/Echo:/);
+  if(perkOnly) assert.doesNotMatch(panel.x,/Echo:/);
   else assert.match(panel.x, book.cat==="tech"?/Echo: Nothing new for the workshop\./:book.cat==="science"?/Echo: Science books left to read before intelligence increases: 4\./:/Echo: The book helps you relax\./);
   assert.ok(xp>0);
   if (id==="m_b07" || id==="m_b08") {
@@ -725,6 +726,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/dandelion.*Wheat.*orache.*Tomorrow.*day after.*night of the Rift.*threat.*didn’t argue.*single line.*Farm.*without banks.*next row.*except himself.*under doubt/s,
         uk:/Кульбаба.*Пшениця.*лобода.*Завтра.*Післязавтра.*ніч Розлому.*загроза.*не став сперечатися.*одним рядком.*Фермі.*без берегів.*сусідній рядок.*крім себе.*Під сумнівом/s,
         zh:/蒲公英.*麦子.*滨藜.*明天.*后天.*裂隙之夜.*威胁.*没跟他争辩.*一行.*农场.*没有岸.*旁边的另一行.*自己以外.*疑问底下/s
+      }[lang]);
+    } else if(id==="m_b20"){
+      assert.match(display.x,{
+        ru:/даже если оружие разряжено.*Звук — ещё не цель.*не уборщик.*за целью.*чуть вперёд.*после выдоха.*не дёргают.*Считай выстрелы.*не стреляю никогда.*турелям.*пункт устава.*то и другое/s,
+        en:/even if the weapon is unloaded.*sound alone is no target.*cleaner is hardly to blame.*behind the target.*slightly forward.*after breathing out.*without jerking.*Count your shots.*never fire a shot.*turrets.*clause in the regulations.*both/s,
+        uk:/навіть якщо зброя розряджена.*Звук — це ще не ціль.*не прибиральник.*за ціллю.*трохи перенеси вперед.*після видиху.*не смикають.*Лічи постріли.*ніколи не стріляю.*турелям.*пункт статуту.*І те, і те/s,
+        zh:/哪怕武器已经退了弹.*光有声音还算不上目标.*不是清洁工.*目标后面.*稍微前移.*呼气之后.*不能猛地一勾.*记住自己开了几枪.*从不开枪.*炮塔.*条例中的一条.*两者都是/s
+      }[lang]);
+    } else if(id==="m_b21"){
+      assert.match(display.x,{
+        ru:/ошибается один раз.*не ошибается.*через смену.*через две.*а не с памятью.*не трогают.*тем же путём.*не дёргают.*Работает один.*тихо пищат.*не беги.*потерь ноль, пользы ноль.*забор/s,
+        en:/only one mistake.*no mistakes.*One shift.*Two shifts.*never their memory.*Never touch.*way you came.*Never tug.*One works.*faint beep.*don’t run.*Losses, zero. Benefit, zero.*fence/s,
+        uk:/помиляється один раз.*не помиляється.*За зміну.*за дві.*не покладається на пам’ять.*не чіпають.*тим самим шляхом.*не смикають.*Працює один.*тихо пищать.*не біжи.*Втрат нуль, користі нуль.*паркан/s,
+        zh:/一次错.*不犯错.*过一个班次.*过两个班次.*不能凭记忆.*不碰.*原路退回.*不能扯.*一个人操作.*轻轻嘀一声.*别跑.*损失为零，效益为零.*栅栏/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
