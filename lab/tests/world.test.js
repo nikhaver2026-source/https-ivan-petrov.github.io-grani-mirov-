@@ -40,8 +40,10 @@ for (let si = 0; si < seeds; si++) {
   const seed = "test" + (si + Number(process.argv[4] || 0));
   let tier = 0, elevpass = {};
   for (let L = 1; L <= LAB.LEVELS_N; L++) {
-    /* при шаге по уровням проверяются первый, десятый, последний и каждый stepL-й */
-    const full = stepL === 1 || L === 1 || L === 10 || L === LAB.LEVELS_N || L % stepL === 0;
+    /* В первых двух группах по десять уровней свои доли бетона (CORR в floors.js).
+       Шаг 10 оставлял только 1, 10 и 20, искажая обе проверки распределения.
+       Дальше берём каждый stepL-й уровень и последний. */
+    const full = stepL === 1 || L <= 20 || L === LAB.LEVELS_N || L % stepL === 0;
     for (const F of new Set([...Array.from({length:20}, (_,i)=>i+1), LAB.floorCount(L)-1, LAB.floorCount(L)])) {
       if (!full) { if (F === 1) tier = Math.max(tier, LAB.LEVELS[L].tier); continue; }
       floors++;
