@@ -269,9 +269,10 @@ const reflectionBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^o_b[0-9]+$/
 const wellspringBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^i_b[0-9]+$/.test(q.id));
 assert.equal(reflectionBooks.length,24);
 assert.equal(wellspringBooks.length,22);
-for (const book of [...reflectionBooks,...wellspringBooks]) {
-  lab.agen.eraOf = () => book.era;
-  lab.game.G.L = book.minL;
+const memoryBooks = ["m_b01","m_b02"].map(id=>lab.LIB.items.find(q=>q.id===id));
+for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks]) {
+  lab.agen.eraOf = () => book.era[0];
+  lab.game.G.L = book.minL || 61;
   const id = book.id;
   let earned;
   for (const lang of ["en", "uk", "zh", "en"]) {

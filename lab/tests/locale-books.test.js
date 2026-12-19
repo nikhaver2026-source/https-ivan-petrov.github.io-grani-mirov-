@@ -9,16 +9,17 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-archive-docs|loca
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
-  L.agen={eraOf:n=>n===42?"C":"I"};
+  const shelfLevel=id.startsWith("m_b")?61:42;
+  L.agen={eraOf:n=>n===61?"M":n===42?"C":"I"};
   L.UI={};
   L.ui={menu(t,items){menu={t:L.i18n.text(t),items};},note(t,x){panel={t,x};}};
-  L.game={G:{L:42,lib:{read:{},cnt:{}},notes:{},noteList:[],stats:{}},CUR:{fl:{},fs:{}},advanceTime(){},gainXP(n){xp+=n;},bodyApply(d){calm+=d.neuro;},objState(){return state;},placeName(){return "Shelf";}};
+  L.game={G:{L:shelfLevel,lib:{read:{},cnt:{}},notes:{},noteList:[],stats:{}},CUR:{fl:{},fs:{}},advanceTime(){},gainXP(n){xp+=n;},bodyApply(d){calm+=d.neuro;},objState(){return state;},placeName(){return "Shelf";}};
   const open=()=>L.library.act({id:"shelf-test"},{},"lib",{lib:"shelf"});
   let workshopChecks=0;
   L.workshop=book.cat==="tech"?{unknownPick(){workshopChecks++;return null;}}:undefined;
@@ -563,6 +564,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/троє.*праву руку.*Це не так.*перед і зад.*Ліву рукавичку.*лівих амінокислот.*праві.*м’ятою.*кмином.*лише гіпотеза.*не проростає.*з-за склепіння.*менше/s,
         zh:/三个人.*右手.*其实不对.*前后.*左手手套.*左手型氨基酸.*右手型.*薄荷.*葛缕子.*只是假说.*发不了芽.*穹顶那边.*要少/s
       }[lang]);
+    } else if(id==="m_b01"){
+      assert.match(display.x,{
+        ru:/забыли назвать адрес.*Литейную.*Склады памяти.*Палату Сторожа.*четвёртый раз.*сорок минут.*никогда ничего.*пятнышко масла.*Пустое письмо.*перечитывал.*одиночество.*долетает/s,
+        en:/forgot to say the address.*Foundry.*Memory Stores.*Watchman’s Chamber.*fourth time.*Forty minutes.*never had any mail.*spot of oil.*blank letter.*read it over again.*loneliness.*gets there/s,
+        uk:/забули назвати адресу.*Ливарні.*Сховищ пам’яті.*Палати Сторожа.*вчетверте.*Сорок хвилин.*ніколи нічого.*плямка мастила.*Порожній лист.*перечитував.*самотність.*долітає/s,
+        zh:/忘了念地址.*铸造厂.*记忆仓库.*守卫厅.*第四回.*四十分钟.*从来没收到.*油渍.*空白的信.*重读.*孤独.*飞到/s
+      }[lang]);
+    } else if(id==="m_b02"){
+      assert.match(display.x,{
+        ru:/четыре брата.*шёпотом.*старшего, второго и себя.*Гость один.*двадцать пять процентов.*на минуту.*сорок раз.*сорок первый раз ничего не изменит.*не уходит.*не спорят.*на обороте.*вслух.*грустный конец/s,
+        en:/four brothers.*whispers.*eldest, the second and himself.*One guest.*twenty-five per cent.*for a minute.*forty times.*forty-first time won’t change.*doesn’t leave.*aren’t arguing.*back of this page.*aloud.*sad ending/s,
+        uk:/четверо братів.*Пошепки.*найстаршого, другого й себе.*Гість один.*двадцять п’ять відсотків.*на хвилину.*сорок разів.*сорок перший раз нічого не змінить.*не йде.*не сперечаються.*на звороті.*вголос.*сумний кінець/s,
+        zh:/兄弟四个.*压低了嗓门.*老大、老二和自己.*客人一位.*百分之二十五.*一分钟.*四十遍.*第四十一遍也不会.*却没走.*没吵嘴.*背面.*念出声来.*结局再伤心/s
+      }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -587,7 +602,7 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     if(lang==="zh"||lang==="en") assert.doesNotMatch(menu.t+label+(id==="c_b19"?panel.t:panel.x),/\p{Script=Cyrillic}/u);
     assert.equal(xp,originalXP);
     assert.equal(calm,calmReward);
-    L.game.G.L=42;
+    L.game.G.L=shelfLevel;
     assert.equal(JSON.stringify(L.game.G),saved);
   }
   // An Ark edition of the same fixture exercises book placement from above.
@@ -639,4 +654,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books, twenty-two Wellspring books and Reflection books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books, twenty-two Wellspring books, Reflection and Memory Stores books, sound clues, five edition notices, original rewards and archive reopening");
