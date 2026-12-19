@@ -263,3 +263,33 @@ for (const sign of signs) for (const id of ["m_d14","m_d15","m_d16"]) {
     for(const field of [item.t,item.a,item.x]) assert.ok(spoken.includes(field.replace(/\s/g,"")),id+" "+lang);
   }
 }
+
+// Read the same Reflection books again after loading a save in another language.
+lab.agen.eraOf = () => "O";
+lab.game.G.L = 49;
+for (const id of ["o_b08", "o_b09", "o_b10"]) {
+  const book = lab.LIB.items.find(q => q.id === id);
+  let earned;
+  for (const lang of ["en", "uk", "zh", "en"]) {
+    lab.settings.language = lang;
+    const chunks = readAt(id, "shelf");
+    const spoken = checkVoice(chunks, lang).replace(/\s+/g, "");
+    for (const chunk of chunks) {
+      assert.equal(chunk.locale, lang);
+      assert.equal(chunk.input, chunk.chunk);
+    }
+    for (const field of [book.t, book.a, book.x]) {
+      assert.ok(spoken.includes(lab.i18n.text(field).replace(/\s+/g, "")), id + " " + lang);
+    }
+    if (earned == null) earned = xp;
+    assert.equal(xp, earned);
+    lab.game.G = JSON.parse(JSON.stringify(lab.game.G));
+    const entries = lab.game.G.noteList.filter(n => n.src?.lib === id);
+    assert.equal(entries.length, 1);
+    const ref = entries[0].src;
+    assert.equal(lab.library.noteText(ref).t, book.t);
+    const display = lab.library.readingDisplay(ref, lab.library.noteText(ref));
+    assert.equal(display.speechLocale, lang);
+    assert.equal(display.x, lab.i18n.text(book.x));
+  }
+}

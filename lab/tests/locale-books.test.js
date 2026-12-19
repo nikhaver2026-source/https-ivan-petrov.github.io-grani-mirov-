@@ -9,10 +9,10 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b15"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b15"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
-  const calmReward=(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
+  const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   L.agen={eraOf:n=>n===42?"C":"I"};
@@ -434,6 +434,27 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/годинника із зозулею.*чайника.*загавкав пес.*криниця відгукнулася.*«Кошеня, яке загубило няв».*знайшло інше/s,
         zh:/布谷钟.*水壶.*狗一叫.*连井也应了一声.*《弄丢了喵的小猫》.*找到另一只/s
       }[lang]);
+    } else if(id==="o_b08"){
+      assert.match(display.x,{
+        ru:/Первым просыпается будильник.*Даша трёт.*лампа.*кран.*чайник.*кукушка.*кот на печке.*Не криком. Песней.*тихонько.*обнявшись.*закрытыми глазами/s,
+        en:/alarm clock wakes up first.*Dasha rubs.*lamp.*tap.*kettle.*cuckoo.*cat on the stove.*Don’t shout. Sing.*soft, lilting.*each other’s arms.*eyes shut/s,
+        uk:/Першим прокидається будильник.*Даша тре.*лампа.*кран.*чайник.*зозуля.*кіт на печі.*Не криком. Піснею.*тихесенько.*обійнявшись.*заплющеними очима/s,
+        zh:/第一个醒来的是闹钟.*达莎揉揉.*灯醒了.*水龙头醒了.*水壶醒了.*布谷鸟.*炉子上的猫.*别喊。唱首歌.*轻轻地.*抱在一起.*闭着眼睛/s
+      }[lang]);
+    } else if(id==="o_b09"){
+      assert.match(display.x,{
+        ru:/сначала смех.*утром она свежая.*вечером в столовой тоже гречка.*считать ковром.*три часа.*тапочки.*наверх или вниз.*отдел закроют.*развернуть.*пополам.*предисловие.*сначала смеёшься/s,
+        en:/First the laughter.*morning it’s fresh.*buckwheat in the evening too.*classify as a rug.*three hours.*slippers.*up or down.*close our department.*unfold.*in half.*foreword.*First you laugh/s,
+        uk:/Спершу сміх.*вранці вона свіжа.*ввечері в їдальні теж гречка.*вважати килимом.*три години.*капці.*угору чи вниз.*відділ закриють.*розгорнути.*навпіл.*передмова.*Спочатку смієшся/s,
+        zh:/先是笑声.*早上那顿是新做的.*晚上食堂也吃荞麦粥.*按地毯处理.*三小时.*拖鞋.*上楼还是下楼.*部门就得关门.*展开.*对折.*前言.*先笑/s
+      }[lang]);
+    } else if(id==="o_b10"){
+      assert.match(display.x,{
+        ru:/Тридцать лет.*не выдавал.*двести сорок штук.*двести сорок одна.*сорок пар ботинок.*кота ещё раз.*два гвоздя.*Гвоздей не вернули.*звяк, шорох, звяк.*Верните хотя бы ведро.*Возьмите хотя бы ведро.*Взял/s,
+        en:/thirty years.*never issued.*Two hundred and forty of them.*two hundred and forty-one.*forty pairs of boots.*cat back again.*two nails.*didn’t bring back the nails.*clink, a rustle, a clink.*bring back the bucket.*take the bucket.*I took it/s,
+        uk:/Тридцять років.*не видавав.*двісті сорок штук.*двісті сорок один.*сорок пар черевиків.*кота ще раз.*два цвяхи.*Цвяхів не повернули.*дзень, шурх, дзень.*Поверніть хоча б відро.*Візьміть хоча б відро.*Узяв/s,
+        zh:/三十年.*没发过.*二百四十个.*二百四十一个.*四十双靴子.*又把猫还了一遍.*两枚钉子.*钉子没还.*叮当，沙沙，叮当.*至少把桶还回来.*至少把桶拿走.*拿走了/s
+      }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -510,4 +531,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books, twenty Wellspring books and eight Reflection books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books, twenty Wellspring books and Reflection books, sound clues, five edition notices, original rewards and archive reopening");
