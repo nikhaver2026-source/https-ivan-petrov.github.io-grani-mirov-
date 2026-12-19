@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-archive-docs|loca
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual"||book.cat==="trade")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -652,6 +652,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         zh:/价格是两个人.*价值是一个人.*头一个价不是最后的价.*二百四十只杯子.*“我的”.*数字弄哭/s
       };
       assert.match(display.x,clues[lang]);
+    } else if(id==="m_b13"){
+      assert.match(display.x,{
+        ru:/честная.*одна вторая.*одна четвёртая.*одна восьмая.*не могут случиться вместе.*десять раз.*семь.*пять раз подряд.*шестой бросок.*одна вторая.*Не принял.*только в конце.*Гарантий нет.*Он дошёл.*надежду я округляю вверх/s,
+        en:/fair coin.*one half.*one quarter.*one eighth.*cannot happen together.*ten times.*seven heads.*five tails in a row.*sixth toss.*one half.*He didn’t.*only at the end.*No guarantees.*He got there.*rounded hope up/s,
+        uk:/монета чесна.*одна друга.*одна четверта.*одна восьма.*не можуть відбутися разом.*десять разів.*сім разів.*п’ять разів поспіль.*Шосте підкидання.*одна друга.*Не прийняв.*лише наприкінці.*Гарантій немає.*Він дійшов.*надію я округлюю в більший бік/s,
+        zh:/均匀的硬币.*二分之一.*四分之一.*八分之一.*不能同时发生.*十次.*七次.*连续五次反面.*第六次.*二分之一.*他没接受.*只在最后取整.*没有保证.*他走到了.*希望.*向上取整/s
+      }[lang]);
+    } else if(id==="m_b14"){
+      assert.match(display.x,{
+        ru:/девять вечера.*мотор.*моста.*половине девятого.*пятницу.*четверть десятого.*сорок два туда, сорок два обратно.*полтора часа, из них час.*В десять.*радио.*валенки.*грузовиком ещё в семь.*не застав.*Её ждали дома.*в больнице.*Хранить всегда/s,
+        en:/nine in the evening.*engine.*bridge.*half past eight.*Friday.*quarter past.*forty-two there, forty-two back.*hour and a half.*one hour.*At ten.*radio.*felt boots.*lorry.*seven.*Finding her out.*waiting for her at home.*hospital.*Keep forever/s,
+        uk:/дев’ятій вечора.*мотор.*мосту.*пів на дев’яту.*п’ятницю.*чверть на десяту.*сорок два туди, сорок два назад.*півтори години, з них година.*О десятій.*радіо.*валянки.*вантажівкою ще о сьомій.*Не застав.*На неї чекали вдома.*лікарні.*Зберігати завжди/s,
+        zh:/晚上九点.*发动机.*桥边.*八点半.*星期五.*九点一刻.*去四十二步，回四十二步.*一个半小时，其中一小时.*十点.*收音机.*毡靴.*卡车.*七点.*她不在.*家里有人等着她.*医院.*永久保存/s
+      }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -706,7 +720,7 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       assert.equal(calm,calmReward);
     }
   } finally { book.era=actualEra; }
-  if(id==="c_b11"){
+  if(id==="c_b11" || id==="m_b13"){
     const thresholds=[[4,0,1],[11,1,2],[20,2,3],[21,3,3]];
     const localizedMind={ru:/интеллект 11/,en:/Intelligence: 11/,uk:/Інтелект: 11/,zh:/智力：11/};
     const finalNotice={ru:/Больше книги о науке/,en:/won’t raise your intelligence any further/,uk:/більше не підвищать інтелект/,zh:/不会再提高智力/};

@@ -269,7 +269,7 @@ const reflectionBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^o_b[0-9]+$/
 const wellspringBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^i_b[0-9]+$/.test(q.id));
 assert.equal(reflectionBooks.length,24);
 assert.equal(wellspringBooks.length,22);
-const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10"].map(id=>lab.LIB.items.find(q=>q.id===id));
+const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14"].map(id=>lab.LIB.items.find(q=>q.id===id));
 for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks]) {
   lab.agen.eraOf = () => book.era[0];
   lab.game.G.L = book.minL || 61;
@@ -395,12 +395,12 @@ for (const [id, genre, limit, key] of [
   }
 }
 
-// Check both scientific works before and after the thresholds and at the cap.
+// Check scientific works before and after the thresholds and at the cap.
 for (const lang of ["ru", "en", "uk", "zh"]) {
   const thresholds = [5, 12, 21];
   const earned = count => thresholds.filter(x => x <= count).length;
   const words = text => text.replace(/[\s,—]/gu, "");
-  for (const id of ["o_b20", "o_b24"]) for (const n of [3, 4, 5, 10, 11, 12, 19, 20, 21]) {
+  for (const id of ["o_b20", "o_b24", "m_b13"]) for (const n of [3, 4, 5, 10, 11, 12, 19, 20, 21]) {
     freshReader(lang, "science", n);
     const g = lab.game.G;
     g.lib.mind = earned(n);
