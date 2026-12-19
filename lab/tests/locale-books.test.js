@@ -29,6 +29,9 @@ for (const [level,first,second] of [[10,false,false],[11,true,true],[20,true,tru
   assert.equal(ids.includes("p_b13"),first);
   assert.equal(ids.includes("p_b14"),first || level===81);
   assert.equal(ids.includes("p_b15"),first);
+  assert.equal(ids.includes("p_b16"),first);
+  assert.equal(ids.includes("p_b17"),first || level===81);
+  assert.equal(ids.includes("p_b18"),second);
 }
 for (const [level, bothDepths, lateOnly] of [
   [60,false,false], [61,true,false], [67,true,false], [68,true,true],
@@ -42,7 +45,7 @@ for (const [level, bothDepths, lateOnly] of [
     assert.equal(ids.includes("m_b19"),lateOnly,level+" "+lang);
   }
 }
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12","p_b13","p_b14","p_b15"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12","p_b13","p_b14","p_b15","p_b16","p_b17","p_b18"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const perkOnly=["med","acoustic","manual","trade","shoot","blast"].includes(book.cat);
@@ -895,6 +898,27 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/compass.*quartz with the dawn.*talc.*gypsum.*calcite.*fluorite.*apatite.*feldspar.*Quartz.*Rudaya.*mountains aren’t shy/s,
         uk:/компас.*кварц зі світанком.*Тальк.*гіпс.*Кальцит.*флюорит.*апатит.*шпат.*кварц.*Рудої.*Гори ж не соромляться/s,
         zh:/罗盘.*朝霞的石英.*滑石.*石膏.*方解石.*萤石.*磷灰石.*长石.*石英.*鲁达娅.*山可从来不害臊/s
+      }[lang]);
+    } else if(id==="p_b16"){
+      assert.match(display.x,{
+        ru:/три часа ночи.*три с лишним километра.*правый сапог.*Влево.*вправо и промой, не дёргай.*полчаса.*десять.*пятку/s,
+        en:/three in the morning.*over three kilometres.*right boot.*left.*right and flush her out.*Don’t yank.*Half an hour.*ten years.*heel/s,
+        uk:/третій ночі.*понад три кілометри.*правий чобіт.*Ліворуч.*праворуч і промий, не смикай.*пів години.*десять.*п’яту/s,
+        zh:/凌晨三点.*三公里多.*右脚的靴子.*往左.*往右.*再冲洗，别猛拽.*半小时.*十来年.*脚后跟/s
+      }[lang]);
+    } else if(id==="p_b17"){
+      assert.match(display.x,{
+        ru:/Устя.*три лета.*два дня.*второй вечер.*никто больше не смеялся.*приборами.*Вода помнит/s,
+        en:/Ustya.*three summers.*two days.*second evening.*No one laughed.*instruments.*Water remembers/s,
+        uk:/Устя.*три літа.*два дні.*другий вечір.*Ніхто більше не сміявся.*приладами.*Вода пам’ятає/s,
+        zh:/乌斯佳.*三个夏天.*两天.*第二天傍晚.*再也没人笑了.*仪器.*水记得/s
+      }[lang]);
+    } else if(id==="p_b18"){
+      assert.match(display.x,{
+        ru:/в среду.*в четверг.*два коротких.*один длинный.*неделю.*взял выше.*не дышать.*утром.*будет ветер/s,
+        en:/Wednesday.*Thursday.*Two short.*a long.*a week.*went higher.*not to breathe.*morning.*be the wind/s,
+        uk:/середу.*четвер.*Два короткі.*один довгий.*тиждень.*взяв вище.*не дихати.*уранці.*буде вітер/s,
+        zh:/星期三.*星期四.*短短地吐两口气.*长长地吐一口.*一个星期.*比我们高.*屏着气.*早晨.*当它是风/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
