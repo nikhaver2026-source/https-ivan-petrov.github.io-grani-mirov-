@@ -7,7 +7,7 @@
    («Чутьё»: при обыске находится больше; «Свинцовая кожа»: облучение
    слабее; «Тихий шаг»: вас хуже слышно; «Твёрдая рука» — меткость;
    «Глубокий вдох» — газ слабее; «Купец» — скупка дороже; «Глубокий сон»
-   — капсула восстанавливает больше; «Полевой медик» — аптечки лечат
+   — капсула восстанавливает больше; «Полевой медик» — аптечки и бинты лечат
    сильнее; «Сапёр» — ловушки взводятся быстрее, чужие обезвреживаются
    легче). Список и успехи — в инвентаре, «Достижения». Скрытые вехи
    открываются, когда до них дойдёте.
@@ -28,7 +28,7 @@ var PERKS = {
   lungs: { n: "Глубокий вдох", d: "газ отравляет на четверть слабее" },
   trader: { n: "Купец", d: "скупка платит на десятую часть больше" },
   sleeper: { n: "Глубокий сон", d: "отдых в капсуле восстанавливает больше" },
-  medic: { n: "Полевой медик", d: "аптечки лечат на шестую часть сильнее" },
+  medic: { n: "Полевой медик", d: "аптечки и бинты восстанавливают на 17 процентов больше здоровья" },
   sapper: { n: "Сапёр", d: "ловушки взводятся вдвое быстрее, чужие обезвреживаются на сигнал короче, а свои бьют по вам вдвое слабее" }
 };
 /* ── вехи ──
@@ -216,13 +216,21 @@ function menu() {
   var got = A.filter(function (a) { return s.d[a.id]; }), open = A.filter(function (a) { return !s.d[a.id] && shown(a); });
   var hid = A.length - got.length - open.length, g = G(), items = [];
   var perks = Object.keys(g.perks || {}).filter(function (k) { return PERKS[k]; });
-  items.push({ label: "Получено " + got.length + " из " + A.length + (perks.length ? ". Умения: " + perks.map(function (k) { return PERKS[k].n; }).join(", ") : ""), info: true, keep: true, fn: function () {
-    LAB.say(perks.length ? perks.map(function (k) { return PERKS[k].n + " — " + PERKS[k].d; }).join(". ") + "." : "Умений пока нет: их дают некоторые достижения.");
+  function skillText(k) { return LAB.i18n.text(PERKS[k].n); }
+  items.push({ label: function () {
+    var names = perks.map(skillText).join(LAB.i18n.code() === "zh" ? "、" : ", ");
+    return LAB.archiveLabel(perks.length ? "Получено {count} из {total}. Умения: {skills}" : "Получено {count} из {total}",
+      {count: got.length, total: A.length, skills: names});
+  }, info: true, keep: true, fn: function () {
+    var zh = LAB.i18n.code() === "zh";
+    LAB.say(perks.length ? perks.map(function (k) {
+      return skillText(k) + (zh ? "。" : " — ") + LAB.i18n.text(PERKS[k].d);
+    }).join(zh ? "。" : ". ") + (zh ? "。" : ".") : LAB.i18n.text("Умений пока нет. Их дают за некоторые достижения и за чтение книг."));
   } });
   open.sort(function (a, b) { return progress(b) / b.need - progress(a) / a.need; });
   open.forEach(function (a) { var p = Math.min(progress(a), a.need); items.push({ label: a.n + ": " + a.d + " — " + p + " из " + a.need + ". Награда: " + rewText(a.rew || {}), keep: true, fn: function () { LAB.say(a.n + ". " + a.d + ". Сейчас " + p + " из " + a.need + "."); } }); });
   got.forEach(function (a) { items.push({ label: "Получено — «" + a.n + "»: " + a.d, keep: true, fn: function () { LAB.say("«" + a.n + "» — получено. " + a.d + "."); } }); });
-  if (hid > 0) items.push({ label: "Скрытых достижений: " + hid + ". Они откроются, когда вы до них дойдёте", info: true, keep: true, fn: function () {} });
+  if (hid > 0) items.push({ label: function () { return LAB.archiveLabel("Скрытых достижений: {count}. Они откроются, когда вы до них дойдёте", {count: hid}); }, info: true, keep: true, fn: function () {} });
   LAB.ui.menu("Достижения", items);
 }
 function has(perk) { var g = G(); return !!(g && g.perks && g.perks[perk]); }

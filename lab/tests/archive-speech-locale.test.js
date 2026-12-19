@@ -553,6 +553,33 @@ for (const lang of ["ru","en","uk","zh"]) {
   assert.ok(lab.i18n.text(entry).includes(lab.i18n.text(lab.ach.PERKS.medic.n)));
 }
 
+// The achievement summary shares the actual skill catalogue with books.
+for (const lang of ["en","uk","zh","ru"]) {
+  for (const perks of [{},{medic:1,quiet:1}]) {
+    freshReader(lang,"med",0,perks);
+    lab.game.G.ach={c:{},d:{floor5:1}};
+    lab.ui.closeAll();
+    lab.ach.menu();
+    const summary=checkVoice(finish(),lang);
+    assert.ok(summary.includes("1") && summary.includes(String(lab.ach.LIST.length)));
+    if (lang==="uk") assert.match(summary,/Отримано 1 із/);
+    const last=lab.ui.top().items.at(-1);
+    assert.match(typeof last.label==="function"?last.label():last.label,
+      {ru:/Скрытых достижений/,en:/Hidden achievements/,uk:/Прихованих досягнень/,zh:/隐藏成就/}[lang]);
+    lab.ui.activate();
+    const heard=checkVoice(finish(),lang);
+    if (!perks.medic) {
+      assert.match(heard,{ru:/Умений пока нет/,en:/No skills yet/,uk:/Умінь поки немає/,zh:/尚未获得技能/}[lang]);
+    } else {
+      assert.match(heard,{ru:/бинты.*17 процентов/,en:/bandages.*17 per cent/,uk:/бинти.*17 відсотків/,zh:/绷带.*百分之十七/}[lang]);
+      for(const key of Object.keys(perks)){
+        const skill=lab.i18n.text(lab.ach.PERKS[key].n);
+        assert.ok(summary.includes(skill) && heard.includes(skill),lang);
+      }
+    }
+  }
+}
+
 // Check scientific works before and after the thresholds and at the cap.
 for (const lang of ["ru", "en", "uk", "zh"]) {
   const thresholds = [5, 12, 21];
