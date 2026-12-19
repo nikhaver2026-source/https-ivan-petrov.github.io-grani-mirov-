@@ -32,6 +32,8 @@ for (const [level,first,second] of [[10,false,false],[11,true,true],[20,true,tru
   assert.equal(ids.includes("p_b16"),first);
   assert.equal(ids.includes("p_b17"),first || level===81);
   assert.equal(ids.includes("p_b18"),second);
+  assert.equal(ids.includes("p_b19"),first);
+  assert.equal(ids.includes("p_b20"),second);
 }
 for (const [level, bothDepths, lateOnly] of [
   [60,false,false], [61,true,false], [67,true,false], [68,true,true],
@@ -45,7 +47,7 @@ for (const [level, bothDepths, lateOnly] of [
     assert.equal(ids.includes("m_b19"),lateOnly,level+" "+lang);
   }
 }
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12","p_b13","p_b14","p_b15","p_b16","p_b17","p_b18"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12","p_b13","p_b14","p_b15","p_b16","p_b17","p_b18","p_b19","p_b20"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const perkOnly=["med","acoustic","manual","trade","shoot","blast"].includes(book.cat);
@@ -919,6 +921,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/Wednesday.*Thursday.*Two short.*a long.*a week.*went higher.*not to breathe.*morning.*be the wind/s,
         uk:/середу.*четвер.*Два короткі.*один довгий.*тиждень.*взяв вище.*не дихати.*уранці.*буде вітер/s,
         zh:/星期三.*星期四.*短短地吐两口气.*长长地吐一口.*一个星期.*比我们高.*屏着气.*早晨.*当它是风/s
+      }[lang]);
+    } else if(id==="p_b19"){
+      assert.match(display.x,{
+        ru:/третьему классу.*Без пропуска не повезу.*без глаз.*по воде не стучите.*диктант.*пение.*Мария Ильинична/s,
+        en:/third graders.*without a pass.*no eyes.*don’t slap the water.*Dictation.*singing.*Maria Ilyinichna/s,
+        uk:/третьому класу.*Без перепустки не повезу.*без очей.*по воді не стукайте.*диктант.*співи.*Марія Іллівна/s,
+        zh:/三年级.*没通行证.*没有眼睛.*千万别拍打水面.*明天听写.*后天唱歌.*玛丽娅·伊利尼奇娜/s
+      }[lang]);
+    } else if(id==="p_b20"){
+      assert.match(display.x,{
+        ru:/девять.*десять.*пришла.*пришёл.*с пятки на носок.*тише, позже.*тор… тор.*один удар — да, два — нет, три — позови маму.*три коротких, три длинных, три коротких.*всегда.*мы здесь/s,
+        en:/Nine.*Ten.*girl we chose.*my lad.*heel to toe.*Softer, a little later.*Tor… tor.*One knock means yes, two mean no, three mean fetch Mum.*Three short, three long, three short.*always.*we’re here/s,
+        uk:/дев’ять.*десять.*прийшла.*прийшов.*з п’яти на носок.*Тихіше, пізніше.*Тор… тор.*Один удар — так, два — ні, три — поклич маму.*Три короткі, три довгі, три короткі.*завжди.*ми тут/s,
+        zh:/九.*十.*小女娃.*小伙子.*脚跟.*脚尖.*轻一点.*晚一点.*盘……盘.*敲一下是“是”，两下是“不是”，三下是“去叫妈妈”.*三短，三长，三短.*一定要回应.*我们在这儿/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
