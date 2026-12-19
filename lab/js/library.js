@@ -260,10 +260,18 @@ function grantPerk(k) {
 function chemLearn(q) {
   var C = LAB.chem;
   if (!C || !C.RC || !C.learn) return "";
-  var L = G().L, pool = C.RC.filter(function (rc) { return rc.f && rc.lv <= 1 + Math.floor(L / 3) && !C.known(rc) && (LAB.ITEMS[rc.out] || String(rc.out).indexOf("ammo:") === 0); });
-  if (!pool.length) return "Рецептуры из этой книги вы уже знаете.";
+  var L = G().L, pool = C.RC.filter(function (rc) {
+    return rc.f && rc.lv <= 1 + Math.floor(L / 3) && C.rcOn(rc) && C.outOk(rc) && !C.known(rc);
+  });
+  if (!pool.length) return q.kind === "book" ? LAB.i18n.text("Рецептуры из этой книги вы уже знаете.") : "";
   var rc = pool[h32("chembook:" + q.id) % pool.length];
-  return C.learn(rc.id, "Её описала книга «" + q.t + "».") ? "Рецептура — в химическом журнале «Эхо»." : "";
+  // The note already names the source. Read the reward once, after its text,
+  // instead of starting another utterance before the reader opens.
+  if (!C.learn(rc.id, "", true)) return "";
+  var message = LAB.archiveLabel("В химический журнал записана рецептура: «{name}». Направление: {branch}, ступень {level}. Минимальная ступень стола: {station}.", {
+    name: LAB.i18n.text(C.outName(rc)), branch: LAB.i18n.text(C.BR[rc.br].n), level: rc.lv, station: rc.st
+  });
+  return message + (rc.minG ? " " + LAB.i18n.text("Сырьё не ниже очищенного сорта.") : "");
 }
 var SCI_AT = [5, 12, 21], SCI_MAX = SCI_AT.length; /* сколько книг о науке прочитано всего к каждой прибавке */
 function bookEffect(q) {
@@ -306,7 +314,7 @@ function bookEffect(q) {
     }
     msg.push(tx || LAB.i18n.text("Ничего нового для мастерской: всё, что в книге, вы уже умеете."));
   }
-  if (c === "chem") { var ct = chemLearn(q); if (ct) msg.push(LAB.i18n.text(ct)); }
+  if (c === "chem") { var ct = chemLearn(q); if (ct) msg.push(ct); }
   if (PERK_BY[c]) {
     var pk = PERK_BY[c], n = R.cnt[c];
     if (n === pk[1]) msg.push(grantPerk(pk[0]));
@@ -334,7 +342,7 @@ function docEffect(q, o) {
   gm().gainXP({ doc: 3, paper: 2, tape: 4, diary: 6, film: 10, exhibit: 1, labbook: 4, specimen: 2, cage: 2, photo: 4 }[q.kind] || 2);
   if (q.kind === "specimen" || q.kind === "cage" || q.kind === "photo" || q.kind === "labbook" || (q.kind === "doc" && RCAT[q.cat])) ev("research", 1); /* (3.6) исследования и опыты */
   if (q.kind === "paper") { var m = []; gm().bodyApply({ neuro: -5 }, m); }
-  if (q.kind === "labbook" && h32("lab:" + q.id + ":" + G().seed) % 100 < 45) { var ct = chemLearn(q); if (ct && !/уже знаете/.test(ct)) msg.push(ct); }
+  if (q.kind === "labbook" && h32("lab:" + q.id + ":" + G().seed) % 100 < 45) { var ct = chemLearn(q); if (ct) msg.push(ct); }
   if (q.kind === "doc" && LAB.workshop && LAB.workshop.fromDoc && /report|protocol|act|instruction/.test(q.cat || "")) { var bt = LAB.workshop.fromDoc(arcId(q, o), "Технические журналы"); if (bt) msg.push(bt); }
   if (q.kind !== "exhibit" && q.kind !== "specimen" && q.kind !== "cage") { G().stats.notes = (G().stats.notes || 0) + 1; ev("note", 1); }
   ev({ paper: "paper", tape: "tape", diary: "diary", film: "film" }[q.kind] || "read", 1);
@@ -477,7 +485,9 @@ function readText(q, o) {
        followed by a period is part of the name, not the end of the label. */
     by = (q.kind === "tape" ? LAB.i18n.text("Говорит:") + " " : "") + readingAuthor(q, c) + (LAB.i18n.code() === "zh" ? "。" : ". ");
   }
-  var effectLine = fx ? (q.kind === "book" && (q.cat === "science" || q.cat === "tech" || CALM[q.cat] || PERK_BY[q.cat])
+  var localizedEffect = q.kind === "labbook" || (q.kind === "book" &&
+    (q.cat === "chem" || q.cat === "science" || q.cat === "tech" || CALM[q.cat] || PERK_BY[q.cat]));
+  var effectLine = fx ? (localizedEffect
     ? LAB.archiveLabel("«Эхо»: {message}", {message: fx})
     : LAB.i18n.text("«Эхо»: " + fx)) : "";
   UIx("note", LAB.i18n.text(head), by+(preserved === null ? flat(LAB.i18n.text(note(q))+localizedBody) : readingWithContext(q, preserved))+hiddenTail(q, true)+(effectLine?" "+effectLine:""), null, { speechLocale: readingSpeechLocale(q, preserved) });

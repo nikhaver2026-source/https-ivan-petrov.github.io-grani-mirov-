@@ -509,3 +509,62 @@ for (const lang of ["zh","en","uk"]) {
   }
 }
 console.log("OK: Anya in linked records, revealed text and lab notebook titles");
+
+// Force a single unknown recipe while leaving the in-game level checks,
+// notebook roll, reward, saved knowledge and speech queue in place.
+const chemistry = lab.chem;
+const formulas = chemistry.RC.filter(rc=>rc.f && chemistry.outOk(rc));
+const journalId = "ks_078";
+let roll = 1;
+while (roll < 1000 && (lab.hash32("lab:"+journalId+":"+roll) >>> 0) % 100 >= 45) roll++;
+assert.ok(roll < 1000);
+function lastFormula(lang,level,target) {
+  freshReader(lang,"chem",0);
+  const state = lab.game.G;
+  state.L = level;
+  state.seed = roll;
+  state.chem = {known:Object.fromEntries(formulas.filter(rc=>rc!==target).map(rc=>[rc.id,1]))};
+}
+const deepFormula = formulas.find(rc=>rc.deep);
+assert.ok(deepFormula && formulas.some(rc=>!rc.deep && rc.minG));
+lastFormula("ru",100,deepFormula);
+readAt(journalId,"labbook");
+assert.equal(chemistry.known(deepFormula),false,"deep formula learned above the depth boundary");
+for (const lang of ["en","uk","zh","ru"]) {
+  for (const rc of formulas) {
+    lastFormula(lang,rc.deep?101:49,rc);
+    const name = chemistry.outName(rc);
+    const branch = chemistry.BR[rc.br].n;
+    assert.ok(lab.i18n.hasExact(name) && lab.i18n.hasExact(branch),rc.id);
+    const clean = s=>s.replace(/[“”«»\s]/gu,"");
+    const line = clean(checkVoice(readAt(journalId,"labbook"),lang));
+    assert.equal(chemistry.known(rc),true,rc.id);
+    const result = clean(lab.i18n.text(name));
+    const title = clean(lab.i18n.text(lab.LIB.items.find(q=>q.id===journalId).t));
+    assert.ok(line.indexOf(title)<line.indexOf(result) && line.includes(title),rc.id);
+    assert.equal(line.split(result).length,2,rc.id);
+    assert.ok(line.includes(clean(lab.i18n.text(branch))),rc.id);
+    assert.ok(line.slice(line.indexOf(result)).match(new RegExp(rc.lv+".*"+rc.st)),rc.id);
+    assert.equal(line.includes({en:"purified",uk:"очищеного",zh:"提纯",ru:"очищенного"}[lang]),!!rc.minG,rc.id);
+    lab.game.G = JSON.parse(JSON.stringify(lab.game.G));
+    assert.equal(chemistry.known(rc),true);
+    assert.ok(!clean(checkVoice(readAt(journalId,"labbook"),lang)).includes(result),rc.id);
+  }
+}
+console.log("OK: first and repeat notebook reads with",formulas.length,"formulas in four languages");
+
+// Only the effect is under test here. The source book may still be in Russian.
+for (const lang of ["en","uk","zh","ru"]) {
+  for (const target of [chemistry.RCBY.e_cells,null]) {
+    assert.notEqual(target,undefined);
+    lastFormula(lang,49,target);
+    lab.game.G.lib.cnt.chem = 2;
+    const speechText = readAt("kn_025","shelf").map(c=>c.input).join(" ").replace(/[«»“”\s]/gu,"");
+    const clean = key=>lab.i18n.text(key).replace(/[«»“”\s]/gu,"");
+    const name = clean(target ? chemistry.outName(target) : "Рецептуры из этой книги вы уже знаете.");
+    const skill = clean(lab.ach.PERKS.lungs.n);
+    assert.ok(speechText.includes(name) && speechText.lastIndexOf(skill)>speechText.indexOf(name),speechText.slice(-220));
+    assert.equal(lab.game.G.perks.lungs,1);
+    if (target) assert.ok(chemistry.known(target));
+  }
+}

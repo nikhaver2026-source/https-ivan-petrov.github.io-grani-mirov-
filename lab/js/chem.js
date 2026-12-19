@@ -503,11 +503,11 @@ function refOk(rf) { for (var k in rf.need) if (!LAB.ITEMS[k]) return false; for
 function outOk(rc) { var o = String(rc.out); return o.indexOf("ammo:") === 0 ? !!LAB.AMMO[o.slice(5)] : !!LAB.ITEMS[o]; }
 function outName(rc) { if (rc.n) return rc.n; var o = String(rc.out); return o.indexOf("ammo:") === 0 ? LAB.AMMO[o.slice(5)].n : (PROD[o] ? PROD[o].n : LAB.ITEMS[o].n); }
 function known(rc) { return !rc.f || !!ch().known[rc.id] || brLv(rc.br) >= Math.min(rc.deep ? 10 : 5, rc.lv + 2); }
-function learn(id, how) {
+function learn(id, how, silent) {
   var rc = RCBY[id];
   if (!rc || ch().known[id]) return false;
   ch().known[id] = 1;
-  sayq("Рецептура записана: «" + outName(rc) + "» — " + BR[rc.br].n + ", ступень " + rc.lv + ", стол не проще ступени " + rc.st + (rc.minG ? ", сырьё не ниже очищенного сорта" : "") + "." + (how ? " " + how : ""));
+  if (!silent) sayq("Рецептура записана: «" + outName(rc) + "» — " + BR[rc.br].n + ", ступень " + rc.lv + ", стол не проще ступени " + rc.st + (rc.minG ? ", сырьё не ниже очищенного сорта" : "") + "." + (how ? " " + how : ""));
   return true;
 }
 function nm(k) { return low(FAM[k] ? FAM[k].n[0] : LAB.ITEMS[k] ? LAB.ITEMS[k].n : k); }
