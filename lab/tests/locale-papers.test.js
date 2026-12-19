@@ -79,6 +79,10 @@ for (const lang of ["ru","en","uk","zh","ru"]) {
     const ref=L.game.G.noteList.find(n=>n.src.lib===q.id).src;
     const raw=L.library.noteText(ref), display=L.library.readingDisplay(ref,raw);
     const body=L.i18n.text(q.x);
+    if(lang==="zh" && q.era.startsWith("P")){
+      assert.match(L.i18n.text(q.a),/“深层”设施/);
+      if(q.x.includes("завода «Глубина»")) assert.ok(body.includes("“深层”工厂"));
+    }
     for(const k of [q.t,q.a,q.x,...q.x.split("\n\n")]) assert.ok(L.i18n.hasExact(k),q.id);
     assert.equal(body,q.x.split("\n\n").map(L.i18n.text).join("\n\n"));
     assert.match(body,(q.era==="K" ? arkCues[lang][Number(q.id.slice(3))-13] : {C:cues,I:gardenCues,M:mechanismCues,O:reflectionCues,P:foothillsCues}[q.era[0]][lang][Number(q.id.at(-1))-1]),q.id+" "+lang);

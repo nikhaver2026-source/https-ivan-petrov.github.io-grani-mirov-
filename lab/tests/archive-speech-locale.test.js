@@ -270,7 +270,7 @@ const wellspringBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^i_b[0-9]+$/
 assert.equal(reflectionBooks.length,24);
 assert.equal(wellspringBooks.length,22);
 const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24"].map(id=>lab.LIB.items.find(q=>q.id===id));
-const foothillsBooks = ["p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12","p_b13","p_b14","p_b15","p_b16","p_b17","p_b18","p_b19","p_b20"].map(id=>lab.library.byId(id));
+const foothillsBooks = ["p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12","p_b13","p_b14","p_b15","p_b16","p_b17","p_b18","p_b19","p_b20","p_b21","p_b22"].map(id=>lab.library.byId(id));
 // A sentence-ending quote belongs to the current utterance, even when
 // a following sentence is long enough to start a new speech buffer.
 for (const [lang, end, next] of [
@@ -284,6 +284,8 @@ for (const [lang, end, next] of [
   const chunks = speech._chunk(prefix + end + next, lang);
   assert.deepEqual(Array.from(chunks), [prefix + end, next]);
 }
+assert.equal(foothillsBooks.length,22);
+assert.deepEqual(foothillsBooks.map(q=>q.id),Array.from(lab.LIB.items.filter(q=>q.kind==="book" && q.id.startsWith("p_b")),q=>q.id).sort());
 for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks,...foothillsBooks]) {
   lab.agen.eraOf = () => book.era[0];
   lab.game.G.L = book.minL || (book.era[0]==="P" ? 11 : 61);
@@ -389,6 +391,7 @@ for (const [id, category, value] of [
   ["p_b14","songs",38], ["p_b15","songs",38],
   ["p_b16","fiction",38], ["p_b17","fiction",38], ["p_b18","fiction",38],
   ["p_b19","children",40], ["p_b20","children",40],
+  ["p_b21","history",44], ["p_b22","memoir",42],
   ["m_b14","fiction",38], ["m_b15","poetry",38],
   ["m_b16","cook",42], ["m_b17","humor",34],
   ["m_b18","nature",40], ["m_b19","philosophy",40], ["m_b24","sleep",44]
