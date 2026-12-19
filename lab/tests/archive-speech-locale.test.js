@@ -267,8 +267,10 @@ for (const sign of signs) for (const id of ["m_d14","m_d15","m_d16"]) {
 // Read the same Reflection books again after loading a save in another language.
 lab.agen.eraOf = () => "O";
 lab.game.G.L = 49;
-for (const id of ["o_b08", "o_b09", "o_b10", "o_b11", "o_b12", "o_b13", "o_b14", "o_b16", "o_b17", "o_b18", "o_b19", "o_b20", "o_b21", "o_b22"]) {
-  const book = lab.LIB.items.find(q => q.id === id);
+const reflectionBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^o_b[0-9]+$/.test(q.id));
+assert.equal(reflectionBooks.length,24);
+for (const book of reflectionBooks) {
+  const id = book.id;
   let earned;
   for (const lang of ["en", "uk", "zh", "en"]) {
     lab.settings.language = lang;
@@ -353,7 +355,7 @@ for (const lang of ["uk", "zh", "ru", "en"]) {
 }
 
 for (const [id, genre, limit, key] of [
-  ["o_b11", "acoustic", 3, "quiet"], ["o_b17", "acoustic", 3, "quiet"], ["o_b18", "acoustic", 3, "quiet"], ["o_b12", "med", 4, "medic"]
+  ["o_b11", "acoustic", 3, "quiet"], ["o_b17", "acoustic", 3, "quiet"], ["o_b18", "acoustic", 3, "quiet"], ["o_b12", "med", 4, "medic"], ["o_b23", "sleep", 3, "sleeper"]
 ]) {
   const skill = lab.ach.PERKS[key];
   for (const lang of ["ru","en","uk","zh"]) {
@@ -379,17 +381,17 @@ for (const [id, genre, limit, key] of [
   }
 }
 
-// Read Lanskoy at either side of each science threshold and after the cap.
+// Check both scientific works before and after the thresholds and at the cap.
 for (const lang of ["ru", "en", "uk", "zh"]) {
   const thresholds = [5, 12, 21];
   const earned = count => thresholds.filter(x => x <= count).length;
   const words = text => text.replace(/[\s,—]/gu, "");
-  for (const n of [3, 4, 5, 10, 11, 12, 19, 20, 21]) {
+  for (const id of ["o_b20", "o_b24"]) for (const n of [3, 4, 5, 10, 11, 12, 19, 20, 21]) {
     freshReader(lang, "science", n);
     const g = lab.game.G;
     g.lib.mind = earned(n);
     g.mind = 10 + g.lib.mind;
-    const spoken = checkVoice(readAt("o_b20","shelf"),lang);
+    const spoken = checkVoice(readAt(id,"shelf"),lang);
     const cap = lab.i18n.text("Больше книги о науке интеллекта не прибавят — дальше он растёт от дел и очков уровня.");
     assert.equal(words(spoken).includes(words(cap)), n === 20, spoken.slice(-230)+" | "+cap);
     if (thresholds.includes(n+1)) {
@@ -401,7 +403,7 @@ for (const lang of ["ru", "en", "uk", "zh"]) {
         uk:"підвищення інтелекту: "+left,zh:"还需阅读"+left+"本科学书籍"}[lang];
       assert.ok(words(spoken).includes(words(phrase)),spoken.slice(-180));
     }
-    checkVoice(readAt("o_b20","shelf"),lang);
+    checkVoice(readAt(id,"shelf"),lang);
     assert.equal(g.lib.cnt.science,n+1);
     assert.equal(g.lib.mind,earned(n+1));
     assert.equal(g.mind,10 + earned(n+1));

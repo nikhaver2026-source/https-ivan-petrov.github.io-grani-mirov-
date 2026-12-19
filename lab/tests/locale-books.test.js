@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-archive-docs|loca
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -388,7 +388,7 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       assert.match(display.x,{
         ru:/сорок лет.*два звонка — вверх.*три звонка — вниз.*Гармонь в этой книге так и не заиграла.*обвела его дважды: «Два»/s,
         en:/forty years.*rang twice, up.*rang three times, down.*accordion never played.*circled it twice: ‘Two/s,
-        uk:/сорок років.*два дзвінки — вгору.*три дзвінки — вниз.*Гармошка в цій книзі так і не заграла.*обвела двічі: «Два»/s,
+        uk:/сорок років.*два дзвінки — вгору.*три дзвінки — униз.*Гармошка в цій книзі так і не заграла.*обвела двічі: «Два»/s,
         zh:/四十年.*两声铃，往上.*三声铃，往下.*手风琴始终没响.*圈了两遍：「二/s
       }[lang]);
     } else if(id==="o_b03"){
@@ -532,6 +532,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/towards three.*top down.*Kotsi.*Vera.*Matvey.*I’m on the air.*Lidia.*Tikhon.*Roman.*semitone higher.*speaks second.*Parrot.*Don’t answer.*move at once.*back facing out.*Over/s,
         uk:/до третьої.*Згори вниз.*Котсі.*Віра.*Матвій.*Я в ефірі.*Лідія.*Тихон.*Роман.*пів тону вище.*завжди другим.*Папугою.*не відповідати.*одразу міняти місце.*зворотним боком назовні.*Прийом/s,
         zh:/三点.*从上往下.*科齐.*薇拉.*马特维.*我在电台.*莉季娅.*季洪.*罗曼.*高了半音.*第二个开口.*鹦鹉.*别回应.*立刻换地方.*反面朝外.*请回答/s
+      }[lang]);
+    } else if(id==="o_b23"){
+      assert.match(display.x,{
+        ru:/тридцать суток.*не в той.*через неделю.*не дольше двадцати минут.*не холодно.*не пейте кофе.*выдох будет длиннее вдоха.*дважды.*три раза.*ушёл вниз.*утро мы назначим сами/s,
+        en:/thirty days.*wrong capsule.*a week.*no longer than twenty minutes.*not cold.*or drink coffee.*longer to breathe out than to breathe in.*Twice.*three times.*went down.*ourselves when morning comes/s,
+        uk:/тридцять діб.*не в тій.*За тиждень.*не довше двадцяти хвилин.*не холодно.*не пийте кави.*видих буде довшим за вдих.*Двічі.*тричі.*пішов униз.*ранок ми призначимо самі/s,
+        zh:/三十天.*换了一个舱.*一个星期.*别超过二十分钟.*不能冷.*别喝.*咖啡.*呼气要比吸气长.*两次.*三下.*往下走.*我们自己定/s
+      }[lang]);
+    } else if(id==="o_b24"){
+      assert.match(display.x,{
+        ru:/три.*правую руку.*Это не так.*переднее и заднее.*Левую перчатку.*левых аминокислот.*правые.*мятой.*тмином.*только гипотеза.*не всходят.*из-за свода.*меньше/s,
+        en:/three.*right hand.*It doesn’t.*front and back.*left glove.*left-handed amino acids.*right-handed.*mint.*caraway.*only a hypothesis.*never sprout.*beyond the vault.*less/s,
+        uk:/троє.*праву руку.*Це не так.*перед і зад.*Ліву рукавичку.*лівих амінокислот.*праві.*м’ятою.*кмином.*лише гіпотеза.*не проростає.*з-за склепіння.*менше/s,
+        zh:/三个人.*右手.*其实不对.*前后.*左手手套.*左手型氨基酸.*右手型.*薄荷.*葛缕子.*只是假说.*发不了芽.*穹顶那边.*要少/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
