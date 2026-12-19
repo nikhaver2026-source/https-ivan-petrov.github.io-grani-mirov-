@@ -14,7 +14,7 @@
 "use strict";
 var LAB = window.LAB, S = LAB.settings;
 function loc(t) { return LAB.i18n.text(t); }
-function say(t, o) { LAB.say(loc(t), o); }
+function say(t, o) { LAB.say(o && o.prelocalized ? t : loc(t), o); }
 function sayq(t) { LAB.say(t, { interrupt: false }); }
 /* (3.7, нелогичность) склейка фраз: точка — только если на конце ещё нет знака (LAB.dot, engine.js) */
 function dot(s) { return LAB.dot(s); }
@@ -33,6 +33,17 @@ function itemText(it) {
   if (it.kind === "slider" || it.kind === "choice" || it.kind === "toggle") l += ": " + valueText(it);
   if (it.disabled && !it.info) l += " — недоступно";
   return l;
+}
+function displayItem(it) {
+  var text = itemText(it);
+  return it.speech && it.speech.prelocalized ? text : loc(text);
+}
+function positionSpeech(w) {
+  var count = loc("Пункт {current} из {total}").replace("{current}", w.i + 1).replace("{total}", w.items.length);
+  var it = w.items[w.i], speech = w.note && w.items[0].speech;
+  var title = speech ? w.title : loc(w.title);
+  var separator = LAB.i18n.code() === "zh" ? "：" : ": ";
+  say(dot(title) + " " + count + separator + displayItem(it), speech);
 }
 function valueText(it) {
   var v = it.get();
@@ -264,7 +275,12 @@ function adjust(it, dir) {
 function readAll() {
   var w = top(); if (!w) return;
   /* пункт, что кончается точкой или другим знаком, второй точки не получает («ступени.. 2.») */
-  say(dot(w.title) + " " + w.items.map(function (it, i) { return (i + 1) + ". " + dot(itemText(it)); }).join(" "), w.note && w.items[0].speech);
+  var speech = w.note && w.items[0].speech;
+  if (w.note && LAB.Speech.noteBusy()) LAB.Speech.endNote();
+  var lines = w.items.map(function (it, i) {
+    return (i + 1) + ". " + dot(speech ? displayItem(it) : itemText(it));
+  });
+  say(dot(w.title) + " " + lines.join(" "), speech);
 }
 
 /* ════════ ОТРИСОВКА (для зрячих помощников) ════════
@@ -280,13 +296,13 @@ function render() {
   var w = top();
   if (!w) { if (!box.hidden) box.hidden = true; shown.w = null; return; }
   if (box.hidden) box.hidden = false;
-  setText(tt, loc(w.title));
-  var texts = w.items.map(function (it) { return loc(itemText(it)) + (it.disabled ? "\u0001" : ""); }), key = w.title + "\u0002" + texts.join("\u0003");
+  setText(tt, w.items[0].speech && w.items[0].speech.prelocalized ? w.title : loc(w.title));
+  var texts = w.items.map(function (it) { return displayItem(it) + (it.disabled ? "\u0001" : ""); }), key = w.title + "\u0002" + texts.join("\u0003");
   if (shown.w !== w || shown.key !== key || list.children.length !== w.items.length) {
     list.innerHTML = "";
     w.items.forEach(function (it, i) {
       var li = document.createElement("li");
-      li.textContent = loc(itemText(it));
+      li.textContent = displayItem(it);
       if (it.lang) li.lang=it.lang;
       if (it.disabled) li.className = "off";
       li.addEventListener("click", function () { w.i = i; render(); activate(); });
@@ -1165,8 +1181,9 @@ function openDoc(n, back) {
   var raw = gm().docInfo(n), links = docLinks(n, raw);
   G().lastDoc = n.id;
   var d = gm().archivedNoteForDisplay(n, raw);
-  var author = d.a ? loc(d.a) : "";
-  note(loc(d.t), (author ? author.charAt(0).toUpperCase() + author.slice(1) + ". " : "") + loc(d.x) + (links.length ? " " + loc("Связанных документов в архиве") + ": " + links.length + "." : ""), back, {
+  var field = function (text) { return d.speechLocale ? text : loc(text); };
+  var author = d.a ? field(d.a) : "";
+  note(field(d.t), (author ? dot(author.charAt(0).toUpperCase() + author.slice(1)) + " " : "") + field(d.x) + (links.length ? " " + loc("Связанных документов в архиве") + ": " + links.length + "." : ""), back, {
     speechLocale: d.speechLocale,
     extra: links.map(function (l) {
       // Match on the source name above, but render the target in the active locale.
@@ -1301,14 +1318,14 @@ function note(title, text, after, opts) {
   var paras = [], curp = "", limit = LAB.i18n.code() === "zh" ? 100 : 220;
   parts.forEach(function (p) { if ((curp + p).length > limit && curp) { paras.push(curp.trim()); curp = p; } else curp += p; });
   if (curp.trim()) paras.push(curp.trim());
-  var spoken = opts.speechLocale ? { speechLocale: opts.speechLocale } : undefined;
+  var spoken = opts.speechLocale ? { speechLocale: opts.speechLocale, prelocalized: true } : undefined;
   var items = paras.map(function (p) { return { label: p, keep: true, speech: spoken, fn: function () { say(p, spoken); } }; });
   if (opts.extra) items = items.concat(opts.extra);
   items.push({ label: opts.closeLabel || "Закрыть", fn: function () { LAB.Speech.endNote(); if (after) after(); else if (!top() && screen === "game") say("Игра."); } });
   A("play", "paper");
   var w = menu(title, items, { silent: true, puzzle: !!opts.puzzle, onClose: opts.onClose });
   if (w) w.note = true;
-  say(dot(title) + " " + text, { interrupt: !opts.queue, read: true, note: true, speechLocale: opts.speechLocale });
+  say(dot(title) + " " + text, { interrupt: !opts.queue, read: true, note: true, speechLocale: opts.speechLocale, prelocalized: !!spoken });
 }
 
 /* ════════ МАСТЕРСКАЯ ════════ */
@@ -1387,11 +1404,17 @@ function gesture(g) {
       if (g.dir === "R") { move(1); return true; }
       if (g.dir === "L") { move(-1); return true; }
       var it = w.items[w.i];
-      if (g.dir === "U") { if (!adjust(it, 1)) say(dot(w.title) + " Пункт " + (w.i + 1) + " из " + w.items.length + ": " + itemText(it)); return true; }
+      if (g.dir === "U") {
+        if (!adjust(it, 1)) {
+          if (w.note && LAB.Speech.noteBusy()) LAB.Speech.endNote();
+          positionSpeech(w);
+        }
+        return true;
+      }
       if (g.dir === "D") { if (!adjust(it, -1)) { if (!closeTop()) LAB.UI.error(); } return true; }
     }
     if (g.kind === "dtap") { activate(); return true; }
-    if (g.kind === "tap") { if (w.note && LAB.Speech.noteBusy()) LAB.Speech.endNote(); say(itemText(w.items[w.i])); return true; }
+    if (g.kind === "tap") { if (w.note && LAB.Speech.noteBusy()) LAB.Speech.endNote(); say(itemText(w.items[w.i]), w.items[w.i].speech); return true; }
     return true;
   }
   if (g.n === 2 && g.kind === "swipe" && g.dir === "D") { if (!closeTop()) LAB.UI.error(); return true; }
@@ -1418,19 +1441,18 @@ function key(act) {
   /* записка читается, а игрок ходит по ней клавишами — чтение целиком уступает выбранному абзацу */
   if (w.note && LAB.Speech.noteBusy() && /^(next|prev|first|last|inc|dec|repeat)$/.test(act)) LAB.Speech.endNote();
   var quiet = false;
-  var where = function () { return dot(w.title) + " Пункт " + (w.i + 1) + " из " + n + ": " + itemText(w.items[w.i]); };
   switch (act) {
     case "next": move(1); return true;
     case "prev": move(-1); return true;
     case "first": case "last":
       w.i = act === "first" ? 0 : n - 1; LAB.UI.move(); render();
-      if (!quiet) say(itemText(w.items[w.i]));
+      if (!quiet) say(itemText(w.items[w.i]), w.items[w.i].speech);
       return true;
     case "inc": case "dec":
-      if (!adjust(it, act === "inc" ? 1 : -1) && !quiet) say(where());
+      if (!adjust(it, act === "inc" ? 1 : -1) && !quiet) positionSpeech(w);
       return true;
     case "select": activate(); return true;
-    case "repeat": if (!quiet) say(where()); return true;
+    case "repeat": if (!quiet) positionSpeech(w); return true;
     case "all": readAll(); return true;
     case "hush": LAB.Speech.hush(); return true;
     case "histBack": LAB.history.show(-1); return true;

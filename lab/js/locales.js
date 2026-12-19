@@ -35,6 +35,7 @@ L.addTapeTranslation=function(title, author, paragraphs){
   ["Настройки", "Settings", "Налаштування", "设置"],
   ["Выход", "Quit", "Вихід", "退出游戏"],
   ["Назад", "Back", "Назад", "返回"],
+  ["Пункт {current} из {total}", "Item {current} of {total}", "Пункт {current} із {total}", "第{current}项，共{total}项"],
   ["Закрыть", "Close", "Закрити", "关闭"],
   ["Языки", "Language", "Мова", "语言"],
   ["Недоступно", "Unavailable", "Недоступно", "不可用"],

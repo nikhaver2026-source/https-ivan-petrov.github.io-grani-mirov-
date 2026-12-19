@@ -135,7 +135,7 @@ LAB.canVib = function () {
 LAB.safe = function (fn, fb) { try { return fn(); } catch (e) { try { console.warn("[Лаборатория]", e); } catch (_) { /* */ } return fb; } };
 /* (3.7, нелогичность) Склейка фраз: точка в конце — только если там ещё нет знака (и за кавычкой тоже).
    Прежде клеили «фраза» + ". " — и звучало «3 шт.. Заварить», «Тарасова Д.. В два часа», «Что нового?. Сейчас». */
-LAB.dot = function (s) { s = String(s == null ? "" : s).replace(/\s+$/, ""); return !s || /[.!?…:;][»"”')]*$/.test(s) ? s : s + "."; };
+LAB.dot = function (s) { s = String(s == null ? "" : s).replace(/\s+$/, ""); return !s || /[.!?…:;。！？：；][»"”')’」』》）]*$/.test(s) ? s : s + "."; };
 
 /* ════════ АУДИО-ДВИЖОК ════════ */
 function vol01(v) { return v == null ? 1 : Math.max(0, Math.min(1, +v)); }
@@ -985,7 +985,9 @@ var Speech = {
   say: function (text, opts) {
     opts = opts || {};
     text = String(text == null ? "" : text);
-    if (LAB.i18n && !opts.recorded) text = LAB.i18n.text(text);
+    // The document reader has already resolved its fields. A second pass
+    // can replace quoted words or Ukrainian prose with menu labels.
+    if (LAB.i18n && !opts.recorded && !opts.prelocalized) text = LAB.i18n.text(text);
     if (!text.replace(/\s+/g, "")) return;
     this.sayN = (this.sayN || 0) + 1;
     var P = this.PRIO, prio = this._prio(opts), user = this.isUser();

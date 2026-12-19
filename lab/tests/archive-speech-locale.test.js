@@ -575,3 +575,59 @@ for (const lang of ["en","uk","zh","ru"]) {
     if (target) assert.ok(chemistry.known(target));
   }
 }
+
+// A pretranslated paragraph may contain exact Russian dictionary keys. Display,
+// focus and repeat must keep those words, but localise the window controls.
+lab.ui.closeAll();
+ctx.document.body = { setAttribute() {} };
+const list = {children:[], set innerHTML(value){ this.children=[]; }, appendChild(li){ this.children.push(li); }};
+const elements = { win:{}, winTitle:{}, winList:list };
+ctx.document.getElementById = id=>elements[id] || null;
+ctx.document.createElement = ()=>({addEventListener(){}});
+lab.ui.setScreen("menu");
+for (const [lang,title,paragraph,position,close] of [
+  ["uk","Щоденник","Потроху, по ковтку, часто. Три дзвінки — вниз — і тиша.","Пункт 1 із 2","Закрити"],
+  ["en","Diary","The sign says «Назад».","Item 1 of 2","Close"],
+  ["zh","日记","牌子上写着“Назад”。","第1项，共2项","关闭"],
+  ["ru","Дневник","Негромко, но часто.","Пункт 1 из 2","Закрыть"]
+]) {
+  lab.settings.language = lang;
+  lab.ui.note(title,paragraph,null,{speechLocale:lang});
+  const hear = () => {
+    const chunks=finish();
+    assert.ok(chunks.length && chunks.every(c=>c.voice===(lang==="zh"?"cmn":lang)),lang);
+    return chunks.map(c=>c.input).join("").replace(/\s/gu,"");
+  };
+  const check = response=>assert.ok(response.includes(paragraph.replace(/\s/gu,"")),response);
+  check(hear());
+  assert.equal(list.children[0].textContent,paragraph);
+  assert.equal(list.children[1].textContent,close);
+  lab.ui.key("repeat");
+  const repeated=hear();
+  check(repeated);
+  assert.ok(repeated.includes(position.replace(/\s/gu,"")),repeated);
+  lab.ui.gesture({kind:"swipe",n:1,dir:"U"});
+  assert.equal(hear(),repeated);
+  lab.ui.key("last");
+  assert.equal(hear(),close);
+  lab.ui.key("first");
+  check(hear());
+  lab.ui.gesture({kind:"tap",n:1});
+  check(hear());
+  lab.ui.key("all");
+  const all=hear();
+  check(all);
+  assert.ok(all.includes(close),all);
+  assert.doesNotMatch(all, /[。！？]\./u);
+  lab.ui.closeAll();
+  // Interrupt an active note instead of waiting for the last sentence.
+  lab.ui.note(title, paragraph.repeat(30), null, {speechLocale:lang});
+  assert.ok(speech.noteBusy());
+  synth.length = 0;
+  lab.ui.gesture({kind:"swipe", n:1, dir:"R"});
+  const current = lab.ui.top().items[1].label;
+  assert.equal(hear(), current.replace(/\s/gu,""));
+  assert.ok(!speech.noteBusy());
+  lab.ui.closeAll();
+}
+console.log("OK: localised note text, position and controls with keyboard and gestures");
