@@ -16,6 +16,8 @@ for (const [level,first,second] of [[10,false,false],[11,true,true],[20,true,tru
   const ids=L.library.pool("book").map(q=>q.id);
   assert.equal(ids.includes("p_b01"),first);
   assert.equal(ids.includes("p_b02"),second);
+  assert.equal(ids.includes("p_b03"),second);
+  assert.equal(ids.includes("p_b04"),first);
 }
 for (const [level, bothDepths, lateOnly] of [
   [60,false,false], [61,true,false], [67,true,false], [68,true,true],
@@ -29,7 +31,7 @@ for (const [level, bothDepths, lateOnly] of [
     assert.equal(ids.includes("m_b19"),lateOnly,level+" "+lang);
   }
 }
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const perkOnly=["med","acoustic","manual","trade","shoot","blast"].includes(book.cat);
@@ -56,9 +58,9 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     assert.equal(xp,12); // 4 base, 5 for length and the manual bonus of 3.
     assert.equal(L.game.G.lib.cnt.manual,1);
   }
-  if(id==="p_b01" || id==="p_b02"){
+  if(["p_b01","p_b02","p_b03","p_b04"].includes(id)){
     // The original Russian text lengths awarded 8 and 9 XP before editing.
-    assert.equal(xp,id==="p_b01"?8:9);
+    assert.equal(xp,{"p_b01":8,"p_b02":9,"p_b03":8,"p_b04":9}[id]);
     const source=JSON.parse(read("tools/texts_src/lib_p.json")).items.find(q=>q.id===id);
     assert.deepEqual(JSON.parse(JSON.stringify(book)),source);
   }
@@ -791,6 +793,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/without a needle.*increase in pressure.*area.*ten strokes.*hissing and bubbling.*Never unscrew.*whistle.*smell.*dew.*Stop the pump.*release the pressure.*make sure.*strip of paper.*pressure relief valve.*two tonnes holds one tonne.*never sneaks up/s,
         uk:/без голки.*приріст тиску.*площа.*десять рухів.*шипіння й булькання.*Ніколи не відкручуйте.*свист.*запах.*роса.*Зупиніть насос.*скиньте тиск.*переконайтеся.*смужкою паперу.*запобіжний клапан.*дві тонни тримає тонну.*не підкрадається/s,
         zh:/不带针头.*压强的增量.*面积.*摇十下.*嘶嘶声和咕嘟声.*绝对不能拧开.*哨声.*热油味.*油珠.*先停泵.*再泄压.*确认.*纸条.*安全阀.*两吨.*托住一吨.*从不悄悄靠近/s
+      }[lang]);
+    } else if(id==="p_b03"){
+      assert.match(display.x,{
+        ru:/шелестом.*визжит.*низко.*остановите.*тонко.*после полной остановки.*не меряйте.*щёлкает.*дважды.*один раз.*третий год.*точность.*скорость.*доволен/s,
+        en:/rustle.*squeals.*low growl.*Stop the lathe.*high note.*stop completely.*never measure.*clicks.*twice.*once.*three years.*Precision.*speed.*happy/s,
+        uk:/шелестом.*вищить.*низько.*Зупиніть.*тонко.*після повної зупинки.*не міряйте.*клацає.*Двічі.*один раз.*третій рік.*точність.*швидкість.*задоволений/s,
+        zh:/沙沙作响.*尖叫.*低低.*停机.*高音.*完全停稳.*绝不能.*咔哒响.*量两遍.*切一刀.*快三年.*精度.*速度.*高兴/s
+      }[lang]);
+    } else if(id==="p_b04"){
+      assert.match(display.x,{
+        ru:/полдня.*Газ и проводку оставь мастеру.*Перекройте воду.*выньте их.*у самого уха.*Выньте батарейки.*на ночь верёвкой.*работать нельзя.*от себя.*никогда не заменяйте.*того же номинала.*электрика/s,
+        en:/half a day.*Leave gas and wiring.*Turn off the water.*take them out.*next to your ear.*Take out the batteries.*rope overnight.*Never use an axe.*away from you.*Never replace.*same rating.*electrician/s,
+        uk:/пів дня.*Газ і проводку залиш майстрові.*Перекрийте воду.*вийміть їх.*біля самого вуха.*Вийміть батарейки.*на ніч мотузкою.*працювати не можна.*від себе.*ніколи не замінюйте.*того самого номіналу.*електрика/s,
+        zh:/半天.*燃气和电线.*专业师傅.*先关水.*取出来.*耳边.*取出电池.*绳子捆紧.*不能再用.*远离自己.*绝不能.*相同额定值.*电工/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
