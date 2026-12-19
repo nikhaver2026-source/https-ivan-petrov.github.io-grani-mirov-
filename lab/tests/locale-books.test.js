@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-archive-docs|loca
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -30,6 +30,11 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
   if(book.cat==="med"||book.cat==="acoustic"||book.cat==="manual") assert.doesNotMatch(panel.x,/Echo:/);
   else assert.match(panel.x, book.cat==="tech"?/Echo: Nothing new for the workshop\./:book.cat==="science"?/Echo: Science books left to read before intelligence increases: 4\./:/Echo: The book helps you relax\./);
   assert.ok(xp>0);
+  if (id==="m_b07" || id==="m_b08") {
+    assert.equal(book.cat,"manual");
+    assert.equal(xp,12); // 4 base, 5 for length and the manual bonus of 3.
+    assert.equal(L.game.G.lib.cnt.manual,1);
+  }
   const originalXP=xp;
   assert.equal(calm,calmReward);
   L.game.G=JSON.parse(JSON.stringify(L.game.G));
@@ -605,6 +610,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/a little later and a little lower.*single night.*rain.*footsteps.*Ending one.*don’t like it.*Ending two.*up to the windows.*Ending three.*breathing.*a little later and a little lower.*two of them.*write a fourth.*window number four.*closed for stocktaking.*give out paper/s,
         uk:/трохи пізніше й трохи нижче.*за одну ніч.*дощ.*кроки.*перша.*не люблю.*друга.*по самі вікна.*третя.*подих.*трохи пізніше й трохи нижче.*уже двоє.*допишіть четверту.*віконце номер чотири.*зачинене на переоблік.*папір видають/s,
         zh:/稍晚一点，音调稍低一点.*一夜之间.*雨.*脚步声.*第一个结局.*不喜欢.*第二个结局.*涨到窗户.*第三个结局.*呼吸声.*稍晚一点，音调稍低一点.*两个在听.*添上第四个.*四号窗口.*窗口关着.*纸照发/s
+      }[lang]);
+    } else if(id==="m_b07"){
+      assert.match(display.x,{
+        ru:/первая.*третья.*щелчок, шелест, короткий звонок.*дважды.*пятая.*вместе с ним.*никогда.*восьмая.*четыре процента быстрее.*одиннадцатая.*круг.*последняя.*вне очереди.*Пометка ОКО/s,
+        en:/One.*Three.*click, a rustle, a short ring.*twice.*Five.*takes him along.*Cleaners never.*Eight.*four per cent faster.*Eleven.*circle.*Final article.*without queuing.*Note from EYE/s,
+        uk:/перша.*третя.*Клацання, шелест, короткий дзвінок.*двічі.*п’ята.*разом із ним.*ніколи.*восьма.*чотири відсотки швидше.*одинадцята.*коло.*остання.*поза чергою.*Примітка ОКА/s,
+        zh:/第一条.*第三条.*咔哒.*沙沙.*叮一声.*两遍.*第五条.*一起优先.*从不优先.*第八条.*快百分之四.*第十一条.*圈.*最后一条.*免排队.*监控之眼/s
+      }[lang]);
+    } else if(id==="m_b08"){
+      assert.match(display.x,{
+        ru:/откачивает.*впереди.*нагнетает.*сзади.*до щелчка.*адрес.*пояском вперёд.*Не толкать.*свист.*выше.*под уклон.*стук.*до сорока.*диспетчеру номер трубы.*одной ноте.*ремонтника.*Кота.*не доставать.*Один поясок.*Два.*Три.*не быстрее.*громче.*три смены.*Колыбель.*с песком/s,
+        en:/draws air out ahead.*forces it in behind.*until it clicks.*address.*felt belt first.*Don’t push.*whistle rises in pitch.*downhill.*thud.*count to forty.*dispatcher the tube number.*single note.*repairman.*Do not take the cat.*One belt.*Two.*Three.*usual speed.*louder.*three shifts.*Cradle.*with sand/s,
+        uk:/відкачує.*перед капсулою.*нагнітає.*позаду.*до клацання.*адресу.*паском уперед.*Не штовхайте.*свист стає вищим.*під ухил.*стукіт.*до сорока.*диспетчерові номер труби.*одній ноті.*ремонтника.*Не діставайте кота.*Один пасок.*Два.*Три.*не швидше.*гучніше.*три зміни.*Колиски.*з піском/s,
+        zh:/前方抽走空气.*后方打进空气.*咔哒.*地址.*毡带.*先放进去.*别推.*哨音越来越高.*往下滑.*咚.*数到四十.*管道编号报给调度员.*同一个音.*维修工.*别把猫.*一道环带.*两道.*三道.*一样快.*更响.*三个班次.*摇篮.*沙子/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
