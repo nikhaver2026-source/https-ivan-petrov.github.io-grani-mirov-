@@ -103,6 +103,24 @@ const staticDocClues={
     uk:/дванадцять осіб.*Двадцять друга.*триста дев’яносто два.*Нуль годин двадцять.*сім тисяч чотириста.*майже до нуля.*Нуль годин сорок.*чотириста десять.*ротора гул триває.*Насоси.*Гул триває.*Перша година двадцять.*Сьома година сорок.*Рудій.*Постраждалих немає.*не кликали/s,
     zh:/十二人.*二十二点整.*七千三百九十二米.*零点二十分.*七千四百米.*几乎为零.*零点四十分.*七千四百一十米.*转盘.*仍在继续.*停泵.*仍在继续.*一点二十分.*七点四十分.*鲁达娅.*无人受伤.*没人请我们/s
   },
+  p_d04:{
+    ru:/четыреста десять.*не ослабло, а окрепло.*сорок одну секунду.*не было слышно.*Бурение не возобновлять.*семь тысяч триста.*Слушать.*Глотов воздержался/s,
+    en:/four hundred and ten.*stronger, not weaker.*forty-one seconds.*couldn’t be heard.*Do not resume drilling.*seven thousand three hundred.*Listen.*Glotov abstained/s,
+    uk:/чотириста десять.*не ослабла, а посилилася.*сорок одну секунду.*не було чути.*Буріння не поновлювати.*сім тисяч триста.*Слухати.*Глотов утримався/s,
+    zh:/七千四百一十米.*没有减弱，反而增强了.*四十一秒.*听不见.*不恢复钻探.*七千三百米.*听.*格洛托夫工长弃权/s
+  },
+  p_d05:{
+    ru:/семь тысяч триста.*четыре часа.*сорока минут.*сорок одна секунда.*дважды в сутки, а не шесть раз.*за час до подъёма.*от плотины.*семи утра.*дыханием.*только здесь.*по-старому/s,
+    en:/seven thousand three hundred.*four hours.*forty minutes.*forty-one seconds.*twice a day, not six times.*An hour before.*away from the dam.*seven in the morning.*Breathing.*only here.*old wording/s,
+    uk:/сім тисяч триста.*чотири години.*сорока хвилин.*сорок одна секунда.*двічі на добу, а не шість разів.*За годину до.*від греблі.*сьомої ранку.*диханням.*тільки тут.*по-старому/s,
+    zh:/七千三百米.*四小时.*四十分钟.*四十一秒.*每天有两次，并非六次.*上升前一小时.*游离大坝.*早上七点.*呼吸.*只限这里.*照旧/s
+  },
+  p_d06:{
+    ru:/спокойная.*не отмечено.*не выявлено.*красных чернил.*отсутствием синих.*круглосуточно.*Наверх — эту.*Настоящую — в сейф.*правда/s,
+    en:/calm.*No local tremors.*No hazardous.*red ink.*lack of blue ink.*round the clock.*Send this one up.*real one goes in the safe.*truth/s,
+    uk:/спокійна.*не зафіксовано.*не виявлено.*червоного чорнила.*відсутність синього.*цілодобово.*Нагору оце.*Справжнє в сейф.*правда/s,
+    zh:/平稳.*未记录到.*未发现危险.*没有蓝墨水.*红墨水.*昼夜值守.*往上报这一份.*真的那份锁进保险柜.*实话/s
+  },
   o_d10:{
     ru:/Ясенева Лидия Фёдоровна.*пятьдесят два.*Тридцать лет.*одиннадцать пород из двенадцати.*по запаху.*муж Николай.*вес не указан.*на счастье.*Если там пусто.*возвращён пустым.*не возвращено.*проросло/s,
     en:/Lidia Fyodorovna Yaseneva.*fifty-two.*Thirty years.*eleven out of twelve.*by smell.*husband, Nikolai.*weight unspecified.*for luck.*If it’s empty.*returned empty.*not returned.*sprouted/s,
@@ -813,20 +831,31 @@ const staticDocClues={
   }
 };
 load("js/annex_gen.js");
+// The same seismologist signs the experiment, appears on tape and files the reports.
+for(const [lang,name] of Object.entries({ru:"Мельничук",en:"Melnychuk",uk:"Мельничук",zh:"梅利尼丘克"})){
+  L.settings.language=lang;
+  for(const id of ["p_d04","p_d05","p_t05","p_t07","p_l02","rp_f05"]){
+    const q=L.library.byId(id);
+    for(const field of [q.a,q.x].filter(s=>s.includes("Мельничук"))){
+      assert.equal(L.i18n.text(field).split(name).length,field.split("Мельничук").length,id+" "+lang);
+    }
+  }
+}
+L.settings.language="ru";
 const foothillsSource = JSON.parse(read("tools/texts_src/lib_p.json")).items;
-for(const id of ["p_d01", "p_d02", "p_d03"]){
+for(const id of ["p_d01", "p_d02", "p_d03", "p_d04", "p_d05", "p_d06"]){
   const q=L.library.byId(id);
   assert.deepEqual(JSON.parse(JSON.stringify(q)),foothillsSource.find(item=>item.id===id));
-  for(const level of [11,q.minL-1,q.minL,20,21,60,61,80,81]){
+  for(const level of new Set([11,q.minL-1,q.minL,20,21,60,61,80,81])){
     L.game={G:{L:level}};
     assert.equal(L.library.pool("doc").some(item=>item.id===id),
-      (level>=q.minL && level<=20) || (level>=61 && level<=80),id+" "+level);
+      (level>=q.minL && level<=20) || (q.era.includes("M") && level>=61 && level<=80),id+" "+level);
   }
 }
 for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(staticDocClues).map(id=>[id,"docs"])]){
   const q=L.LIB.items.find(record=>record.id===id), state={["lib_"+fixture]:[id],memo:0};
   let panel,menu,xp=0;
-  const level={K:3,P:15,C:29,O:49,M:70,I:84}[q.era[0]];
+  const level=Math.max(q.minL || 1,{K:3,P:15,C:29,O:49,M:70,I:84}[q.era[0]]);
   assert.ok(q.era.includes(L.agen.eraOf(level)),id);
   L.ui={menu(t,items){menu=items;},note(t,x){panel={t,x};}};
   L.game={G:{L:level,notes:{},noteList:[],stats:{},codes:{}},CUR:{fl:{objs:[],doors:[],rooms:[]},fs:{}},advanceTime(){},gainXP(n){xp+=n;},objState(){return state;},placeName(){return "Test";}};
