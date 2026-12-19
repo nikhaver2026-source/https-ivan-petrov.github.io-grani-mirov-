@@ -470,7 +470,7 @@ function readText(q, o) {
     fx = q.kind === "book" ? bookEffect(q) : docEffect(q, o);
   }
   var head = q.kind === "tape" ? LAB.archiveLabel("Запись «{title}»", {title: LAB.i18n.text(q.t)}) : q.kind === "exhibit" || q.kind === "specimen" || q.kind === "cage" ? q.t : q.kind === "photo" ? LBL.photo(q, false) : "«" + titleOf(q, c) + "»";
-  if (q.kind === "film" || q.kind === "paper" || ((q.kind === "book" || q.kind === "doc") && preserved !== null)) head = LAB.archiveLabel("«{title}»", {title: LAB.i18n.text(titleOf(q, c))});
+  if (q.kind === "film" || q.kind === "paper" || q.kind === "labbook" || ((q.kind === "book" || q.kind === "doc") && preserved !== null)) head = LAB.archiveLabel("«{title}»", {title: LAB.i18n.text(titleOf(q, c))});
   var by = "";
   if (q.a && q.kind !== "exhibit") {
     /* Resolve the complete byline before adding the sentence break; an initial

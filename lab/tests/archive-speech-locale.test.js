@@ -457,3 +457,55 @@ for(const rc of bookBlueprints) {
   assert.equal(JSON.stringify(lab.game.G.journal),saved);
 }
 console.log("OK: technical book unlocks and journal translations for",bookBlueprints.length,"blueprints");
+
+// Mark's diary and the calibration log identify the same Anya as the book.
+// Check only linked scenes. Other people may share her first name.
+freshReader("zh","memoir",0);
+const anya = "阿尼娅";
+for (const [id, fixture] of [
+  ["o_b19","shelf"], ["ks_031","tape"], ["ks_078","labbook"],
+  ["o_n04","paper"], ["o_t09","tape"], ["ro_d05","docs"],
+  ["ro_s05","specimen"], ["ro_p01","photo"]
+]) {
+  const spoken = checkVoice(readAt(id,fixture),"zh").replace(/\s/gu,"");
+  assert.ok(spoken.includes(anya),id+" "+spoken.slice(-160));
+  assert.doesNotMatch(spoken,/安妮娅|安尼娅|安雅|安娅/);
+}
+for (const id of ["ro_d05","ro_l04"]) {
+  const hidden = lab.LIB.items.find(q=>q.id===id).hid;
+  assert.ok(lab.i18n.text(hidden).includes(anya),id);
+}
+const diary = lab.LIB.items.find(q=>q.id==="o_y05");
+const cabin = lab.NOTES_L[2].find(q=>q.t==="Записка в каюте");
+const memoir = lab.i18n.text(lab.LIB.items.find(q=>q.id==="o_b19").x);
+const question = "该去哪儿了，马克？";
+assert.equal(memoir.split(question).length,3);
+assert.ok(Object.values(diary).flat().some(line=>typeof line==="string" &&
+  lab.i18n.text(line).includes(anya+"的回响问：“"+question)));
+assert.ok(lab.i18n.text(cabin.x).startsWith(anya+"，"));
+for(const line of ["晚饭在冰箱里。别等我。","我一直等着。"]) {
+  assert.ok(memoir.includes(line) && lab.i18n.text(cabin.x).includes(line),line);
+}
+
+for (const lang of ["zh","en","uk"]) {
+  freshReader(lang,"memoir",0);
+  for (const id of ["ro_d05","ro_l04"]) {
+    const q = lab.LIB.items.find(q=>q.id===id);
+    const hidden = lab.i18n.text(q.hid).replace(/\s/gu,"");
+    const fixture = q.kind === "doc" ? "docs" : "labbook";
+    const hear = () => checkVoice(readAt(id,fixture),lang).replace(/\s/gu,"");
+    assert.ok(!hear().includes(hidden),id);
+    const ref = lab.game.G.noteList.find(n=>n.src.lib===id).src;
+    const view = () => lab.library.readingDisplay(ref,lab.library.noteText(ref)).x.replace(/\s/gu,"");
+    assert.ok(!view().includes(hidden),id);
+    lab.game.G.lib.rev = {[id]:1};
+    assert.ok(hear().includes(hidden) && view().includes(hidden),id);
+  }
+  for (const q of lab.LIB.items.filter(q=>q.kind==="labbook")) {
+    // Reopen each notebook without rolling another formula reward.
+    lab.game.G.lib.read[q.id] = 1;
+    const speechLine = checkVoice(readAt(q.id,"labbook"),lang).replace(/\s/gu,"");
+    assert.ok(speechLine.includes(lab.i18n.text(q.t).replace(/\s/gu,"")),q.id+" "+lang+" "+speechLine.slice(0,120));
+  }
+}
+console.log("OK: Anya in linked records, revealed text and lab notebook titles");
