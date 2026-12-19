@@ -378,3 +378,53 @@ for (const [id, genre, limit, key] of [
     }
   }
 }
+
+// Register the workshop catalogue in game order. Use the real recipe selection,
+// blueprint unlock and journal paths, including names containing inner quotes.
+for (const file of ["b1","b2","b3","b4","b5","deep","deep_sys","d6","d7","d8","d9","d10","d11","d12","d13","d14","d15","depths","goods","medic","arms","traps","workshop","repair","implants","arsenal","chem","chemlab","mastery","forge","exo","drone-catalog","drone"]) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../js", file + ".js"), "utf8"), ctx, { filename:file + ".js" });
+}
+const spokenName = s => s.replace(/[«»“”\s]/gu, "");
+const bookBlueprints = lab.RECIPES.filter(r=>r.bp && lab.workshop.tierOf(r)<=4);
+assert.ok(bookBlueprints.some(r=>r.id==="o_r_stopframe"));
+for (const lang of ["en","uk","zh","ru"]) {
+  freshReader(lang,"tech",0);
+  lab.game.G.bp = {};
+  const picked = lab.workshop.unknownPick(3,"book:o_b13");
+  const line = checkVoice(readAt("o_b13","shelf"),lang);
+  const prefix = {en:"Echo: New workshop blueprint",uk:"Відлуння»: Нова схема майстерні",zh:"回声”：获得工坊新图纸",ru:"Эхо: Новая схема мастерской"}[lang];
+  assert.ok(line.includes(prefix),line.slice(-240));
+  assert.equal(line.split(prefix.split(/[:：]/)[0] + (lang==="zh"?"：":":")).length,2,line.slice(-240));
+  assert.ok(spokenName(line).includes(spokenName(lab.i18n.text(picked.n))),line.slice(-180));
+  assert.ok(line.includes(lab.i18n.text(lab.workshop.clsName(picked))));
+  assert.equal(lab.game.G.bp[picked.id],1);
+  assert.equal(lab.game.G.journal.length,1);
+  assert.ok(!spokenName(checkVoice(readAt("o_b13","shelf"),lang)).includes(spokenName(lab.i18n.text(picked.n))));
+  assert.equal(lab.game.G.journal.length,1);
+}
+
+const radioBook = lab.LIB.items.find(b=>b.id==="o_b13");
+const otherBook = lab.LIB.items.find(b=>b.id==="c_b09");
+for(const rc of bookBlueprints) {
+  const kind = lab.workshop.clsName(rc);
+  assert.ok(lab.i18n.hasExact(rc.n) && lab.i18n.hasExact(kind),rc.id);
+  lab.game.G.bp = {};
+  lab.game.G.journal = [];
+  lab.workshop.learn(rc.id,"Схема — из книги «"+radioBook.t+"».",true);
+  const saved = JSON.stringify(lab.game.G.journal);
+  const [raw] = JSON.parse(saved);
+  assert.equal(raw,"День 14, 09:05 — Схема: «"+rc.n+"» — Схема — из книги «"+radioBook.t+"».");
+  for (const lang of ["en","uk","zh","ru"]) {
+    lab.settings.language = lang;
+    const tr=lab.i18n.text;
+    for (const book of [radioBook,otherBook]) {
+      const label=tr(raw.replace(radioBook.t,book.t));
+      assert.ok(label.includes(tr(rc.n)) && label.includes(tr(book.t)),label);
+      assert.match(label,/14.*09:05/);
+      if(lang==="en" || lang==="zh")assert.doesNotMatch(label,/\p{Script=Cyrillic}/u);
+      if(lang==="uk")assert.doesNotMatch(label,/[ыэёъ]/iu);
+    }
+  }
+  assert.equal(JSON.stringify(lab.game.G.journal),saved);
+}
+console.log("OK: technical book unlocks and journal translations for",bookBlueprints.length,"blueprints");

@@ -170,6 +170,13 @@ var routeDirections={
 function numeric(s,locale){
  var i=codes.indexOf(locale)-1;
  // Journal entries stay in Russian in the save and follow the active language on replay.
+ var blueprint=/^День (\d+), (\d\d:\d\d) — Схема: «(.+)» — Схема — из книги «(.+)»\.$/.exec(s);
+ if(blueprint && dict[blueprint[3]] && dict[blueprint[4]]){
+  var item=line(blueprint[3]), book=line(blueprint[4]);
+  if(locale==="zh")return "第"+blueprint[1]+"天，"+blueprint[2]+"。图纸："+item+"。出自《"+book+"》。";
+  if(locale==="uk")return "День "+blueprint[1]+", "+blueprint[2]+". Схема: "+item+". Із книжки «"+book+"».";
+  return "Day "+blueprint[1]+", "+blueprint[2]+". Blueprint: "+item+". From the book “"+book+"”.";
+ }
  var perk=/^День (\d+), (\d\d:\d\d) — Умение из книг: «([^»]+)»\.$/.exec(s);
  if(perk && dict[perk[3]]){
   var skill=line(perk[3]);

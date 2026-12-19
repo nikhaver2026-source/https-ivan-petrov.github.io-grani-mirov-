@@ -298,7 +298,13 @@ function bookEffect(q) {
   if (c === "tech" && LAB.workshop && LAB.workshop.unknownPick) {
     var bp = LAB.workshop.unknownPick(g.L > 20 ? 3 : 2, "book:" + q.id) || LAB.workshop.unknownPick(4, "book:" + q.id);
     var tx = bp ? LAB.workshop.learn(bp.id, "Схема — из книги «" + q.t + "».", true) : "";
-    msg.push(tx || "Ничего нового для мастерской: всё, что в книге, вы уже умеете.");
+    // learn keeps the original title and blueprint in the save. Localise
+    // the spoken result from the fields, before punctuation obscures the names.
+    if (tx && LAB.i18n.code() !== "ru" && LAB.workshop.clsName) {
+      tx = LAB.archiveLabel("Новая схема мастерской: «{name}», {kind}. Схема — из книги «{title}».",
+        {name: LAB.i18n.text(bp.n), kind: LAB.i18n.text(LAB.workshop.clsName(bp)), title: LAB.i18n.text(q.t)});
+    }
+    msg.push(tx || LAB.i18n.text("Ничего нового для мастерской: всё, что в книге, вы уже умеете."));
   }
   if (c === "chem") { var ct = chemLearn(q); if (ct) msg.push(LAB.i18n.text(ct)); }
   if (PERK_BY[c]) {
@@ -471,7 +477,7 @@ function readText(q, o) {
        followed by a period is part of the name, not the end of the label. */
     by = (q.kind === "tape" ? LAB.i18n.text("Говорит:") + " " : "") + readingAuthor(q, c) + (LAB.i18n.code() === "zh" ? "。" : ". ");
   }
-  var effectLine = fx ? (q.kind === "book" && (q.cat === "science" || CALM[q.cat] || PERK_BY[q.cat])
+  var effectLine = fx ? (q.kind === "book" && (q.cat === "science" || q.cat === "tech" || CALM[q.cat] || PERK_BY[q.cat])
     ? LAB.archiveLabel("«Эхо»: {message}", {message: fx})
     : LAB.i18n.text("«Эхо»: " + fx)) : "";
   UIx("note", LAB.i18n.text(head), by+(preserved === null ? flat(LAB.i18n.text(note(q))+localizedBody) : readingWithContext(q, preserved))+hiddenTail(q, true)+(effectLine?" "+effectLine:""), null, { speechLocale: readingSpeechLocale(q, preserved) });
