@@ -5,11 +5,11 @@ const root = path.resolve(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 const L = {settings:{}}, ctx = vm.createContext({window:{LAB:L}});
 const run = f => vm.runInContext(read(f), ctx, {filename:f});
-const fixtures = /^js\/(?:locales|locale-library-legacy|locale-archive-docs|locale-diary-ark|locale-diary-reflection|locale-ark-museum|locale-films-foothills|locale-photos-cradle|locale-books-.+)\.js$/;
+const fixtures = /^js\/(?:locales|locale-library-legacy|locale-archive-docs|locale-diary-ark|locale-diary-wellspring|locale-diary-reflection|locale-ark-museum|locale-films-foothills|locale-photos-cradle|locale-books-.+)\.js$/;
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -247,6 +247,22 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       };
       assert.match(display.x,kitchen[lang]);
       assert.equal(L.game.G.lib.cnt.cook,1);
+    } else if (id==="i_b04") {
+      assert.match(display.x,{
+        ru:/поливать и подрезать.*не снимать.*тёплыми.*Пузыри не прокалывать.*выше сердца.*не отвечает, но дышит.*на бок.*не дышит.*фальшиво/s,
+        en:/water and prune.*leave the cloth in place.*warm.*Don’t burst.*above the heart.*don’t answer but they’re breathing.*their side.*aren’t breathing.*out of tune/s,
+        uk:/поливала й підрізала.*не знімати.*теплими.*Пухирі не проколювати.*вище серця.*не відповідає, але дихає.*на бік.*не дихає.*фальшивлю/s,
+        zh:/浇水、修枝.*不要揭掉.*暖的.*别挑破水泡.*比心脏高.*没反应，但还有呼吸.*侧卧.*没有呼吸.*跑调/s
+      }[lang]);
+      assert.equal(L.game.G.lib.cnt.med,1);
+    } else if (id==="i_b05") {
+      assert.match(display.x,{
+        ru:/мёд — не на раны.*чуть вперёд, а не назад.*Пять колыбельных.*ребёнок.*четыре.*взрослый.*десять или пятнадцать.*не ковырять.*сильнее, а не слабее.*Младенцам мёд не давать вовсе.*пол поднимается.*терпение/s,
+        en:/never for wounds.*forwards, not back.*Five lullabies.*child.*four.*grown-up.*ten or fifteen minutes.*don’t dig.*more instead of less.*No honey at all for babies.*floor coming up.*patience/s,
+        uk:/не на рани.*вперед, а не назад.*П’ять колискових.*дитина.*чотири.*дорослий.*десять чи п’ятнадцять.*не колупати.*дужче, а не менше.*Немовлятам меду не давати зовсім.*підлога піднімається.*терпіння/s,
+        zh:/别往伤口上抹.*往前倾.*别往后仰.*孩子唱.*五首.*大人唱.*四首.*十到十五分钟.*别抠.*反倒更疼.*婴儿一点蜂蜜也不能给.*地板升起来.*耐心/s
+      }[lang]);
+      assert.equal(L.game.G.lib.cnt.med,1);
     } else if (id==="i_b06") {
       const knocks={
         ru:/Три коротких, три длинных, три коротких/g,
@@ -623,4 +639,4 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
-console.log("OK: all twenty-four Cradle books, twenty Wellspring books and Reflection books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books, twenty-two Wellspring books and Reflection books, sound clues, five edition notices, original rewards and archive reopening");

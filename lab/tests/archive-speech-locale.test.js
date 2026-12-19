@@ -264,12 +264,14 @@ for (const sign of signs) for (const id of ["m_d14","m_d15","m_d16"]) {
   }
 }
 
-// Read the same Reflection books again after loading a save in another language.
-lab.agen.eraOf = () => "O";
-lab.game.G.L = 49;
+// Read from both shelves after loading a save in another language.
 const reflectionBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^o_b[0-9]+$/.test(q.id));
+const wellspringBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^i_b[0-9]+$/.test(q.id));
 assert.equal(reflectionBooks.length,24);
-for (const book of reflectionBooks) {
+assert.equal(wellspringBooks.length,22);
+for (const book of [...reflectionBooks,...wellspringBooks]) {
+  lab.agen.eraOf = () => book.era;
+  lab.game.G.L = book.minL;
   const id = book.id;
   let earned;
   for (const lang of ["en", "uk", "zh", "en"]) {
@@ -296,6 +298,8 @@ for (const book of reflectionBooks) {
   }
 }
 
+lab.agen.eraOf = () => "O";
+lab.game.G.L = 49;
 // Match the game's bodyApply message and load the real perk catalogue.
 // An empty bodyApply stub and missing achievements hide both trailing notices.
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../js/ach.js"), "utf8"), ctx);
@@ -355,7 +359,8 @@ for (const lang of ["uk", "zh", "ru", "en"]) {
 }
 
 for (const [id, genre, limit, key] of [
-  ["o_b11", "acoustic", 3, "quiet"], ["o_b17", "acoustic", 3, "quiet"], ["o_b18", "acoustic", 3, "quiet"], ["o_b12", "med", 4, "medic"], ["o_b23", "sleep", 3, "sleeper"]
+  ["o_b11", "acoustic", 3, "quiet"], ["o_b17", "acoustic", 3, "quiet"], ["o_b18", "acoustic", 3, "quiet"], ["o_b12", "med", 4, "medic"],
+  ["i_b04", "med", 4, "medic"], ["i_b05", "med", 4, "medic"], ["o_b23", "sleep", 3, "sleeper"]
 ]) {
   const skill = lab.ach.PERKS[key];
   for (const lang of ["ru","en","uk","zh"]) {
