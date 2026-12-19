@@ -5,11 +5,11 @@ const root = path.resolve(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 const L = {settings:{}}, ctx = vm.createContext({window:{LAB:L}});
 const run = f => vm.runInContext(read(f), ctx, {filename:f});
-const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-diary-reflection|locale-ark-museum|locale-films-foothills|locale-photos-cradle|locale-books-.+)\.js$/;
+const fixtures = /^js\/(?:locales|locale-library-legacy|locale-archive-docs|locale-diary-ark|locale-diary-reflection|locale-ark-museum|locale-films-foothills|locale-photos-cradle|locale-books-.+)\.js$/;
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -518,6 +518,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/Vetrov.*Ark.*Reflection.*half a wavelength.*forty seconds.*either way.*not with the people.*I wrote the protocol.*ninth floor.*Forty seconds.*thirtieth second.*Deliberately.*quieter one.*never sounds quite the same twice.*procedure/s,
         uk:/Вєтров.*Ковчег.*Відображення.*пів хвилі.*сорок секунд.*в обидва боки.*не в людях.*Протокол писав я.*дев’ятий поверх.*Сорок секунд.*На тридцятій.*Навмисне.*тихіший і щоразу звучить інакше.*порядок/s,
         zh:/韦特罗夫.*方舟.*镜像.*半个波长.*四十秒.*两边都能走.*错不在人.*规程是我写的.*第九层.*四十秒.*第三十秒.*故意的.*声音较轻、每次听来都不一样.*规矩/s
+      }[lang]);
+    } else if(id==="o_b21"){
+      assert.match(display.x,{
+        ru:/одним словом.*росток.*отражение.*Анна Ланская.*Не понял.*дважды.*номер семь.*Смотрите на меня.*кто тогда говорит.*Немного/s,
+        en:/one word.*shoot.*reflection.*Anna Lanskaya.*didn’t understand.*twice.*Number Seven.*Look at me.*who’s speaking.*A little/s,
+        uk:/одним словом.*паросток.*відображення.*Анна Ланська.*Не зрозумів.*двічі.*номер сім.*Дивіться на мене.*хто ж тоді говорить.*Трохи/s,
+        zh:/一个词.*嫩芽.*倒影.*安娜·兰斯卡娅.*没听懂.*两道线.*七号分身.*看着我.*说话的到底是谁.*就一点/s
+      }[lang]);
+    } else if(id==="o_b22"){
+      assert.match(display.x,{
+        ru:/к трём.*Сверху вниз.*Котси.*Вера.*Матвей.*Я — в эфире.*Лидия.*Тихон.*Роман.*на полтона выше.*всегда вторым.*Попугаем.*не отвечать.*сразу менять место.*изнанкой.*Приём/s,
+        en:/towards three.*top down.*Kotsi.*Vera.*Matvey.*I’m on the air.*Lidia.*Tikhon.*Roman.*semitone higher.*speaks second.*Parrot.*Don’t answer.*move at once.*back facing out.*Over/s,
+        uk:/до третьої.*Згори вниз.*Котсі.*Віра.*Матвій.*Я в ефірі.*Лідія.*Тихон.*Роман.*пів тону вище.*завжди другим.*Папугою.*не відповідати.*одразу міняти місце.*зворотним боком назовні.*Прийом/s,
+        zh:/三点.*从上往下.*科齐.*薇拉.*马特维.*我在电台.*莉季娅.*季洪.*罗曼.*高了半音.*第二个开口.*鹦鹉.*别回应.*立刻换地方.*反面朝外.*请回答/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
