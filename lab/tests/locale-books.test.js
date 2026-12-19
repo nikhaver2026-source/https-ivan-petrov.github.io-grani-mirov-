@@ -9,10 +9,10 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-archive-docs|loca
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
-  const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
+  const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual"||book.cat==="trade")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
   const shelfLevel=id.startsWith("m_b")?Math.max(61,book.minL||0):42;
@@ -27,7 +27,7 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
   open();
   assert.match(menu.items[0].label,/Books: 1\. Read: 0\./);
   menu.items[1].fn();
-  if(book.cat==="med"||book.cat==="acoustic"||book.cat==="manual") assert.doesNotMatch(panel.x,/Echo:/);
+  if(book.cat==="med"||book.cat==="acoustic"||book.cat==="manual"||book.cat==="trade") assert.doesNotMatch(panel.x,/Echo:/);
   else assert.match(panel.x, book.cat==="tech"?/Echo: Nothing new for the workshop\./:book.cat==="science"?/Echo: Science books left to read before intelligence increases: 4\./:/Echo: The book helps you relax\./);
   assert.ok(xp>0);
   if (id==="m_b07" || id==="m_b08") {
@@ -624,6 +624,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/draws air out ahead.*forces it in behind.*until it clicks.*address.*felt belt first.*Don’t push.*whistle rises in pitch.*downhill.*thud.*count to forty.*dispatcher the tube number.*single note.*repairman.*Do not take the cat.*One belt.*Two.*Three.*usual speed.*louder.*three shifts.*Cradle.*with sand/s,
         uk:/відкачує.*перед капсулою.*нагнітає.*позаду.*до клацання.*адресу.*паском уперед.*Не штовхайте.*свист стає вищим.*під ухил.*стукіт.*до сорока.*диспетчерові номер труби.*одній ноті.*ремонтника.*Не діставайте кота.*Один пасок.*Два.*Три.*не швидше.*гучніше.*три зміни.*Колиски.*з піском/s,
         zh:/前方抽走空气.*后方打进空气.*咔哒.*地址.*毡带.*先放进去.*别推.*哨音越来越高.*往下滑.*咚.*数到四十.*管道编号报给调度员.*同一个音.*维修工.*别把猫.*一道环带.*两道.*三道.*一样快.*更响.*三个班次.*摇篮.*沙子/s
+      }[lang]);
+    } else if(id==="m_b09"){
+      assert.match(display.x,{
+        ru:/до того.*глухой звук — масло.*звонкий — воздух.*булькающий — вода.*первой.*за двоих.*взял и не записал.*записал и не дал.*цену первым не называть.*не обманывать.*КР-12.*кот берёт сам/s,
+        en:/before it is rolled.*dull thud means oil.*clear ring means air.*gurgle means water.*first barrel out.*signed for two.*took something and made no entry.*made an entry and handed nothing over.*Never name a price first.*Do not cheat.*KR-12.*cat helps himself/s,
+        uk:/перш ніж.*Глухий звук — олива.*дзвінкий — повітря.*булькотіння — вода.*першою і видають.*за двох.*узяв і не записав.*записав і не видав.*не називати ціни першим.*не обманювати.*КР-12.*Кіт бере сам/s,
+        zh:/然后才能.*发闷的是油.*响亮的是空气.*咕噜咕噜响的是水.*先到的那桶先发.*两个人的名.*拿了东西却没记账.*记了账却没把东西发出去.*不要先开价.*不许骗.*KR-12.*猫会自己拿/s
+      }[lang]);
+    } else if(id==="m_b10"){
+      assert.match(display.x,{
+        ru:/шесть шагов.*принять, осмотреть, описать, взвесить, поставить на место, выдать квитанцию.*размер в ладонях.*Сказочник к описи не допускается.*к вещи, а не к полке.*одна перчатка.*без строки — излишек.*без вещи — недостача.*Читающий не трогает.*Второй — вещи.*большинство/s,
+        en:/six steps.*Receive it, inspect it, describe it, weigh it, put it in its place, issue a receipt.*palm widths.*Storyteller is barred.*to the item, never to the shelf.*one glove.*without an entry is a surplus.*without an item is a shortfall.*reader does no touching.*second goes to the item.*Most compartments/s,
+        uk:/шість кроків.*Прийняти, оглянути, описати, зважити, поставити на місце, видати квитанцію.*розмір у долонях.*Казкаря до складання опису не допускати.*до речі, а не до полиці.*одна рукавичка.*без рядка — надлишок.*без речі — нестача.*той не торкається.*Другий — самій речі.*більшість/s,
+        zh:/六道手续.*接收，检查，描述，称重，归位，开收据.*几个手掌.*不得让说书人.*不能系在搁板上.*一只手套.*有物无账算盈余.*有账无物算短缺.*念的人不摸.*第二份给物品本身.*大多数/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {

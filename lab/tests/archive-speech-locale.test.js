@@ -269,7 +269,7 @@ const reflectionBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^o_b[0-9]+$/
 const wellspringBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^i_b[0-9]+$/.test(q.id));
 assert.equal(reflectionBooks.length,24);
 assert.equal(wellspringBooks.length,22);
-const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08"].map(id=>lab.LIB.items.find(q=>q.id===id));
+const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10"].map(id=>lab.LIB.items.find(q=>q.id===id));
 for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks]) {
   lab.agen.eraOf = () => book.era[0];
   lab.game.G.L = book.minL || 61;
@@ -367,6 +367,7 @@ for (const lang of ["uk", "zh", "ru", "en"]) {
 }
 
 for (const [id, genre, limit, key] of [
+  ["m_b09", "trade", 3, "trader"], ["m_b10", "trade", 3, "trader"],
   ["o_b11", "acoustic", 3, "quiet"], ["o_b17", "acoustic", 3, "quiet"], ["o_b18", "acoustic", 3, "quiet"], ["o_b12", "med", 4, "medic"],
   ["i_b04", "med", 4, "medic"], ["i_b05", "med", 4, "medic"], ["o_b23", "sleep", 3, "sleeper"]
 ]) {
