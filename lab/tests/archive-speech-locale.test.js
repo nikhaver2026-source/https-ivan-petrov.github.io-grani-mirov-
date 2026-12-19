@@ -270,9 +270,10 @@ const wellspringBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^i_b[0-9]+$/
 assert.equal(reflectionBooks.length,24);
 assert.equal(wellspringBooks.length,22);
 const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24"].map(id=>lab.LIB.items.find(q=>q.id===id));
-for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks]) {
+const foothillsBooks = ["p_b01","p_b02"].map(id=>lab.library.byId(id));
+for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks,...foothillsBooks]) {
   lab.agen.eraOf = () => book.era[0];
-  lab.game.G.L = book.minL || 61;
+  lab.game.G.L = book.minL || (book.era[0]==="P" ? 11 : 61);
   const id = book.id;
   let earned;
   for (const lang of ["en", "uk", "zh", "ru", "en"]) {
@@ -528,13 +529,13 @@ for (const file of ["b1","b2","b3","b4","b5","deep","deep_sys","d6","d7","d8","d
 const spokenName = s => s.replace(/[«»“”\s]/gu, "");
 const bookBlueprints = lab.RECIPES.filter(r=>r.bp && lab.workshop.tierOf(r)<=4);
 assert.ok(bookBlueprints.some(r=>r.id==="o_r_stopframe"));
-for (const id of ["o_b13","m_b22","m_b23"]) for (const lang of ["en","uk","zh","ru"]) {
+for (const id of ["o_b13","m_b22","m_b23","p_b01","p_b02"]) for (const lang of ["en","uk","zh","ru"]) {
   const book = lab.library.byId(id);
   lab.agen.eraOf = () => book.era[0];
-  lab.game.G.L = book.era[0]==="M" ? 61 : 49;
+  lab.game.G.L = ({M:61,O:49,P:11})[book.era[0]];
   freshReader(lang,"tech",0);
   lab.game.G.bp = {};
-  const picked = lab.workshop.unknownPick(3,"book:"+id);
+  const picked = lab.workshop.unknownPick(lab.game.G.L>20 ? 3 : 2,"book:"+id);
   const line = checkVoice(readAt(id,"shelf"),lang);
   const prefix = {en:"Echo: New workshop blueprint",uk:"Відлуння»: Нова схема майстерні",zh:"回声”：获得工坊新图纸",ru:"Эхо: Новая схема мастерской"}[lang];
   assert.ok(line.includes(prefix),line.slice(-240));

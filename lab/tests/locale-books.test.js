@@ -11,6 +11,12 @@ for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(
 run("js/library.js");
 // Use the real era boundaries before the per-book fixtures stub them.
 run("js/annex_gen.js");
+for (const [level,first,second] of [[10,false,false],[11,true,true],[20,true,true],[21,false,false],[61,false,true],[81,false,false]]) {
+  L.game={G:{L:level}};
+  const ids=L.library.pool("book").map(q=>q.id);
+  assert.equal(ids.includes("p_b01"),first);
+  assert.equal(ids.includes("p_b02"),second);
+}
 for (const [level, bothDepths, lateOnly] of [
   [60,false,false], [61,true,false], [67,true,false], [68,true,true],
   [80,true,true], [81,true,false], [100,true,false]
@@ -23,15 +29,15 @@ for (const [level, bothDepths, lateOnly] of [
     assert.equal(ids.includes("m_b19"),lateOnly,level+" "+lang);
   }
 }
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const perkOnly=["med","acoustic","manual","trade","shoot","blast"].includes(book.cat);
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||perkOnly)?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
-  const shelfLevel=id.startsWith("m_b")?Math.max(61,book.minL||0):42;
-  L.agen={eraOf:n=>n>=61 && n<=80?"M":n===42?"C":"I"};
+  const shelfLevel=id.startsWith("p_b")?11:id.startsWith("m_b")?Math.max(61,book.minL||0):42;
+  L.agen={eraOf:n=>n===11?"P":n>=61 && n<=80?"M":n===42?"C":"I"};
   L.UI={};
   L.ui={menu(t,items){menu={t:L.i18n.text(t),items};},note(t,x){panel={t,x};}};
   L.game={G:{L:shelfLevel,lib:{read:{},cnt:{}},notes:{},noteList:[],stats:{}},CUR:{fl:{},fs:{}},advanceTime(){},gainXP(n){xp+=n;},bodyApply(d){calm+=d.neuro;},objState(){return state;},placeName(){return "Shelf";}};
@@ -49,6 +55,12 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     assert.equal(book.cat,"manual");
     assert.equal(xp,12); // 4 base, 5 for length and the manual bonus of 3.
     assert.equal(L.game.G.lib.cnt.manual,1);
+  }
+  if(id==="p_b01" || id==="p_b02"){
+    // The original Russian text lengths awarded 8 and 9 XP before editing.
+    assert.equal(xp,id==="p_b01"?8:9);
+    const source=JSON.parse(read("tools/texts_src/lib_p.json")).items.find(q=>q.id===id);
+    assert.deepEqual(JSON.parse(JSON.stringify(book)),source);
   }
   const originalXP=xp;
   assert.equal(calm,calmReward);
@@ -764,6 +776,22 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/трьох сотень людей.*півтори години.*чотири або п’ять.*прохолода.*ноги мають бути теплі.*наклеп на лічбу.*Не трусіть.*не будіть узагалі.*Руками не торкайтеся.*хвилин двадцять.*понад годину.*Відповідь — ні.*до кінця/s,
         zh:/三百名.*一个半小时.*四到五波.*凉爽.*脚却要暖.*对计数的诽谤.*别摇晃.*千万不要叫醒.*别用手碰.*二十分钟左右.*超过一小时.*答案是不能.*做到最后/s
       }[lang]);
+    } else if(id==="p_b01"){
+      assert.equal(workshopChecks,2);
+      assert.match(display.x,{
+        ru:/следить за приборами.*безопасного места.*матери.*трёх родов.*проседает.*приподними.*стих.*трещину.*кружки.*сбавь обороты.*по две и по три.*крестом.*неделю.*дважды/s,
+        en:/eye on the gauges.*safe spot.*mother’s voice.*three kinds.*drops in pitch.*Lift.*dies away.*crack.*Mugs.*Slow the rotation.*two or three.*chalk cross.*a week.*twice/s,
+        uk:/стежити за приладами.*безпечного місця.*матері.*трьох видів.*знижується.*підніми.*стихло.*тріщину.*кухлі.*Зменш оберти.*по дві й по три.*хрестиком.*тиждень.*двічі/s,
+        zh:/别忘了看仪表.*安全的地方.*母亲的声音.*三种.*音调往下沉.*提起.*沙沙声停了.*裂缝.*杯子.*降低转速.*两根或三根.*粉笔打个叉.*一星期.*两回/s
+      }[lang]);
+    } else if(id==="p_b02"){
+      assert.equal(workshopChecks,2);
+      assert.match(display.x,{
+        ru:/без иглы.*прибавка давления.*площадь.*за десяток качков.*шипение и бульканье.*Никогда не отворачивайте.*свист.*запах.*роса.*Остановите насос.*сбросьте давление.*убедитесь.*полоской бумаги.*предохранительный клапан.*две тонны держит тонну.*не подкрадывается/s,
+        en:/without a needle.*increase in pressure.*area.*ten strokes.*hissing and bubbling.*Never unscrew.*whistle.*smell.*dew.*Stop the pump.*release the pressure.*make sure.*strip of paper.*pressure relief valve.*two tonnes holds one tonne.*never sneaks up/s,
+        uk:/без голки.*приріст тиску.*площа.*десять рухів.*шипіння й булькання.*Ніколи не відкручуйте.*свист.*запах.*роса.*Зупиніть насос.*скиньте тиск.*переконайтеся.*смужкою паперу.*запобіжний клапан.*дві тонни тримає тонну.*не підкрадається/s,
+        zh:/不带针头.*压强的增量.*面积.*摇十下.*嘶嘶声和咕嘟声.*绝对不能拧开.*哨声.*热油味.*油珠.*先停泵.*再泄压.*确认.*纸条.*安全阀.*两吨.*托住一吨.*从不悄悄靠近/s
+      }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -877,4 +905,4 @@ for (const lang of ["ru","en","uk","zh"]) {
   assert.equal(journal.filter(s=>s.includes("Умение из книг: «Купец»")).length,1);
 }
 
-console.log("OK: all twenty-four Cradle books, twenty-two Wellspring books, Reflection and Memory Stores books, sound clues, five edition notices, original rewards and archive reopening");
+console.log("OK: all twenty-four Cradle books, twenty-two Wellspring books, Reflection, Memory Stores and selected Foothills books, sound clues, five edition notices, original rewards and archive reopening");
