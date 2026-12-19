@@ -121,6 +121,30 @@ const staticDocClues={
     uk:/спокійна.*не зафіксовано.*не виявлено.*червоного чорнила.*відсутність синього.*цілодобово.*Нагору оце.*Справжнє в сейф.*правда/s,
     zh:/平稳.*未记录到.*未发现危险.*没有蓝墨水.*红墨水.*昼夜值守.*往上报这一份.*真的那份锁进保险柜.*实话/s
   },
+  p_d07:{
+    ru:/трёхсот девяноста.*четырёхсот десяти.*трижды.*Вдвое.*сорок три.*второй журнал.*вдвоём.*указанием времени/s,
+    en:/three hundred and ninety.*four hundred and ten.*three times.*Twice as much.*forty-three.*second logbook.*in pairs.*time it occurred/s,
+    uk:/трьохсот дев’яноста.*чотирьохсот десяти.*тричі.*Удвічі.*сорок три.*другий журнал.*вдвох.*зазначенням часу/s,
+    zh:/七千三百九十米.*七千四百一十米.*三次.*两倍.*四十三号.*再发一本日志.*两人一同.*注明时间/s
+  },
+  p_d08:{
+    ru:/сто сорок.*Во вторник.*шестнадцать часов.*(Нина Викторовна, [^»]+).*не произносил.*холодный.*среду в десять утра.*\1.*не исправлялись.*заранее/s,
+    en:/one hundred and forty.*Tuesday at four in the afternoon.*(Nina Viktorovna, [^”]+).*said no such thing.*cold.*Wednesday at ten in the morning.*\1.*not been amended.*good time/s,
+    uk:/сто сорок.*вівторок о шістнадцятій.*(Ніно Вікторівно, [^»]+).*не вимовляв.*холодний.*середу о десятій ранку.*\1.*виправлень не було.*завчасно/s,
+    zh:/第一百四十号.*星期二下午四点.*(妮娜·维克托罗芙娜，[^”]+).*并没有说.*冷的.*星期三上午十点.*\1.*未经修改.*提前关掉/s
+  },
+  p_d09:{
+    ru:/двух сборщиков.*две тонны.*груза в тонну.*Стой.*не исполняет.*не глушить.*не присваивать.*первый.*принята/s,
+    en:/two hydraulic systems assemblers.*two tonnes.*one tonne.*Stop.*does not obey.*unmuffled.*No name.*the First.*accepted/s,
+    uk:/двох складальників.*дві тонни.*одну тонну.*Стій.*не виконує.*не приглушувати.*не давати.*перший.*прийнято/s,
+    zh:/两名液压系统装配工.*两吨.*一吨.*停。.*不执行.*不得消除.*不给机器起名字.*老大.*验收合格/s
+  },
+  p_d10:{
+    ru:/одной ноте.*открытым.*не показан.*двадцать две.*третьего класса.*последней странице.*не закрывать и не изымать.*не снимать и не закрашивать.*один раз.*снова на рояле.*не внесён/s,
+    en:/same note.*Left open.*not shown.*Twenty-two.*third-grade.*last page.*not to be closed or removed.*Do not take them down or paint over.*once.*back on the grand piano.*Omitted/s,
+    uk:/одній ноті.*відкритим.*не показано.*Двадцять дві.*третього класу.*останній сторінці.*не закривати й не вилучати.*не знімати й не зафарбовувати.*один раз.*знову на роялі.*не внесено/s,
+    zh:/同一个音.*开启状态.*未放映.*二十二张.*三年级.*最后一页.*不得合上或取走.*不得揭下.*不得用涂料盖住.*自己响了一声.*又在三角钢琴上.*未列入清单/s
+  },
   o_d10:{
     ru:/Ясенева Лидия Фёдоровна.*пятьдесят два.*Тридцать лет.*одиннадцать пород из двенадцати.*по запаху.*муж Николай.*вес не указан.*на счастье.*Если там пусто.*возвращён пустым.*не возвращено.*проросло/s,
     en:/Lidia Fyodorovna Yaseneva.*fifty-two.*Thirty years.*eleven out of twelve.*by smell.*husband, Nikolai.*weight unspecified.*for luck.*If it’s empty.*returned empty.*not returned.*sprouted/s,
@@ -843,7 +867,7 @@ for(const [lang,name] of Object.entries({ru:"Мельничук",en:"Melnychuk",
 }
 L.settings.language="ru";
 const foothillsSource = JSON.parse(read("tools/texts_src/lib_p.json")).items;
-for(const id of ["p_d01", "p_d02", "p_d03", "p_d04", "p_d05", "p_d06"]){
+for(const id of ["p_d01", "p_d02", "p_d03", "p_d04", "p_d05", "p_d06", "p_d07", "p_d08", "p_d09", "p_d10"]){
   const q=L.library.byId(id);
   assert.deepEqual(JSON.parse(JSON.stringify(q)),foothillsSource.find(item=>item.id===id));
   for(const level of new Set([11,q.minL-1,q.minL,20,21,60,61,80,81])){
