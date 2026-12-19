@@ -267,7 +267,7 @@ for (const sign of signs) for (const id of ["m_d14","m_d15","m_d16"]) {
 // Read the same Reflection books again after loading a save in another language.
 lab.agen.eraOf = () => "O";
 lab.game.G.L = 49;
-for (const id of ["o_b08", "o_b09", "o_b10", "o_b11", "o_b12"]) {
+for (const id of ["o_b08", "o_b09", "o_b10", "o_b11", "o_b12", "o_b13", "o_b14"]) {
   const book = lab.LIB.items.find(q => q.id === id);
   let earned;
   for (const lang of ["en", "uk", "zh", "en"]) {

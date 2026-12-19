@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b15"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -468,6 +468,21 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/Yours, then the casualty’s.*ten seconds.*their side.*not breathing.*both hands.*twice a second.*above the wound.*time straight away.*Only give.*No alcohol.*never hot.*above and below.*if the legs are uninjured.*Check every single one.*We don’t leave our own behind/s,
         uk:/Твоя, потім постраждалого.*Десять секунд.*на бік.*Не дихає.*обома руками.*двічі на секунду.*вище рани.*одразу запиши час.*тільки якщо.*Спиртного не давати.*не гарячою.*два суглоби.*якщо вони цілі.*Перевіряй кожного.*Своїх не залишають/s,
         zh:/先顾自己的安全.*再顾伤员.*十秒钟.*侧卧.*没有呼吸.*双手.*每秒大约两次.*伤口上方.*立刻记下时间.*只有人清醒.*别给酒喝.*水不能烫.*上下两个关节.*双腿没受伤.*每一个都要检查.*不能丢下自己人/s
+      }[lang]);
+    } else if(id==="o_b13"){
+      assert.equal(workshopChecks,2);
+      assert.match(display.x,{
+        ru:/Тридцать лет.*пять вещей.*Без земли.*отключай и замыкай.*полсотни.*кошачьим усом.*одну сторону.*ночью.*на слух.*задом наперёд.*Кварц.*не громкое, а новое.*Щегол — всем.*Приём/s,
+        en:/thirty years.*five things.*Without an earth.*disconnect the aerial and earth it.*Fifty turns.*cat’s whisker.*one way.*at night.*by ear.*backwards.*quartz.*new, not what’s loud.*Goldfinch to all stations.*Over/s,
+        uk:/Тридцять років.*п’ять речей.*Без заземлення.*від’єднуй антену й заземлюй.*пів сотні.*котячим вусом.*один бік.*вночі.*на слух.*задом наперед.*Кварц.*не гучне, а нове.*Щиглик — усім.*Прийом/s,
+        zh:/三十年.*五样东西.*不接地.*断开天线，把天线接地.*五十圈.*猫须.*一个方向.*夜里.*耳朵听.*倒着.*石英.*新声音.*金翅雀呼叫各台.*请回答/s
+      }[lang]);
+    } else if(id==="o_b14"){
+      assert.match(display.x,{
+        ru:/тридцать лет.*Осина.*Берёза.*Сосна.*Дуб.*Тростник.*близко вода.*Стеклянная лиана.*три метра.*машины слышат.*Не трогать.*корнем вверх.*восьмой.*к тёплой воде.*к настоящему они шуршат тише.*не рвите.*Полейте/s,
+        en:/thirty years.*Aspen.*Birch.*Pine.*Oak.*Reed.*water is close.*Glass vine.*three metres.*machines hear.*Do not touch.*root upwards.*Leaf eight.*warm water.*more softly in the direction.*don’t pick it.*Water it/s,
+        uk:/тридцять років.*Осика.*Береза.*Сосна.*Дуб.*Очерет.*близько вода.*Скляна ліана.*три метри.*машини чують.*Не чіпати.*коренем догори.*восьмий.*до теплої води.*У бік справжнього воно шурхотить тихіше.*не зривайте.*Полийте/s,
+        zh:/三十年.*山杨.*桦树.*松树.*橡树.*芦苇.*水就不远了.*玻璃藤.*三米.*机器听得见.*别碰.*根朝上.*第八片.*温暖的水.*真实事物的方向，沙沙声更轻.*别摘.*浇点水/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
