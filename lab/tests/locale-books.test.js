@@ -9,7 +9,21 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-archive-docs|loca
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17"]){
+// Use the real era boundaries before the per-book fixtures stub them.
+run("js/annex_gen.js");
+for (const [level, bothDepths, lateOnly] of [
+  [60,false,false], [61,true,false], [67,true,false], [68,true,true],
+  [80,true,true], [81,true,false], [100,true,false]
+]) {
+  L.game={G:{L:level}};
+  for (const lang of ["ru","en","uk","zh"]) {
+    L.settings.language=lang;
+    const ids=L.library.pool("book").map(q=>q.id);
+    assert.equal(ids.includes("m_b18"),bothDepths,level+" "+lang);
+    assert.equal(ids.includes("m_b19"),lateOnly,level+" "+lang);
+  }
+}
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual"||book.cat==="trade")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -697,6 +711,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/Three people signed.*wrote off the committee.*sitting on the stool.*two each.*Implement.*Cancel.*always been without light.*taken the sign.*ceiling.*paper clips.*zero.*Three instances.*KL-27.*KL-27.*Watchman is suspected/s,
         uk:/підписали троє.*списав комісію.*засідає на табуретці.*по дві.*Впровадити.*Скасувати.*завжди був.*табличку забрали.*стелею.*скріпки.*нуль.*три випадки.*КЛ-27.*КЛ-27.*Під підозрою Сторож/s,
         zh:/三个人签了字.*把委员会也报废了.*凳子上开会.*每人交了两个.*推行.*撤销.*一直就没灯.*牌子让人拿走了.*天花板.*回形针.*投诉为零.*三次笑声.*KL-27.*KL-27.*怀疑是守卫/s
+      }[lang]);
+    } else if(id==="m_b18"){
+      assert.match(display.x,{
+        ru:/несколько дней.*просто поливаю.*на голос.*день-другой.*не сеял.*запретил.*не в песне.*корень раньше листа.*микрофон.*самый тихий звук/s,
+        en:/a few days.*just water them.*follows a voice.*a day or two.*didn’t sow.*forbade.*less to do with the song.*root before the leaf.*microphone.*quietest sound/s,
+        uk:/за кілька днів.*просто поливаю.*на голос.*день-два.*не сіяв.*заборонив.*не в пісні.*Корінь раніше за листок.*мікрофон.*найтихіший звук/s,
+        zh:/过几天.*只管浇水.*循着人声.*一两天.*不是我种的.*我不许.*也许和歌声没什么关系.*根先于叶.*麦克风.*最轻的声音/s
+      }[lang]);
+    } else if(id==="m_b19"){
+      assert.match(display.x,{
+        ru:/Одуванчик.*Пшеница.*лебеда.*Завтра.*Послезавтра.*ночь Разлома.*угроза.*не стал спорить.*одной строкой.*Ферме.*без берегов.*соседний ряд.*кроме себя.*под сомнением/s,
+        en:/dandelion.*Wheat.*orache.*Tomorrow.*day after.*night of the Rift.*threat.*didn’t argue.*single line.*Farm.*without banks.*next row.*except himself.*under doubt/s,
+        uk:/Кульбаба.*Пшениця.*лобода.*Завтра.*Післязавтра.*ніч Розлому.*загроза.*не став сперечатися.*одним рядком.*Фермі.*без берегів.*сусідній рядок.*крім себе.*Під сумнівом/s,
+        zh:/蒲公英.*麦子.*滨藜.*明天.*后天.*裂隙之夜.*威胁.*没跟他争辩.*一行.*农场.*没有岸.*旁边的另一行.*自己以外.*疑问底下/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {

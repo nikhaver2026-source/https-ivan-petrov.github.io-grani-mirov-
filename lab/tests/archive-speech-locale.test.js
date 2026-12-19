@@ -269,7 +269,7 @@ const reflectionBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^o_b[0-9]+$/
 const wellspringBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^i_b[0-9]+$/.test(q.id));
 assert.equal(reflectionBooks.length,24);
 assert.equal(wellspringBooks.length,22);
-const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17"].map(id=>lab.LIB.items.find(q=>q.id===id));
+const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19"].map(id=>lab.LIB.items.find(q=>q.id===id));
 for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks]) {
   lab.agen.eraOf = () => book.era[0];
   lab.game.G.L = book.minL || 61;
@@ -372,8 +372,10 @@ lab.agen.eraOf = () => "M";
 lab.game.G.L = 61;
 for (const [id, category, value] of [
   ["m_b14","fiction",38], ["m_b15","poetry",38],
-  ["m_b16","cook",42], ["m_b17","humor",34]
+  ["m_b16","cook",42], ["m_b17","humor",34],
+  ["m_b18","nature",40], ["m_b19","philosophy",40]
 ]) {
+  lab.game.G.L = lab.library.byId(id).minL || 61;
   for (const lang of ["ru","en","uk","zh"]) {
     freshReader(lang,category,0);
     const label = {ru:"Нейронагрузка ",en:"Neural strain: ",uk:"Нейронавантаження: ",zh:"神经负荷为"}[lang];
@@ -383,7 +385,16 @@ for (const [id, category, value] of [
     assert.ok(xp > before);
     const after = xp;
     lab.game.G = JSON.parse(JSON.stringify(lab.game.G));
+    if (id === "m_b18") {
+      lab.agen.eraOf = () => "I";
+      lab.game.G.L = 81;
+    }
     const repeat = checkVoice(readAt(id,"shelf"),lang);
+    if (id === "m_b18") {
+      assert.match(repeat,{ru:/сухими листьями/,en:/dry leaves/,uk:/сухе листя/,zh:/干枯的树叶/}[lang]);
+      lab.agen.eraOf = () => "M";
+      lab.game.G.L = 61;
+    }
     assert.ok(!repeat.includes(label));
     assert.equal(xp,after);
     assert.equal(lab.game.G.lib.cnt[category],1);
