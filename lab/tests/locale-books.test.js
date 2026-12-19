@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -483,6 +483,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/thirty years.*Aspen.*Birch.*Pine.*Oak.*Reed.*water is close.*Glass vine.*three metres.*machines hear.*Do not touch.*root upwards.*Leaf eight.*warm water.*more softly in the direction.*don’t pick it.*Water it/s,
         uk:/тридцять років.*Осика.*Береза.*Сосна.*Дуб.*Очерет.*близько вода.*Скляна ліана.*три метри.*машини чують.*Не чіпати.*коренем догори.*восьмий.*до теплої води.*У бік справжнього воно шурхотить тихіше.*не зривайте.*Полийте/s,
         zh:/三十年.*山杨.*桦树.*松树.*橡树.*芦苇.*水就不远了.*玻璃藤.*三米.*机器听得见.*别碰.*根朝上.*第八片.*温暖的水.*真实事物的方向，沙沙声更轻.*别摘.*浇点水/s
+      }[lang]);
+    } else if(id==="o_b16"){
+      assert.match(display.x,{
+        ru:/Я слышу закат.*В пять лет.*Шесть выпуклых точек.*сорок лет.*«тишина».*ловушка.*слушателя/s,
+        en:/hear the sunset.*five.*Hello.*Six raised dots.*forty years.*silence.*trap.*attentive listener/s,
+        uk:/чую, як воно сідає.*п’ять років.*Агов.*Шість опуклих крапок.*сорок років.*тиша.*пастка.*слухача/s,
+        zh:/听得见日落.*五岁.*喂.*六个凸点.*四十年.*寂静.*圈套.*听我说话/s
+      }[lang]);
+    } else if(id==="o_b17"){
+      assert.match(display.x,{
+        ru:/Двадцать лет.*четыре с лишним.*под слоем — почти нет.*секунду.*семьсот пятьдесят.*две.*полтора километра.*быстрее ответ, тем ближе стена.*замирай.*не возвращается.*пока не ответят/s,
+        en:/twenty years.*more than four times.*Below it they barely can.*a second.*seven hundred and fifty metres.*Two seconds.*kilometre and a half.*sooner.*closer the wall.*freeze.*never comes back.*until I get an answer/s,
+        uk:/Двадцять років.*чотири з лишком.*під шаром — майже ні.*секунду.*сімсот п’ятдесят.*дві.*півтора кілометра.*швидша відповідь, то ближча стіна.*завмирай.*не повертається.*доки не дадуть відповіді/s,
+        zh:/二十年.*四倍多.*下面.*几乎听不见.*一秒.*七百五十米.*两秒.*一点五公里.*越快.*越近.*一动不动.*再也没回来.*直到有回应/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
