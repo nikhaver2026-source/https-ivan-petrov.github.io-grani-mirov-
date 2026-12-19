@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-diary-ark|locale-
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -497,6 +497,27 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/twenty years.*more than four times.*Below it they barely can.*a second.*seven hundred and fifty metres.*Two seconds.*kilometre and a half.*sooner.*closer the wall.*freeze.*never comes back.*until I get an answer/s,
         uk:/Двадцять років.*чотири з лишком.*під шаром — майже ні.*секунду.*сімсот п’ятдесят.*дві.*півтора кілометра.*швидша відповідь, то ближча стіна.*завмирай.*не повертається.*доки не дадуть відповіді/s,
         zh:/二十年.*四倍多.*下面.*几乎听不见.*一秒.*七百五十米.*两秒.*一点五公里.*越快.*越近.*一动不动.*再也没回来.*直到有回应/s
+      }[lang]);
+    } else if(id==="o_b18"){
+      assert.match(display.x,{
+        ru:/Шестой.*Роман.*Седьмой.*секунду и больше.*двух шагах.*двадцати.*с пятки на носок.*у стены.*заклёпок.*Замирайте.*Не идите на первый звук.*Дождитесь второго/s,
+        en:/sixth.*Roman.*seventh.*second or more.*two paces.*twenty paces.*heel to toe.*close to the wall.*rivets.*Freeze.*Don’t follow the first sound.*Wait for the second/s,
+        uk:/Шостий.*Роман.*Сьомий.*секунду й довше.*два кроки.*двадцять.*з п’яти на носок.*біля стіни.*заклепок.*Завмирайте.*Не йдіть на перший звук.*Дочекайтеся другого/s,
+        zh:/第六本.*罗曼.*第七本.*一秒.*更久.*两步.*二十步.*脚跟.*脚尖.*靠墙.*铆钉.*停住别动.*别跟着第一声走.*等第二声/s
+      }[lang]);
+    } else if(id==="o_b19"){
+      assert.match(display.x,{
+        ru:/раньше, чем увидел.*третий раз.*находила стену.*Не жди.*Я всегда жду.*Пора куда, Марк.*наверх.*вниз.*не заперта.*не зашёл.*Пора куда, Марк.*без вдоха.*пора — к тебе/s,
+        en:/before I saw.*third time.*finding the wall.*Don’t wait.*I always wait.*Time to go where, Mark.*ran up.*went down.*unlocked.*didn’t go in.*Time to go where, Mark.*no intake of breath.*time to go to you/s,
+        uk:/раніше, ніж побачив.*втретє.*знаходила стіну.*Не чекай.*Я завжди чекаю.*Куди пора, Марку.*нагору.*униз.*не замкнені.*Не зайшов.*Куди пора, Марку.*немає вдиху.*Пора до тебе/s,
+        zh:/先听见她.*才看见她.*三遍.*都是墙.*别等我.*我一直等着.*该去哪儿了，马克.*往上跑.*往下走.*门没锁.*没进去.*该去哪儿了，马克.*少了一口吸气声.*该去你身边了/s
+      }[lang]);
+    } else if(id==="o_b20"){
+      assert.match(display.x,{
+        ru:/Ветров.*Ковчег.*Отражение.*на полволны.*сорок секунд.*в обе стороны.*не в людях.*Протокол писал я.*на девятый.*Сорок секунд.*На тридцатой.*нарочно.*тише и не похож.*порядок/s,
+        en:/Vetrov.*Ark.*Reflection.*half a wavelength.*forty seconds.*either way.*not with the people.*I wrote the protocol.*ninth floor.*Forty seconds.*thirtieth second.*Deliberately.*quieter one.*never sounds quite the same twice.*procedure/s,
+        uk:/Вєтров.*Ковчег.*Відображення.*пів хвилі.*сорок секунд.*в обидва боки.*не в людях.*Протокол писав я.*дев’ятий поверх.*Сорок секунд.*На тридцятій.*Навмисне.*тихіший і щоразу звучить інакше.*порядок/s,
+        zh:/韦特罗夫.*方舟.*镜像.*半个波长.*四十秒.*两边都能走.*错不在人.*规程是我写的.*第九层.*四十秒.*第三十秒.*故意的.*声音较轻、每次听来都不一样.*规矩/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
