@@ -22,6 +22,8 @@ for (const [level,first,second] of [[10,false,false],[11,true,true],[20,true,tru
   assert.equal(ids.includes("p_b06"),first);
   assert.equal(ids.includes("p_b07"),first || level===81);
   assert.equal(ids.includes("p_b08"),first);
+  assert.equal(ids.includes("p_b09"),first);
+  assert.equal(ids.includes("p_b10"),second);
 }
 for (const [level, bothDepths, lateOnly] of [
   [60,false,false], [61,true,false], [67,true,false], [68,true,true],
@@ -35,7 +37,7 @@ for (const [level, bothDepths, lateOnly] of [
     assert.equal(ids.includes("m_b19"),lateOnly,level+" "+lang);
   }
 }
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const perkOnly=["med","acoustic","manual","trade","shoot","blast"].includes(book.cat);
@@ -839,6 +841,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/hundreds or even thousands of years.*floor and roof.*spring.*iron.*sulphur.*separate record.*quiet tap.*to see.*to listen.*Never drink.*untreated.*Stay out.*four times as fast.*water and the fish/s,
         uk:/сотні й тисячі років.*дном і дахом.*джерело.*залізом.*сіркою.*записують окремо.*тихий стукіт.*подивитися, тобто послухати.*не пийте сирою.*без потреби не заходьте.*вчетверо швидше.*вода й риби/s,
         zh:/几百年.*几千年.*地板和屋顶.*泉水.*铁味.*硫磺味.*另外记下来.*轻轻敲.*看看.*听听.*再清也别直接喝.*没有必要就别踏进.*四倍.*水和鱼/s
+      }[lang]);
+    } else if(id==="p_b09"){
+      assert.match(display.x,{
+        ru:/не научит вас взрывать.*Один длинный.*предупреждение.*Два коротких.*взрыв.*Три коротких.*отбой.*никто не выходит.*Особенно.*не дёргают.*остановись, не трогай, послушай.*тихо звенит.*последним/s,
+        en:/won’t teach you how to blow things up.*One long whistle.*warning.*Two short whistles.*blast.*Three short whistles.*all-clear.*nobody comes out.*Especially.*Don’t tug.*Stop. Don’t touch it. Listen.*faint twang.*last to leave/s,
+        uk:/не навчить вас підривати.*Один довгий.*попередження.*Два короткі.*вибух.*Три короткі.*відбій.*ніхто не виходить.*Особливо.*не смикають.*зупинися, не чіпай, послухай.*тихо дзвенить.*останнім/s,
+        zh:/不会教你怎么搞爆破.*一声长哨.*预警.*两声短哨.*爆破.*三声短哨.*解除警戒.*谁也不许出来.*尤其是.*不能拉线.*停下，别碰，听.*轻轻响一声.*最后一个离开/s
+      }[lang]);
+    } else if(id==="p_b10"){
+      assert.match(display.x,{
+        ru:/вниз волну.*отбоя.*никто не подходит.*неделю.*макароны.*трактор.*взрыв откладывают.*Песок.*глина.*известняк.*гранит.*дважды.*позже, тише и протяжнее.*помеху.*слишком хорошо/s,
+        en:/wave down.*all-clear.*nobody goes near.*a week.*macaroni.*tractor.*blast is put off.*Sand.*Clay.*Limestone.*Granite.*two answers.*later, quieter and more drawn out.*interference.*all too well/s,
+        uk:/вниз хвилю.*відбою.*ніхто не підходить.*тиждень.*макарони.*трактор.*вибух відкладають.*Пісок.*глина.*вапняк.*граніт.*двічі.*пізніше, тихіше й протяжніше.*заваду.*аж надто добре/s,
+        zh:/一道波送到地下.*解除警戒.*谁也不能靠近.*一个星期.*通心粉.*拖拉机.*推迟.*沙子.*黏土.*石灰岩.*花岗岩.*两次.*隔了很久.*更轻.*拖得更长.*干扰.*太清楚了/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
