@@ -26,6 +26,9 @@ for (const [level,first,second] of [[10,false,false],[11,true,true],[20,true,tru
   assert.equal(ids.includes("p_b10"),second);
   assert.equal(ids.includes("p_b11"),first || level===81);
   assert.equal(ids.includes("p_b12"),first);
+  assert.equal(ids.includes("p_b13"),first);
+  assert.equal(ids.includes("p_b14"),first || level===81);
+  assert.equal(ids.includes("p_b15"),first);
 }
 for (const [level, bothDepths, lateOnly] of [
   [60,false,false], [61,true,false], [67,true,false], [68,true,true],
@@ -39,7 +42,7 @@ for (const [level, bothDepths, lateOnly] of [
     assert.equal(ids.includes("m_b19"),lateOnly,level+" "+lang);
   }
 }
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12","p_b13","p_b14","p_b15"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const perkOnly=["med","acoustic","manual","trade","shoot","blast"].includes(book.cat);
@@ -871,6 +874,27 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/twice.*Don’t bundle.*Don’t make them eat.*forwards, never back.*ten minutes.*twenty minutes.*battery.*Don’t make the child vomit.*Don’t give them anything to eat or drink.*doesn’t fade.*can’t bend.*chest pain.*won’t mind/s,
         uk:/двічі.*не кутайте.*не змушуйте.*вперед, а не назад.*хвилин на десять.*двадцять хвилин.*батарейку.*Не викликайте блювання.*не давайте їсти чи пити.*не блідне.*не може нахилити.*біль у грудях.*не образимося/s,
         zh:/读两遍.*别裹.*别强迫.*向前倾.*别往后仰.*十分钟左右.*二十分钟.*电池.*不要催吐.*别给孩子吃.*别给孩子喝.*不褪色.*没法低头.*胸口疼.*不会生气/s
+      }[lang]);
+    } else if(id==="p_b13"){
+      assert.match(display.x,{
+        ru:/сотню шагов.*с пятки на носок.*ближе к опорам.*сначала слушай, потом шагай.*медленно/s,
+        en:/a hundred paces.*heel to toe.*close to the supports.*Listen first, then step.*slowly/s,
+        uk:/сотню кроків.*з п’яти на носок.*ближче до опор.*Спершу слухай, тоді ступай.*повільно/s,
+        zh:/一百步.*从脚跟平稳地移到脚尖.*靠近支架.*先听，再迈步.*慢慢转头/s
+      }[lang]);
+    } else if(id==="p_b14"){
+      assert.match(display.x,{
+        ru:/Митьку.*метр, прошли и два.*Спи, моя смена.*Спи, моя смена.*Рыжий Кварц.*Митя — вторым голосом/s,
+        en:/Mitya.*one, we drilled him two.*Sleep, my shift.*Sleep, my shift.*Ginger Quartz.*Mitya on harmony/s,
+        uk:/Митька.*метр, пройшли і два.*Спи, моя зміно.*Спи, моя зміно.*Рудий Кварц.*Митя другим голосом/s,
+        zh:/米佳.*一米，又钻到两米.*睡吧，她听得见你.*睡吧，她听得见你.*橘猫石英.*米佳唱第二声部/s
+      }[lang]);
+    } else if(id==="p_b15"){
+      assert.match(display.x,{
+        ru:/компас.*кварц с рассветом.*Тальк.*гипс.*кальцит.*флюорит.*апатит.*шпат.*кварц.*Рудой.*горы не стесняются/s,
+        en:/compass.*quartz with the dawn.*talc.*gypsum.*calcite.*fluorite.*apatite.*feldspar.*Quartz.*Rudaya.*mountains aren’t shy/s,
+        uk:/компас.*кварц зі світанком.*Тальк.*гіпс.*Кальцит.*флюорит.*апатит.*шпат.*кварц.*Рудої.*Гори ж не соромляться/s,
+        zh:/罗盘.*朝霞的石英.*滑石.*石膏.*方解石.*萤石.*磷灰石.*长石.*石英.*鲁达娅.*山可从来不害臊/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {

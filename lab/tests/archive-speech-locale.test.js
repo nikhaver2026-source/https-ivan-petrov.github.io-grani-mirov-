@@ -270,7 +270,7 @@ const wellspringBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^i_b[0-9]+$/
 assert.equal(reflectionBooks.length,24);
 assert.equal(wellspringBooks.length,22);
 const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24"].map(id=>lab.LIB.items.find(q=>q.id===id));
-const foothillsBooks = ["p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12"].map(id=>lab.library.byId(id));
+const foothillsBooks = ["p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12","p_b13","p_b14","p_b15"].map(id=>lab.library.byId(id));
 for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks,...foothillsBooks]) {
   lab.agen.eraOf = () => book.era[0];
   lab.game.G.L = book.minL || (book.era[0]==="P" ? 11 : 61);
@@ -372,11 +372,14 @@ function freshReader(language, category, count, perks = {}) {
 lab.agen.eraOf = () => "M";
 lab.game.G.L = 61;
 for (const [id, category, value] of [
+  ["p_b14","songs",38], ["p_b15","songs",38],
   ["m_b14","fiction",38], ["m_b15","poetry",38],
   ["m_b16","cook",42], ["m_b17","humor",34],
   ["m_b18","nature",40], ["m_b19","philosophy",40], ["m_b24","sleep",44]
 ]) {
-  lab.game.G.L = lab.library.byId(id).minL || 61;
+  const era = lab.library.byId(id).era[0];
+  lab.agen.eraOf = () => era;
+  lab.game.G.L = lab.library.byId(id).minL || (era === "P" ? 11 : 61);
   for (const lang of ["ru","en","uk","zh"]) {
     freshReader(lang,category,0);
     const label = {ru:"Нейронагрузка ",en:"Neural strain: ",uk:"Нейронавантаження: ",zh:"神经负荷为"}[lang];
@@ -452,6 +455,7 @@ for (const lang of ["uk", "zh", "ru", "en"]) {
 
 for (const [id, genre, limit, key] of [
   ["m_b24", "sleep", 3, "sleeper"],
+  ["p_b13", "acoustic", 3, "quiet"],
   ["p_b11", "med", 4, "medic"], ["p_b12", "med", 4, "medic"],
   ["p_b09", "blast", 3, "sapper"], ["p_b10", "blast", 3, "sapper"],
   ["m_b20", "shoot", 3, "sharp"], ["m_b21", "blast", 3, "sapper"],
