@@ -269,7 +269,7 @@ const reflectionBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^o_b[0-9]+$/
 const wellspringBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^i_b[0-9]+$/.test(q.id));
 assert.equal(reflectionBooks.length,24);
 assert.equal(wellspringBooks.length,22);
-const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15"].map(id=>lab.LIB.items.find(q=>q.id===id));
+const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17"].map(id=>lab.LIB.items.find(q=>q.id===id));
 for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks]) {
   lab.agen.eraOf = () => book.era[0];
   lab.game.G.L = book.minL || 61;
@@ -368,6 +368,29 @@ function freshReader(language, category, count, perks = {}) {
   lab.settings.language = language;
   Object.assign(lab.game.G, { notes:{}, noteList:[], journal:[], perks, lib:{cnt:{[category]: count}} });
 }
+lab.agen.eraOf = () => "M";
+lab.game.G.L = 61;
+for (const [id, category, value] of [
+  ["m_b14","fiction",38], ["m_b15","poetry",38],
+  ["m_b16","cook",42], ["m_b17","humor",34]
+]) {
+  for (const lang of ["ru","en","uk","zh"]) {
+    freshReader(lang,category,0);
+    const label = {ru:"Нейронагрузка ",en:"Neural strain: ",uk:"Нейронавантаження: ",zh:"神经负荷为"}[lang];
+    const before = xp;
+    const first = checkVoice(readAt(id,"shelf"),lang);
+    assert.ok(first.includes(label + value),id+" "+lang+" "+first.slice(-140));
+    assert.ok(xp > before);
+    const after = xp;
+    lab.game.G = JSON.parse(JSON.stringify(lab.game.G));
+    const repeat = checkVoice(readAt(id,"shelf"),lang);
+    assert.ok(!repeat.includes(label));
+    assert.equal(xp,after);
+    assert.equal(lab.game.G.lib.cnt[category],1);
+  }
+}
+lab.agen.eraOf = () => "O";
+lab.game.G.L = 49;
 for (const lang of ["en","uk","zh","ru"]) {
   freshReader(lang, "humor", 0);
   const effect = checkVoice(readAt("o_b10","shelf"),lang);

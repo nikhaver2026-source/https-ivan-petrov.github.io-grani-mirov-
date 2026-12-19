@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-archive-docs|loca
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual"||book.cat==="trade")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -683,6 +683,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/Do not read.*Coffee rings.*Under the Mountain.*I am not crying.*eight, nine, eight, nine.*lean on.*Needn’t Be Sent.*Not sent.*It reached me.*ginger cat.*first out.*rustle.*Author not found.*every line/s,
         uk:/Не читати.*кавових кілець.*Під горою.*я не плачу.*вісім, дев’ять, вісім, дев’ять.*спертися.*не треба надсилати.*Не надіслано.*До мене дійшло.*рудий кіт.*вийде першим.*шурхіт.*Автора не знайдено.*кожному рядку/s,
         zh:/请勿翻阅.*咖啡印.*山下.*我没有哭.*八、九、八、九.*依靠.*不用寄出的信.*未寄出.*我收到了.*橘猫.*先出来.*沙沙声.*未找到作者.*每一行/s
+      }[lang]);
+    } else if(id==="m_b16"){
+      assert.match(display.x,{
+        ru:/два яйца.*пол-литра.*ложку сахара.*полтора.*две ложки масла.*полчаса.*три пальца.*отдыхает.*в середину.*ровно и сердито.*сильный.*слабый.*Три яйца.*вдвое.*Три кислых яблока.*минут сорок.*Первые полчаса дверцу не открывайте.*горячая вода.*чаю/s,
+        en:/two eggs.*half a litre.*tablespoon of sugar.*glass and a half.*two spoonfuls of oil.*half an hour.*three fingers.*resting.*centre.*steadily and angrily.*too hot.*too cool.*three eggs.*doubled.*three tart apples.*about forty minutes.*Don’t open.*first half hour.*hot water.*tea/s,
+        uk:/два яйця.*пів літра.*ложку цукру.*півтори.*дві ложки олії.*пів години.*трьома пальцями.*відпочиває.*середину.*рівно й сердито.*засильний.*заслабкий.*Три яйця.*вдвічі.*трьох кислих яблук.*хвилин сорок.*Перші пів години дверцят не відчиняйте.*гаряча вода.*чаю/s,
+        zh:/两个鸡蛋.*半升.*一汤匙糖.*一杯半.*两勺油.*半小时.*三根手指.*休息.*中央.*嘶嘶响.*太大.*太小.*三个鸡蛋.*两倍.*三个酸苹果.*四十分钟左右.*头半小时别开.*热水.*喝茶/s
+      }[lang]);
+    } else if(id==="m_b17"){
+      assert.match(display.x,{
+        ru:/подписали трое.*списал комиссию.*заседает на табуретке.*по две.*Внедрить.*Отменить.*был всегда.*табличку унесли.*потолком.*скрепки.*ноль.*три случая.*КЛ-27.*КЛ-27.*Подозревается Сторож/s,
+        en:/Three people signed.*wrote off the committee.*sitting on the stool.*two each.*Implement.*Cancel.*always been without light.*taken the sign.*ceiling.*paper clips.*zero.*Three instances.*KL-27.*KL-27.*Watchman is suspected/s,
+        uk:/підписали троє.*списав комісію.*засідає на табуретці.*по дві.*Впровадити.*Скасувати.*завжди був.*табличку забрали.*стелею.*скріпки.*нуль.*три випадки.*КЛ-27.*КЛ-27.*Під підозрою Сторож/s,
+        zh:/三个人签了字.*把委员会也报废了.*凳子上开会.*每人交了两个.*推行.*撤销.*一直就没灯.*牌子让人拿走了.*天花板.*回形针.*投诉为零.*三次笑声.*KL-27.*KL-27.*怀疑是守卫/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
