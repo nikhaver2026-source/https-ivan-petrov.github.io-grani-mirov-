@@ -465,6 +465,20 @@ function ctxFor(q, o) {
   if (!ctxCache[k]) { if (++ctxN > 3000) { ctxCache = {}; ctxN = 1; } ctxCache[k] = ctxMake(o, q); }
   return ctxCache[k];
 }
+// A newspaper can contain verse as well as a book. Keep the printed separators
+// in the catalogue and archive, but do not read them as arithmetic operators.
+function hasVerse(id) {
+  var q = byId(id);
+  return !!(q && (q.cat === "poetry" || q.cat === "songs" || q.id === "m_p03") && / \/ /.test(q.x));
+}
+function verseSpeech(line) {
+  // A line break needs a pause only when the preceding punctuation gives none.
+  var comma = LAB.i18n.code() === "zh" ? "，" : ", ";
+  line = line.replace(/／/g, " / ").trim().replace(/^\/\s+/, "").replace(/([^\s\d])\s+\/(?:\s+|$)/g, function (match, last) {
+    return last + (/[.!?…,;:—–，。！？、；：»”]/.test(last) ? " " : comma);
+  });
+  return line;
+}
 function readText(q, o) {
   var first = !isRead(q, o), c = ctxFor(q, o), body = render(q, c);
   var preserved = localizedReading(q, c), localizedBody = preserved === null ? LAB.i18n.text(body) : preserved;
@@ -490,7 +504,7 @@ function readText(q, o) {
   var effectLine = fx ? (localizedEffect
     ? LAB.archiveLabel("«Эхо»: {message}", {message: fx})
     : LAB.i18n.text("«Эхо»: " + fx)) : "";
-  UIx("note", LAB.i18n.text(head), by+(preserved === null ? flat(LAB.i18n.text(note(q))+localizedBody) : readingWithContext(q, preserved))+hiddenTail(q, true)+(effectLine?" "+effectLine:""), null, { speechLocale: readingSpeechLocale(q, preserved) });
+  UIx("note", LAB.i18n.text(head), by+(preserved === null ? flat(LAB.i18n.text(note(q))+localizedBody) : readingWithContext(q, preserved))+hiddenTail(q, true)+(effectLine?" "+effectLine:""), null, { speechLocale: readingSpeechLocale(q, preserved), verse: hasVerse(q.id) });
   if (first && LAB.oko && LAB.oko.react && q.kind !== "exhibit") LAB.oko.react("note");
 }
 /* окно вещи: тексты, что в ней лежат; собирается заново, когда к нему возвращаются */
@@ -1074,7 +1088,7 @@ function refOld(n) {
 
 LAB.library = {
   act: act, noteText: noteText, readingDisplay: readingDisplay, srcKey: srcKey, refOld: refOld, navTargets: navTargets, examineLine: examineLine,
-  cabinetMenu: cabinetMenu, cabinetItems: cabinetItems, shelfBooks: shelfBooks, readText: readText, isRead: isRead,
+  cabinetMenu: cabinetMenu, cabinetItems: cabinetItems, shelfBooks: shelfBooks, readText: readText, hasVerse: hasVerse, verseSpeech: verseSpeech, isRead: isRead,
   codeMemo: codeMemo, deal: deal, byId: byId, pool: poolOf, index: idx, CAT_N: CAT_N, CAT_W: CAT_W, bookEffect: bookEffect,
   hiddenDocs: hiddenDocs, reveal: reveal, develop: develop, filmLeft: filmLeft, hasAt: hasAt
 };

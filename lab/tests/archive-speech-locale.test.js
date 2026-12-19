@@ -269,7 +269,7 @@ const reflectionBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^o_b[0-9]+$/
 const wellspringBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^i_b[0-9]+$/.test(q.id));
 assert.equal(reflectionBooks.length,24);
 assert.equal(wellspringBooks.length,22);
-const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14"].map(id=>lab.LIB.items.find(q=>q.id===id));
+const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15"].map(id=>lab.LIB.items.find(q=>q.id===id));
 for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks]) {
   lab.agen.eraOf = () => book.era[0];
   lab.game.G.L = book.minL || 61;
@@ -285,7 +285,22 @@ for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks]) {
       assert.equal(chunk.locale, lang === "ru" ? null : lang);
       assert.equal(chunk.input, forVoice(chunk.chunk));
     }
+    if (id==="m_b15") {
+      assert.match(lab.i18n.text(book.x),/ \/ |／/);
+      assert.doesNotMatch(spoken, /[\/／]/);
+      assert.match(spoken,{
+        en:/dreamsdrawnigh,.*tin,downpipe/,
+        uk:/цісни,приходять/,
+        ru:/каксны,приходят/,
+        zh:/成吨寂静，花岗岩/
+      }[lang]);
+    }
     for (const field of [book.t, book.a, book.x]) {
+      if (id==="m_b15" && field===book.x) {
+        const verse = s => s.replace(/[\s,，/／]/gu,"");
+        assert.ok(verse(spoken).includes(verse(forVoice(lab.i18n.text(field)))),lang);
+        continue;
+      }
       assert.ok(spoken.includes(forVoice(lab.i18n.text(field)).replace(/\s+/g, "")), id + " " + lang);
     }
     if (earned == null) earned = xp;
@@ -295,6 +310,24 @@ for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks]) {
     assert.equal(entries.length, 1);
     const ref = entries[0].src;
     assert.equal(lab.library.noteText(ref).t, book.t);
+    if (id==="m_b15") {
+      ctx.document.body = { setAttribute() {} };
+      lab.ui.setScreen("menu");
+      archiveMenu();
+      select(it => it.id === "archive-all");
+      const opened = select(it => it.label.includes(lab.i18n.text(book.t)));
+      assert.doesNotMatch(checkVoice(opened,lang),/[\/／]/);
+      const w = lab.ui.top();
+      const k = w.items.findIndex(it => / \/ |／/.test(it.label));
+      assert.ok(k>=0);
+      lab.ui.move(k-w.i);
+      assert.doesNotMatch(checkVoice(finish(),lang),/[\/／]/);
+      for (const key of ["repeat","all"]) {
+        lab.ui.key(key);
+        assert.doesNotMatch(checkVoice(finish(),lang),/[\/／]/);
+      }
+      assert.equal(xp,earned);
+    }
     const display = lab.library.readingDisplay(ref, lab.library.noteText(ref));
     if (lang === "ru") {
       assert.equal(display, null);
@@ -305,6 +338,22 @@ for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks]) {
     assert.equal(display.x, lab.i18n.text(book.x));
   }
 }
+
+for (const id of ["c_b17","c_b18","c_b24","m_p03"]) {
+  lab.agen.eraOf = () => id==="m_p03" ? "M" : "C";
+  lab.game.G.L = id==="m_p03" ? 61 : 30;
+  for (const lang of ["ru","en","uk","zh"]) {
+    lab.settings.language = lang;
+    const heard = checkVoice(readAt(id,id==="m_p03"?"paper":"shelf"),lang);
+    assert.doesNotMatch(heard, /[\/／]/,id+" "+lang);
+  }
+}
+lab.ui.closeAll();
+lab.settings.language="en";
+lab.ui.note("Ratios","Use 1 / 2 and 3/4.",null,{speechLocale:"en"});
+assert.ok(checkVoice(finish(),"en").includes("1 / 2 and 3/4"));
+lab.ui.closeAll();
+console.log("OK: verse pauses on the shelf, in the archive and on repeat, arithmetic unchanged");
 
 lab.agen.eraOf = () => "O";
 lab.game.G.L = 49;

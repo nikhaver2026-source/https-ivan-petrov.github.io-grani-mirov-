@@ -14,7 +14,11 @@
 "use strict";
 var LAB = window.LAB, S = LAB.settings;
 function loc(t) { return LAB.i18n.text(t); }
-function say(t, o) { LAB.say(o && o.prelocalized ? t : loc(t), o); }
+function say(t, o) {
+  var line = o && o.prelocalized ? t : loc(t);
+  if (o && o.verse) line = LAB.library.verseSpeech(line);
+  LAB.say(line, o);
+}
 function sayq(t) { LAB.say(t, { interrupt: false }); }
 /* (3.7, нелогичность) склейка фраз: точка — только если на конце ещё нет знака (LAB.dot, engine.js) */
 function dot(s) { return LAB.dot(s); }
@@ -1185,6 +1189,7 @@ function openDoc(n, back) {
   var author = d.a ? field(d.a) : "";
   note(field(d.t), (author ? dot(author.charAt(0).toUpperCase() + author.slice(1)) + " " : "") + field(d.x) + (links.length ? " " + loc("Связанных документов в архиве") + ": " + links.length + "." : ""), back, {
     speechLocale: d.speechLocale,
+    verse: !!(n.src && n.src.lib && LAB.library && LAB.library.hasVerse && LAB.library.hasVerse(n.src.lib)),
     extra: links.map(function (l) {
       // Match on the source name above, but render the target in the active locale.
       var related = gm().archivedNoteForDisplay(l.n, l.d);
@@ -1319,13 +1324,14 @@ function note(title, text, after, opts) {
   parts.forEach(function (p) { if ((curp + p).length > limit && curp) { paras.push(curp.trim()); curp = p; } else curp += p; });
   if (curp.trim()) paras.push(curp.trim());
   var spoken = opts.speechLocale ? { speechLocale: opts.speechLocale, prelocalized: true } : undefined;
+  if (opts.verse) { spoken = spoken || {}; spoken.verse = true; }
   var items = paras.map(function (p) { return { label: p, keep: true, speech: spoken, fn: function () { say(p, spoken); } }; });
   if (opts.extra) items = items.concat(opts.extra);
   items.push({ label: opts.closeLabel || "Закрыть", fn: function () { LAB.Speech.endNote(); if (after) after(); else if (!top() && screen === "game") say("Игра."); } });
   A("play", "paper");
   var w = menu(title, items, { silent: true, puzzle: !!opts.puzzle, onClose: opts.onClose });
   if (w) w.note = true;
-  say(dot(title) + " " + text, { interrupt: !opts.queue, read: true, note: true, speechLocale: opts.speechLocale, prelocalized: !!spoken });
+  say(dot(title) + " " + text, { interrupt: !opts.queue, read: true, note: true, speechLocale: opts.speechLocale, prelocalized: !!opts.speechLocale, verse: opts.verse });
 }
 
 /* ════════ МАСТЕРСКАЯ ════════ */
