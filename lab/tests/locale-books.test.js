@@ -23,7 +23,7 @@ for (const [level, bothDepths, lateOnly] of [
     assert.equal(ids.includes("m_b19"),lateOnly,level+" "+lang);
   }
 }
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const perkOnly=["med","acoustic","manual","trade","shoot","blast"].includes(book.cat);
@@ -740,6 +740,29 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/only one mistake.*no mistakes.*One shift.*Two shifts.*never their memory.*Never touch.*way you came.*Never tug.*One works.*faint beep.*don’t run.*Losses, zero. Benefit, zero.*fence/s,
         uk:/помиляється один раз.*не помиляється.*За зміну.*за дві.*не покладається на пам’ять.*не чіпають.*тим самим шляхом.*не смикають.*Працює один.*тихо пищать.*не біжи.*Втрат нуль, користі нуль.*паркан/s,
         zh:/一次错.*不犯错.*过一个班次.*过两个班次.*不能凭记忆.*不碰.*原路退回.*不能扯.*一个人操作.*轻轻嘀一声.*别跑.*损失为零，效益为零.*栅栏/s
+      }[lang]);
+    } else if(id==="m_b22"){
+      assert.equal(workshopChecks,2);
+      assert.match(display.x,{
+        ru:/чугун садится мало.*сталь.*литник.*прибыль.*фальшиво.*сухими.*пар.*глухо молчит.*непрерывной.*Света у нас.*ЛТ-9.*дверей жилого сектора.*допоёт/s,
+        en:/Cast iron shrinks little.*steel.*sprue.*riser.*rings false.*dry.*steam.*dull silence.*continuous.*no light here.*LT-9.*doors of the residential sector.*finish its song/s,
+        uk:/чавуну усадка мала.*сталі.*ливник.*надлив.*фальшиво.*сухими.*парою.*глухо мовчить.*безперервним.*Світла в нас.*ЛТ-9.*дверей житлового сектора.*доспіває/s,
+        zh:/铸铁收缩得少.*钢.*浇道.*冒口.*走调.*干燥.*蒸汽.*闷不作声.*均匀连贯.*没有光.*LT-9.*居住区的门.*把歌唱完/s
+      }[lang]);
+    } else if(id==="m_b23"){
+      assert.equal(workshopChecks,2);
+      assert.match(display.x,{
+        ru:/четыре раза.*тонко.*Стук.*Щелчок.*Свист.*обесточь.*Не включать.*слева направо.*справа налево.*крест-накрест.*только на такой же.*погладь.*Две секунды.*ста сорока.*до самого включения/s,
+        en:/four times.*high, thin.*knock.*click.*whistle.*Cut the power.*Do not switch on.*left to right.*right to left.*criss-cross.*one just like it.*stroke its casing.*Two seconds.*a hundred and forty.*switched back on/s,
+        uk:/чотири рази.*тонко.*Стукіт.*Клацає.*Свист.*вимкни живлення.*Не вмикати.*зліва направо.*справа наліво.*навхрест.*тільки на такий самий.*погладь.*Дві секунди.*ста сорока.*до самого ввімкнення/s,
+        zh:/四次.*又尖又细.*敲击声.*咔哒.*哨声.*断电.*禁止合闸.*从左到右.*从右到左.*对角交叉.*只能换一样的.*摸摸.*两秒钟.*一百四十台.*重新开机/s
+      }[lang]);
+    } else if(id==="m_b24"){
+      assert.match(display.x,{
+        ru:/тремя сотнями.*полутора часов.*четыре или пять.*прохлада.*тёплые ноги.*клевета на счёт.*Не трясти.*не будить вовсе.*без рук.*минут двадцать.*больше часа.*нельзя.*до конца/s,
+        en:/three hundred.*an hour and a half.*four or five.*cool room.*warm feet.*slander against counting.*Don’t shake.*Never wake.*Don’t touch.*twenty minutes.*over an hour.*answer is no.*to the end/s,
+        uk:/трьох сотень людей.*півтори години.*чотири або п’ять.*прохолода.*ноги мають бути теплі.*наклеп на лічбу.*Не трусіть.*не будіть узагалі.*Руками не торкайтеся.*хвилин двадцять.*понад годину.*Відповідь — ні.*до кінця/s,
+        zh:/三百名.*一个半小时.*四到五波.*凉爽.*脚却要暖.*对计数的诽谤.*别摇晃.*千万不要叫醒.*别用手碰.*二十分钟左右.*超过一小时.*答案是不能.*做到最后/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
