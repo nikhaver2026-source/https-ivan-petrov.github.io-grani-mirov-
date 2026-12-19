@@ -293,3 +293,61 @@ for (const id of ["o_b08", "o_b09", "o_b10"]) {
     assert.equal(display.x, lab.i18n.text(book.x));
   }
 }
+
+// Match the game's bodyApply message and load the real perk catalogue.
+// An empty bodyApply stub and missing achievements hide both trailing notices.
+vm.runInContext(fs.readFileSync(path.join(__dirname, "../js/ach.js"), "utf8"), ctx);
+lab.ach.ev = () => {};
+lab.game.plural = (n, one, few) => n === 1 ? one : few;
+lab.game.bodyApply = (d, messages) => messages.push("Нейронагрузка " + (50 + d.neuro) + ".");
+lab.game.journal = t => lab.game.G.journal.unshift("День 14, 09:05 — " + t);
+function freshReader(language, category, count, perks = {}) {
+  lab.settings.language = language;
+  Object.assign(lab.game.G, { notes:{}, noteList:[], journal:[], perks, lib:{cnt:{[category]: count}} });
+}
+for (const lang of ["en","uk","zh","ru"]) {
+  freshReader(lang, "humor", 0);
+  const effect = checkVoice(readAt("o_b10","shelf"),lang);
+  assert.match(effect, {en:/Neural strain.*34/,uk:/Нейронавантаження.*34/,zh:/神经负荷.*34/,ru:/Нейронагрузка 34/}[lang]);
+  const skill = {en:"Keen Instinct",uk:"Чуття",zh:"敏锐直觉",ru:"Чутьё"}[lang];
+  for (const n of [0,1,2]) {
+    freshReader(lang, "detective", n);
+    const heard = checkVoice(readAt("o_b04","shelf"),lang);
+    assert.ok(heard.includes(skill),lang);
+    if (n<2) {
+      assert.ok(heard.includes(String(2-n)));
+      if (lang === "ru") assert.ok(heard.includes(n === 0 ? "Ещё 2 детектива" : "Ещё 1 детектив"));
+      assert.ok(!lab.game.G.perks.searcher);
+    } else {
+      assert.equal(lab.game.G.perks.searcher,1);
+      assert.deepEqual(lab.game.G.journal,["День 14, 09:05 — Умение из книг: «Чутьё»."]);
+      const again=checkVoice(readAt("o_b04","shelf"),lang);
+      assert.ok(!again.includes(skill));
+      assert.equal(lab.game.G.journal.length,1);
+    }
+  }
+  freshReader(lang,"detective",2,{searcher:1});
+  const known=checkVoice(readAt("o_b04","shelf"),lang);
+  assert.match(known,{en:/already have/,uk:/У вас уже є/,zh:/已掌握/,ru:/у вас уже есть/}[lang]);
+  assert.equal(lab.game.G.journal.length,0);
+}
+
+const journalEntries = Object.values(lab.ach.PERKS).map(p => "День 14, 09:05 — Умение из книг: «" + p.n + "».");
+lab.game.G.journal = JSON.parse(JSON.stringify(journalEntries));
+for (const lang of ["uk", "zh", "ru", "en"]) {
+  lab.settings.language = lang;
+  const tr = lab.i18n.text;
+  for (const [i, p] of Object.values(lab.ach.PERKS).entries()) {
+    assert.ok(lab.i18n.hasExact(p.n) && lab.i18n.hasExact(p.d),p.n);
+    const label = tr(journalEntries[i]);
+    assert.ok(label.includes("14") && label.includes("09:05") && label.includes(tr(p.n)),label);
+    if(lang==="en"||lang==="zh")assert.doesNotMatch(label+tr(p.d),/\p{Script=Cyrillic}/u);
+    if(lang==="uk")assert.doesNotMatch(label+tr(p.d),/[ыэёъ]/iu);
+  }
+  lab.ui.closeAll();
+  lab.ui.inventory(0,true);
+  select(it => it.label === "Журнал");
+  const first = checkVoice(select(it => it.label === journalEntries[0]), lang);
+  assert.ok(first.includes(tr(lab.ach.PERKS.searcher.n)), first);
+  assert.deepEqual(lab.game.G.journal,journalEntries);
+}

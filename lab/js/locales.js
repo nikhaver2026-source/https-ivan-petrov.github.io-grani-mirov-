@@ -169,6 +169,14 @@ var routeDirections={
 };
 function numeric(s,locale){
  var i=codes.indexOf(locale)-1;
+ // Journal entries stay in Russian in the save and follow the active language on replay.
+ var perk=/^День (\d+), (\d\d:\d\d) — Умение из книг: «([^»]+)»\.$/.exec(s);
+ if(perk && dict[perk[3]]){
+  var skill=line(perk[3]);
+  if(locale==="zh")return "第"+perk[1]+"天，"+perk[2]+"。从书中学会了“"+skill+"”。";
+  if(locale==="uk")return "День "+perk[1]+", "+perk[2]+". Уміння з книжок: «"+skill+"».";
+  return "Day "+perk[1]+", "+perk[2]+". Skill learned from books: "+skill+".";
+ }
  var nav=/^(До этой двери )?всего (\d+) (?:шаг|шага|шагов): (.+)\.$/i.exec(s);
  if(nav){
   var tail=nav[3], more=/, и дальше$/.test(tail);

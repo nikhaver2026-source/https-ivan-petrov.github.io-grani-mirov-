@@ -246,16 +246,16 @@ var PERK_BY = { med: ["medic", 4], acoustic: ["quiet", 3], rad: ["lead", 3], bla
 var CAT_W = { fiction: "повесть", detective: "детектив", adventure: "приключения", scifi: "фантастика", humor: "юмор", poetry: "стихи", children: "детская книга", songs: "песенник",
   memoir: "воспоминания", history: "история", nature: "о природе", philosophy: "размышления", cook: "кулинария", tech: "техника", science: "наука", med: "медицина",
   chem: "химия", rad: "радиация и защита", acoustic: "акустика", blast: "взрывное дело", shoot: "стрелковое дело", trade: "учёт и снабжение", sleep: "сон и отдых", manual: "справочник" };
-var PERK_CAT = { med: "о медицине", acoustic: "об акустике", rad: "о радиации", blast: "о взрывном деле", shoot: "о стрельбе", trade: "об учёте", sleep: "о сне", detective: "детектива", chem: "о химии" };
+var PERK_CAT = { med: "о медицине", acoustic: "об акустике", rad: "о радиации", blast: "о взрывном деле", shoot: "о стрельбе", trade: "об учёте", sleep: "о сне", chem: "о химии" };
 function grantPerk(k) {
   var P = LAB.ach && LAB.ach.PERKS && LAB.ach.PERKS[k], g = G();
   if (!P) return "";
   if (!g.perks) g.perks = {};
-  if (g.perks[k]) return "Умение «" + P.n + "» у вас уже есть — книга его закрепила.";
+  if (g.perks[k]) return LAB.archiveLabel("Умение «{skill}» у вас уже есть — книга его закрепила.", {skill: LAB.i18n.text(P.n)});
   g.perks[k] = 1;
   if (gm().journal) gm().journal("Умение из книг: «" + P.n + "».");
   if (LAB.UI && LAB.UI.fanfare) LAB.UI.fanfare();
-  return "Новое умение «" + P.n + "»: " + P.d + ".";
+  return LAB.archiveLabel("Новое умение «{skill}»: {effect}.", {skill: LAB.i18n.text(P.n), effect: LAB.i18n.text(P.d)});
 }
 function chemLearn(q) {
   var C = LAB.chem;
@@ -270,7 +270,13 @@ function bookEffect(q) {
   var R = rec(), c = q.cat || "fiction", msg = [], g = G();
   R.cnt[c] = (R.cnt[c] || 0) + 1;
   gm().gainXP(4 + Math.min(8, Math.round(bodyOf(q).length / 450)) + (c === "history" ? 6 : 0) + (c === "manual" ? 3 : 0));
-  if (CALM[c]) { var m = []; gm().bodyApply({ neuro: -CALM[c] }, m); msg.push("Книга успокаивает" + (m.length ? ": " + m.join(" ") : ".")); }
+  if (CALM[c]) {
+    var m = [];
+    gm().bodyApply({ neuro: -CALM[c] }, m);
+    var load = m.length === 1 && /^Нейронагрузка (\d+)\.$/.exec(m[0]);
+    msg.push(load ? LAB.archiveLabel("Книга успокаивает: Нейронагрузка {value}.", {value: load[1]})
+      : LAB.i18n.text("Книга успокаивает" + (m.length ? ": " + m.join(" ") : ".")));
+  }
   /* (просьба автора: прокачка медленная, с каждым разом — труднее) книги о науке прибавляют интеллект трижды за игру:
      после пятой, двенадцатой и двадцать первой — каждая следующая прибавка дальше (прежде — каждые три, до четырёх:
      очко характеристик теперь приходит раз в пять уровней героя) */
@@ -294,11 +300,23 @@ function bookEffect(q) {
     var tx = bp ? LAB.workshop.learn(bp.id, "Схема — из книги «" + q.t + "».", true) : "";
     msg.push(tx || "Ничего нового для мастерской: всё, что в книге, вы уже умеете.");
   }
-  if (c === "chem") { var ct = chemLearn(q); if (ct) msg.push(ct); }
+  if (c === "chem") { var ct = chemLearn(q); if (ct) msg.push(LAB.i18n.text(ct)); }
   if (PERK_BY[c]) {
     var pk = PERK_BY[c], n = R.cnt[c];
     if (n === pk[1]) msg.push(grantPerk(pk[0]));
-    else if (n < pk[1]) { var left = pk[1] - n, P = LAB.ach && LAB.ach.PERKS ? LAB.ach.PERKS[pk[0]] : null; if (P && !(g.perks && g.perks[pk[0]])) msg.push("Ещё " + left + " " + pl(left, "книга", "книги", "книг") + " " + PERK_CAT[c] + " — и придёт умение «" + P.n + "»."); }
+    else if (n < pk[1]) {
+      var left = pk[1] - n, P = LAB.ach && LAB.ach.PERKS && LAB.ach.PERKS[pk[0]];
+      if (P && !(g.perks && g.perks[pk[0]])) {
+        if (LAB.i18n.code() === "ru") {
+          var subject = c === "detective" ? pl(left, "детектив", "детектива", "детективов")
+            : pl(left, "книга", "книги", "книг") + " " + PERK_CAT[c];
+          msg.push("Ещё " + left + " " + subject + " — и придёт умение «" + P.n + "».");
+        } else {
+          msg.push(LAB.archiveLabel("До умения «{skill}» осталось прочитать книг: {left}. Раздел: {genre}.",
+            {skill: LAB.i18n.text(P.n), left: left, genre: LAB.i18n.text(CAT_W[c])}));
+        }
+      }
+    }
   }
   g.stats.books = (g.stats.books || 0) + 1;
   ev("book", 1);
@@ -453,7 +471,7 @@ function readText(q, o) {
        followed by a period is part of the name, not the end of the label. */
     by = (q.kind === "tape" ? LAB.i18n.text("Говорит:") + " " : "") + readingAuthor(q, c) + (LAB.i18n.code() === "zh" ? "。" : ". ");
   }
-  var effectLine = fx ? (q.kind === "book" && q.cat === "science"
+  var effectLine = fx ? (q.kind === "book" && (q.cat === "science" || CALM[q.cat] || PERK_BY[q.cat])
     ? LAB.archiveLabel("«Эхо»: {message}", {message: fx})
     : LAB.i18n.text("«Эхо»: " + fx)) : "";
   UIx("note", LAB.i18n.text(head), by+(preserved === null ? flat(LAB.i18n.text(note(q))+localizedBody) : readingWithContext(q, preserved))+hiddenTail(q, true)+(effectLine?" "+effectLine:""), null, { speechLocale: readingSpeechLocale(q, preserved) });
