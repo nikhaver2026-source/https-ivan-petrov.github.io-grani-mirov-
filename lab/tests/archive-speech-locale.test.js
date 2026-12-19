@@ -264,27 +264,29 @@ for (const sign of signs) for (const id of ["m_d14","m_d15","m_d16"]) {
   }
 }
 
-// Read from both shelves after loading a save in another language.
+// Read from the shelves after loading a save in another language.
 const reflectionBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^o_b[0-9]+$/.test(q.id));
 const wellspringBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^i_b[0-9]+$/.test(q.id));
 assert.equal(reflectionBooks.length,24);
 assert.equal(wellspringBooks.length,22);
-const memoryBooks = ["m_b01","m_b02","m_b03","m_b04"].map(id=>lab.LIB.items.find(q=>q.id===id));
+const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06"].map(id=>lab.LIB.items.find(q=>q.id===id));
 for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks]) {
   lab.agen.eraOf = () => book.era[0];
   lab.game.G.L = book.minL || 61;
   const id = book.id;
   let earned;
-  for (const lang of ["en", "uk", "zh", "en"]) {
+  for (const lang of ["en", "uk", "zh", "ru", "en"]) {
     lab.settings.language = lang;
     const chunks = readAt(id, "shelf");
     const spoken = checkVoice(chunks, lang).replace(/\s+/g, "");
+    // Russian uses the default locale and normalises quotation marks and dashes.
+    const forVoice = text => lang === "ru" ? speech.espClean(text, "ru") : text;
     for (const chunk of chunks) {
-      assert.equal(chunk.locale, lang);
-      assert.equal(chunk.input, chunk.chunk);
+      assert.equal(chunk.locale, lang === "ru" ? null : lang);
+      assert.equal(chunk.input, forVoice(chunk.chunk));
     }
     for (const field of [book.t, book.a, book.x]) {
-      assert.ok(spoken.includes(lab.i18n.text(field).replace(/\s+/g, "")), id + " " + lang);
+      assert.ok(spoken.includes(forVoice(lab.i18n.text(field)).replace(/\s+/g, "")), id + " " + lang);
     }
     if (earned == null) earned = xp;
     assert.equal(xp, earned);
@@ -294,6 +296,11 @@ for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks]) {
     const ref = entries[0].src;
     assert.equal(lab.library.noteText(ref).t, book.t);
     const display = lab.library.readingDisplay(ref, lab.library.noteText(ref));
+    if (lang === "ru") {
+      assert.equal(display, null);
+      assert.equal(lab.library.noteText(ref).x, book.x.replace(/\s+/g, " ").trim());
+      continue;
+    }
     assert.equal(display.speechLocale, lang);
     assert.equal(display.x, lab.i18n.text(book.x));
   }

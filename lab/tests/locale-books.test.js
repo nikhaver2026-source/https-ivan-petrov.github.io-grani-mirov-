@@ -9,14 +9,14 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-archive-docs|loca
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
   let xp=0, calm=0, menu, panel;
   const state={lib_shelf:[book.id]};
-  const shelfLevel=id.startsWith("m_b")?61:42;
-  L.agen={eraOf:n=>n===61?"M":n===42?"C":"I"};
+  const shelfLevel=id.startsWith("m_b")?Math.max(61,book.minL||0):42;
+  L.agen={eraOf:n=>n>=61 && n<=80?"M":n===42?"C":"I"};
   L.UI={};
   L.ui={menu(t,items){menu={t:L.i18n.text(t),items};},note(t,x){panel={t,x};}};
   L.game={G:{L:shelfLevel,lib:{read:{},cnt:{}},notes:{},noteList:[],stats:{}},CUR:{fl:{},fs:{}},advanceTime(){},gainXP(n){xp+=n;},bodyApply(d){calm+=d.neuro;},objState(){return state;},placeName(){return "Shelf";}};
@@ -591,6 +591,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/fourth minute.*number six.*with microphones.*light bulb.*twelve.*along the wall.*hear you ringing.*without stumbling once.*to the square.*stop and listen.*Follow that sound/s,
         uk:/четвертій хвилині.*номер шість.*з мікрофонами.*з лампочкою.*дванадцяту.*понад стіною.*Ти дзвениш.*не спіткнувся.*до самої площі.*зупиніться й послухайте.*Ідіть на дзвін/s,
         zh:/第四分钟.*六号.*麦克风.*灯泡.*十二下.*贴着墙.*细细的鸣响.*一次也没绊着.*送到广场.*停下来听一听.*循着那声音走/s
+      }[lang]);
+    } else if(id==="m_b05"){
+      assert.match(display.x,{
+        ru:/двести сорок кружек.*двумя руками.*какао.*валерьянки.*Лучшей маме.*мама.*ни один человек.*варежки.*горсть речного песка.*никогда не видела.*Ждать.*ещё не началась/s,
+        en:/two hundred and forty mugs.*both hands.*cocoa.*valerian.*World’s Best Mum.*Mum.*no human.*mittens.*handful of river sand.*never seen.*Waiting.*hasn’t started yet/s,
+        uk:/двісті сорок кухлів.*обома руками.*какао.*валер’янки.*Найкращій мамі.*мама.*жодна людина.*рукавиці.*жменю річкового піску.*ніколи не бачив.*Чекати.*ще не почалася/s,
+        zh:/二百四十只杯子.*两只手.*可可.*缬草.*最好的妈妈.*妈妈.*从来没有人.*连指手套.*一把河沙.*从没见过.*等待.*还没开始/s
+      }[lang]);
+    } else if(id==="m_b06"){
+      assert.match(display.x,{
+        ru:/чуть позже и чуть ниже.*за одну ночь.*дождь.*шаги.*первый.*не люблю.*второй.*по самые окна.*третий.*дыхание.*чуть позже и чуть ниже.*уже двое.*допишите четвёртый.*окно номер четыре.*закрыто на учёт.*бумагу выдают/s,
+        en:/a little later and a little lower.*single night.*rain.*footsteps.*Ending one.*don’t like it.*Ending two.*up to the windows.*Ending three.*breathing.*a little later and a little lower.*two of them.*write a fourth.*window number four.*closed for stocktaking.*give out paper/s,
+        uk:/трохи пізніше й трохи нижче.*за одну ніч.*дощ.*кроки.*перша.*не люблю.*друга.*по самі вікна.*третя.*подих.*трохи пізніше й трохи нижче.*уже двоє.*допишіть четверту.*віконце номер чотири.*зачинене на переоблік.*папір видають/s,
+        zh:/稍晚一点，音调稍低一点.*一夜之间.*雨.*脚步声.*第一个结局.*不喜欢.*第二个结局.*涨到窗户.*第三个结局.*呼吸声.*稍晚一点，音调稍低一点.*两个在听.*添上第四个.*四号窗口.*窗口关着.*纸照发/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
