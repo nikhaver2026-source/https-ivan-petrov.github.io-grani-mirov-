@@ -18,6 +18,8 @@ for (const [level,first,second] of [[10,false,false],[11,true,true],[20,true,tru
   assert.equal(ids.includes("p_b02"),second);
   assert.equal(ids.includes("p_b03"),second);
   assert.equal(ids.includes("p_b04"),first);
+  assert.equal(ids.includes("p_b05"),second);
+  assert.equal(ids.includes("p_b06"),first);
 }
 for (const [level, bothDepths, lateOnly] of [
   [60,false,false], [61,true,false], [67,true,false], [68,true,true],
@@ -31,7 +33,7 @@ for (const [level, bothDepths, lateOnly] of [
     assert.equal(ids.includes("m_b19"),lateOnly,level+" "+lang);
   }
 }
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const perkOnly=["med","acoustic","manual","trade","shoot","blast"].includes(book.cat);
@@ -808,6 +810,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/пів дня.*Газ і проводку залиш майстрові.*Перекрийте воду.*вийміть їх.*біля самого вуха.*Вийміть батарейки.*на ніч мотузкою.*працювати не можна.*від себе.*ніколи не замінюйте.*того самого номіналу.*електрика/s,
         zh:/半天.*燃气和电线.*专业师傅.*先关水.*取出来.*耳边.*取出电池.*绳子捆紧.*不能再用.*远离自己.*绝不能.*相同额定值.*电工/s
       }[lang]);
+    } else if(id==="p_b05"){
+      assert.match(display.x,{
+        ru:/снизу вверх.*ниже, то старше.*трёх родов.*не расплавившись.*кварца.*шпата.*слюды.*сотню метров.*три градуса.*охлаждать долото.*керн.*метр за метром.*граниту.*песчанику.*сланцу.*три разных голоса/s,
+        en:/bottom up.*lower is older.*three kinds.*without ever melting.*quartz.*feldspar.*mica.*three degrees.*hundred metres.*cool the bit.*core.*metre by metre.*granite.*sandstone.*slate.*three different voices/s,
+        uk:/знизу вгору.*нижче, те старіше.*трьох видів.*не розплавившись.*кварцу.*шпату.*слюди.*сто метрів.*три градуси.*охолоджувати долото.*керн.*метр за метром.*граніту.*пісковику.*сланцю.*три різні голоси/s,
+        zh:/从下往上.*越靠下，年代越久远.*三大类.*没有熔化.*石英.*长石.*云母.*一百米.*三度.*给钻头降温.*岩芯.*一米接一米.*花岗岩.*砂岩.*板岩.*三种不同的嗓音/s
+      }[lang]);
+    } else if(id==="p_b06"){
+      assert.match(display.x,{
+        ru:/микросейсмами.*на цыпочках.*продольные.*быстрее всех.*поперечные.*позже.*тем больше разрыв.*дважды в сутки.*несколько десятков сантиметров.*вдох, выдох.*число, час, прибор.*Записывайте всё/s,
+        en:/microseisms.*tiptoe.*longitudinal.*fastest.*transverse.*later.*longer the gap.*Twice a day.*several tens of centimetres.*In, out.*date, the hour, the instrument.*Write it all down/s,
+        uk:/мікросейсмами.*навшпиньки.*поздовжні.*найшвидше.*поперечні.*пізніше.*більший проміжок.*Двічі на добу.*кілька десятків сантиметрів.*Вдих, видих.*Дата, година, прилад.*Записуйте все/s,
+        zh:/微震.*踮着脚.*纵波.*最快.*横波.*相隔越久.*每天起伏两次.*几十厘米.*吸气，呼气.*日期、时间、仪器.*全都记下来/s
+      }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -862,7 +878,8 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       assert.equal(calm,calmReward);
     }
   } finally { book.era=actualEra; }
-  if(id==="c_b11" || id==="m_b13"){
+  if(["c_b11","m_b13","p_b05","p_b06"].includes(id)){
+    L.agen={eraOf:()=>actualEra[0]};
     const thresholds=[[4,0,1],[11,1,2],[20,2,3],[21,3,3]];
     const localizedMind={ru:/интеллект 11/,en:/Intelligence: 11/,uk:/Інтелект: 11/,zh:/智力：11/};
     const finalNotice={ru:/Больше книги о науке/,en:/won’t raise your intelligence any further/,uk:/більше не підвищать інтелект/,zh:/不会再提高智力/};

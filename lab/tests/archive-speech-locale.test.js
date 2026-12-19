@@ -270,7 +270,7 @@ const wellspringBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^i_b[0-9]+$/
 assert.equal(reflectionBooks.length,24);
 assert.equal(wellspringBooks.length,22);
 const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24"].map(id=>lab.LIB.items.find(q=>q.id===id));
-const foothillsBooks = ["p_b01","p_b02","p_b03","p_b04"].map(id=>lab.library.byId(id));
+const foothillsBooks = ["p_b01","p_b02","p_b03","p_b04","p_b05","p_b06"].map(id=>lab.library.byId(id));
 for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks,...foothillsBooks]) {
   lab.agen.eraOf = () => book.era[0];
   lab.game.G.L = book.minL || (book.era[0]==="P" ? 11 : 61);
@@ -497,7 +497,10 @@ for (const lang of ["ru", "en", "uk", "zh"]) {
   const thresholds = [5, 12, 21];
   const earned = count => thresholds.filter(x => x <= count).length;
   const words = text => text.replace(/[\s,—]/gu, "");
-  for (const id of ["o_b20", "o_b24", "m_b13"]) for (const n of [3, 4, 5, 10, 11, 12, 19, 20, 21]) {
+  for (const id of ["o_b20", "o_b24", "m_b13", "p_b05", "p_b06"]) for (const n of [3, 4, 5, 10, 11, 12, 19, 20, 21]) {
+    const book = lab.library.byId(id);
+    lab.agen.eraOf = () => book.era[0];
+    lab.game.G.L = book.minL || ({M:61,O:49,P:11})[book.era[0]];
     freshReader(lang, "science", n);
     const g = lab.game.G;
     g.lib.mind = earned(n);
@@ -532,7 +535,7 @@ assert.ok(bookBlueprints.some(r=>r.id==="o_r_stopframe"));
 for (const id of ["o_b13","m_b22","m_b23","p_b01","p_b02","p_b03","p_b04"]) for (const lang of ["en","uk","zh","ru"]) {
   const book = lab.library.byId(id);
   lab.agen.eraOf = () => book.era[0];
-  lab.game.G.L = ({M:61,O:49,P:11})[book.era[0]];
+  lab.game.G.L = book.minL || ({M:61,O:49,P:11})[book.era[0]];
   freshReader(lang,"tech",0);
   lab.game.G.bp = {};
   const picked = lab.workshop.unknownPick(lab.game.G.L>20 ? 3 : 2,"book:"+id);
