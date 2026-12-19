@@ -145,6 +145,30 @@ const staticDocClues={
     uk:/одній ноті.*відкритим.*не показано.*Двадцять дві.*третього класу.*останній сторінці.*не закривати й не вилучати.*не знімати й не зафарбовувати.*один раз.*знову на роялі.*не внесено/s,
     zh:/同一个音.*开启状态.*未放映.*二十二张.*三年级.*最后一页.*不得合上或取走.*不得揭下.*不得用涂料盖住.*自己响了一声.*又在三角钢琴上.*未列入清单/s
   },
+  p_d11:{
+    ru:/месяца.*две стены.*через три — больше половины.*без будильника.*Двое.*без вопросов.*не назначаю.*не запрещать/s,
+    en:/one month.*two walls.*More than half.*three.*without an alarm.*Two people.*without question.*no medication.*allowed to sing/s,
+    uk:/місяця.*дві стіни.*крізь три — понад половина.*без будильника.*Двоє.*без запитань.*не призначаю.*не забороняти/s,
+    zh:/一个月.*两道墙.*三道墙.*超过半数.*不用闹钟.*两个人.*没问缘由.*没有.*开药.*不要禁止/s
+  },
+  p_d12:{
+    ru:/два микрофона у сцены, один в зале.*шестьдесят.*больше сотни.*такт раньше.*третьем ряду.*академику, а не профкому.*Смену А/s,
+    en:/Two microphones by the stage, one in the hall.*sixty.*more than a hundred.*a bar ahead.*third row.*Academician, not the union committee.*Shift A/s,
+    uk:/Два мікрофони біля сцени, один у залі.*шістдесят.*понад сотня.*такт раніше.*третьому ряду.*академікові, а не профкому.*Зміни А/s,
+    zh:/舞台边放了两个麦克风.*观众席里放了一个.*六十个人.*一百多个.*早进一小节.*第三排.*交给院士，不要交给工会委员会.*甲班/s
+  },
+  p_d13:{
+    ru:/не отключать.*малый режим, но не глушить.*семь тысяч триста.*не вывозить.*обесточить, но не разбирать.*кабель.*не резать.*не перестать слушать/s,
+    en:/Under no circumstances.*low output, but do not shut.*seven thousand three hundred.*Do not remove.*Cut power.*do not dismantle.*do not cut.*copper cable.*keep listening/s,
+    uk:/не вимикати.*малої потужності, але не зупиняти.*сім тисяч триста.*не вивозити.*знеструмити, але не розбирати.*кабель.*не різати.*не переставати слухати/s,
+    zh:/不得关闭.*低功率运行，但不得停机.*七千三百米.*不得运走.*切断.*不得拆卸.*不要剪断.*旧铜缆.*一直听下去/s
+  },
+  p_d14:{
+    ru:/третий месяц.*больше десяти километров.*три четверти.*недельный срок.*семь тысяч четыреста.*назвать не могу.*не отправленная.*раньше, чем её спросили/s,
+    en:/into a third.*three quarters.*over ten kilometres.*one week.*seven thousand four hundred.*cannot give a date.*never sent.*before it’s asked/s,
+    uk:/третій місяць.*трьох чвертей.*понад десять кілометрів.*впродовж тижня.*сім тисяч чотириста.*сказати не можу.*не надіслали.*раніше, ніж її запитали/s,
+    zh:/第三个月.*超过十公里.*不足.*四分之三.*一周内.*七千四百米.*无法给出日期.*未送交.*还没来得及问，岩石就已经回答了/s
+  },
   o_d10:{
     ru:/Ясенева Лидия Фёдоровна.*пятьдесят два.*Тридцать лет.*одиннадцать пород из двенадцати.*по запаху.*муж Николай.*вес не указан.*на счастье.*Если там пусто.*возвращён пустым.*не возвращено.*проросло/s,
     en:/Lidia Fyodorovna Yaseneva.*fifty-two.*Thirty years.*eleven out of twelve.*by smell.*husband, Nikolai.*weight unspecified.*for luck.*If it’s empty.*returned empty.*not returned.*sprouted/s,
@@ -866,8 +890,16 @@ for(const [lang,name] of Object.entries({ru:"Мельничук",en:"Melnychuk",
   }
 }
 L.settings.language="ru";
+L.settings.language="zh";
+for (const id of ["p_n03","p_t03","p_y04"]){
+  const q=L.library.byId(id);
+  const fields=[q.a,...(q.pages||[q.x])].filter(s=>s.includes("Антонина Павловна"));
+  assert.ok(fields.length,id);
+  for(const s of fields) assert.ok(L.i18n.text(s).includes("安东尼娜·帕夫洛芙娜"),id);
+}
+L.settings.language="ru";
 const foothillsSource = JSON.parse(read("tools/texts_src/lib_p.json")).items;
-for(const id of ["p_d01", "p_d02", "p_d03", "p_d04", "p_d05", "p_d06", "p_d07", "p_d08", "p_d09", "p_d10"]){
+for(const id of ["p_d01", "p_d02", "p_d03", "p_d04", "p_d05", "p_d06", "p_d07", "p_d08", "p_d09", "p_d10", "p_d11", "p_d12", "p_d13", "p_d14"]){
   const q=L.library.byId(id);
   assert.deepEqual(JSON.parse(JSON.stringify(q)),foothillsSource.find(item=>item.id===id));
   for(const level of new Set([11,q.minL-1,q.minL,20,21,60,61,80,81])){
