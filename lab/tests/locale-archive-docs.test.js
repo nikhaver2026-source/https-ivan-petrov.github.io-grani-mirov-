@@ -169,6 +169,24 @@ const staticDocClues={
     uk:/третій місяць.*трьох чвертей.*понад десять кілометрів.*впродовж тижня.*сім тисяч чотириста.*сказати не можу.*не надіслали.*раніше, ніж її запитали/s,
     zh:/第三个月.*超过十公里.*不足.*四分之三.*一周内.*七千四百米.*无法给出日期.*未送交.*还没来得及问，岩石就已经回答了/s
   },
+  p_d15:{
+    ru:/пять человек.*один удар — стой, два — иду, три — все ко мне.*Дважды в час.*не отвечайте и не идите.*сорок одну секунду.*дольше, там пусто.*короче — камень.*Фонарь и часы.*по кабелю, а не по звуку.*не всегда наверх/s,
+    en:/five people.*One knock means stop.*Two mean I’m coming.*Three mean everyone come to me.*Twice an hour.*do not answer or follow.*forty-one seconds.*lasts longer.*hollow.*shorter.*rock.*torch and a watch.*follow the cable, not the sound.*doesn’t always lead up/s,
+    uk:/п’яти людей.*Один удар — стій, два — іду, три — усі до мене.*Двічі на годину.*не відповідайте й не йдіть.*сорок одну секунду.*довша, там порожнеча.*коротша, там камінь.*ліхтар і годинник.*вздовж кабелю, а не на звук.*не завжди веде нагору/s,
+    zh:/五人一组.*一下，停。两下，我来了。三下，都到我这儿来.*每小时.*两次.*不要答应，也不要循声.*四十一秒后.*较长.*空的.*较短.*岩石.*手电筒和手表.*顺着电缆走，不要跟着声音走.*不一定通向上方/s
+  },
+  p_d16:{
+    ru:/Часы наручные — сорок.*Фонари — сорок.*одиннадцать.*Варе.*Гале.*Почерк Рудой.*Сберегите для Гали.*вчетверо.*Ушли в сапогах.*через мастера Глотова/s,
+    en:/Wristwatches, forty.*Torches, forty.*eleven.*Varya.*Galya.*Rudaya’s handwriting.*Keep this for Galya.*quarters.*went down in their boots.*through Foreman Glotov/s,
+    uk:/годинники, сорок.*Ліхтарі, сорок.*одинадцять.*Варі.*Галі.*Почерк Рудої.*Збережіть для Галі.*учетверо.*Пішли в чоботях.*через майстра Глотова/s,
+    zh:/手表四十块.*手电筒四十支.*十一封.*瓦里娅.*加莉娅.*鲁达娅的笔迹.*替加莉娅留着.*四层.*穿着靴子走了.*格洛托夫工长转交/s
+  },
+  p_d17:{
+    ru:/Девятнадцать лет.*две стены.*двадцать шагов.*через месяц.*не испуганным, а довольным.*не меньше восьми часов.*не чаще двух раз в неделю.*через неделю.*не выполняется.*Не помогло.*Пусть дежурит/s,
+    en:/Nineteen years old.*two walls.*twenty paces.*a month later.*happy rather than frightened.*at least eight hours.*no more than two night shifts a week.*one week later.*Not following.*Didn’t help.*Let him stand watch/s,
+    uk:/Дев’ятнадцять років.*дві стіни.*двадцять кроків.*за місяць.*не наляканий, а задоволений.*щонайменше вісім годин.*не частіше ніж двічі на тиждень.*за тиждень.*не виконує.*Не допомогло.*Хай чергує/s,
+    zh:/十九岁.*两道墙.*二十步.*一个月后.*并不害怕，反倒很高兴.*不得少于八小时.*每周值夜班不得超过两次.*一周后.*未遵医嘱.*没用.*让他值班/s
+  },
   o_d10:{
     ru:/Ясенева Лидия Фёдоровна.*пятьдесят два.*Тридцать лет.*одиннадцать пород из двенадцати.*по запаху.*муж Николай.*вес не указан.*на счастье.*Если там пусто.*возвращён пустым.*не возвращено.*проросло/s,
     en:/Lidia Fyodorovna Yaseneva.*fifty-two.*Thirty years.*eleven out of twelve.*by smell.*husband, Nikolai.*weight unspecified.*for luck.*If it’s empty.*returned empty.*not returned.*sprouted/s,
@@ -899,7 +917,7 @@ for (const id of ["p_n03","p_t03","p_y04"]){
 }
 L.settings.language="ru";
 const foothillsSource = JSON.parse(read("tools/texts_src/lib_p.json")).items;
-for(const id of ["p_d01", "p_d02", "p_d03", "p_d04", "p_d05", "p_d06", "p_d07", "p_d08", "p_d09", "p_d10", "p_d11", "p_d12", "p_d13", "p_d14"]){
+for(const id of ["p_d01", "p_d02", "p_d03", "p_d04", "p_d05", "p_d06", "p_d07", "p_d08", "p_d09", "p_d10", "p_d11", "p_d12", "p_d13", "p_d14", "p_d15", "p_d16", "p_d17"]){
   const q=L.library.byId(id);
   assert.deepEqual(JSON.parse(JSON.stringify(q)),foothillsSource.find(item=>item.id===id));
   for(const level of new Set([11,q.minL-1,q.minL,20,21,60,61,80,81])){
