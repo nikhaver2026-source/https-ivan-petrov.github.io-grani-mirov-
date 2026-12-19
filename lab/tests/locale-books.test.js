@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-archive-docs|loca
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -577,6 +577,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/four brothers.*whispers.*eldest, the second and himself.*One guest.*twenty-five per cent.*for a minute.*forty times.*forty-first time won’t change.*doesn’t leave.*aren’t arguing.*back of this page.*aloud.*sad ending/s,
         uk:/четверо братів.*Пошепки.*найстаршого, другого й себе.*Гість один.*двадцять п’ять відсотків.*на хвилину.*сорок разів.*сорок перший раз нічого не змінить.*не йде.*не сперечаються.*на звороті.*вголос.*сумний кінець/s,
         zh:/兄弟四个.*压低了嗓门.*老大、老二和自己.*客人一位.*百分之二十五.*一分钟.*四十遍.*第四十一遍也不会.*却没走.*没吵嘴.*背面.*念出声来.*结局再伤心/s
+      }[lang]);
+    } else if(id==="m_b03"){
+      assert.match(display.x,{
+        ru:/сорок два варианта.*триста динамиков шепчут триста снов.*третьего разряда.*Будить запрещено.*спящая хочет проснуться.*чуть тише.*не просыпаясь.*соседнем ряду.*сорок процентов.*сорок процентов/s,
+        en:/forty-two versions.*three hundred speakers whisper three hundred dreams.*grade three.*Waking sleepers is forbidden.*Does the sleeper want to wake up.*turned down.*without waking up.*next row.*forty per cent.*forty per cent/s,
+        uk:/сорок два варіанти.*триста динаміків шепочуть триста снів.*третього розряду.*Будити заборонено.*спляча хоче прокинутися.*трохи тихіше.*не прокидаючись.*сусідньому ряду.*сорок відсотків.*сорок відсотків/s,
+        zh:/四十二个版本.*三百个扬声器低声讲着三百个梦.*三级维修工.*禁止唤醒.*自己想醒吗.*调低了一点点.*没有醒.*旁边那一排.*百分之四十.*百分之四十/s
+      }[lang]);
+    } else if(id==="m_b04"){
+      assert.match(display.x,{
+        ru:/четвёртой минуте.*номер шесть.*с микрофонами.*с лампочкой.*двенадцать.*вдоль стены.*Ты звенишь.*не споткнулся.*до самой площади.*остановитесь и послушайте.*Идите на звон/s,
+        en:/fourth minute.*number six.*with microphones.*light bulb.*twelve.*along the wall.*hear you ringing.*without stumbling once.*to the square.*stop and listen.*Follow that sound/s,
+        uk:/четвертій хвилині.*номер шість.*з мікрофонами.*з лампочкою.*дванадцяту.*понад стіною.*Ти дзвениш.*не спіткнувся.*до самої площі.*зупиніться й послухайте.*Ідіть на дзвін/s,
+        zh:/第四分钟.*六号.*麦克风.*灯泡.*十二下.*贴着墙.*细细的鸣响.*一次也没绊着.*送到广场.*停下来听一听.*循着那声音走/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
