@@ -267,7 +267,7 @@ for (const sign of signs) for (const id of ["m_d14","m_d15","m_d16"]) {
 // Read the same Reflection books again after loading a save in another language.
 lab.agen.eraOf = () => "O";
 lab.game.G.L = 49;
-for (const id of ["o_b08", "o_b09", "o_b10"]) {
+for (const id of ["o_b08", "o_b09", "o_b10", "o_b11", "o_b12"]) {
   const book = lab.LIB.items.find(q => q.id === id);
   let earned;
   for (const lang of ["en", "uk", "zh", "en"]) {
@@ -350,4 +350,31 @@ for (const lang of ["uk", "zh", "ru", "en"]) {
   const first = checkVoice(select(it => it.label === journalEntries[0]), lang);
   assert.ok(first.includes(tr(lab.ach.PERKS.searcher.n)), first);
   assert.deepEqual(lab.game.G.journal,journalEntries);
+}
+
+for (const [id, genre, limit, key] of [
+  ["o_b11", "acoustic", 3, "quiet"], ["o_b12", "med", 4, "medic"]
+]) {
+  const skill = lab.ach.PERKS[key];
+  for (const lang of ["ru","en","uk","zh"]) {
+    for (let n=0; n<limit; n++) {
+      freshReader(lang,genre,n);
+      const spoken = checkVoice(readAt(id,"shelf"),lang);
+      const name = lab.i18n.text(skill.n);
+      const tail = spoken.slice(spoken.lastIndexOf(name));
+      assert.ok(spoken.includes(name), id + " " + lang);
+      assert.equal(lab.game.G.lib.cnt[genre],n+1);
+      if (n+1===limit) {
+        assert.ok(tail.includes(lab.i18n.text(skill.d)),tail);
+        assert.equal(lab.game.G.perks[key],1);
+        assert.equal(lab.game.G.journal.length,1);
+      } else {
+        const left = limit-n-1;
+        const phrase = {en:"Books left to unlock "+name+": "+left, uk:"залишилося прочитати книжок: "+left,
+          zh:"再读"+left+"本书",ru:"Ещё "+left+" книг"}[lang];
+        assert.ok(spoken.includes(phrase),spoken.slice(-180));
+        assert.equal(lab.game.G.perks[key],undefined);
+      }
+    }
+  }
 }
