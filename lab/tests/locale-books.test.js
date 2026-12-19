@@ -24,6 +24,8 @@ for (const [level,first,second] of [[10,false,false],[11,true,true],[20,true,tru
   assert.equal(ids.includes("p_b08"),first);
   assert.equal(ids.includes("p_b09"),first);
   assert.equal(ids.includes("p_b10"),second);
+  assert.equal(ids.includes("p_b11"),first || level===81);
+  assert.equal(ids.includes("p_b12"),first);
 }
 for (const [level, bothDepths, lateOnly] of [
   [60,false,false], [61,true,false], [67,true,false], [68,true,true],
@@ -37,7 +39,7 @@ for (const [level, bothDepths, lateOnly] of [
     assert.equal(ids.includes("m_b19"),lateOnly,level+" "+lang);
   }
 }
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const perkOnly=["med","acoustic","manual","trade","shoot","blast"].includes(book.cat);
@@ -64,9 +66,9 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     assert.equal(xp,12); // 4 base, 5 for length and the manual bonus of 3.
     assert.equal(L.game.G.lib.cnt.manual,1);
   }
-  if(["p_b01","p_b02","p_b03","p_b04"].includes(id)){
+  if(["p_b01","p_b02","p_b03","p_b04","p_b11","p_b12"].includes(id)){
     // The original Russian text lengths awarded 8 and 9 XP before editing.
-    assert.equal(xp,{"p_b01":8,"p_b02":9,"p_b03":8,"p_b04":9}[id]);
+    assert.equal(xp,{"p_b01":8,"p_b02":9,"p_b03":8,"p_b04":9,"p_b11":8,"p_b12":9}[id]);
     const source=JSON.parse(read("tools/texts_src/lib_p.json")).items.find(q=>q.id===id);
     assert.deepEqual(JSON.parse(JSON.stringify(book)),source);
   }
@@ -855,6 +857,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         en:/wave down.*all-clear.*nobody goes near.*a week.*macaroni.*tractor.*blast is put off.*Sand.*Clay.*Limestone.*Granite.*two answers.*later, quieter and more drawn out.*interference.*all too well/s,
         uk:/вниз хвилю.*відбою.*ніхто не підходить.*тиждень.*макарони.*трактор.*вибух відкладають.*Пісок.*глина.*вапняк.*граніт.*двічі.*пізніше, тихіше й протяжніше.*заваду.*аж надто добре/s,
         zh:/一道波送到地下.*解除警戒.*谁也不能靠近.*一个星期.*通心粉.*拖拉机.*推迟.*沙子.*黏土.*石灰岩.*花岗岩.*两次.*隔了很久.*更轻.*拖得更长.*干扰.*太清楚了/s
+      }[lang]);
+    } else if(id==="p_b11"){
+      assert.match(display.x,{
+        ru:/не грозит опасность.*позовите на помощь.*Плотно прижмите.*обучены.*запишите время.*выше и ниже.*двадцать минут.*пот льёт.*экстренную помощь.*обмахивайте.*Пить не давайте.*не кричите.*за руку/s,
+        en:/you’re safe.*call for help.*clean cloth.*trained.*write down the time.*above and below.*twenty minutes.*dripping with sweat.*emergency help.*fan them.*Don’t give them anything to drink.*don’t shout.*Hold their hand/s,
+        uk:/нічого не загрожує.*покличте на допомогу.*чисту тканину.*навчили.*запишіть час.*вище й нижче.*двадцять хвилин.*піт тече.*екстрену допомогу.*обмахуйте.*Пити не давайте.*не кричіть.*за руку/s,
+        zh:/自己安全.*再呼救.*干净的布.*训练.*记下.*时间.*上下的关节.*二十分钟.*大汗淋漓.*呼叫急救.*扇风.*什么都别给他喝.*别凑到耳边喊.*握住他的手/s
+      }[lang]);
+    } else if(id==="p_b12"){
+      assert.match(display.x,{
+        ru:/дважды.*не кутайте.*не заставляйте.*вперёд, а не назад.*минут на десять.*двадцать минут.*батарейку.*Не вызывайте рвоту.*не давайте есть или пить.*не бледнеет.*не может наклонить.*боль в груди.*не обидимся/s,
+        en:/twice.*Don’t bundle.*Don’t make them eat.*forwards, never back.*ten minutes.*twenty minutes.*battery.*Don’t make the child vomit.*Don’t give them anything to eat or drink.*doesn’t fade.*can’t bend.*chest pain.*won’t mind/s,
+        uk:/двічі.*не кутайте.*не змушуйте.*вперед, а не назад.*хвилин на десять.*двадцять хвилин.*батарейку.*Не викликайте блювання.*не давайте їсти чи пити.*не блідне.*не може нахилити.*біль у грудях.*не образимося/s,
+        zh:/读两遍.*别裹.*别强迫.*向前倾.*别往后仰.*十分钟左右.*二十分钟.*电池.*不要催吐.*别给孩子吃.*别给孩子喝.*不褪色.*没法低头.*胸口疼.*不会生气/s
       }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {

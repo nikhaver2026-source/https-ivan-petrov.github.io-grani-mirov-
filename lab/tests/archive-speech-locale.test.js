@@ -270,7 +270,7 @@ const wellspringBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^i_b[0-9]+$/
 assert.equal(reflectionBooks.length,24);
 assert.equal(wellspringBooks.length,22);
 const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24"].map(id=>lab.LIB.items.find(q=>q.id===id));
-const foothillsBooks = ["p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10"].map(id=>lab.library.byId(id));
+const foothillsBooks = ["p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12"].map(id=>lab.library.byId(id));
 for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks,...foothillsBooks]) {
   lab.agen.eraOf = () => book.era[0];
   lab.game.G.L = book.minL || (book.era[0]==="P" ? 11 : 61);
@@ -452,6 +452,7 @@ for (const lang of ["uk", "zh", "ru", "en"]) {
 
 for (const [id, genre, limit, key] of [
   ["m_b24", "sleep", 3, "sleeper"],
+  ["p_b11", "med", 4, "medic"], ["p_b12", "med", 4, "medic"],
   ["p_b09", "blast", 3, "sapper"], ["p_b10", "blast", 3, "sapper"],
   ["m_b20", "shoot", 3, "sharp"], ["m_b21", "blast", 3, "sapper"],
   ["m_b09", "trade", 3, "trader"], ["m_b10", "trade", 3, "trader"],
@@ -520,6 +521,36 @@ for (const lang of ["ru","en","uk","zh"]) {
   const [entry]=lab.game.G.journal;
   assert.equal(entry,"День 14, 09:05 — Умение из книг: «Сапёр».");
   assert.ok(lab.i18n.text(entry).includes(lab.i18n.text(lab.ach.PERKS.sapper.n)));
+}
+
+// A second copy of Travina's book in the Wellspring must not count as
+// the fourth medical title. Change languages between reads and reload.
+for (const lang of ["ru","en","uk","zh"]) {
+  freshReader(lang,"med",0);
+  const next={ru:"en",en:"zh",zh:"uk",uk:"ru"}[lang];
+  const route=[
+    [11,"P","p_b11",1,lang], [12,"P","p_b12",2,next],
+    [49,"O","o_b12",3,lang], [81,"I","p_b11",3,next],
+    [82,"I","i_b04",4,lang], [84,"I","i_b05",5,next]
+  ];
+  for (const [level,era,id,count,language] of route) {
+    lab.game.G = JSON.parse(JSON.stringify(lab.game.G));
+    lab.game.G.L=level;
+    lab.agen.eraOf=()=>era;
+    lab.settings.language=language;
+    assert.ok(lab.library.pool("book").some(q=>q.id===id));
+    const before=xp;
+    const line=checkVoice(readAt(id,"shelf"),language);
+    if(level===81) assert.equal(before,xp);
+    assert.equal(lab.game.G.lib.cnt.med,count);
+    assert.equal(lab.game.G.noteList.length,count);
+    assert.equal(!!lab.game.G.perks.medic,count>=4);
+    assert.equal(lab.game.G.journal.length,Number(count>=4));
+    if(level===82) assert.ok(line.includes(lab.i18n.text(lab.ach.PERKS.medic.n)));
+  }
+  const [entry]=lab.game.G.journal;
+  assert.equal(entry,"День 14, 09:05 — Умение из книг: «Полевой медик».");
+  assert.ok(lab.i18n.text(entry).includes(lab.i18n.text(lab.ach.PERKS.medic.n)));
 }
 
 // Check scientific works before and after the thresholds and at the cap.
