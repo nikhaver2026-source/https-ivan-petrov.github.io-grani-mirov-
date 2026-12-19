@@ -20,6 +20,8 @@ for (const [level,first,second] of [[10,false,false],[11,true,true],[20,true,tru
   assert.equal(ids.includes("p_b04"),first);
   assert.equal(ids.includes("p_b05"),second);
   assert.equal(ids.includes("p_b06"),first);
+  assert.equal(ids.includes("p_b07"),first || level===81);
+  assert.equal(ids.includes("p_b08"),first);
 }
 for (const [level, bothDepths, lateOnly] of [
   [60,false,false], [61,true,false], [67,true,false], [68,true,true],
@@ -33,7 +35,7 @@ for (const [level, bothDepths, lateOnly] of [
     assert.equal(ids.includes("m_b19"),lateOnly,level+" "+lang);
   }
 }
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const perkOnly=["med","acoustic","manual","trade","shoot","blast"].includes(book.cat);
@@ -824,6 +826,20 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/мікросейсмами.*навшпиньки.*поздовжні.*найшвидше.*поперечні.*пізніше.*більший проміжок.*Двічі на добу.*кілька десятків сантиметрів.*Вдих, видих.*Дата, година, прилад.*Записуйте все/s,
         zh:/微震.*踮着脚.*纵波.*最快.*横波.*相隔越久.*每天起伏两次.*几十厘米.*吸气，呼气.*日期、时间、仪器.*全都记下来/s
       }[lang]);
+    } else if(id==="p_b07"){
+      assert.match(display.x,{
+        ru:/треть километра.*вчетверо.*пять.*шесть километров.*низко.*высоко.*коротко и глухо.*стетоскоп.*эхо.*проверяла.*далёкую воду.*шаги.*может ли порода помнить звуки/s,
+        en:/third of a kilometre.*four times.*five.*six kilometres.*low note.*high.*short, dull.*stethoscope.*echo.*checked.*distant water.*footsteps.*Can rock remember sounds/s,
+        uk:/третину кілометра.*вчетверо.*п’ять.*шість кілометрів.*низько.*високо.*коротко й глухо.*стетоскоп.*луна.*перевіряла.*далеку воду.*кроки.*Чи може порода пам’ятати звуки/s,
+        zh:/三分之一公里.*四倍.*五公里.*六公里.*音就低.*音就高.*短促发闷.*听诊器.*回声.*检验过.*远处水声.*脚步.*岩石能记住声音吗/s
+      }[lang]);
+    } else if(id==="p_b08"){
+      assert.match(display.x,{
+        ru:/сотни и тысячи лет.*дном и крышей.*родник.*железом.*серой.*записывают особо.*тихий стук.*посмотреть, то есть послушать.*не пейте сырой.*не заходите без нужды.*вчетверо быстрее.*вода и рыбы/s,
+        en:/hundreds or even thousands of years.*floor and roof.*spring.*iron.*sulphur.*separate record.*quiet tap.*to see.*to listen.*Never drink.*untreated.*Stay out.*four times as fast.*water and the fish/s,
+        uk:/сотні й тисячі років.*дном і дахом.*джерело.*залізом.*сіркою.*записують окремо.*тихий стукіт.*подивитися, тобто послухати.*не пийте сирою.*без потреби не заходьте.*вчетверо швидше.*вода й риби/s,
+        zh:/几百年.*几千年.*地板和屋顶.*泉水.*铁味.*硫磺味.*另外记下来.*轻轻敲.*看看.*听听.*再清也别直接喝.*没有必要就别踏进.*四倍.*水和鱼/s
+      }[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -878,7 +894,7 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
       assert.equal(calm,calmReward);
     }
   } finally { book.era=actualEra; }
-  if(["c_b11","m_b13","p_b05","p_b06"].includes(id)){
+  if(["c_b11","m_b13","p_b05","p_b06","p_b07","p_b08"].includes(id)){
     L.agen={eraOf:()=>actualEra[0]};
     const thresholds=[[4,0,1],[11,1,2],[20,2,3],[21,3,3]];
     const localizedMind={ru:/интеллект 11/,en:/Intelligence: 11/,uk:/Інтелект: 11/,zh:/智力：11/};

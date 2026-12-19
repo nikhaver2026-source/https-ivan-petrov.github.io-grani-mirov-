@@ -270,7 +270,7 @@ const wellspringBooks = lab.LIB.items.filter(q=>q.kind==="book" && /^i_b[0-9]+$/
 assert.equal(reflectionBooks.length,24);
 assert.equal(wellspringBooks.length,22);
 const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24"].map(id=>lab.LIB.items.find(q=>q.id===id));
-const foothillsBooks = ["p_b01","p_b02","p_b03","p_b04","p_b05","p_b06"].map(id=>lab.library.byId(id));
+const foothillsBooks = ["p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08"].map(id=>lab.library.byId(id));
 for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks,...foothillsBooks]) {
   lab.agen.eraOf = () => book.era[0];
   lab.game.G.L = book.minL || (book.era[0]==="P" ? 11 : 61);
@@ -497,7 +497,7 @@ for (const lang of ["ru", "en", "uk", "zh"]) {
   const thresholds = [5, 12, 21];
   const earned = count => thresholds.filter(x => x <= count).length;
   const words = text => text.replace(/[\s,—]/gu, "");
-  for (const id of ["o_b20", "o_b24", "m_b13", "p_b05", "p_b06"]) for (const n of [3, 4, 5, 10, 11, 12, 19, 20, 21]) {
+  for (const id of ["o_b20", "o_b24", "m_b13", "p_b05", "p_b06", "p_b07", "p_b08"]) for (const n of [3, 4, 5, 10, 11, 12, 19, 20, 21]) {
     const book = lab.library.byId(id);
     lab.agen.eraOf = () => book.era[0];
     lab.game.G.L = book.minL || ({M:61,O:49,P:11})[book.era[0]];
@@ -522,6 +522,54 @@ for (const lang of ["ru", "en", "uk", "zh"]) {
     assert.equal(g.lib.mind,earned(n+1));
     assert.equal(g.mind,10 + earned(n+1));
   }
+}
+
+// Read distinct titles in depth order, with a language change and a reload at
+// every step. The library must count each title once, even in a second era.
+{
+  const savedAgen = lab.agen;
+  vm.runInContext(fs.readFileSync(path.join(__dirname,"../js/annex_gen.js"),"utf8"),ctx);
+  const sequence = [
+    [11,"p_b05"],[12,"p_b06"],[13,"p_b07"],[14,"p_b08"],
+    [22,"c_b11"],[23,"c_b12"],[46,"o_b20"],[49,"o_b24"],
+    [66,"m_b13"],[82,"i_b09"],[83,"i_b10"],[85,"i_b11"]
+  ];
+  const langs=["ru","en","uk","zh"];
+  for (let offset=0;offset<langs.length;offset++) {
+    freshReader(langs[offset],"science",0);
+    lab.game.G.mind=10;
+    for (const [i,[level,id]] of sequence.entries()) {
+      const lang=langs[(i+offset)%4];
+      lab.settings.language=lang;
+      lab.game.G.L=level;
+      assert.ok(lab.library.pool("book").some(q=>q.id===id),id);
+      const line=checkVoice(readAt(id,"shelf"),lang);
+      const bonus=Number(i>=4)+Number(i>=11);
+      assert.equal(lab.game.G.mind,10+bonus);
+      if (i===4 || i===11) {
+        const gain=lab.archiveLabel("Прочитанное складывается в голове: интеллект {mind}.",{mind:10+bonus});
+        const clean=s=>s.replace(/[\s,—]/gu,"");
+        assert.ok(clean(line).includes(clean(gain)),line.slice(-160));
+      }
+      const awarded=xp;
+      lab.game.G=JSON.parse(JSON.stringify(lab.game.G));
+      lab.settings.language=langs[(i+offset+1)%4];
+      checkVoice(readAt(id,"shelf"),lab.settings.language);
+      assert.equal(xp,awarded);
+      assert.equal(lab.game.G.lib.cnt.science,i+1);
+      assert.equal(lab.game.G.mind,10+bonus);
+      assert.equal(lab.game.G.noteList.length,i+1);
+    }
+    const prior=xp;
+    assert.ok(lab.library.pool("book").some(q=>q.id==="p_b07"));
+    const line=checkVoice(readAt("p_b07","shelf"),lab.settings.language);
+    assert.match(line,{ru:/сухими листьями/,en:/dry leaves/,uk:/сухе листя/,zh:/干枯的树叶/}[lab.settings.language]);
+    assert.equal(lab.game.G.mind,12);
+    assert.equal(lab.game.G.lib.cnt.science,12);
+    assert.equal(xp,prior);
+    assert.equal(lab.game.G.noteList.length,12);
+  }
+  lab.agen=savedAgen;
 }
 
 // Register the workshop catalogue in game order. Use the real recipe selection,
