@@ -868,7 +868,8 @@ var Speech = {
   _chunk: function (text, locale) {
     text = ((locale || fogSpeechLocale(text))==="ru"?keysSpoken(String(text == null ? "" : text)):String(text)).replace(/\s+/g, " ").trim();
     if (!text) return [];
-    var sents = text.match(/[^.!?…。！？]+[.!?…。！？]*/g) || [text], out = [];
+    // Keep closing quotes with the sentence they end, including forms like «Стой!».
+    var sents = text.match(/[^.!?…。！？]+(?:[.!?…。！？][.!?…。！？”»」』]*)?/g) || [text], out = [];
     sents.forEach(function (s) {
       s = s.trim(); if (!s) return;
       while (s.length > 200) {

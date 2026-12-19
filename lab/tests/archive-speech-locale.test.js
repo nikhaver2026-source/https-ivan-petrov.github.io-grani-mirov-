@@ -271,6 +271,19 @@ assert.equal(reflectionBooks.length,24);
 assert.equal(wellspringBooks.length,22);
 const memoryBooks = ["m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24"].map(id=>lab.LIB.items.find(q=>q.id===id));
 const foothillsBooks = ["p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12","p_b13","p_b14","p_b15","p_b16","p_b17","p_b18"].map(id=>lab.library.byId(id));
+// A sentence-ending quote belongs to the current utterance, even when
+// a following sentence is long enough to start a new speech buffer.
+for (const [lang, end, next] of [
+  ["en", "“Ease off.”", "The driller shrugged."],
+  ["uk", "«Хто там?»", "Старий озирнувся."],
+  ["ru", "«Стой!».", "Он остановился."],
+  ["zh", "“慢点。”", "司钻耸耸肩。"],
+  ["zh", "「谁？」", "没人回答。"]
+]) {
+  const prefix = (lang === "zh" ? "响" : lang === "en" ? "a" : "а").repeat(158);
+  const chunks = speech._chunk(prefix + end + next, lang);
+  assert.deepEqual(Array.from(chunks), [prefix + end, next]);
+}
 for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks,...foothillsBooks]) {
   lab.agen.eraOf = () => book.era[0];
   lab.game.G.L = book.minL || (book.era[0]==="P" ? 11 : 61);
@@ -283,6 +296,7 @@ for (const book of [...reflectionBooks,...wellspringBooks,...memoryBooks,...foot
     // Russian uses the default locale and normalises quotation marks and dashes.
     const forVoice = text => lang === "ru" ? speech.espClean(text, "ru") : text;
     for (const chunk of chunks) {
+      assert.doesNotMatch(chunk.chunk, /^[”»」』]/u, id+" "+lang);
       assert.equal(chunk.locale, lang === "ru" ? null : lang);
       assert.equal(chunk.input, forVoice(chunk.chunk));
     }
