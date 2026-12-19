@@ -9,7 +9,7 @@ for(const [,f] of read("index.html").matchAll(/src="(js\/locale[^"]+\.js)"/g))lo
 load("js/library.js");
 
 function checkArchiveFields(q, lang) {
-  if (lang === "ru" || !/^(?:(?:ri|i|o|m)_d|kd_)/.test(q.id)) return;
+  if (lang === "ru" || !/^(?:(?:ri|i|o|m|p)_d|kd_)/.test(q.id)) return;
   for (const key of ["t", "a", "x", "hid"]) {
     if (!q[key]) continue;
     const label = q.id + " " + lang + " " + key;
@@ -85,6 +85,24 @@ for(const [lang,section,reply] of [
 }
 L.settings.language="ru";
 const staticDocClues={
+  p_d01:{
+    ru:/сто восемнадцать.*семь тысяч триста.*двенадцать.*три смены.*не размагничивать.*тот же день.*без отключения.*не гонять/s,
+    en:/One Hundred and Eighteen.*seven thousand three hundred.*twelve.*three shifts.*Do not degauss or reuse.*same day.*keeping the system running.*don’t chase him out/s,
+    uk:/сто вісімнадцять.*сім тисяч триста.*дванадцять.*три зміни.*не розмагнічувати.*того ж дня.*без вимкнення.*не ганяти/s,
+    zh:/第一百一十八号.*七千三百米.*十二台.*三班.*不得消磁.*当天.*不得停机.*别赶它走/s
+  },
+  p_d02:{
+    ru:/сто тридцать один.*семь тысяч триста.*сорок человек.*Сменой А.*не назначать.*проверки слуха.*полной темноте.*Рудую.*Глотов.*без объяснений и без последствий/s,
+    en:/One Hundred and Thirty-One.*forty people.*Shift A.*sounding stratum.*seven thousand three hundred.*No one.*hearing test.*complete darkness.*Rudaya.*Glotov.*without explanation or consequences/s,
+    uk:/сто тридцять один.*звучного пласта.*сім тисяч триста.*сорока осіб.*Зміною А.*нікого не призначати.*перевірки слуху.*цілковитій темряві.*Руду.*Глотов.*без пояснень і без наслідків/s,
+    zh:/第一百三十一号.*四十人.*甲班.*七千三百米.*鸣响地层.*不得指派.*听力检查.*完全黑暗.*鲁达娅.*格洛托夫.*无须解释.*不会承担任何后果/s
+  },
+  p_d03:{
+    ru:/двенадцать человек.*Двадцать два ноль ноль.*триста девяносто два.*Ноль часов двадцать.*семь тысяч четыреста.*почти до нуля.*Ноль сорок.*четыреста десять.*ротор.*продолжается.*Насосы.*продолжается.*Час двадцать.*Семь сорок.*Рудой.*Пострадавших нет.*не звали/s,
+    en:/twelve people.*Ten in the evening.*three hundred and ninety-two.*Twenty minutes past midnight.*seven thousand four hundred.*almost to zero.*Twelve forty.*four hundred and ten.*rotary table.*hum continues.*pumps.*hum continues.*One twenty.*Seven forty.*Rudaya.*No injuries.*weren’t invited/s,
+    uk:/дванадцять осіб.*Двадцять друга.*триста дев’яносто два.*Нуль годин двадцять.*сім тисяч чотириста.*майже до нуля.*Нуль годин сорок.*чотириста десять.*ротора гул триває.*Насоси.*Гул триває.*Перша година двадцять.*Сьома година сорок.*Рудій.*Постраждалих немає.*не кликали/s,
+    zh:/十二人.*二十二点整.*七千三百九十二米.*零点二十分.*七千四百米.*几乎为零.*零点四十分.*七千四百一十米.*转盘.*仍在继续.*停泵.*仍在继续.*一点二十分.*七点四十分.*鲁达娅.*无人受伤.*没人请我们/s
+  },
   o_d10:{
     ru:/Ясенева Лидия Фёдоровна.*пятьдесят два.*Тридцать лет.*одиннадцать пород из двенадцати.*по запаху.*муж Николай.*вес не указан.*на счастье.*Если там пусто.*возвращён пустым.*не возвращено.*проросло/s,
     en:/Lidia Fyodorovna Yaseneva.*fifty-two.*Thirty years.*eleven out of twelve.*by smell.*husband, Nikolai.*weight unspecified.*for luck.*If it’s empty.*returned empty.*not returned.*sprouted/s,
@@ -795,6 +813,16 @@ const staticDocClues={
   }
 };
 load("js/annex_gen.js");
+const foothillsSource = JSON.parse(read("tools/texts_src/lib_p.json")).items;
+for(const id of ["p_d01", "p_d02", "p_d03"]){
+  const q=L.library.byId(id);
+  assert.deepEqual(JSON.parse(JSON.stringify(q)),foothillsSource.find(item=>item.id===id));
+  for(const level of [11,q.minL-1,q.minL,20,21,60,61,80,81]){
+    L.game={G:{L:level}};
+    assert.equal(L.library.pool("doc").some(item=>item.id===id),
+      (level>=q.minL && level<=20) || (level>=61 && level<=80),id+" "+level);
+  }
+}
 for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(staticDocClues).map(id=>[id,"docs"])]){
   const q=L.LIB.items.find(record=>record.id===id), state={["lib_"+fixture]:[id],memo:0};
   let panel,menu,xp=0;
