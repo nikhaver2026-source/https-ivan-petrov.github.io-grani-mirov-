@@ -9,7 +9,7 @@ const fixtures = /^js\/(?:locales|locale-library-legacy|locale-archive-docs|loca
 run("js/library_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
-for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10"]){
+for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
   const calmReward=book.cat==="humor"?-16:(book.cat==="tech"||book.cat==="science"||book.cat==="med"||book.cat==="acoustic"||book.cat==="manual"||book.cat==="trade")?0:(book.cat==="nature"||book.cat==="children"||book.cat==="philosophy"||book.cat==="detective")?-10:["songs","fiction","poetry"].includes(book.cat)?-12:(book.cat==="cook"||book.cat==="memoir")?-8:-6;
@@ -639,6 +639,19 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
         uk:/шість кроків.*Прийняти, оглянути, описати, зважити, поставити на місце, видати квитанцію.*розмір у долонях.*Казкаря до складання опису не допускати.*до речі, а не до полиці.*одна рукавичка.*без рядка — надлишок.*без речі — нестача.*той не торкається.*Другий — самій речі.*більшість/s,
         zh:/六道手续.*接收，检查，描述，称重，归位，开收据.*几个手掌.*不得让说书人.*不能系在搁板上.*一只手套.*有物无账算盈余.*有账无物算短缺.*念的人不摸.*第二份给物品本身.*大多数/s
       }[lang]);
+    } else if(id==="m_b11" || id==="m_b12"){
+      const clues=id==="m_b11" ? {
+        ru:/пара варежек.*считай дважды.*плюс пришедшее, минус ушедшее.*поправочную.*песок курьера.*Ожидаемый — один/is,
+        en:/pair of mittens.*count twice.*plus what came in, minus what went out.*correct it.*courier’s sand.*One is awaited/s,
+        uk:/Пара рукавиць.*рахуй двічі.*плюс те, що надійшло, мінус те, що вибуло.*коригувальний.*пісок кур’єра.*Чекають на одного/s,
+        zh:/一双连指手套.*数两遍.*加上进来的，减去出去的.*另记一笔作更正.*信使的沙子.*被等待的只有一个/s
+      } : {
+        ru:/Цена — это.*Ценность — то.*первая цена — не последняя.*двести сорок кружек.*«моё».*цифры начинают плакать/is,
+        en:/A price is.*Value is.*first price isn’t the last.*two hundred and forty mugs.*“Mine\.”.*numbers cry/s,
+        uk:/Ціна — це.*Цінність — те.*перша ціна — не остання.*двохсот сорока кухлів.*«Моє».*цифри починають плакати/s,
+        zh:/价格是两个人.*价值是一个人.*头一个价不是最后的价.*二百四十只杯子.*“我的”.*数字弄哭/s
+      };
+      assert.match(display.x,clues[lang]);
     } else assert.ok(display.x.includes(cue[lang]));
     if(id==="c_b02") {
       const order={
@@ -715,4 +728,41 @@ for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08"
     }
   }
 }
+
+// A fresh library record: three distinct shelf reads, not seeded counters.
+run("js/ach.js");
+run("js/supply.js");
+for (const lang of ["ru","en","uk","zh"]) {
+  L.settings.language=lang;
+  L.agen={eraOf:()=>"M"};
+  L.dk=()=>({});
+  // Stable price fixture, with enough headroom to observe the rounded bonus.
+  L.ITEMS={trial_ration:{kind:"food",price:30}};
+  L.SELL_K={food:0.35};
+  let menu, panel, xp=0, journal=[];
+  const ids=["m_b09","m_b10","m_b11","m_b12"], opts={lib:"shelf"};
+  const state={lib_shelf:[ids[0]]};
+  L.UI={};
+  L.ui={menu(t,items){menu=items;},note(t,x){panel=x;}};
+  L.game={G:{L:64,inv:{trial_ration:1},notes:{},noteList:[],stats:{}},CUR:{fl:{},fs:{}},
+    advanceTime(){},plural(n,a,b,c){return n===1?a:b;},gainXP(n){xp+=n;},journal(msg){journal.push(msg);},objState(){return state;},placeName(){return "Shelf";}};
+  const price=()=>L.supply.itemSellPrice("trial_ration",null,false);
+  const read=id=>{state.lib_shelf=[id]; L.library.act({id:"shelf-trader"},{},"lib",opts); menu[1].fn();};
+  assert.equal(price(),11);
+  for(const [i,id] of ids.entries()){
+    read(id);
+    assert.equal(L.game.G.lib.cnt.trade,i+1);
+    assert.equal(L.ach.has("trader"),i>=2);
+    assert.equal(price(),i>=2?12:11);
+    if(i===2) assert.match(panel,{ru:/Новое умение «Купец»/,en:/New skill.*Merchant/i,uk:/Нове вміння.*Купець/i,zh:/新技能.*商人/}[lang]);
+    const before=xp;
+    L.game.G=JSON.parse(JSON.stringify(L.game.G));
+    read(id);
+    assert.equal(xp,before);
+    assert.equal(L.game.G.lib.cnt.trade,i+1);
+    assert.equal(price(),i>=2?12:11);
+  }
+  assert.equal(journal.filter(s=>s.includes("Умение из книг: «Купец»")).length,1);
+}
+
 console.log("OK: all twenty-four Cradle books, twenty-two Wellspring books, Reflection and Memory Stores books, sound clues, five edition notices, original rewards and archive reopening");
