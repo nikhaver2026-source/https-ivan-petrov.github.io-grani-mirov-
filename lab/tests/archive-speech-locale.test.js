@@ -231,13 +231,19 @@ for (const file of ["data", "world", "annex_gen"]) {
 Object.assign(lab.game.G, { seed: 77, L: 3, F: 3 });
 lab.agen.eraOf = () => "K";
 const base = lab.floorNo(3, 3) * 512;
-for (const id of ["p_d18","p_d19","p_d20","p_d21","kd_033", "kd_034", "kd_041", "kd_054", "kd_060", "kd_061", "kd_065", "kd_066", "kd_067", "kd_068", "kd_069", "kd_070"]) for (const signer of [0,1]) {
+for (const id of ["p_d18","p_d19","p_d20","p_d21","p_d22","kd_033", "kd_034", "kd_041", "kd_054", "kd_060", "kd_061", "kd_065", "kd_066", "kd_067", "kd_068", "kd_069", "kd_070"]) for (const signer of [0,1]) {
   const foothills = id.startsWith("p_d");
   lab.game.G.L = foothills ? 19 : 3;
   lab.agen.eraOf = () => foothills ? "P" : "K";
   const personBase = foothills ? lab.floorNo(19,3)*512 : base;
   const c = { a: [personBase, "оператор", 1], t: [personBase+1, "врач", signer], s: [personBase+2, "техник", 0],
-    wd: 5, tm: 605, rn: "Кладовая", n1: 37, n2: 16, e: foothills ? "P" : "K" };
+    wd: 5, tm: 605, rn: foothills ? "Ламповая № 2" : "Кладовая", n1: 37, n2: 16, e: foothills ? "P" : "K" };
+  if (id==="p_d22") {
+    lab.settings.language="ru";
+    const spoken=readAt(id,"docs",c).map(chunk=>chunk.input).join(" ");
+    assert.match(spoken,/Ламповая номер 2.*комната номер 37/s);
+    assert.doesNotMatch(spoken,/№/);
+  }
   for (const lang of ["uk", "zh", "en"]) {
     lab.settings.language = lang;
     const chunks = readAt(id, "docs", c);
@@ -254,6 +260,10 @@ for (const id of ["p_d18","p_d19","p_d20","p_d21","kd_033", "kd_034", "kd_041", 
       assert.equal(chunk.input, chunk.chunk);
     }
     const spokenText = chunks.map(c => c.input).join("").replace(/\s/g, "");
+    if (id==="p_d22") {
+      assert.ok(spokenText.includes({en:"Lamproomnumber2",uk:"Лампованомер2",zh:"矿灯房2号"}[lang]));
+      assert.doesNotMatch(spokenText,/№/);
+    }
     if (id==="p_d20" || id==="p_d21") assert.match(spokenText,/02:05/);
     for (const field of [item.t, item.a, item.x]) assert.ok(spokenText.includes(field.replace(/\s/g, "")), id + lang);
   }

@@ -1188,13 +1188,19 @@ const foothillsCues = {
     en:/Saturday at 02:05.*without a work order is forbidden.*shaft was singing.*can’t promise I won’t want to.*Remove the reprimand.*alone is forbidden.*go together/s,
     uk:/У суботу, о 02:05.*без наряду заборонено.*Стовбур співав.*не захочеться, не можу.*Догану зняти.*наодинці.*підемо разом/s,
     zh:/星期六，02:05.*没有派工单.*井筒在唱歌.*不能保证自己不会再想去.*撤销记过处分.*独自去井口.*一起去/s
+  },
+  p_d22: {
+    ru:/Ламповая № 2.*комната номер 37.*ниже отметки шесть тысяч.*по наряду мастера.*без наряда — запрещён.*у лестницы.*Войлочные тапочки.*пустая.*Пропуск не сдан.*висит до сих пор/s,
+    en:/Lamp room number 2.*room number 37.*below the six thousand mark.*supervisor’s work order.*without a work order is forbidden.*by the stairs.*Felt slippers.*blank.*Pass never returned.*still hanging/s,
+    uk:/Лампова номер 2.*кімната номер 37.*нижче позначки шість тисяч.*за нарядом майстра.*без наряду заборонено.*біля сходів.*Повстяні капці.*порожня.*Перепустку не здано.*висить досі/s,
+    zh:/矿灯房2号.*宿舍37号房.*六千标记以下.*工长签发的派工单.*没有派工单，严禁.*楼梯旁.*毡拖鞋.*空着.*通行证没交.*至今还挂/s
   }
 };
 const foothillsBase = L.floorNo(19,3)*512;
 for (const [id,cues] of Object.entries(foothillsCues)) for (const offset of [0,1,2,3]) {
   const g = foothillsBase, au = L.agen.personByG(77,g+offset,"оператор","P");
   const c = {a:[au.g,au.post,+au.f],t:[g+(offset^1),"врач",+!au.f],s:[g+(offset^2),"техник",0],
-    n1:37,wd:5,tm:605,rn:"Кладовая",e:"P"};
+    n1:37,wd:5,tm:605,rn:"Ламповая № 2",e:"P"};
   const q = L.LIB.items.find(r=>r.id===id);
   const source = JSON.parse(read("tools/texts_src/lib_p.json")).items.find(r=>r.id===id);
   for(const field of ["t","a","x"]) assert.equal(q[field],source[field]);
@@ -1216,8 +1222,9 @@ for (const [id,cues] of Object.entries(foothillsCues)) for (const offset of [0,1
     if(lang!=="ru") assert.equal(entry.x.split("\n\n").length,q.x.split("\n\n").length);
     assert.equal(JSON.stringify(src.c),saved);
     assert.equal(JSON.stringify(c),saved);
-    assert.doesNotMatch(entry.x,/[{}\[\]]|undefined|null|№/);
+    assert.doesNotMatch(entry.x,/[{}\[\]]|undefined|null/);
     if(lang!=="ru"){
+      assert.doesNotMatch(entry.x,/№/);
       assert.notEqual(entry.t,q.t);
       assert.notEqual(entry.a,q.a);
       assert.doesNotMatch(entry.t+entry.a+entry.x,lang==="uk"?/[ыэёъ]/iu:/\p{Script=Cyrillic}/u);
@@ -1235,6 +1242,11 @@ for (const [id,cues] of Object.entries(foothillsCues)) for (const offset of [0,1
       }
       if(lang==="uk" && id==="p_d19") assert.match(entry.x,au.f?/розчула.*пройшла.*повернулася/s:/розчув.*пройшов.*повернувся/s);
       if(lang==="uk" && id==="p_d20") assert.match(entry.x,au.f?/знайшла й перекрила.*вивела.*не помітила/s:/знайшов і перекрив.*вивів.*не помітив/s);
+      if(id==="p_d22"){
+        if(lang==="uk") assert.match(entry.x,au.f?/Переведена.*Не виїжджала/s:/Переведений.*Не виїжджав/s);
+        if(lang==="en") assert.match(entry.x,au.f?/She never left/:/He never left/);
+        if(lang==="zh") assert.match(entry.x,au.f?/她没离开/:/他没离开/);
+      }
       if(lang==="uk" && id==="p_d21") assert.match(entry.x,au.f?/Слухала.*пішла.*не чіпала.*не підходила.*отримала/s:/Слухав.*пішов.*не чіпав.*не підходив.*отримав/s);
     }
     L.game.G.L=19;
@@ -1596,6 +1608,29 @@ for(const [id,cues] of Object.entries(machineCues)){
 }
 load("js/annex_rooms.js");
 load("js/annex_var.js");
+// annex.js uses any unclaimed name of the same room type on a duplicate,
+// even one marked for a different era. Hidden rooms never receive a number.
+const workplaces = new Set(["Кладовая"]);
+for (const [k,d] of Object.entries(L.ANNEX_ROOMS)) {
+  if (!d.era?.includes("P") || d.kind==="secret") continue;
+  for (const v of [d,...(L.ANNEX_V[k]||[])]) workplaces.add(v.n);
+}
+assert.ok(workplaces.size>=521);
+for (const lang of ["en","zh","uk"]) {
+  L.settings.language=lang;
+  const person=i=>L.agen.personByG(77,foothillsBase+i,"маркшейдер","P");
+  const c={au:person(0),to:person(1),s3:person(2),n1:37};
+  for (const room of workplaces) {
+    const label=L.i18n.text(room);
+    assert.ok(L.i18n.hasExact(room) && label!==room,room);
+    const body=L.localizedArchiveTemplates.p_d22({...c,rn:room+" № 12"});
+    const number={en:" number 12",uk:" номер 12",zh:"12号"}[lang];
+    assert.ok(body.includes(label+number),room);
+    assert.doesNotMatch(body,lang==="uk"?/[ыёъэ№]/iu:/[А-яЁё№]/u);
+    assert.ok(body.includes("37"));
+  }
+}
+console.log("OK: Foothills work locations with numbered signs",workplaces.size);
 const foothillsJobs = new Set();
 for (const [k,d] of Object.entries(L.ANNEX_ROOMS)) {
   if (!d.era?.includes("P")) continue;
