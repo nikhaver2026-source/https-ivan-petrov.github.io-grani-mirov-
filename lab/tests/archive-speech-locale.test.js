@@ -957,29 +957,31 @@ for (const [lang,title,paragraph,position,close] of [
 console.log("OK: localised note text, position and controls with keyboard and gestures");
 
 // Reread the same cage cards after a save round trip and a language change.
-lab.agen.eraOf = () => "I";
-lab.game.G.L = 84;
-freshReader("en","cage",0);
-const wellspringCards = lab.LIB.items.filter(q => /^ri_c0[1-6]$/.test(q.id));
-assert.equal(wellspringCards.length,6);
-let earnedForCards;
-for (const lang of ["en","zh","uk","en"]) {
-  lab.settings.language = lang;
-  for (const q of wellspringCards) {
-    const chunks = readAt(q.id,"cage");
-    const line = checkVoice(chunks,lang).replace(/\s/gu,"");
-    for (const chunk of chunks) {
-      assert.equal(chunk.locale,lang);
-      assert.equal(chunk.input,chunk.chunk);
+for (const [prefix,era,level] of [["ri_c","I",84],["rka_c","K",4]]) {
+  lab.agen.eraOf = () => era;
+  lab.game.G.L = level;
+  freshReader("en","cage",0);
+  const cards = lab.LIB.items.filter(q => q.id.startsWith(prefix));
+  assert.equal(cards.length,6);
+  let earnedForCards;
+  for (const lang of ["en","zh","uk","en"]) {
+    lab.settings.language = lang;
+    for (const q of cards) {
+      const chunks = readAt(q.id,"cage");
+      const line = checkVoice(chunks,lang).replace(/\s/gu,"");
+      for (const chunk of chunks) {
+        assert.equal(chunk.locale,lang);
+        assert.equal(chunk.input,chunk.chunk);
+      }
+      for (const field of [q.t,q.a,q.x]) {
+        const tr = lab.i18n.text(field);
+        assert.notEqual(tr,field);
+        assert.ok(line.includes(tr.replace(/\s/gu,"")),q.id+" "+lang+" "+field.slice(0,22));
+      }
     }
-    for (const field of [q.t,q.a,q.x]) {
-      const tr = lab.i18n.text(field);
-      assert.notEqual(tr,field);
-      assert.ok(line.includes(tr.replace(/\s/gu,"")),q.id+" "+lang+" "+field.slice(0,22));
-    }
+    if (earnedForCards === undefined) earnedForCards = xp;
+    assert.equal(xp,earnedForCards);
+    lab.game.G = JSON.parse(JSON.stringify(lab.game.G));
   }
-  if (earnedForCards === undefined) earnedForCards = xp;
-  assert.equal(xp,earnedForCards);
-  lab.game.G = JSON.parse(JSON.stringify(lab.game.G));
+  console.log("OK: "+prefix+" cage cards and authors reach each selected voice after reload");
 }
-console.log("OK: Wellspring cage cards and authors reach each selected voice after reload");
