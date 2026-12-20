@@ -280,6 +280,24 @@ const staticDocClues={
     uk:/чан дванадцять.*другий посів.*двадцять діб.*дев’ять.*шосту добу.*одну п’яту.*тричі за зміну.*до дверей.*повз ноти, але в ритм.*стій.*тричі.*Двічі.*біля печей.*не чути/s,
     zh:/十二号槽.*第二批接种.*二十天.*九天.*第六天.*高出五分之一.*每班三次.*头朝着门.*跑调.*节拍却很准.*听见“停”就停下.*三次.*两次.*炉子旁边.*听不见/s
   },
+  rm_d09:{
+    ru:/Яков Беляев.*двадцать три.*четыре семени.*половиной.*два ростка.*ниже, чем во сне.*вдвое.*седьмые.*половину оставшегося.*восьмые.*всё.*девятые.*восстановлена и удвоена.*не трогать.*третий росток.*вторым испытуемым/s,
+    en:/Yakov Belyayev.*twenty-three.*four seeds.*half his daily.*Two shoots.*slower.*than when he sleeps.*halved.*seven.*half of what’s left.*eight.*all of it.*nine.*restored and doubled.*Leave the shoots alone.*third shoot.*second test subject/s,
+    uk:/Яків Бєляєв.*двадцять три.*чотирьох насінин.*половину добової.*два паростки.*нижчий, ніж уві сні.*вдвічі.*Сьома.*половину того, що залишилося.*Восьма.*все.*Дев’ята.*відновлено й подвоєно.*не чіпати.*третій паросток.*другим піддослідним/s,
+    zh:/雅科夫·别利亚耶夫.*二十三号舱.*四粒种子.*一半.*两棵嫩芽.*比睡着时还慢.*减半.*第七天.*又分出一半.*第八天.*全给了.*第九天.*恢复原额后又加了一倍.*别碰嫩芽.*第三棵嫩芽.*第二名受试者/s
+  },
+  rm_d10:{
+    ru:/двести шестьдесят.*лет пятидесяти.*не будят.*первые.*с пятки.*обошёл.*вторые.*обошёл.*четвёртые.*шум воды громче.*шестые.*приказа задерживать не было.*девятые.*вниз.*Не ложится.*Нет.*перила.*запись невозможна.*идёт/s,
+    en:/two hundred and sixty.*about fifty.*forbid waking.*Day one.*heels.*round the pod.*Day two.*round the pod.*Day four.*louder rush of water.*Day six.*no orders to detain.*Day nine.*down into.*doesn’t lie down.*No.*railing.*can’t record.*walking towards it/s,
+    uk:/двісті шістдесят.*років п’ятдесяти.*не будять.*Перша.*з п’яти.*обійшов.*Друга.*обійшов.*Четверта.*вода шумить голосніше.*Шоста.*Наказу затримувати не було.*Дев’ята.*вниз.*Не лягає.*Ні.*поручні.*запис неможливий.*до цього йде/s,
+    zh:/二百六十号舱.*五十岁.*不能叫醒.*第一天.*脚跟先着地.*绕过.*第二天.*绕过.*第四天.*水声更响.*第六天.*没有接到扣留.*第九天.*流下去.*他不躺下.*不。.*护栏.*录不了.*朝那儿走去/s
+  },
+  rm_d11:{
+    ru:/смеётся первым.*за минуту.*двенадцать суток.*не вошёл.*съел.*четырнадцать.*пятерых.*тридцать один.*стёрта.*только тогда.*шахте лифта.*чего он ждёт.*три пункта из пяти.*не закрывать.*стыдно.*не назначен.*совпадают/s,
+    en:/laughs first.*one minute.*twelve days.*did not enter.*ate the bait.*fourteen.*Five.*thirty-one.*erased.*only when.*lift shaft.*What is he waiting for.*Three of the five.*Leave the open items open.*ashamed.*No trial.*one and the same/s,
+    uk:/сміється першим.*за хвилину.*дванадцять діб.*не зайшов.*з’їв.*чотирнадцяти.*п’ятьох.*тридцять один.*стерто.*лише тоді.*ліфтовій шахті.*Чого він чекає.*три пункти з п’яти.*не закривати.*соромно.*не призначено.*одна й та сама/s,
+    zh:/最先笑.*前一分钟.*十二天.*没进笼子.*吃掉了诱饵.*十四个.*五个人.*三十一号舱.*删除.*只有电梯井.*他在等什么.*五项中有三项.*不要结案.*羞愧.*未安排试验.*同一方/s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1262,7 +1280,7 @@ for (const id of ["p_n03","p_t03","p_y04"]){
 }
 L.settings.language="ru";
 const mechanismDocs=JSON.parse(read("tools/texts_src/lib_rm.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
-assert.equal(mechanismDocs.length,8);
+assert.equal(mechanismDocs.length,11);
 for(const q of mechanismDocs){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   for(const level of [1,60,61,q.minL-1,q.minL,80,81,100]){
