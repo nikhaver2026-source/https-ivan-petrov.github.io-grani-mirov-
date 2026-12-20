@@ -2029,3 +2029,15 @@ for(const item of L.LIB.items) {
   }
 }
 L.settings.language="ru";
+
+// The pen label, photograph and feeding tape name the same animal.
+L.settings.language="zh";
+for (const id of ["rka_c05","rka_p04","ks_032"]) {
+  const q=L.library.byId(id);
+  for (const source of [q.t,q.x,...q.x.split("\n\n")]) {
+    if (!source.includes("Гидра")) continue;
+    const display=L.i18n.text(source);
+    assert.equal(display.split("九头蛇").length,source.split("Гидра").length,id+" Hydra");
+  }
+}
+L.settings.language="ru";
