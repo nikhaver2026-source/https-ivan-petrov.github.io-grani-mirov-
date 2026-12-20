@@ -196,6 +196,24 @@ const staticDocClues={
     uk:/Леонід Ігнатійович.*п’ятдесят два.*він же.*дев’ята.*Маску віддав.*двома стінами.*сорока.*зелене.*Шість спалахів за хвилину.*Асею.*Стетоскоп.*Це теж я.*не записуйте мене під номером/s,
     zh:/列昂尼德·伊格纳季耶维奇.*五十二岁.*同上.*第九天.*面罩给了.*两堵墙.*四十.*绿光.*每分钟闪六次.*阿霞.*听诊器.*那个人也是我.*别把我记成一个编号/s
   },
+  rkb_d11:{
+    ru:/смена В.*первого по сороковой.*У одиннадцати.*страницу.*двадцать шестой.*сорок разных почерков.*девятый.*Теперь — нет.*тридцать первый.*здоров и счастлив.*Записано: здоров\..*годны все сорок.*несложно/s,
+    en:/Shift C.*one to forty.*Eleven.*page.*Twenty-Six.*Forty different styles of handwriting.*Nine.*Not any more.*Thirty-One.*healthy and happy.*put down ‘healthy’\..*All forty fit.*easy/s,
+    uk:/зміна В.*першого до сорокового.*одинадцятьох.*сторінку.*Двадцять шостий.*Сорок різних почерків.*Дев’ятий.*Тепер уже ні.*Тридцять перший.*здоровий і щасливий.*Записано «здоровий»\..*Придатні всі сорок.*нескладно/s,
+    zh:/丙班.*一号到四十号.*十一人.*翻书页.*二十六号.*四十种不同的笔迹.*九号.*现在没有了.*三十一号.*身体健康、生活幸福.*记录为“身体健康”。.*四十人全部合格.*不难/s
+  },
+  rkb_d12:{
+    ru:/Рощину.*Синягиной.*номер два.*стыке плитки.*заменить или смазать.*письменного распоряжения.*перевозок нет.*то, что я вижу.*кто велит.*К сведению.*Каталку смазать.*не требуется.*Благодарю/s,
+    en:/Roshchin.*Sinyagina.*Trolley Two.*joint between the tiles.*replace the trolley or oil it.*written order.*No night transfers.*what I see.*who is telling me.*Noted.*Oil the trolley.*No written order.*Thank you/s,
+    uk:/Рощину.*Синягіної.*номер два.*стику плитки.*замінити каталку або змастити.*письмове розпорядження.*перевезень немає.*те, що я бачу.*хто наказує.*Взяти до відома.*Каталку змастити.*не потрібне.*Дякую/s,
+    zh:/罗欣.*西尼亚吉娜.*二号转运床.*地砖接缝.*更换转运床或给它上油.*书面指令.*没有夜间转运.*亲眼看到.*是谁要我写.*知悉.*给转运床上油.*无需书面指令.*感谢/s
+  },
+  rkb_d13:{
+    ru:/Ветрову.*Лаптевой.*десятые.*вне изолятора.*не сообщено.*четвёртый.*утром.*третий в тяжёлом состоянии.*не будет.*остановить.*лечить.*не принимать.*со второго по четвёртый.*недействительной.*комиссии лично.*Отказать.*не требуется.*автоматически.*комиссии не будет.*Говорите мне/s,
+    en:/Vetrov.*Lapteva.*day ten.*outside the isolation ward.*not been told.*Four.*morning.*Three is in serious condition.*never will.*stopped.*treatment.*Accept no new.*Two to Four.*invalid.*commission in person.*Denied.*no longer required.*automatically.*won’t be a commission.*Talk to me/s,
+    uk:/Вєтрову.*Лаптєвій.*десята доба.*поза ізолятором.*не повідомили.*четвертим.*вранці.*Третій у тяжкому стані.*не вдасться.*зупинити.*лікувати.*не приймати.*із другого до четвертого.*недійсним.*комісії особисто.*Відмовити.*не потрібен.*автоматично.*комісії не буде.*Розкажіть мені/s,
+    zh:/韦特罗夫.*拉普捷娃.*第十天.*隔离病房外.*没人告诉我.*上午.*四号.*三号病情严重.*不可能重现.*终止.*治疗.*不得再接收.*二号至四号.*无效.*当面向委员会.*驳回.*不再需要.*自动签署.*不会有委员会.*跟我说吧/s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1180,7 +1198,7 @@ L.settings.language="ru";
 const arkDocs=JSON.parse(read("tools/texts_src/lib_rka.json")).items.filter(q=>q.kind==="doc");
 assert.equal(arkDocs.length,16);
 const omegaDocs=JSON.parse(read("tools/texts_src/lib_rkb.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
-assert.equal(omegaDocs.length,10);
+assert.equal(omegaDocs.length,13);
 for(const q of [...arkDocs,...omegaDocs]){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   assert.ok(staticDocClues[q.id],q.id);
@@ -1294,6 +1312,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/Two to Four.*one night.*one pen.*own handwriting.*All three were asleep.*resignations.*never asked.*Ekaterina Andreyevna.*Venya didn’t suffer.*not true.*anyway.*On Friday/s,
         uk:/із другого до четвертого.*одну ніч.*однією ручкою.*своїм почерком.*Усі троє спали.*на звільнення.*жодного разу не спитав.*Єкатерина Андріївна.*Веня не мучився.*Це неправда.*Усе одно.*У п’ятницю/s,
         zh:/二号到四号.*一个晚上.*同一支笔.*自己的笔迹.*三个人当时都睡着了.*辞职申请.*一次也没问过.*叶卡捷琳娜·安德烈耶芙娜.*韦尼亚没受苦.*不是真的.*还是写吧.*星期五写/s
+      }[lang]);
+      if(id==="rkb_d12") assert.match(archive().x,{
+        ru:/четверг.*три раза.*ничего не подписывал.*Отказ не принят.*ночь на субботу.*два часа.*каталке номер два.*грузовому лифту.*вниз.*не спал.*имени.*пустой.*смазали.*не слышно/s,
+        en:/Thursday.*three times.*haven’t signed anything.*Withdrawal refused.*two in the morning on Saturday.*Trolley Two.*freight elevator and down.*awake.*by name.*empty.*oiled it.*can’t hear/s,
+        uk:/четвер.*тричі.*нічого не підписував.*Відмову не прийнято.*ніч на суботу о другій.*каталці номер два.*вантажного ліфта й униз.*не спав.*ім’я.*порожня.*змастили.*не чути/s,
+        zh:/星期四.*三次.*什么也没签.*申请被拒.*星期六凌晨两点.*二号转运床.*货梯.*下面.*没睡.*名字.*空着.*上了油.*听不见/s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
