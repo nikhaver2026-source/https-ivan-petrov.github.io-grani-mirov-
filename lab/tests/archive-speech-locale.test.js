@@ -957,7 +957,7 @@ for (const [lang,title,paragraph,position,close] of [
 console.log("OK: localised note text, position and controls with keyboard and gestures");
 
 // Reread the same cage cards after a save round trip and a language change.
-for (const [prefix,era,level] of [["ri_c","I",84],["rka_c","K",4],["rkb_c","K",8],["rp_c","P",16]]) {
+for (const [prefix,era,level] of [["ri_c","I",84],["rka_c","K",4],["rkb_c","K",8],["rp_c","P",16],["ro_c","O",48]]) {
   lab.agen.eraOf = () => era;
   lab.game.G.L = level;
   freshReader("en","cage",0);
