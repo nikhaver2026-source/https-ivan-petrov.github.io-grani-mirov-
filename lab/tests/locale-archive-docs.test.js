@@ -133,6 +133,18 @@ const staticDocClues={
     uk:/вчотирьох.*трьох десятків.*Шість клацань, пауза. Шість, пауза.*особина жива.*номер один.*не замкнув.*вилетіла сама.*Смерті не було.*на облік лазарету/s,
     zh:/四只.*三十只.*六声，停一下。六声，停一下.*它还活着.*一号笼.*没上锁.*自己飞了出去.*它没死.*划归医务室/s
   },
+  rka_d09:{
+    ru:/Ткач.*первой кладки.*Пряха.*первая.*Террариум два.*третья.*раньше.*пятая.*ухо.*шестая.*бокс шесть.*Лопухина.*нить не порвалась.*ведро.*восьмая.*раз в неделю.*не смог пройти к лестнице.*доброе утро.*Вслух/s,
+    en:/Weaver.*first clutch.*Spinner.*First moult.*Terrarium two.*Third.*before the sound.*Fifth.*ear.*Sixth.*box six.*Lopukhina.*thread didn’t break.*bucket.*Eighth.*once a week.*couldn’t get through to the stairs.*good morning.*Out loud/s,
+    uk:/Ткач.*першої кладки.*Пряля.*Перше.*Тераріум два.*Третє.*ще до того.*П’яте.*вухо.*Шосте.*бокс шість.*Лопухіна.*нитка не порвалася.*відро.*Восьме.*раз на тиждень.*не зміг пройти до сходів.*доброго ранку.*Уголос/s,
+    zh:/织蛛.*第一窝.*纺娘.*第一次.*二号饲养箱.*第三次.*声音还没传到.*第五次.*耳朵.*第六次.*六号箱.*洛普希娜.*丝没断.*一桶水.*第八次.*每周吃一次.*到不了楼梯口.*早安.*说出声来/s
+  },
+  rka_d10:{
+    ru:/девятая.*номер один.*номер три.*летучая мышь.*Бас.*Неделя первая.*Месяц первый.*с первого раза.*третий.*не эхо, а сердца.*шестой.*не пострадал.*не бегают.*Год.*вольер один.*четверо.*Полтора года.*Тучка.*не злой.*кто боится/s,
+    en:/batch nine.*number one.*aquarium three.*bat.*Bass.*Week one.*Month one.*first try.*Month three.*heartbeats.*no longer for echoes.*Month six.*unhurt.*no one runs.*One year.*pen one.*litter of four.*year and a half.*Little Cloud.*not vicious.*who’s afraid/s,
+    uk:/дев’ята.*номер один.*номер три.*кажан.*Бас.*Перший тиждень.*Перший місяць.*першої спроби.*Третій.*не відлуння, а серця.*Шостий.*не постраждав.*не бігають.*Рік.*вольєра номер один.*четверо.*Півтора року.*Хмарка.*не злий.*хто боїться/s,
+    zh:/第九批.*一号.*三号水族箱.*蝙蝠.*低音.*第一周.*第一个月.*一次就能.*第三个月.*不是回声，而是心跳.*第六个月.*没有受伤.*没人.*跑了.*一岁.*一号围栏.*第一窝四只.*一岁半.*小云.*不凶.*谁在害怕/s
+  },
   rka_d05:{
     ru:/ванны номер два.*шесть голов.*Новых повреждений не наносить.*Через сутки.*У пятерых.*двенадцать.*в третий раз.*списывать некого.*клетке двенадцать.*Ноль/s,
     en:/Bath Two.*Six white rabbits.*No new injuries.*Twenty-four hours.*five rabbits.*twelve.*third time.*no one to write off.*cage twelve.*Zero/s,
@@ -2070,4 +2082,15 @@ for (const id of ["rka_c05","rka_p04","ks_032"]) {
     assert.equal(display.split("九头蛇").length,source.split("Гидра").length,id+" Hydra");
   }
 }
+L.settings.language="ru";
+
+L.settings.language="zh";
+for(const q of L.LIB.items) {
+  for(const source of [q.a,q.x,q.hid]) {
+    if(!source || !/Ольга (Викторовна|Лаптева)/.test(source)) continue;
+    assert.doesNotMatch(L.i18n.text(source),/奥莉加/,q.id);
+  }
+}
+assert.match(L.i18n.text(L.library.byId("ks_032").a),/奥尔加·拉普捷娃/);
+assert.match(L.i18n.text(L.library.byId("rka_d09").x),/奥尔加·维克托罗芙娜/);
 L.settings.language="ru";
