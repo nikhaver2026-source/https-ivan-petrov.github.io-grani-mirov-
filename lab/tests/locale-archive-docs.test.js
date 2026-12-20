@@ -262,6 +262,24 @@ const staticDocClues={
     uk:/Тридцять секунд.*удвічі.*Двоє кричать.*Вісім секунд тиші.*камері чотири.*сорок секунд.*камері шість не засміявся ніхто.*дванадцять секунд.*не з мене/s,
     zh:/钟响三十秒.*两倍.*两个人尖叫.*安静了八秒.*四号舱.*四十秒.*六号舱里没有一个人笑.*十二秒.*笑的不是我/s
   },
+  rm_d06:{
+    ru:/Лидия Карпова.*три года.*пятнадцать.*шести.*не первой.*четыре удара.*одной из последних.*Что вы меня поймёте.*наименьший.*четверо.*Карпова и Коржов не отмечены.*всё равно знает/s,
+    en:/Lidia Karpova.*three years.*fifteen.*six.*wasn’t the first.*four beats.*last to laugh.*That you’ll understand me.*Weakest.*four.*Karpova and Korzhov were not selected.*knows anyway/s,
+    uk:/Лідія Карпова.*три роки.*п’ятнадцять.*шести.*не першою.*чотири удари.*однією з останніх.*Що ви мене зрозумієте.*найслабша.*чотирьох.*Карпову й Коржова не відібрано.*все одно знає/s,
+    zh:/莉季娅·卡尔波娃.*三年.*十五号舱.*六次.*并非第一个.*四下.*最后几个.*怕你们会懂我.*最弱.*四人.*卡尔波娃和科尔若夫未入选.*还是知道/s
+  },
+  rm_d07:{
+    ru:/Варвара Кузьмина.*сорок четыре.*во втором часу.*сама закрыла крышку.*не просыпаться.*за участницу.*сорок пять.*Вадим Лесков.*Ещё пять минут.*Продлено/s,
+    en:/Varvara Kuzmina.*forty-four.*between one and two in the morning.*closed the lid herself.*remain asleep.*participant’s behalf.*Vadim Leskov.*forty-five.*Five more minutes.*Extended/s,
+    uk:/Варвара Кузьміна.*сорок чотири.*між першою і другою.*сама закрила кришку.*не прокидатися.*За учасницю.*сорок п’ять.*Вадима Лєскова.*Ще п’ять хвилин.*Продовжено/s,
+    zh:/瓦尔瓦拉·库兹米娜.*四十四号舱.*凌晨一点到两点之间.*亲手合上了舱盖.*有权不醒来.*代为签名.*瓦季姆·列斯科夫.*四十五号舱.*再睡五分钟.*已延期/s
+  },
+  rm_d08:{
+    ru:/чан двенадцать.*второй посев.*двадцать суток.*девять.*шестые сутки.*одну пятую.*трижды в смену.*к двери.*не в лад, но в ритм.*стой.*трижды.*два раза.*у печей.*не слышно/s,
+    en:/vat twelve.*second seeding.*twenty days.*nine.*sixth day.*one fifth.*three times a shift.*towards the door.*out of tune but in time.*Stop.*three times.*Twice.*by the furnaces.*can’t hear/s,
+    uk:/чан дванадцять.*другий посів.*двадцять діб.*дев’ять.*шосту добу.*одну п’яту.*тричі за зміну.*до дверей.*повз ноти, але в ритм.*стій.*тричі.*Двічі.*біля печей.*не чути/s,
+    zh:/十二号槽.*第二批接种.*二十天.*九天.*第六天.*高出五分之一.*每班三次.*头朝着门.*跑调.*节拍却很准.*听见“停”就停下.*三次.*两次.*炉子旁边.*听不见/s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1244,7 +1262,7 @@ for (const id of ["p_n03","p_t03","p_y04"]){
 }
 L.settings.language="ru";
 const mechanismDocs=JSON.parse(read("tools/texts_src/lib_rm.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
-assert.equal(mechanismDocs.length,5);
+assert.equal(mechanismDocs.length,8);
 for(const q of mechanismDocs){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   for(const level of [1,60,61,q.minL-1,q.minL,80,81,100]){
@@ -1387,6 +1405,24 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/Eduard Gordeyev.*chamber four.*thirty years.*unreliable.*Lukina.*beforehand.*afraid alone.*share it.*chamber six.*operators.*not allowed to knock/s,
         uk:/Едуард Гордєєв.*камера чотири.*Тридцять років.*недостовірний.*Лукіна.*заздалегідь.*не боятися поодинці.*спільний.*камеру шість.*оператори.*не дають стукати/s,
         zh:/爱德华·戈尔杰耶夫.*四号舱.*三十年.*不可信.*卢基娜.*事先.*独自害怕.*共有的.*六号舱.*操作员.*不让他们敲/s
+      }[lang]);
+      if(id==="rm_d06") assert.match(archive().x,{
+        ru:/поводок.*Виталик, Тарас, Олеся, Марат.*Пашей Коржовым.*не потому.*судите и меня.*не догадалась/s,
+        en:/leash.*Vitalik, Taras, Olesya, Marat.*wasn’t bravery.*Pasha Korzhov.*put me on trial too.*never occurred/s,
+        uk:/повідець.*Віталик, Тарас, Олеся, Марат.*Пашею Коржовим.*не тому.*судіть і мене.*не здогадалася/s,
+        zh:/牵绳.*维塔利克、塔拉斯、奥列西娅、马拉特.*帕沙·科尔若夫.*并不是因为.*连我一起审.*没想到/s
+      }[lang]);
+      if(id==="rm_d07") assert.match(archive().x,{
+        ru:/одну ночь.*снаружи.*третью ночь.*вниз.*Спать.*за них.*никто не говорит «нет».*не знаю.*проснулись/s,
+        en:/one night.*outside.*third night.*down to the Farm.*else decided.*Nobody says no.*don’t know.*woke up/s,
+        uk:/одну ніч.*ззовні.*Третьої ночі.*вниз.*Спати.*за них.*ніхто не каже «ні».*не знаю.*прокинулися/s,
+        zh:/一夜.*从外面.*第三夜.*下面的农场.*别人替他们决定.*没有人.*说“不”.*不知道.*醒来/s
+      }[lang]);
+      if(id==="rm_d08") assert.match(archive().x,{
+        ru:/первых шести.*седьмого по двенадцатый.*тканями тварей.*не поют.*поют все.*Девятый чан запел первым.*запретил себе/s,
+        en:/first six.*seven to twelve.*Tissue from the creatures.*don’t sing.*Every one of the others sings.*Vat nine was the first.*forbidden myself/s,
+        uk:/перших шести.*сьомого по дванадцятий.*Тканинами тварюк.*не співають.*співають усі.*Першим заспівав дев’ятий чан.*заборонив собі/s,
+        zh:/前六个槽.*七号到十二号槽.*怪物的组织.*不会唱歌.*全都会唱.*最先唱起来的是九号槽.*不许自己知道/s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
