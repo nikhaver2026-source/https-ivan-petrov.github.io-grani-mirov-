@@ -110,7 +110,7 @@ for (const [label, expected] of [["Русский", "ru"], ["English", "en"], ["
 console.log("OK: Ukrainian exhibit, newspaper and alphabet book, archive reload, swipes, unchanged synth input and picker/fallback");
 
 // Exercise the same menu and note reader with a document from each narrator.
-for (const id of ["rka_d01","rka_d02","rka_d03","rka_d04","rka_d05","rka_d06","rka_d07","rka_d08","rka_d09","rka_d10","rka_d11","rka_d12","rka_d13","rka_d14","rka_d15","rka_d16","rkb_d01","rkb_d02","rkb_d03","rkb_d04","rc_d01","rc_d02","rc_d03","rc_d04","rc_d05","rc_d06","rc_d07","rc_d08","rc_d09","rc_d10","rc_d11","rc_d12","rc_d13","rc_d14","rc_d15","rc_d16","p_d01", "p_d02", "p_d03", "p_d04", "p_d05", "p_d06", "p_d07", "p_d08", "p_d09", "p_d10", "p_d11", "p_d12", "p_d13", "p_d14", "p_d15", "p_d16", "p_d17", "kd_001", "kd_002", "kd_003", "kd_004", "kd_005", "kd_006", "kd_007", "kd_008", "kd_009", "kd_010", "kd_011", "kd_012", "kd_013", "kd_014", "kd_015", "kd_016", "kd_017", "kd_018", "kd_019", "kd_020", "kd_021", "kd_022", "kd_029", "kd_030", "kd_031", "kd_032", "kd_035", "kd_036", "kd_037", "kd_038", "kd_039", "kd_040", "kd_042", "kd_043", "kd_044", "kd_045", "kd_046", "kd_047", "kd_048", "kd_049", "kd_050", "kd_051", "kd_052", "kd_053", "kd_055", "kd_056", "kd_057", "kd_058", "kd_059", "kd_062", "kd_063", "kd_064", "m_d09", "m_d10", "m_d13", "m_d05", "m_d06", "m_d07", "m_d08", "m_d11", "m_d12", "m_d01", "m_d02", "m_d03", "m_d04", "o_d01", "o_d02", "o_d03", "o_d07", "o_d08", "o_d09", "o_d10", "o_d11", "o_d12", "o_d13", "o_d06", "kd_026", "kd_027", "kd_028", "kd_023", "kd_024", "kd_025", "ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16", "i_d01", "i_d02", "i_d03", "i_d04", "i_d07", "i_d08", "i_d09", "i_d10"]) {
+for (const id of ["rka_d01","rka_d02","rka_d03","rka_d04","rka_d05","rka_d06","rka_d07","rka_d08","rka_d09","rka_d10","rka_d11","rka_d12","rka_d13","rka_d14","rka_d15","rka_d16","rkb_d01","rkb_d02","rkb_d03","rkb_d04","rkb_d05","rkb_d06","rkb_d07","rc_d01","rc_d02","rc_d03","rc_d04","rc_d05","rc_d06","rc_d07","rc_d08","rc_d09","rc_d10","rc_d11","rc_d12","rc_d13","rc_d14","rc_d15","rc_d16","p_d01", "p_d02", "p_d03", "p_d04", "p_d05", "p_d06", "p_d07", "p_d08", "p_d09", "p_d10", "p_d11", "p_d12", "p_d13", "p_d14", "p_d15", "p_d16", "p_d17", "kd_001", "kd_002", "kd_003", "kd_004", "kd_005", "kd_006", "kd_007", "kd_008", "kd_009", "kd_010", "kd_011", "kd_012", "kd_013", "kd_014", "kd_015", "kd_016", "kd_017", "kd_018", "kd_019", "kd_020", "kd_021", "kd_022", "kd_029", "kd_030", "kd_031", "kd_032", "kd_035", "kd_036", "kd_037", "kd_038", "kd_039", "kd_040", "kd_042", "kd_043", "kd_044", "kd_045", "kd_046", "kd_047", "kd_048", "kd_049", "kd_050", "kd_051", "kd_052", "kd_053", "kd_055", "kd_056", "kd_057", "kd_058", "kd_059", "kd_062", "kd_063", "kd_064", "m_d09", "m_d10", "m_d13", "m_d05", "m_d06", "m_d07", "m_d08", "m_d11", "m_d12", "m_d01", "m_d02", "m_d03", "m_d04", "o_d01", "o_d02", "o_d03", "o_d07", "o_d08", "o_d09", "o_d10", "o_d11", "o_d12", "o_d13", "o_d06", "kd_026", "kd_027", "kd_028", "kd_023", "kd_024", "kd_025", "ri_d07", "ri_d08", "ri_d09", "ri_d10", "ri_d11", "ri_d12", "ri_d13", "ri_d14", "ri_d15", "ri_d16", "i_d01", "i_d02", "i_d03", "i_d04", "i_d07", "i_d08", "i_d09", "i_d10"]) {
   const q = lab.LIB.items.find(record => record.id === id);
   lab.agen.eraOf = () => q.era[0];
   const initialLevel=lab.game.G.L;
@@ -134,7 +134,10 @@ for (const id of ["rka_d01","rka_d02","rka_d03","rka_d04","rka_d05","rka_d06","r
     if (q.hid) assert.equal(spoken.includes(lab.i18n.text(q.hid).replace(/\s+/g, "")), revealed);
     for (const field of [q.t, q.a, q.x]) {
       const translated = lab.i18n.text(field);
-      assert.notEqual(translated, field, id);
+      if (id==="rkb_d05" && language==="uk" && field===q.a) {
+        assert.ok(lab.i18n.hasExact(field),id);
+        assert.equal(translated,"ОКО",id);
+      } else assert.notEqual(translated, field, id);
       assert.ok(spoken.includes(translated.replace(/\s+/g, "")), id + " " + language + " " + field.slice(0, 24));
     }
   };

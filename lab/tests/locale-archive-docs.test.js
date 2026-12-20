@@ -15,7 +15,10 @@ function checkArchiveFields(q, lang) {
     const label = q.id + " " + lang + " " + key;
     const value = L.i18n.text(q[key]);
     assert.ok(value.trim(), label);
-    assert.notEqual(value, q[key], label);
+    if (q.id==="rkb_d05" && key==="a" && lang==="uk") {
+      assert.ok(L.i18n.hasExact(q.a),label);
+      assert.equal(value,"ОКО",label);
+    } else assert.notEqual(value, q[key], label);
     assert.doesNotMatch(value, /[\uFFFD\u200B\uFEFF]/u, label);
     if (lang === "uk") assert.doesNotMatch(value, /[ыэёъ]/iu, label);
     else assert.doesNotMatch(value, /\p{Script=Cyrillic}/u, label);
@@ -156,6 +159,24 @@ const staticDocClues={
     en:/Two to Four.*twenty-two to thirty-nine.*O-2.*all three.*nine in the morning.*Withdrawal refused.*outside the isolation ward.*day four.*twice.*day three.*day five.*day nine.*his number.*day ten.*not been reproduced.*will not sign.*Roshchin/s,
     uk:/другого до четвертого.*двадцяти двох до тридцяти дев’яти.*О-2.*трьом.*дев’ятій ранку.*Відмову не прийнято.*четверту добу.*поза ізолятором.*вдвічі.*третьої.*п’ятої.*дев’яту.*на номер.*десяту.*не відтворено.*Не підписую.*Рощин/s,
     zh:/二号至四号.*二十二至三十九岁.*上午九点.*三人.*O-2.*申请被拒.*第四天.*隔离病房外.*两倍.*第三天.*第五天.*第九天.*叫编号.*第十天.*未能重现.*我不签.*罗欣/s
+  },
+  rkb_d05:{
+    ru:/Стерильность.*номер двенадцать.*сохранению.*списанию.*перестаёт отвечать на своё имя.*не лечить.*Каждые полчаса.*вдоха тумана или от укуса.*не помещать.*Не выполнять.*Рощин.*Невыполнение учтено.*камерами.*не требуется/s,
+    en:/Sterility.*number twelve.*preserved.*written off.*stop responding to their name.*Do not treat.*every half hour.*inhaling the fog or being bitten.*Do not place.*Do not carry out.*Roshchin.*Non-compliance noted.*cameras.*not required/s,
+    uk:/Стерильність.*номер дванадцять.*збереженню.*списанню.*перестає відгукуватися на своє ім’я.*не лікувати.*Кожні пів години.*вдихання туману або від укусу.*не поміщати.*Не виконувати.*Рощин.*Невиконання враховано.*камери.*не потрібна/s,
+    zh:/无菌.*第十二号.*保留.*核销.*不再对自己姓名.*不予治疗.*每半小时.*吸入雾气或被咬.*不得安置.*不得执行.*罗欣.*已记录未执行.*摄像头.*无需医生/s
+  },
+  rkb_d06:{
+    ru:/номер три.*Лузгин Вениамин.*добровольно.*Никого.*Выведена за него.*сам не может.*Рощин.*Вторник.*двадцать три часа сорок минут.*одним почерком.*допустимо/s,
+    en:/Candidate Three.*Veniamin Luzgin.*freely consent.*No one.*on his behalf.*Unable to sign.*Roshchin.*Tuesday.*eleven forty at night.*same handwriting.*Permitted/s,
+    uk:/номер три.*Лузгін Веніамін.*добровільно.*Нікого.*Виведено за нього.*сам не може.*Рощин.*Вівторок.*двадцять третя година сорок хвилин.*одним почерком.*дозволено/s,
+    zh:/三号候选人.*韦尼亚明·卢兹金.*自愿.*无人.*他人代签.*无法亲自签字.*罗欣.*星期二.*二十三点四十分.*同一笔迹.*允许/s
+  },
+  rkb_d07:{
+    ru:/номер три, бокс три.*первые.*О-2.*девять утра.*вторые.*радио.*Отказано.*четвёртые.*вдвое.*пятница.*вчера.*шестые.*матери.*Отказано.*спутанность.*восьмые.*десятые.*воды.*одиннадцатые.*четыре утра.*вскрытия.*Синягина/s,
+    en:/Candidate Three, room three.*Day one.*O-2.*nine in the morning.*Day two.*radio.*denied.*Day four.*twice.*Friday.*yesterday.*Day six.*mother.*Denied.*confusion.*Day eight.*Day ten.*water.*Day eleven.*four in the morning.*Post-mortem.*Sinyagina/s,
+    uk:/номер три, бокс три.*Перша.*О-2.*дев’ятій ранку.*Друга.*радіо.*Відмовлено.*Четверта.*вдвічі.*п’ятниця.*вчора.*Шоста.*матері.*Відмовлено.*сплутаність.*Восьма.*Десята.*води.*Одинадцята.*четвертій ранку.*розтину.*Синягіна/s,
+    zh:/三号候选人，三号隔离室.*第一天.*上午九点.*O-2.*第二天.*收音机.*未准.*第四天.*两倍.*昨天就是星期五.*第六天.*母亲.*未准.*意识混乱.*第八天.*第十天.*水.*第十一天.*凌晨四点.*解剖.*西尼亚吉娜/s
   },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
@@ -1141,7 +1162,7 @@ L.settings.language="ru";
 const arkDocs=JSON.parse(read("tools/texts_src/lib_rka.json")).items.filter(q=>q.kind==="doc");
 assert.equal(arkDocs.length,16);
 const omegaDocs=JSON.parse(read("tools/texts_src/lib_rkb.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
-assert.equal(omegaDocs.length,4);
+assert.equal(omegaDocs.length,7);
 for(const q of [...arkDocs,...omegaDocs]){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   assert.ok(staticDocClues[q.id],q.id);
@@ -1243,6 +1264,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/switched off.*own seal.*two in the morning.*without answering.*firing range.*in the morning.*rifle.*couldn’t remember.*seal was intact.*aren’t coming from the console.*decides nothing/s,
         uk:/я вимкнула.*опечатала.*другій ночі.*не відповівши.*у тир.*Уранці.*гвинтівкою.*не пам’ятав.*печатка була ціла.*не пульт.*нічого не вирішує/s,
         zh:/关掉.*封印.*凌晨两点.*没有回答.*靶场.*早上.*步枪.*不记得.*封印完好.*不是控制台.*什么也决定不了/s
+      }[lang]);
+      if(id==="rkb_d06") assert.match(archive().x,{
+        ru:/ничего не подписывал.*ничего не разъясняли.*во вторник вечером.*до утра.*при мне.*не спрашивая.*У Вени есть мать.*второй дом от переправы.*по пятницам.*третьи сутки.*Е\. С\./s,
+        en:/didn’t sign anything.*Nobody explained.*Tuesday evening.*until morning.*I watched.*without asking.*Venya has a mother.*second house from the crossing.*on Fridays.*third day.*E\. S\./s,
+        uk:/нічого не підписував.*нічого не пояснювали.*у вівторок увечері.*до ранку.*при мені.*не питаючи.*У Вені є мати.*другий будинок від переправи.*щоп’ятниці.*третю добу.*Є\. С\./s,
+        zh:/什么也没签.*没人向他解释.*星期二晚上.*早上才醒.*当着我的面.*没问.*韦尼亚有母亲.*从渡口数第二家.*每个星期五.*第三天.*E\. S\./s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
