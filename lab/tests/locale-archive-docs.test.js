@@ -9,7 +9,7 @@ for(const [,f] of read("index.html").matchAll(/src="(js\/locale[^"]+\.js)"/g))lo
 load("js/library.js");
 
 function checkArchiveFields(q, lang) {
-  if (lang === "ru" || !/^(?:(?:ri|i|o|m|p)_d|kd_)/.test(q.id)) return;
+  if (lang === "ru" || !/^(?:(?:rc|ri|i|o|m|p)_d|kd_)/.test(q.id)) return;
   for (const key of ["t", "a", "x", "hid"]) {
     if (!q[key]) continue;
     const label = q.id + " " + lang + " " + key;
@@ -85,6 +85,30 @@ for(const [lang,section,reply] of [
 }
 L.settings.language="ru";
 const staticDocClues={
+  rc_d01:{
+    ru:/Сон двадцать шестой.*номер два.*третьей сваи.*Белозёрова.*тысячную долю секунды.*двенадцать кадров.*Поле слушало.*шесть минут.*до конца сна.*одиннадцать.*на нас/s,
+    en:/Twenty-sixth sleep.*number two.*third piling.*Belozyorova.*thousandth of a second.*twelve exposures.*field was listening.*six minutes.*end of the sleep.*Eleven shots.*means us/s,
+    uk:/Двадцять шостий сон.*номер два.*третьої палі.*Бєлозьорова.*тисячну частку секунди.*дванадцять кадрів.*Поле слухало.*шість хвилин.*до кінця сну.*одинадцять.*на нас/s,
+    zh:/第二十六觉.*二号田.*第三根桩.*别洛泽罗娃.*千分之一秒.*十二张.*田野在听.*六分钟.*这一觉结束.*十一张.*拍我们/s
+  },
+  rc_d02:{
+    ru:/ВД-3.*линии «Г».*шесть минут.*сорок поколений.*три голоса.*отличают.*Опыт продолжить.*Не все и не сразу.*вторая мать.*не запрашивалось/s,
+    en:/VD-3.*Line G.*Six minutes.*forty generations.*three voices.*tell the difference.*Continue the experiment.*Not all of them, and not at once.*second mother.*consent was not sought/s,
+    uk:/ВД-3.*лінії «Г».*Шість хвилин.*сорок поколінь.*три голоси.*розрізняють.*Дослід продовжити.*Не всі й не відразу.*другу матір.*не питали/s,
+    zh:/VD-3.*G 系.*六分钟.*四十代.*三个声音.*分得出来.*实验继续.*不是每一只都吃.*不是立刻.*第二位母亲.*没有征求/s
+  },
+  rc_d03:{
+    ru:/Ильину.*сорок человек.*без касания.*Раз в сон.*сам подаст руку.*одно ухо.*Раз в десять снов.*семь.*Не будить.*есть улицы.*мне первым/s,
+    en:/Ilyin.*forty members.*without touching.*Once each sleep.*offers a hand.*one ear.*every ten sleeps.*seven shots.*Don’t wake.*have streets.*first person you tell/s,
+    uk:/Ільїну.*сорока особами.*не торкаючись.*Раз за сон.*сам простягне руку.*Одне вухо.*Раз на десять снів.*сім кадрів.*Не будити.*є вулиці.*доповіси першому/s,
+    zh:/伊利因.*四十个人.*不碰他们.*每一觉.*主动伸出手.*一只耳朵.*每十觉.*七张.*不要叫醒.*自己的街道.*第一个就来告诉我/s
+  },
+  rc_d04:{
+    ru:/Костяных равнинах.*у входа.*в середине.*дальней вешки.*вслух.*каждый день по часам у входа.*Пестов, сорок лет.*Желание — тоже/s,
+    en:/Bone Plains.*at the entrance.*middle.*far marker.*aloud.*every day at the same time by the clock at the entrance.*Pestov, forty years.*his wish/s,
+    uk:/Кістяних рівнинах.*Біля входу.*посеред.*дальньої віхи.*вголос.*щодня в той самий час за годинником біля входу.*Пестов, сорок років.*Бажання — теж/s,
+    zh:/白骨平原.*入口.*平原中央.*远端的标杆.*大声数数.*入口的钟为准.*每天在同一时刻.*佩斯托夫，四十岁.*愿望也已记录/s
+  },
   p_d01:{
     ru:/сто восемнадцать.*семь тысяч триста.*двенадцать.*три смены.*не размагничивать.*тот же день.*без отключения.*не гонять/s,
     en:/One Hundred and Eighteen.*seven thousand three hundred.*twelve.*three shifts.*Do not degauss or reuse.*same day.*keeping the system running.*don’t chase him out/s,
@@ -981,6 +1005,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
       L.settings.language=lang;
       open();
       assert.ok(archive().x.endsWith(L.i18n.text(q.hid)));
+      if(id==="rc_d04") assert.match(archive().x,{
+        ru:/Этими часами был я.*на третий день.*отцовским.*второй человек посту не нужен/s,
+        en:/I was that clock.*third day.*father’s.*won’t need a second person/s,
+        uk:/Цим годинником був я.*на третій день.*батьковим.*друга людина посту не потрібна/s,
+        zh:/我就是那座钟.*第三天.*父亲的声音.*用不着第二个人/s
+      }[lang]);
       if(id==="ri_d01") assert.match(archive().x,{
         ru:/трое в первую неделю.*четвёртая.*одно сердце на всех/s,
         en:/Three refused in the first week.*I was fourth.*one heart for all of us/s,
@@ -1011,6 +1041,17 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
       }[lang]);
 
       assert.equal(L.library.hiddenDocs().length,0);
+    }
+  }
+  if(id==="rc_d02"){
+    L.game.G.L=61;
+    state.memo=0;
+    assert.ok(L.library.pool("doc").some(item=>item.id===id));
+    for(const lang of ["uk","zh","en","ru"]){
+      L.settings.language=lang;
+      open();
+      assert.ok(panel.x.includes(archive().x),lang);
+      assert.equal(L.game.G.noteList[0].L,level);
     }
   }
   // A second copy in the Reflection must keep the original archive location.
