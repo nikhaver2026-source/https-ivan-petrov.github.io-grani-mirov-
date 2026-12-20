@@ -214,6 +214,24 @@ const staticDocClues={
     uk:/Вєтрову.*Лаптєвій.*десята доба.*поза ізолятором.*не повідомили.*четвертим.*вранці.*Третій у тяжкому стані.*не вдасться.*зупинити.*лікувати.*не приймати.*із другого до четвертого.*недійсним.*комісії особисто.*Відмовити.*не потрібен.*автоматично.*комісії не буде.*Розкажіть мені/s,
     zh:/韦特罗夫.*拉普捷娃.*第十天.*隔离病房外.*没人告诉我.*上午.*四号.*三号病情严重.*不可能重现.*终止.*治疗.*不得再接收.*二号至四号.*无效.*当面向委员会.*驳回.*不再需要.*自动签署.*不会有委员会.*跟我说吧/s
   },
+  rkb_d14:{
+    ru:/номер три.*Одиннадцатые сутки.*шесть утра.*двадцати шести.*насилия нет.*двадцать два взятия.*шрам.*исчез.*сердца и печени.*незавершённой перестройкой.*остановка сердца.*О-2.*не установлена.*«не» зачёркнуто.*Рощин.*передать вниз.*родственников нет.*«Есть»/s,
+    en:/Candidate Three.*Day eleven.*six in the morning.*twenty-six.*No signs of violence.*twenty-two samples.*scar.*disappeared.*heart and liver.*incomplete restructuring.*Cardiac arrest.*O-2.*not been established.*‘not’ has been crossed out.*Roshchin.*send the body down.*no relatives.*‘There are\.’/s,
+    uk:/номер три.*Одинадцята доба.*шоста ранку.*двадцяти шести.*насильства немає.*двадцять два рази.*шрам.*зник.*серця й печінки.*незавершеною перебудовою.*Зупинка серця.*О-2.*не встановлено.*«не» закреслено.*Рощина.*передати вниз.*Родичів немає.*«Є»/s,
+    zh:/三号候选人.*第十一天.*早上六点.*二十六岁.*无暴力痕迹.*二十二次.*旧疤.*消失.*心脏和肝脏.*未完成的重构.*心脏停搏.*O-2.*未得到确认.*“未”字.*划掉.*罗欣.*送往下方.*没有亲属.*“有。”/s
+  },
+  rkb_d15:{
+    ru:/Скворцов Евгений Юрьевич.*двадцать четыре.*вторые сутки.*стрелял напарник.*Оба.*жив и задержан.*Женю.*за правым ухом.*два часа.*горячей.*за неделю.*удалить.*считает.*отказ подписан ОКО/s,
+    en:/Evgeny Yuryevich Skvortsov.*twenty-four.*day two.*partner on duty fired.*Both.*alive and in custody.*Zhenya.*right ear.*Two hours.*hot.*week before.*removed.*counting.*Denial signed by EYE/s,
+    uk:/Скворцов Євген Юрійович.*двадцять чотири.*другу добу.*стріляв напарник.*Обидва.*живий.*затримано.*Женю.*правим вухом.*дві години.*гарячою.*тиждень.*видалити.*рахує.*Відмову підписало ОКО/s,
+    zh:/叶夫根尼·尤里耶维奇·斯克沃尔佐夫.*二十四岁.*第二天.*开枪.*搭档.*两人都.*还活着.*拘留.*热尼亚.*右耳后.*两小时.*烫.*前一周.*取出.*数数.*驳回决定由监控之眼签署/s
+  },
+  rkb_d16:{
+    ru:/третьи сутки.*предплечья.*Кашиной.*бокс два.*с её согласия.*первую ночь.*слово в слово.*зелёное свечение.*вторые сутки.*шесть раз в минуту.*до карантина.*пустой камере.*не нашли.*снизу.*Разлома.*шесть раз в минуту.*вне тела.*не установлена.*в темноте.*отдельно.*не разговаривать/s,
+    en:/day three.*forearm.*Kashina.*room two.*her consent.*first night.*word for word.*green glow.*second day.*six times a minute.*before quarantine.*empty chamber.*never found.*below.*Rift.*six times a minute.*outside the body.*unknown.*separately in the dark.*Avoid unnecessary conversation/s,
+    uk:/третя доба.*передпліччя.*Кашиної.*бокс два.*її згодою.*першої ночі.*дослівно.*зелене світіння.*другу добу.*шість разів за хвилину.*до карантину.*порожній камері.*не знайшли.*знизу.*Розлому.*шість разів за хвилину.*поза тілом.*не встановлено.*окремо в темряві.*не розмовляти/s,
+    zh:/第三天.*二号隔离室.*卡希娜前臂.*本人同意.*第一夜.*逐字记录.*绿光.*第二天.*每分钟正好六次.*隔离前.*空无一人.*没找到.*下方的裂隙.*每分钟呼吸六次.*离开人体.*尚未查明.*单独避光.*别在旁边说话/s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1197,8 +1215,8 @@ for (const id of ["p_n03","p_t03","p_y04"]){
 L.settings.language="ru";
 const arkDocs=JSON.parse(read("tools/texts_src/lib_rka.json")).items.filter(q=>q.kind==="doc");
 assert.equal(arkDocs.length,16);
-const omegaDocs=JSON.parse(read("tools/texts_src/lib_rkb.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
-assert.equal(omegaDocs.length,13);
+const omegaDocs=JSON.parse(read("tools/texts_src/lib_rkb.json")).items.filter(q=>q.kind==="doc");
+assert.equal(omegaDocs.length,16);
 for(const q of [...arkDocs,...omegaDocs]){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   assert.ok(staticDocClues[q.id],q.id);
@@ -1318,6 +1336,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/Thursday.*three times.*haven’t signed anything.*Withdrawal refused.*two in the morning on Saturday.*Trolley Two.*freight elevator and down.*awake.*by name.*empty.*oiled it.*can’t hear/s,
         uk:/четвер.*тричі.*нічого не підписував.*Відмову не прийнято.*ніч на суботу о другій.*каталці номер два.*вантажного ліфта й униз.*не спав.*ім’я.*порожня.*змастили.*не чути/s,
         zh:/星期四.*三次.*什么也没签.*申请被拒.*星期六凌晨两点.*二号转运床.*货梯.*下面.*没睡.*名字.*空着.*上了油.*听不见/s
+      }[lang]);
+      if(id==="rkb_d15") assert.match(archive().x,{
+        ru:/я провёл сам.*ещё сутки.*динамик.*раз в минуту.*одно слово.*Сколько.*пересчитывает живых.*не по своей воле.*не помнит.*имплант помнит.*между строк.*первым/s,
+        en:/investigation myself.*twenty-four hours.*speaker.*Once a minute.*single word.*How many.*counting the living.*didn’t fire of his own free will.*doesn’t remember.*implant does.*between the lines.*first to read/s,
+        uk:/сам провів.*ще добу.*динамік.*раз на хвилину.*одне слово.*Скільки.*перелічує живих.*не з власної волі.*не пам’ятає.*імплант пам’ятає.*між рядками.*першим/s,
+        zh:/自己做了调查.*整整一天.*扬声器.*每分钟一次.*一个词.*多少.*清点活人.*并非自愿开枪.*不记得.*植入器却记得.*字里行间.*第一个/s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
@@ -2289,5 +2313,14 @@ for (const source of [
   "«Эхо»: тетрадь прочитана целиком и легла в архив документов."
 ]) {
   assert.match(L.i18n.text(source),/^«Відлуння»/);
+}
+L.settings.language="ru";
+
+// Both reports say the consent was recorded verbatim.
+for (const lang of ["ru","en","uk","zh"]) {
+  L.settings.language=lang;
+  const record=id=>L.i18n.text(L.library.byId(id).x);
+  const consent={ru:"Берите, если поможет другим",en:"Take me if it’ll help others.",uk:"Беріть, якщо це допоможе іншим",zh:"要是能帮到别人，就用我吧。"}[lang];
+  for(const id of ["rkb_d09","rkb_d16"]) assert.equal(record(id).split(consent).length,2,id+" "+lang);
 }
 L.settings.language="ru";
