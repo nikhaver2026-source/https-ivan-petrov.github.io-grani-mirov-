@@ -1958,3 +1958,14 @@ for(const lang of ["en","uk","zh"]){
     }
   }
 }
+
+L.settings.language="zh";
+assert.match(L.i18n.text(L.library.byId("rc_d10").a),/塔季扬娜·贝洛娃/);
+assert.match(L.i18n.text(L.library.byId("rc_d09").x),/计时岗/);
+for(const item of L.LIB.items) {
+  for(const key of ["a","x","hid","t"]){
+    if(!item[key] || !/Белов[ауыо]|пост[ауе]? измерения времени/i.test(item[key])) continue;
+    assert.doesNotMatch(L.i18n.text(item[key]),/别洛娃|计时哨/,item.id+" "+key);
+  }
+}
+L.settings.language="ru";
