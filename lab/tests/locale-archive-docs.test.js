@@ -1135,6 +1135,35 @@ console.log("OK: generated Cradle resident and infirmary records preserve family
 load("js/data.js");
 load("js/world.js");
 load("js/annex_gen.js");
+// The two night reports also occur in legacy saves with daytime timestamps.
+for (const id of ["p_d20", "p_d21"]) {
+  const cases = Array.from({length:16}, (_,i)=>[i,null]);
+  for (const [seed,old] of [...cases, [16,605], [17,1385], [18,0], [19,1320], [20,359], [21,360]]) {
+    const state = {lib_docs:[id],memo:0};
+    if (old !== null) state.libc = {[id]:{a:[10,"инженер",0],t:[15,"врач",1],s:[21,"оператор",0],e:"P",wd:3,tm:old}};
+    const saved = JSON.stringify(state.libc);
+    let menu, panel, xp = 0;
+    L.settings.language = "ru";
+    L.ui = {menu(t,items){menu=items;}, note(t,x){panel=x;}};
+    L.game = {G:{seed,L:13,F:1,notes:{},noteList:[],stats:{},codes:{}},CUR:{key:id,fl:{objs:[],doors:[],rooms:[]},fs:{}},
+      advanceTime(){},gainXP(n){xp+=n;},objState(){return state;},placeName(){return "Test";}};
+    const open = ()=>{L.library.act({id},{},"lib",{lib:"docs"});menu[1].fn();};
+    open();
+    L.game.G = JSON.parse(JSON.stringify(L.game.G));
+    const src = L.game.G.noteList[0].src;
+    const tm = old === 605 ? 125 : old === 360 ? 1320 : old === null ? src.c.tm : old;
+    assert.ok(tm>=0 && tm<1440 && (tm<360 || tm>=1320),id+" "+tm+" "+panel.slice(0,185));
+    assert.ok(panel.includes(L.agen.timeWords(tm)),panel);
+    open();
+    assert.equal(xp,3);
+    assert.equal(L.game.G.noteList.length,1);
+    L.game.G.L = 61;
+    assert.ok(L.library.noteText(src).x.includes(L.agen.timeWords(tm)));
+    assert.equal(JSON.stringify(state.libc),saved);
+    if (old !== null) assert.equal(JSON.stringify(src.c),JSON.stringify(state.libc[id]));
+  }
+}
+
 const gardenCues = {
   i_d05: {
     ru:/четверо.*кот — частично.*снизу.*раз в девяносто секунд.*не пугать.*номер 37.*третьи сутки.*подожди.*обходить.*площадь не называть.*со старшими и вдвоём.*Кот ушёл/s,

@@ -101,7 +101,7 @@ function readingAuthor(q, c) {
   return LAB.i18n.text(q.a || "");
 }
 function localizedReading(q, c) {
-  if (q && q.tpl && c && LAB.i18n.code() !== "ru" && LAB.localizedArchiveTemplates && LAB.localizedArchiveTemplates[q.id]) return LAB.localizedArchiveTemplates[q.id](renderContext(c));
+  if (q && q.tpl && c && LAB.i18n.code() !== "ru" && LAB.localizedArchiveTemplates && LAB.localizedArchiveTemplates[q.id]) return LAB.localizedArchiveTemplates[q.id](renderContext(c, q));
   if (q && (q.kind === "specimen" || q.kind === "labbook" || q.kind === "tape" || q.kind === "photo" || ((q.kind === "film" || q.kind === "paper" || q.kind === "book" || q.kind === "doc" || q.kind === "cage" || q.kind === "exhibit") && LAB.i18n.code() !== "ru")) && !q.tpl && LAB.i18n.hasExact(q.x)) return LAB.i18n.text(q.x);
   return localizedDiary(q);
 }
@@ -173,6 +173,13 @@ function anyone(r) {
   return [LAB.floorNo(G().L, G().F) * 512 + 420 + r.int(0, 80), r.pick(posts), r.chance(0.5) ? 1 : 0];
 }
 function personOf(p, e) { return LAB.agen && LAB.agen.personByG ? LAB.agen.personByG(G().seed, p[0], p[1], e, p[2] ? true : null) : { first: "Анна", sur: "Иванова", fio: "Анна Иванова", io: "Анна", sign: "А. Иванова", post: p[1], f: !!p[2] }; }
+// Both reports describe night duty. Map daytime hours into 22:00–05:59,
+// keeping minutes, weekday and the RNG sequence. Old references stay intact.
+function documentTime(q, tm) {
+  if (q.id !== "p_d20" && q.id !== "p_d21") return tm;
+  if (tm == null) return 0;
+  return tm >= 360 && tm < 1320 ? (1320 + (tm - 360) % 480) % 1440 : tm;
+}
 /* подстановки — запоминаются ссылкой (src.c), текст собирается заново */
 function ctxMake(o, q) {
   var r = rng(o, "tpl:" + q.id), rooms = CUR().fl.rooms.filter(function (m) { return m && m.num; }), rm = rooms.length ? rooms[r.int(0, rooms.length - 1)] : null;
@@ -194,16 +201,16 @@ function ctxMake(o, q) {
       }
     });
   }
-  return { a: anyone(r), t: anyone(r), s: anyone(r), n1: number, n2: rooms.length ? rooms[r.int(0, rooms.length - 1)].num : 2, rn: rm ? rm.name : "Кладовая", tm: 6 * 60 + r.int(0, 140) * 5, wd: r.int(0, 6), e: era() };
+  return { a: anyone(r), t: anyone(r), s: anyone(r), n1: number, n2: rooms.length ? rooms[r.int(0, rooms.length - 1)].num : 2, rn: rm ? rm.name : "Кладовая", tm: documentTime(q, 6 * 60 + r.int(0, 140) * 5), wd: r.int(0, 6), e: era() };
 }
 function render(q, c) {
   var x = bodyOf(q);
   if (!q.tpl || !c || !LAB.agen || !LAB.agen.render) return x;
-  return LAB.agen.render(x, renderContext(c));
+  return LAB.agen.render(x, renderContext(c, q));
 }
-function renderContext(c) {
+function renderContext(c, q) {
   var e = c.e || era();
-  return { au: personOf(c.a, e), to: personOf(c.t, e), s3: personOf(c.s, e), n1: c.n1, n2: c.n2, rn: c.rn, tm: c.tm, wd: c.wd };
+  return { au: personOf(c.a, e), to: personOf(c.t, e), s3: personOf(c.s, e), n1: c.n1, n2: c.n2, rn: c.rn, tm: documentTime(q, c.tm), wd: c.wd };
 }
 function titleOf(q, c) { return q.tpl && c && LAB.agen ? LAB.agen.render(q.t, { au: personOf(c.a, c.e || era()) }) : q.t; }
 
