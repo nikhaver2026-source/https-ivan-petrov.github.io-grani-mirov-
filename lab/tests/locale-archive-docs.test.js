@@ -9,7 +9,7 @@ for(const [,f] of read("index.html").matchAll(/src="(js\/locale[^"]+\.js)"/g))lo
 load("js/library.js");
 
 function checkArchiveFields(q, lang) {
-  if (lang === "ru" || !/^(?:(?:rka|rkb|rc|ri|i|o|m|p)_d|kd_)/.test(q.id)) return;
+  if (lang === "ru" || !/^(?:(?:rka|rkb|rm|rc|ri|i|o|m|p)_d|kd_)/.test(q.id)) return;
   for (const key of ["t", "a", "x", "hid"]) {
     if (!q[key]) continue;
     const label = q.id + " " + lang + " " + key;
@@ -231,6 +231,18 @@ const staticDocClues={
     en:/day three.*forearm.*Kashina.*room two.*her consent.*first night.*word for word.*green glow.*second day.*six times a minute.*before quarantine.*empty chamber.*never found.*below.*Rift.*six times a minute.*outside the body.*unknown.*separately in the dark.*Avoid unnecessary conversation/s,
     uk:/третя доба.*передпліччя.*Кашиної.*бокс два.*її згодою.*першої ночі.*дослівно.*зелене світіння.*другу добу.*шість разів за хвилину.*до карантину.*порожній камері.*не знайшли.*знизу.*Розлому.*шість разів за хвилину.*поза тілом.*не встановлено.*окремо в темряві.*не розмовляти/s,
     zh:/第三天.*二号隔离室.*卡希娜前臂.*本人同意.*第一夜.*逐字记录.*绿光.*第二天.*每分钟正好六次.*隔离前.*空无一人.*没找到.*下方的裂隙.*每分钟呼吸六次.*离开人体.*尚未查明.*单独避光.*别在旁边说话/s
+  },
+  rm_d01:{
+    ru:/НБ-6.*лучше меня.*без предупреждения.*исключён.*шаги.*голосом родного.*темнота.*тишина.*на час.*колокол.*Чего вы боитесь.*не бить.*не касаться.*не жалеть.*Счетовод.*ноль.*Сказочник.*Мой к делу не относится.*без резолюции.*вычёркиваю.*не разъяснён.*начата/s,
+    en:/NB-6.*better at it.*without warning.*excluded.*footsteps.*voice of a loved one.*darkness.*silence.*one hour.*alarm bell.*What are you afraid of.*Do not strike.*Do not touch.*no pity.*Accountant.*zero.*Storyteller.*Mine is irrelevant.*No decision.*striking out.*No clarification.*begun/s,
+    uk:/НБ-6.*краще за мене.*без попередження.*виключено.*кроки.*голосом рідної.*темрява.*тиша.*На годину.*дзвін.*Чого ви боїтеся.*Не бити.*Не торкатися.*Не жаліти.*Рахівник.*нульовий.*Казкар.*Мій справи не стосується.*без резолюції.*викреслюю.*не роз’яснено.*розпочато/s,
+    zh:/NB-6.*更擅长.*不预先通知.*不列入.*脚步声.*亲人的声音.*黑暗.*寂静.*一小时.*警钟.*您害怕什么.*不得殴打.*不得触碰.*不得怜悯.*会计.*零.*说书人.*我的与此事无关.*未作批示.*划掉.*未获说明.*已开始/s
+  },
+  rm_d02:{
+    ru:/двадцать шесть.*не было.*два часа ночи.*на треть.*один стук.*три.*по три.*пятой минуте.*восемнадцать.*свет оставлен.*десять минут.*сороковой.*девятнадцать.*на четверть.*сильнее темноты.*Запретить.*Стук не запрещать.*одного опыта в неделю.*перегревается/s,
+    en:/twenty-six.*No warning.*two in the morning.*by a third.*one knock.*three.*Three knocks.*fifth minute.*eighteen.*lights stayed on.*ten minutes.*fortieth.*nineteen.*by a quarter.*more frightening than darkness.*Prohibit both.*Do not prohibit knocking.*one trial a week.*overheats/s,
+    uk:/двадцять шість.*не було.*другій ночі.*на третину.*один стук.*три.*по три.*п’ятої хвилини.*вісімнадцятеро.*Світло залишили ввімкненим.*десять хвилин.*сороковій.*дев’ятнадцять.*на чверть.*дужче за темряву.*Заборонити.*Стукати не забороняти.*одного досліду на тиждень.*перегрівається/s,
+    zh:/二十六人.*未作通知.*凌晨两点.*三分之一.*一声敲击.*三声.*回敲三声.*第五分钟.*十八人.*灯还亮着.*十分钟.*第四十分钟.*十九号舱.*四分之一.*比黑暗更可怕.*禁止。.*不得禁止敲击.*每周最多一次.*过热/s
   },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
@@ -1213,6 +1225,15 @@ for (const id of ["p_n03","p_t03","p_y04"]){
   for(const s of fields) assert.ok(L.i18n.text(s).includes("安东尼娜·帕夫洛芙娜"),id);
 }
 L.settings.language="ru";
+const mechanismDocs=JSON.parse(read("tools/texts_src/lib_rm.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
+assert.equal(mechanismDocs.length,2);
+for(const q of mechanismDocs){
+  assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
+  for(const level of [1,60,61,q.minL-1,q.minL,80,81,100]){
+    L.game={G:{L:level}};
+    assert.equal(L.library.pool("doc").some(item=>item.id===q.id),level>=q.minL && level<=80,q.id+" "+level);
+  }
+}
 const arkDocs=JSON.parse(read("tools/texts_src/lib_rka.json")).items.filter(q=>q.kind==="doc");
 assert.equal(arkDocs.length,16);
 const omegaDocs=JSON.parse(read("tools/texts_src/lib_rkb.json")).items.filter(q=>q.kind==="doc");
@@ -1342,6 +1363,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/investigation myself.*twenty-four hours.*speaker.*Once a minute.*single word.*How many.*counting the living.*didn’t fire of his own free will.*doesn’t remember.*implant does.*between the lines.*first to read/s,
         uk:/сам провів.*ще добу.*динамік.*раз на хвилину.*одне слово.*Скільки.*перелічує живих.*не з власної волі.*не пам’ятає.*імплант пам’ятає.*між рядками.*першим/s,
         zh:/自己做了调查.*整整一天.*扬声器.*每分钟一次.*一个词.*多少.*清点活人.*并非自愿开枪.*不记得.*植入器却记得.*字里行间.*第一个/s
+      }[lang]);
+      if(id==="rm_d02") assert.match(archive().x,{
+        ru:/Эдуард Гордеев.*камера четыре.*Тридцать лет.*недостоверен.*Лукина.*заранее.*не бояться поодиночке.*общий.*камеру шесть.*операторы.*стучать не дают/s,
+        en:/Eduard Gordeyev.*chamber four.*thirty years.*unreliable.*Lukina.*beforehand.*afraid alone.*share it.*chamber six.*operators.*not allowed to knock/s,
+        uk:/Едуард Гордєєв.*камера чотири.*Тридцять років.*недостовірний.*Лукіна.*заздалегідь.*не боятися поодинці.*спільний.*камеру шість.*оператори.*не дають стукати/s,
+        zh:/爱德华·戈尔杰耶夫.*四号舱.*三十年.*不可信.*卢基娜.*事先.*独自害怕.*共有的.*六号舱.*操作员.*不让他们敲/s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
