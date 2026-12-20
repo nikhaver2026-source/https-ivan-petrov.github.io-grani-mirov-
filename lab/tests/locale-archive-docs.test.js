@@ -244,6 +244,24 @@ const staticDocClues={
     uk:/двадцять шість.*не було.*другій ночі.*на третину.*один стук.*три.*по три.*п’ятої хвилини.*вісімнадцятеро.*Світло залишили ввімкненим.*десять хвилин.*сороковій.*дев’ятнадцять.*на чверть.*дужче за темряву.*Заборонити.*Стукати не забороняти.*одного досліду на тиждень.*перегрівається/s,
     zh:/二十六人.*未作通知.*凌晨两点.*三分之一.*一声敲击.*三声.*回敲三声.*第五分钟.*十八人.*灯还亮着.*十分钟.*第四十分钟.*十九号舱.*四分之一.*比黑暗更可怕.*禁止。.*不得禁止敲击.*每周最多一次.*过热/s
   },
+  rm_d03:{
+    ru:/сто семнадцать.*сорок минут.*двоих.*одно деление.*пять минут.*третьем.*прежний.*Слёзы — нет.*АС-2.*Помогло.*Залу/s,
+    en:/one hundred and seventeen.*forty minutes.*Two sleepers.*one notch every five minutes.*Third.*unchanged.*tears haven’t.*AS-2.*It helped.*The hall/s,
+    uk:/сто сімнадцять.*сорок хвилин.*двох сусідів.*одну поділку.*п’ять хвилин.*третій.*той самий.*Сльози — ні.*АС-2.*Допомогло.*Залі/s,
+    zh:/一百一十七号舱.*四十分钟.*两名.*每五分钟.*一格.*第三格.*没有变化.*眼泪没停.*AS-2.*有用.*对大厅有用/s
+  },
+  rm_d04:{
+    ru:/девять из четырнадцати.*холодной водой.*двое.*на восемь градусов.*четырнадцать из четырнадцати.*Трое.*к груди.*тридцать один не пьёт.*кашляют пятеро.*по второй кружке.*спросил троих.*Руки мёрзнут/s,
+    en:/Nine out of fourteen.*cold water.*Two use.*by eight degrees.*Fourteen out of fourteen.*Three.*chests.*thirty-one doesn’t drink.*five are coughing.*second mug.*asked three.*hands get cold/s,
+    uk:/дев’ятеро з чотирнадцяти.*холодною водою.*двоє.*на вісім градусів.*чотирнадцятеро з чотирнадцяти.*Троє.*до грудей.*тридцять один.*не п’є.*п’ятеро кашляють.*другому кухлю.*запитав трьох.*Руки мерзнуть/s,
+    zh:/十四人中有九人.*冷水.*两人用双手.*调低八度.*十四人中十四人.*三个人.*胸前.*三十一号舱.*一口也不喝.*五个人在咳嗽.*再给一杯.*问了三个人.*手冷/s
+  },
+  rm_d05:{
+    ru:/Тридцать секунд.*вдвое.*Двое кричат.*Восемь секунд тишины.*камере четыре.*сорок секунд.*камере шесть не засмеялся никто.*двенадцать секунд.*не надо мной/s,
+    en:/Thirty seconds.*twice.*Two people scream.*Eight seconds of silence.*chamber four.*forty seconds.*No one in chamber six laughed.*twelve seconds.*weren’t laughing at me/s,
+    uk:/Тридцять секунд.*удвічі.*Двоє кричать.*Вісім секунд тиші.*камері чотири.*сорок секунд.*камері шість не засміявся ніхто.*дванадцять секунд.*не з мене/s,
+    zh:/钟响三十秒.*两倍.*两个人尖叫.*安静了八秒.*四号舱.*四十秒.*六号舱里没有一个人笑.*十二秒.*笑的不是我/s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1226,7 +1244,7 @@ for (const id of ["p_n03","p_t03","p_y04"]){
 }
 L.settings.language="ru";
 const mechanismDocs=JSON.parse(read("tools/texts_src/lib_rm.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
-assert.equal(mechanismDocs.length,2);
+assert.equal(mechanismDocs.length,5);
 for(const q of mechanismDocs){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   for(const level of [1,60,61,q.minL-1,q.minL,80,81,100]){
