@@ -228,7 +228,13 @@ L.addLocaleRows([
 // Some variants store the feminine job title separately. Others retain the
 // original title even for a woman. Resolve both from the saved identity.
 var duties = Object.create(null);
-[
+staff.addDuties = function(rows) {
+  rows.forEach(function(row) {
+    duties[row[0]] = row;
+    if (row[5]) duties[row[5]] = row;
+  });
+};
+staff.addDuties([
   ["инженер систем жизнеобеспечения","life support systems engineer","інженер систем життєзабезпечення","інженерка систем життєзабезпечення","生命保障系统工程师"],
   ["инженер-наладчик","commissioning engineer","інженер-налагоджувальник","інженерка-налагоджувальниця","调试工程师"],
   ["инженер по технике безопасности","safety engineer","інженер з техніки безпеки","інженерка з техніки безпеки","安全工程师"],
@@ -268,10 +274,7 @@ var duties = Object.create(null);
   ["механик участка","section mechanic","механік дільниці","механікиня дільниці","工区机械师"],
   ["начальник подъёма","hoisting supervisor","начальник підйому","начальниця підйому","提升系统主管"],
   ["старший геофизик","senior geophysicist","старший геофізик","старша геофізикиня","高级地球物理师"]
-].forEach(function(row) {
-  duties[row[0]] = row;
-  if (row[5]) duties[row[5]] = row;
-});
+]);
 function job(p, lang) {
   var row = duties[p.post];
   if (!row) return staff.role(p,lang);
@@ -282,7 +285,10 @@ function fileData(c, lang) {
   var a = staff.family(c,lang);
   a.post = job(c.au,lang);
   a.io = staff.name(c.au.io || c.au.first,lang);
-  a.first = staff.name(c.au.first,lang);
+  // A standalone name may belong to a scripted character (e.g. Сергей).
+  // Keep the short form consistent with this employee's generated full name.
+  a.first = c.au.io && c.au.io.indexOf(c.au.first + " ") === 0 ?
+    a.io.split(" ")[0] : staff.name(c.au.first,lang);
   a.officer = staff.signature(c.to,lang);
   a.check = upper(job(c.to,lang)) + (lang === "zh" ? "，" : " ") + a.officer;
   return a;
@@ -744,12 +750,17 @@ L.addLocaleRows([
 L.addLocaleRows([
   ["Учётная карточка работника","Employee Record Card","Облікова картка працівника","职工登记卡"]
 ]);
-L.localizedArchiveTemplates.p_d22 = function(c) {
-  var lang = L.i18n.code(), a = fileData(c,lang), f = c.au.f, n = c.n1 || 1;
+staff.fileData = fileData;
+staff.roomLabel = function(c,lang) {
   // A duplicate sign gets its own number. This is not the dorm room number.
   var label = c.rn || "Кладовая", suffix = label.match(/ № (\d+)$/);
   var room = staff.name(suffix ? label.slice(0,suffix.index) : label,lang);
   if (suffix) room += lang === "zh" ? suffix[1] + "号" : (lang === "uk" ? " номер " : " number ") + suffix[1];
+  return room;
+};
+L.localizedArchiveTemplates.p_d22 = function(c) {
+  var lang = L.i18n.code(), a = fileData(c,lang), f = c.au.f, n = c.n1 || 1;
+  var room = staff.roomLabel(c,lang);
   if (lang === "en") return [
     "Employee record card. Depths Facility.",
     "Full name: " + a.person + ". Position: " + a.post + ". Workplace: " + room + ". Housing: dormitory, room number " + n + ".",

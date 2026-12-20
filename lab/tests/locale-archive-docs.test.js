@@ -1262,6 +1262,90 @@ for (const [id,cues] of Object.entries(foothillsCues)) for (const offset of [0,1
 }
 console.log("OK: Foothills personnel forms, family, night duty, language switches, signatures and archive reload");
 
+const mirrorCues = {
+  o_d04: {
+    ru:/сорок.*не реже раза в минуту.*не отвечать.*изнанкой наружу.*номер 37.*Приказ не исполнен.*в субботу, в десять ноль пять.*новое слово.*Ищу/s,
+    en:/forty.*at least once a minute.*Do not answer.*back faces out.*number 37.*not carried out.*Saturday at 10:05.*new word.*I’m looking/s,
+    uk:/сорок.*не рідше ніж раз на хвилину.*не відповідати.*зворотним боком назовні.*номер 37.*не виконано.*у суботу, о 10:05.*нове слово.*Шукаю/s,
+    zh:/第四十号.*每分钟至少重复一次.*不得回答.*背面朝外.*37号.*没执行.*星期六，10:05.*新词.*我在找/s
+  },
+  o_d05: {
+    ru:/в субботу в десять ноль пять.*Смена В.*сорок человек.*вверх и вниз.*Рыжий кот.*двумя чистыми страницами.*ноль часов десять минут.*утром её снова нет/s,
+    en:/Saturday at 10:05.*Shift C.*All forty.*up and down.*ginger cat.*two blank pages.*ten past midnight.*By morning it’s gone/s,
+    uk:/у суботу, о 10:05.*Зміна В.*сорок осіб.*угору й униз.*Рудий кіт.*двома чистими сторінками.*нуль годин десять хвилин.*вранці його знову немає/s,
+    zh:/星期六，10:05.*丙班四十人.*上下运行.*橘猫.*两张空白页.*零点十分.*到了早上，签名又不见了/s
+  },
+  o_d14: {
+    ru:/настоящему.*от двери к стене и обратно.*Дыхания между словами нет.*Дважды.*номер 37.*не дрожит.*Если нет.*Спасибо.*вовсе.*Ухожу вниз/s,
+    en:/real one.*door to the wall and back.*no breath.*Twice.*number 37.*doesn’t shake.*If not.*Thanks.*didn’t repeat it at all.*heading down/s,
+    uk:/Справжньому.*від дверей до стіни й назад.*немає подиху.*Двічі.*номер 37.*не тремтить.*Якщо ні.*Дякую.*зовсім.*Іду вниз/s,
+    zh:/真正的那位.*门边走到墙边，再走回来.*没有呼吸声.*两次.*37号.*不抖.*如果已经不在了.*谢谢.*根本没重复.*往下走/s
+  }
+};
+// A standalone story character can have a different dictionary spelling
+// from a seeded employee. The memo and the order must still use one name.
+for (const lang of ["en","uk","zh"]) for (const era of ["P","O"]) {
+  L.settings.language=lang;
+  for (let i=0;i<1024;i++) {
+    const au=L.agen.personByG(77,i,"оператор",era);
+    const file=L.archiveStaff.fileData({au,to:au,s3:au},lang);
+    assert.ok(file.person.startsWith(file.first+" "),lang+" "+file.first+" / "+file.person);
+    assert.ok(file.person.startsWith(file.io+" "),lang+" "+file.io+" / "+file.person);
+    assert.ok(file.sign.endsWith(" "+file.person.split(" ").at(-1)));
+  }
+}
+const mirrorBase=L.floorNo(49,3)*512;
+for(const [id,cues] of Object.entries(mirrorCues)) for(const offset of [0,1,2,3]) {
+  const a=L.agen.personByG(77,mirrorBase+offset,"оператор","O");
+  const to=L.agen.personByG(77,mirrorBase+(offset^1),"врач","O");
+  const c={a:[a.g,a.post,+a.f],t:[to.g,to.post,+to.f],s:[mirrorBase+5,"техник",1],
+    n1:37,wd:5,tm:605,rn:"Комната чужих шагов № 2",e:"O"};
+  const state={lib_docs:[id],libc:{[id]:c},memo:0}, saved=JSON.stringify(c);
+  const q=L.library.byId(id);
+  let menu,panel,xp=0;
+  L.ui={menu(t,items){menu=items;},note(t,x){panel=x;}};
+  L.game={G:{seed:77,L:49,F:3,notes:{},noteList:[],stats:{},codes:{}},CUR:{key:id,fl:{objs:[],doors:[],rooms:[]},fs:{}},
+    advanceTime(){},gainXP(n){xp+=n;},objState(){return state;},placeName(){return "Test";}};
+  for(const lang of ["ru","zh","uk","en","ru"]) {
+    L.settings.language=lang;
+    L.library.act({id},{},"lib",{lib:"docs"});
+    menu[1].fn();
+    assert.match(panel,cues[lang]);
+    L.game.G=JSON.parse(JSON.stringify(L.game.G));
+    L.game.G.L=84;
+    const src=L.game.G.noteList[0].src, raw=L.library.noteText(src);
+    const entry=L.library.readingDisplay(src,raw)??raw;
+    assert.match(entry.x,cues[lang]);
+    assert.equal(JSON.stringify(src.c),saved);
+    assert.equal(JSON.stringify(state.libc[id]),saved);
+    if(lang!=="ru"){
+      assert.equal(entry.x.split("\n\n").length,q.x.split("\n\n").length);
+      assert.notEqual(entry.t,q.t);
+      assert.notEqual(entry.a,q.a);
+      assert.doesNotMatch(entry.x+entry.t+entry.a,/[{}\[\]№]|undefined|null/);
+      assert.doesNotMatch(entry.x+entry.t+entry.a,lang==="uk"?/[ыёъэ]/iu:/\p{Script=Cyrillic}/u);
+      assert.ok(entry.x.includes({uk:"Кімната чужих кроків номер 2",en:"Room of someone else’s footsteps number 2",zh:"陌生脚步声的房间2号"}[lang]));
+      assert.ok(entry.x.includes(L.archiveStaff.name(a.fio,lang)));
+      if(id!=="o_d14") assert.ok(entry.x.includes(L.archiveStaff.name(to.io,lang)));
+      if(id==="o_d05") assert.ok(entry.x.includes(L.archiveStaff.signature(a,lang)));
+      if(lang==="uk" && offset===2) assert.match(entry.x,/Зінаїда Євгенівна Макеєва/);
+      if(lang==="uk" && id==="o_d04") assert.match(entry.x,a.f?/віддзеркаленою.*Першою.*не стала.*вона сказала.*жива/s:/віддзеркаленим.*Першим.*не став.*він сказав.*живий/s);
+      if(lang==="uk" && id==="o_d05") assert.match(entry.x,a.f?/заступила.*не писала.*пішла.*не заглядала.*вона хотіла/s:/заступив.*не писав.*пішов.*не заглядав.*він хотів/s);
+      if(id==="o_d14"){
+        assert.ok(entry.x.includes(L.archiveStaff.name(a.kid,lang)));
+        assert.ok(entry.x.includes(L.archiveStaff.name(a.spouse,lang)));
+        if(lang==="uk" && offset===0) assert.match(entry.x,/Аліса Олександрівна Камишева.*«вибула».*чоловік Матвій і донька Олена.*Вона не повторила/s);
+        if(lang==="uk" && offset===1) assert.match(entry.x,/Назар Михайлович Бондаренко.*«вибув».*дружина Ірина і син Олексій.*Він не повторив/s);
+        if(lang==="zh") assert.match(entry.x,a.f?/丈夫.*她却根本没重复/s:/妻子.*他却根本没重复/s);
+      }
+    }
+    assert.equal(xp,3);
+    assert.equal(L.game.G.noteList.length,1);
+    L.game.G.L=49;
+  }
+}
+console.log("OK: Reflection orders, two distinct times, unanswered echo, archived door and family");
+
 const gardenCues = {
   i_d05: {
     ru:/четверо.*кот — частично.*снизу.*раз в девяносто секунд.*не пугать.*номер 37.*третьи сутки.*подожди.*обходить.*площадь не называть.*со старшими и вдвоём.*Кот ушёл/s,
@@ -1637,6 +1721,37 @@ for (const lang of ["en","zh","uk"]) {
   }
 }
 console.log("OK: Foothills work locations with numbered signs",workplaces.size);
+const mirrorRooms=new Set(), mirrorJobs=new Set();
+for(const [key,def] of Object.entries(L.ANNEX_ROOMS)){
+  if(!def.era?.includes("O")) continue;
+  for(const v of [def,...(L.ANNEX_V[key]||[])]){
+    if(def.kind!=="secret") mirrorRooms.add(v.n);
+    if(v.post||def.owner) mirrorJobs.add(v.post||def.owner);
+    if(v.postf) mirrorJobs.add(v.postf);
+  }
+}
+assert.ok(mirrorRooms.size>=603 && mirrorJobs.size>=58);
+for(const lang of ["en","uk","zh"]){
+  L.settings.language=lang;
+  const jobs=[...mirrorJobs];
+  let i=0;
+  for(const rn of mirrorRooms){
+    const label=L.i18n.text(rn);
+    assert.ok(L.i18n.hasExact(rn) && label!==rn,rn);
+    const au=L.agen.personByG(77,mirrorBase+i%4,jobs[i%jobs.length],"O",!!(Math.floor(i/jobs.length)%2));
+    const to=L.agen.personByG(77,mirrorBase+6,"оператор","O");
+    const c={au,to,s3:to,rn:rn+" № 3",tm:785,wd:1,n1:41};
+    const a=L.archiveStaff.fileData(c,lang);
+    assert.doesNotMatch(a.post,/^staff member$|^工作人员$|\(/,au.post);
+    for(const id of Object.keys(mirrorCues)){
+      const body=L.localizedArchiveTemplates[id](c);
+      assert.ok(body.includes(a.post) && body.includes(label+{uk:" номер 3",en:" number 3",zh:"3号"}[lang]),id+" "+rn);
+      assert.doesNotMatch(body,lang==="uk"?/[ыёъэ№]/iu:/[А-яЁё№]/u);
+    }
+    i++;
+  }
+}
+console.log("OK: Reflection room and role variants",mirrorRooms.size,mirrorJobs.size);
 const foothillsJobs = new Set();
 for (const [k,d] of Object.entries(L.ANNEX_ROOMS)) {
   if (!d.era?.includes("P")) continue;

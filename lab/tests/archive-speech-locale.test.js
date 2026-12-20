@@ -231,13 +231,14 @@ for (const file of ["data", "world", "annex_gen"]) {
 Object.assign(lab.game.G, { seed: 77, L: 3, F: 3 });
 lab.agen.eraOf = () => "K";
 const base = lab.floorNo(3, 3) * 512;
-for (const id of ["p_d18","p_d19","p_d20","p_d21","p_d22","kd_033", "kd_034", "kd_041", "kd_054", "kd_060", "kd_061", "kd_065", "kd_066", "kd_067", "kd_068", "kd_069", "kd_070"]) for (const signer of [0,1]) {
+for (const id of ["o_d04","o_d05","o_d14","p_d18","p_d19","p_d20","p_d21","p_d22","kd_033", "kd_034", "kd_041", "kd_054", "kd_060", "kd_061", "kd_065", "kd_066", "kd_067", "kd_068", "kd_069", "kd_070"]) for (const signer of [0,1]) {
   const foothills = id.startsWith("p_d");
-  lab.game.G.L = foothills ? 19 : 3;
-  lab.agen.eraOf = () => foothills ? "P" : "K";
-  const personBase = foothills ? lab.floorNo(19,3)*512 : base;
+  const mirror = id.startsWith("o_d");
+  lab.game.G.L = mirror ? 49 : foothills ? 19 : 3;
+  lab.agen.eraOf = () => mirror ? "O" : foothills ? "P" : "K";
+  const personBase = mirror || foothills ? lab.floorNo(lab.game.G.L,3)*512 : base;
   const c = { a: [personBase, "оператор", 1], t: [personBase+1, "врач", signer], s: [personBase+2, "техник", 0],
-    wd: 5, tm: 605, rn: foothills ? "Ламповая № 2" : "Кладовая", n1: 37, n2: 16, e: foothills ? "P" : "K" };
+    wd: 5, tm: 605, rn: mirror ? "Комната чужих шагов № 2" : foothills ? "Ламповая № 2" : "Кладовая", n1: 37, n2: 16, e: lab.agen.eraOf() };
   if (id==="p_d22") {
     lab.settings.language="ru";
     const spoken=readAt(id,"docs",c).map(chunk=>chunk.input).join(" ");
