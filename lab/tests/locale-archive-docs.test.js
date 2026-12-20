@@ -1294,6 +1294,30 @@ for (const lang of ["en","uk","zh"]) for (const era of ["P","O"]) {
     assert.ok(file.sign.endsWith(" "+file.person.split(" ").at(-1)));
   }
 }
+// Exercise both the saved form of the surname and its place in full names,
+// not just the bare dictionary key. All names come from the game generator.
+L.settings.language="uk";
+const ukSample = {
+  "Воробьёв":"Воробйов","Воробьёва":"Воробйова","Лукьянов":"Лук’янов","Лукьянова":"Лук’янова",
+  "Вьюгин":"В’югін","Мельничук":"Мельничук","Олейник":"Олійник","Черных":"Черних",
+  "Яблонский":"Яблонський","Яблонская":"Яблонська","Ельницкий":"Єльницький","Ельницкая":"Єльницька",
+  "Гордиенко":"Гордієнко","Ковальская":"Ковальська","Демьянова":"Дем’янова","Мягких":"М’яких"
+};
+for(const [ru,uk] of Object.entries(ukSample)) assert.equal(L.archiveStaff.name("А. "+ru,"uk"),"А. "+uk);
+const testedSurnames=[new Set(),new Set()];
+for(let g=0; g<8192 && testedSurnames[0].size<256; g++) {
+  for(const sex of [0,1]) {
+    const person=L.agen.personByG(77,g,"инженер","P",!!sex);
+    if(testedSurnames[sex].has(person.sur)) continue;
+    testedSurnames[sex].add(person.sur);
+    const uk=L.archiveStaff.ukNames[person.sur];
+    assert.ok(uk,person.sur);
+    assert.doesNotMatch(uk,/ьь|скій$|цкій$|ская$|цкая$|[ыёъэ]/iu);
+    assert.ok(L.archiveStaff.name(person.fio,"uk").endsWith(" "+uk));
+    assert.equal(L.archiveStaff.signature(person,"uk"),L.archiveStaff.name(person.first,"uk")[0]+". "+uk);
+  }
+}
+assert.deepEqual(testedSurnames.map(set=>set.size),[256,256]);
 const mirrorBase=L.floorNo(49,3)*512;
 for(const [id,cues] of Object.entries(mirrorCues)) for(const offset of [0,1,2,3]) {
   const a=L.agen.personByG(77,mirrorBase+offset,"оператор","O");
