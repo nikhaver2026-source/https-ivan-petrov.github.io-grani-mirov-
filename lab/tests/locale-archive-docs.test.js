@@ -85,6 +85,30 @@ for(const [lang,section,reply] of [
 }
 L.settings.language="ru";
 const staticDocClues={
+  rc_d05:{
+    ru:/Сон двадцатый.*сорока дверей.*Сон двадцать первый.*сорок разных.*двадцать третий.*девять.*двадцать пятый.*один звук.*ниже остальных на палец.*в сторону Порога.*не выравнивать и не полоть/s,
+    en:/Twentieth sleep.*forty doors.*Twenty-first sleep.*Forty distinct.*Twenty-third sleep.*Nine sounds.*Twenty-fifth sleep.*One sound.*a finger’s width shorter.*towards the Threshold.*Don’t make.*Don’t weed/s,
+    uk:/Двадцятий сон.*сорока дверей.*Двадцять перший сон.*сорок різних.*Двадцять третій сон.*дев’ять.*Двадцять п’ятий сон.*один звук.*на палець нижчий.*в бік Порога.*не вирівнювати й не виполювати/s,
+    zh:/第二十觉.*四十扇门.*第二十一觉.*四十种不同.*第二十三觉.*九种声音.*第二十五觉.*一种声音.*矮一指.*朝着门槛.*别弄得.*别当杂草/s
+  },
+  rc_d06:{
+    ru:/Сон шестой.*двенадцатый.*семьдесят два.*шестерых.*полвдоха.*головами к центру.*сорок воротников.*«мы».*Немного одно.*лечь рядом.*без нужды не подходить/s,
+    en:/Sixth sleep.*Twelfth sleep.*seventy-two.*all six.*Half a breath in.*heads towards the centre.*Forty collars.*“We.”.*A little bit one.*lie down beside them.*keep away/s,
+    uk:/Шостий сон.*Дванадцятий сон.*сімдесят два.*шістьох.*половина вдиху.*головами до центру.*сорок комірів.*«Ми».*Трохи одне.*лягти поруч.*без потреби до площі не підходити/s,
+    zh:/第六觉.*第十二觉.*六个人.*七十二.*吸半口气.*头朝中心.*四十个衣领.*“我们。”.*有一点是一个.*躺在他们身边.*非必要不得靠近/s
+  },
+  rc_d07:{
+    ru:/кроме одежды и обуви.*не гарантируется.*Смагин Родион.*четвёртая.*Болезнью не считать.*пальцами с изнанки.*вправо.*Подписывал не он.*задним числом.*тридцати девяти/s,
+    en:/apart from clothing and footwear.*not guaranteed.*Smagin, Rodion.*solitary cell four.*not to be considered an illness.*fingertips from the back.*right.*didn’t sign this.*after the fact.*thirty-nine/s,
+    uk:/крім одягу і взуття.*не гарантовано.*Смагін Родіон.*четверта.*Хворобою не вважати.*пальцями зі звороту.*праворуч.*Підписував не він.*заднім числом.*тридцяти дев’яти/s,
+    zh:/除衣物和鞋子外.*不保证.*斯马金，罗季翁.*第四号单人囚室.*不得视为疾病.*从背面.*向右斜.*签字的不是他.*事后补到.*三十九份/s
+  },
+  rc_d08:{
+    ru:/двадцать четыре года.*не ближе сорока шагов.*справа.*Ворон.*двадцать шагов.*«Тимур».*«Шмель».*«боец Шмелёв» — нет.*сто десять.*без звука.*сороковой.*сгущёнку.*выздоровление/s,
+    en:/twenty-four years.*no closer than forty paces.*right of the Leash.*Raven.*twenty paces.*“Timur”.*“Bumblebee”.*“Trooper Shmelyov” it didn’t.*hundred and ten.*without a sound.*Fortieth sleep.*condensed milk.*recovery/s,
+    uk:/двадцять чотири роки.*не ближче ніж за сорок кроків.*праворуч від Повідця.*Ворон.*двадцять кроків.*«Тимур».*«Джміль».*«боєць Шмельов» — ні.*сто десять.*беззвучно.*Сороковий сон.*згущеного молока.*одужання/s,
+    zh:/二十四岁.*至少四十步.*牵绳右边.*渡鸦.*二十步.*“帖木尔”.*“熊蜂”.*“队员什梅廖夫”却没有.*一百一十.*没出一点声.*第四十觉.*炼乳.*康复/s
+  },
   rc_d01:{
     ru:/Сон двадцать шестой.*номер два.*третьей сваи.*Белозёрова.*тысячную долю секунды.*двенадцать кадров.*Поле слушало.*шесть минут.*до конца сна.*одиннадцать.*на нас/s,
     en:/Twenty-sixth sleep.*number two.*third piling.*Belozyorova.*thousandth of a second.*twelve exposures.*field was listening.*six minutes.*end of the sleep.*Eleven shots.*means us/s,
@@ -1005,6 +1029,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
       L.settings.language=lang;
       open();
       assert.ok(archive().x.endsWith(L.i18n.text(q.hid)));
+      if(id==="rc_d07") assert.match(archive().x,{
+        ru:/Меня не спрашивали.*впервые за год.*подпись — не моя.*согласие — моё.*согласился потом, сам/s,
+        en:/Nobody asked me.*first time in a year.*signature isn’t mine.*consent is.*agreed later, of my own accord/s,
+        uk:/Мене не питали.*вперше за рік.*підпис не мій.*згода моя.*погодився потім, сам/s,
+        zh:/没人问过我.*一年来头一回.*签名不是我的.*同意是我自己的意思.*后来才同意/s
+      }[lang]);
       if(id==="rc_d04") assert.match(archive().x,{
         ru:/Этими часами был я.*на третий день.*отцовским.*второй человек посту не нужен/s,
         en:/I was that clock.*third day.*father’s.*won’t need a second person/s,
