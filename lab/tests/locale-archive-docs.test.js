@@ -9,7 +9,7 @@ for(const [,f] of read("index.html").matchAll(/src="(js\/locale[^"]+\.js)"/g))lo
 load("js/library.js");
 
 function checkArchiveFields(q, lang) {
-  if (lang === "ru" || !/^(?:(?:rka|rc|ri|i|o|m|p)_d|kd_)/.test(q.id)) return;
+  if (lang === "ru" || !/^(?:(?:rka|rkb|rc|ri|i|o|m|p)_d|kd_)/.test(q.id)) return;
   for (const key of ["t", "a", "x", "hid"]) {
     if (!q[key]) continue;
     const label = q.id + " " + lang + " " + key;
@@ -132,6 +132,30 @@ const staticDocClues={
     en:/Four of them.*thirty.*Six clicks, a pause. Six, a pause.*subject is alive.*cage one.*unlocked.*flew out on her own.*no death.*infirmary inventory/s,
     uk:/вчотирьох.*трьох десятків.*Шість клацань, пауза. Шість, пауза.*особина жива.*номер один.*не замкнув.*вилетіла сама.*Смерті не було.*на облік лазарету/s,
     zh:/四只.*三十只.*六声，停一下。六声，停一下.*它还活着.*一号笼.*没上锁.*自己飞了出去.*它没死.*划归医务室/s
+  },
+  rkb_d01:{
+    ru:/Лаптевой.*Рощину.*четыре раза.*третьи сутки.*только на человеке.*трёх кандидатах.*двадцати до сорока.*письменное.*лечащий врач.*О-2.*Людей не дам.*без согласования.*Ветров.*Согласовано.*Рощин/s,
+    en:/Lapteva.*Roshchin.*four times.*day three.*Only a human.*three candidates.*twenty to forty.*in writing.*attending physician.*O-2.*not getting anyone.*without concurrence.*Vetrov.*Agreed.*Roshchin/s,
+    uk:/Лаптєвій.*Рощину.*вчетверо.*третю добу.*лише на людині.*трьох кандидатах.*двадцяти до сорока.*письмовою.*його лікар.*О-2.*Людей не дам.*без погодження.*Вєтров.*Погоджено.*Рощин/s,
+    zh:/拉普捷娃.*罗欣.*四倍.*第三天.*只有在人体.*三名候选人.*二十至四十岁.*书面同意.*主治医生.*O-2.*不会把人交给你.*未经会签.*韦特罗夫.*同意.*罗欣/s
+  },
+  rkb_d02:{
+    ru:/Мазур.*добровольно.*тыльной.*шесть суток.*сорок секунд.*через сутки.*двадцать восемь секунд.*к руке хирурга.*Игорь Матвеевич.*ни разу.*левой руки.*ладонью вверх.*любопытство.*не спокойнее.*постоянной охраной.*ближе к порогу/s,
+    en:/Mazur.*volunteered.*back of the hand.*six days.*forty seconds.*twenty-four hours later.*Twenty-eight seconds.*towards the surgeon’s hand.*Igor Matveyevich.*Neither.*left arm.*palm up.*curiosity.*no comfort.*constant guard.*closer to the threshold/s,
+    uk:/зголосився.*Мазур.*тильному.*шість діб.*сорок секунд.*За добу.*Двадцять вісім секунд.*до руки хірурга.*Ігорю Матвійовичу.*жодного разу.*лівої руки.*долонею догори.*цікавість.*не спокійніше.*постійною охороною.*ближче до порога/s,
+    zh:/马祖尔.*自愿.*手背.*六天.*四十秒.*一天后.*二十八秒.*转向外科医生的手.*伊戈尔·马特维耶维奇.*从来没有人.*左臂.*掌心朝上.*好奇心.*没因此安心.*全天看守.*离门槛更近/s
+  },
+  rkb_d03:{
+    ru:/двадцать девять.*Брагин.*Сивцова.*сесть.*Устал.*улыбнуться.*Вспомнил смешное.*встать и выйти.*не хотел уходить.*сам.*пока его не позвали.*снизить.*удалить.*приостановлен.*Возобновлён.*ОКО.*отклонены/s,
+    en:/twenty-nine.*Bragin.*Sivtsova.*Sit down.*tired.*Smile.*something funny.*Stand up and leave.*didn’t want to leave.*on his own.*until he was called.*Reduce.*Remove.*suspended.*Resumed.*EYE.*rejected/s,
+    uk:/двадцять дев’ять.*Брагін.*Сівцова.*Сісти.*Утомився.*Усміхнутися.*щось смішне.*Встати й вийти.*не хотів іти.*Сам.*доки його не покликали.*знизити.*видалити.*призупинено.*Відновлено.*ОКА.*відхилено/s,
+    zh:/二十九岁.*布拉金.*西夫佐娃.*坐下.*累了.*微笑.*好笑的事.*起立，出去.*没想走.*自己回到.*直到有人叫他才回来.*降低.*取出.*暂停.*监控之眼.*恢复实验.*驳回/s
+  },
+  rkb_d04:{
+    ru:/второго по четвёртый.*двадцати двух до тридцати девяти.*О-2.*троим.*девять утра.*Отказ не принят.*на четвёртые.*вне изолятора.*вдвое.*третьих.*пятых.*девятые.*на номер.*десятые.*не воспроизведён.*Не подписываю.*Рощин/s,
+    en:/Two to Four.*twenty-two to thirty-nine.*O-2.*all three.*nine in the morning.*Withdrawal refused.*outside the isolation ward.*day four.*twice.*day three.*day five.*day nine.*his number.*day ten.*not been reproduced.*will not sign.*Roshchin/s,
+    uk:/другого до четвертого.*двадцяти двох до тридцяти дев’яти.*О-2.*трьом.*дев’ятій ранку.*Відмову не прийнято.*четверту добу.*поза ізолятором.*вдвічі.*третьої.*п’ятої.*дев’яту.*на номер.*десяту.*не відтворено.*Не підписую.*Рощин/s,
+    zh:/二号至四号.*二十二至三十九岁.*上午九点.*三人.*O-2.*申请被拒.*第四天.*隔离病房外.*两倍.*第三天.*第五天.*第九天.*叫编号.*第十天.*未能重现.*我不签.*罗欣/s
   },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
@@ -1116,7 +1140,9 @@ for (const id of ["p_n03","p_t03","p_y04"]){
 L.settings.language="ru";
 const arkDocs=JSON.parse(read("tools/texts_src/lib_rka.json")).items.filter(q=>q.kind==="doc");
 assert.equal(arkDocs.length,16);
-for(const q of arkDocs){
+const omegaDocs=JSON.parse(read("tools/texts_src/lib_rkb.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
+assert.equal(omegaDocs.length,4);
+for(const q of [...arkDocs,...omegaDocs]){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   assert.ok(staticDocClues[q.id],q.id);
   for(const level of [1,q.minL-1,q.minL,10,11,20,40,60,80,100]){
@@ -1211,6 +1237,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/I’m not afraid of him.*Vika T.*third minute.*no bruise.*that very evening.*won’t tell.*heavy and warm.*three doors.*wouldn’t hear/s,
         uk:/Я його не боюся.*Віка Т.*третій хвилині.*Забою не було.*того ж вечора.*не кажуть.*важку й теплу.*трьома дверима.*не почув/s,
         zh:/我不怕它.*维卡.*第三分钟.*根本没有挫伤.*当天晚上.*不肯告诉我.*沉甸甸的，暖烘烘的.*三道门.*怕它听见/s
+      }[lang]);
+      if(id==="rkb_d03") assert.match(archive().x,{
+        ru:/я выключила.*опечатала.*два часа ночи.*не ответив.*в тир.*Утром.*винтовкой.*не помнил.*печать была целая.*не пульт.*ничего не решает/s,
+        en:/switched off.*own seal.*two in the morning.*without answering.*firing range.*in the morning.*rifle.*couldn’t remember.*seal was intact.*aren’t coming from the console.*decides nothing/s,
+        uk:/я вимкнула.*опечатала.*другій ночі.*не відповівши.*у тир.*Уранці.*гвинтівкою.*не пам’ятав.*печатка була ціла.*не пульт.*нічого не вирішує/s,
+        zh:/关掉.*封印.*凌晨两点.*没有回答.*靶场.*早上.*步枪.*不记得.*封印完好.*不是控制台.*什么也决定不了/s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
