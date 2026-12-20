@@ -956,13 +956,27 @@ for (const [lang,title,paragraph,position,close] of [
 }
 console.log("OK: localised note text, position and controls with keyboard and gestures");
 
-// Reread the same cage cards after a save round trip and a language change.
-for (const [prefix,era,level] of [["ri_c","I",84],["rka_c","K",4],["rkb_c","K",8],["rp_c","P",16],["ro_c","O",48]]) {
-  lab.agen.eraOf = () => era;
+// Use the actual era boundaries for card eligibility. Opening a fixture
+// directly would otherwise bypass minL and hide an unavailable card.
+vm.runInContext(fs.readFileSync(path.join(__dirname,"../js/annex_gen.js"),"utf8"),ctx);
+const cageCards = lab.LIB.items.filter(q => q.kind === "cage");
+const eligible = new Set();
+for (let level=1; level<=100; level++) {
   lab.game.G.L = level;
+  const pool = new Set(lab.library.pool("cage").map(q => q.id));
+  for (const q of cageCards) {
+    const expected = q.era.includes(lab.agen.eraOf(level)) && level >= (q.minL || 1);
+    assert.equal(pool.has(q.id),expected,q.id+" level "+level);
+    if (expected) eligible.add(q.id);
+  }
+}
+assert.equal(eligible.size,cageCards.length);
+for (const era of new Set(cageCards.map(q=>q.era))) {
+  const cards = cageCards.filter(q=>q.era===era);
+  lab.game.G.L = Math.max(...cards.map(q=>q.minL || 1));
   freshReader("en","cage",0);
-  const cards = lab.LIB.items.filter(q => q.id.startsWith(prefix));
-  assert.equal(cards.length,6);
+  const available = new Set(lab.library.pool("cage").map(q=>q.id));
+  for (const q of cards) assert.ok(available.has(q.id),q.id);
   let earnedForCards;
   for (const lang of ["en","zh","uk","en"]) {
     lab.settings.language = lang;
@@ -975,7 +989,10 @@ for (const [prefix,era,level] of [["ri_c","I",84],["rka_c","K",4],["rkb_c","K",8
       }
       for (const field of [q.t,q.a,q.x]) {
         const tr = lab.i18n.text(field);
-        assert.notEqual(tr,field);
+        if (lang==="uk" && field===q.a && field==="Форпост «Альфа»") {
+          assert.ok(lab.i18n.hasExact(field));
+          assert.equal(tr,field);
+        } else assert.notEqual(tr,field);
         assert.ok(line.includes(tr.replace(/\s/gu,"")),q.id+" "+lang+" "+field.slice(0,22));
       }
     }
@@ -983,5 +1000,5 @@ for (const [prefix,era,level] of [["ri_c","I",84],["rka_c","K",4],["rkb_c","K",8
     assert.equal(xp,earnedForCards);
     lab.game.G = JSON.parse(JSON.stringify(lab.game.G));
   }
-  console.log("OK: "+prefix+" cage cards and authors reach each selected voice after reload");
+  console.log("OK: "+era+" cage cards and authors reach each selected voice after reload");
 }
