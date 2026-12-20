@@ -970,6 +970,11 @@ for (const id of ["p_n03","p_t03","p_y04"]){
   for(const s of fields) assert.ok(L.i18n.text(s).includes("安东尼娜·帕夫洛芙娜"),id);
 }
 L.settings.language="ru";
+const cradleResearch = JSON.parse(read("tools/texts_src/lib_rc.json")).items;
+const sporeReport = L.library.byId("rc_d12");
+assert.deepEqual(JSON.parse(JSON.stringify(sporeReport)),cradleResearch.find(item=>item.id===sporeReport.id));
+assert.doesNotMatch(sporeReport.x,/С сона/);
+assert.match(sporeReport.x,/С пятого сна.*С двенадцатого сна.*С двадцатого сна/s);
 const foothillsSource = JSON.parse(read("tools/texts_src/lib_p.json")).items;
 for(const id of ["p_d01", "p_d02", "p_d03", "p_d04", "p_d05", "p_d06", "p_d07", "p_d08", "p_d09", "p_d10", "p_d11", "p_d12", "p_d13", "p_d14", "p_d15", "p_d16", "p_d17"]){
   const q=L.library.byId(id);
