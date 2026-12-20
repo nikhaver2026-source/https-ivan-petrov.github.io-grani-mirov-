@@ -9,7 +9,7 @@ for(const [,f] of read("index.html").matchAll(/src="(js\/locale[^"]+\.js)"/g))lo
 load("js/library.js");
 
 function checkArchiveFields(q, lang) {
-  if (lang === "ru" || !/^(?:(?:rc|ri|i|o|m|p)_d|kd_)/.test(q.id)) return;
+  if (lang === "ru" || !/^(?:(?:rka|rc|ri|i|o|m|p)_d|kd_)/.test(q.id)) return;
   for (const key of ["t", "a", "x", "hid"]) {
     if (!q[key]) continue;
     const label = q.id + " " + lang + " " + key;
@@ -132,6 +132,30 @@ const staticDocClues={
     en:/Four of them.*thirty.*Six clicks, a pause. Six, a pause.*subject is alive.*cage one.*unlocked.*flew out on her own.*no death.*infirmary inventory/s,
     uk:/вчотирьох.*трьох десятків.*Шість клацань, пауза. Шість, пауза.*особина жива.*номер один.*не замкнув.*вилетіла сама.*Смерті не було.*на облік лазарету/s,
     zh:/四只.*三十只.*六声，停一下。六声，停一下.*它还活着.*一号笼.*没上锁.*自己飞了出去.*它没死.*划归医务室/s
+  },
+  rka_d01:{
+    ru:/двенадцать голов.*клетка четыре.*третьи.*пятые.*двумя дверями.*восьмые.*тридцать один.*Поиски не проводились.*девятые.*три часа ночи.*одиннадцать.*вверх.*в третий раз/s,
+    en:/twelve white rats.*cage four.*Day three.*Day five.*two doors.*Day eight.*thirty-one.*No search.*Day nine.*three in the morning.*eleven.*up the duct.*third request/s,
+    uk:/дванадцять білих щурів.*клітці чотири.*Третя доба.*П’ята доба.*двома дверима.*Восьма доба.*тридцять один.*Пошуків не проводили.*Дев’ята доба.*третій ночі.*одинадцятеро.*вгору.*втретє/s,
+    zh:/四号笼.*十二只.*第三天.*第五天.*两道门.*第八天.*三十一号.*未搜寻.*第九天.*凌晨三点.*十一只.*往上爬.*第三次提出请求/s
+  },
+  rka_d02:{
+    ru:/двенадцатая.*номер три.*запрещено.*Час первый.*Час шестой.*Сутки вторые, три часа ночи.*Сутки третьи.*около сорока часов.*от подписи отказалась/s,
+    en:/batch twelve.*number three.*forbidden.*First hour.*Sixth hour.*Second night, three in the morning.*Day three.*approximately forty hours.*declined to sign/s,
+    uk:/дванадцята.*номер три.*заборонено.*Перша година.*Шоста година.*Друга ніч, третя година.*Третя доба.*близько сорока годин.*відмовилася підписати/s,
+    zh:/第十二批.*三号样本.*禁止.*第一小时.*第六小时.*第二夜，凌晨三点.*第三天.*约四十小时.*拒绝签字/s
+  },
+  rka_d03:{
+    ru:/девятая.*Бас.*самка.*День третий.*спиной к ней.*День пятый.*накрывает.*День шестой.*День восьмой.*до хлопка.*своё от чужого.*не ест/s,
+    en:/batch nine.*Bass.*female.*Day three.*back to her.*Day five.*shields.*Day six.*Day eight.*before he claps.*one of his own from a stranger.*refuses to eat/s,
+    uk:/дев’ята.*Бас.*самиця.*Третій день.*спиною до неї.*П’ятий день.*затуляє.*Шостий день.*Восьмий день.*ще до того.*своє від чужого.*не їсть/s,
+    zh:/第九批.*低音.*母狗.*第三天.*背对着它.*第五天.*护住.*第六天.*第八天.*还没拍响.*自己人还是外人.*不肯吃/s
+  },
+  rka_d04:{
+    ru:/Пряха.*поперёк.*Крыс не пускать.*мяч на верёвке.*мяч не дышит.*Кролика вынули целым.*Дальше — по плану/s,
+    en:/Spinner.*across.*No rats.*ball on a string.*doesn’t breathe.*rabbit out unharmed.*Proceed as planned/s,
+    uk:/Прялі.*впоперек.*Щурів не пускати.*м’яч на мотузці.*М’яч не дихає.*Кролика витягли неушкодженим.*Далі за планом/s,
+    zh:/纺娘.*横拉.*别放大鼠.*绳子拴个球.*球不会呼吸.*兔子毫发无伤.*按计划办/s
   },
   rc_d05:{
     ru:/Сон двадцатый.*сорока дверей.*Сон двадцать первый.*сорок разных.*двадцать третий.*девять.*двадцать пятый.*один звук.*ниже остальных на палец.*в сторону Порога.*не выравнивать и не полоть/s,
@@ -1099,6 +1123,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/no attack on the post.*lullaby.*Bumblebee fired.*not keeping count.*youngest is gone/s,
         uk:/Нападу на пост не було.*колискову.*Стріляв Джміль.*не лічба.*Молодшої більше немає/s,
         zh:/根本没遇袭.*摇篮曲.*开枪的是熊蜂.*不是用来计数.*最小的那只已经不在/s
+      }[lang]);
+      if(id==="rka_d02") assert.match(archive().x,{
+        ru:/опыт его убьёт.*Не внесли.*не имела права ответить.*вторую ночь я сняла.*Не знаю.*Сорок часов/s,
+        en:/would kill him.*left them out.*wasn’t allowed to answer.*second night I took off.*don’t know.*Forty hours/s,
+        uk:/дослід його вб’є.*Не занесли.*не мала права відповісти.*Другої ночі я зняла.*Не знаю.*Сорок годин/s,
+        zh:/会害死它.*他们没写.*无权回应.*第二夜我摘下.*不知道.*四十小时/s
       }[lang]);
       if(id==="rc_d07") assert.match(archive().x,{
         ru:/Меня не спрашивали.*впервые за год.*подпись — не моя.*согласие — моё.*согласился потом, сам/s,
