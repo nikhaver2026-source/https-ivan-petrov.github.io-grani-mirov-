@@ -85,6 +85,30 @@ for(const [lang,section,reply] of [
 }
 L.settings.language="ru";
 const staticDocClues={
+  rc_d09:{
+    ru:/Минута двенадцатая.*косточку.*двадцать шестая.*двое.*заднюю левую.*сорок вторая.*Не распался.*от старости.*Косточку оставил себе/s,
+    en:/Twelfth minute.*little bone.*Twenty-sixth minute.*Two pups.*left hind leg.*Forty-second minute.*Didn’t split.*old age.*kept the little bone/s,
+    uk:/Дванадцята хвилина.*кісточку.*Двадцять шоста хвилина.*Двоє.*ліву задню.*Сорок друга хвилина.*Не розпався.*від старості.*Кісточку залишив собі/s,
+    zh:/第十二分钟.*小骨头.*第二十六分钟.*两只幼崽.*左后腿.*第四十二分钟.*没裂开.*老死.*小骨头我自己留着/s
+  },
+  rc_d10:{
+    ru:/семьдесят два.*Белозёровой.*Агеевой.*не резалась.*трижды.*двадцать седьмой.*Больная: мы.*Пульс один.*больная — я.*не подписывалась/s,
+    en:/seventy-two.*Belozyorova.*Ageyeva.*hadn’t cut herself.*three times.*Twenty-seventh sleep.*Patient: we.*One pulse.*I’m the patient.*didn’t sign/s,
+    uk:/сімдесят два.*Бєлозьорову.*Агеєвої.*не різалася.*тричі.*Двадцять сьомий сон.*Хвора: ми.*Пульс один.*хвора — я.*не підписувалася/s,
+    zh:/七十二.*别洛泽罗娃.*阿格耶娃.*没割伤过.*三遍.*第二十七觉.*患者：我们.*一个脉搏.*患者是我.*没签过第二次/s
+  },
+  rc_d11:{
+    ru:/пятерых.*двое у Поводка.*трое нет.*у мачты он сильнее.*сорок ходов.*Ворон и Шмель спят молча.*не установлена.*имя — вслух при пробуждении/s,
+    en:/five troopers.*two by the Leash.*three free.*stronger by the mast.*forty-move.*Raven and Bumblebee have slept in silence.*yet to be established.*name aloud on waking/s,
+    uk:/п’ятьох.*двоє біля Повідця.*троє ні.*Біля щогли сигнал сильніший.*сорок ходів.*Ворон і Джміль сплять мовчки.*не встановлено.*Прокинувшись.*ім’я вголос/s,
+    zh:/五名.*两人在牵绳旁.*另外三人却不在.*桅杆旁信号强.*四十步.*他俩睡觉就一声不出.*尚未查明.*醒来时大声说出自己的名字/s
+  },
+  rc_d12:{
+    ru:/сто сорок.*«ля».*третий сон.*всех пяти.*С пятого сна.*соседу.*С двенадцатого сна.*на модуль.*С двадцатого сна.*на всех.*кухня — медсестры/s,
+    en:/one hundred and forty.*note, A.*third sleep.*all five.*fifth sleep.*neighbour.*twelfth sleep.*per module.*twentieth sleep.*for everyone.*nurse’s kitchen/s,
+    uk:/сто сорок.*ноті, ля.*третій сон.*усіх п’яти.*З п’ятого сну.*сусідові.*З дванадцятого сну.*на модуль.*З двадцятого сну.*на всіх.*належить медсестрі/s,
+    zh:/一百四十号.*一个音，拉.*第三觉.*五个居住舱.*第五觉.*邻居.*第十二觉.*每舱.*第二十觉.*所有人.*护士家的厨房/s
+  },
   rc_d05:{
     ru:/Сон двадцатый.*сорока дверей.*Сон двадцать первый.*сорок разных.*двадцать третий.*девять.*двадцать пятый.*один звук.*ниже остальных на палец.*в сторону Порога.*не выравнивать и не полоть/s,
     en:/Twentieth sleep.*forty doors.*Twenty-first sleep.*Forty distinct.*Twenty-third sleep.*Nine sounds.*Twenty-fifth sleep.*One sound.*a finger’s width shorter.*towards the Threshold.*Don’t make.*Don’t weed/s,
@@ -1034,6 +1058,18 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
       L.settings.language=lang;
       open();
       assert.ok(archive().x.endsWith(L.i18n.text(q.hid)));
+      if(id==="rc_d11") assert.match(archive().x,{
+        ru:/Причина установлена.*не волю, а боль.*Ильин не отдаёт.*не имя, а боль/s,
+        en:/I know the reason.*pain, not the will.*Ilyin won’t.*pain is still there, not his name/s,
+        uk:/Причину встановлено.*не волю, а біль.*Ільїн не віддає.*біль, а не ім’я/s,
+        zh:/原因已经查明.*不是意志，而是疼痛.*伊利因不肯交.*不是名字，而是疼痛/s
+      }[lang]);
+      if(id==="rc_d12") assert.match(archive().x,{
+        ru:/Я отдала.*Вслух не скажу.*все сорок.*вина станет общей.*будет один.*Н. Агеева/s,
+        en:/I gave it.*won’t say it aloud.*all forty.*guilt.*alone.*N. Ageyeva/s,
+        uk:/Я сама віддала.*Уголос не скажу.*всі сорок.*провина стане спільною.*буде сам.*Н. Агеєва/s,
+        zh:/我自己亲手.*不会说出声.*四十个人.*罪过.*独自一人.*涅·阿格耶娃/s
+      }[lang]);
       if(id==="rc_d07") assert.match(archive().x,{
         ru:/Меня не спрашивали.*впервые за год.*подпись — не моя.*согласие — моё.*согласился потом, сам/s,
         en:/Nobody asked me.*first time in a year.*signature isn’t mine.*consent is.*agreed later, of my own accord/s,
