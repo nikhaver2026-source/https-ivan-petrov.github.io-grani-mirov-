@@ -7,6 +7,7 @@ const L = {settings:{}}, ctx = vm.createContext({window:{LAB:L}});
 const run = f => vm.runInContext(read(f), ctx, {filename:f});
 const fixtures = /^js\/(?:locales|locale-library-legacy|locale-archive-docs|locale-diary-ark|locale-diary-wellspring|locale-diary-reflection|locale-ark-museum|locale-films-foothills|locale-photos-cradle|locale-books-.+)\.js$/;
 run("js/library_texts.js");
+run("js/annex_texts.js");
 for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(fixtures.test(f)) run(f);
 run("js/library.js");
 // Use the real era boundaries before the per-book fixtures stub them.
@@ -49,6 +50,68 @@ for (const [level, bothDepths, lateOnly] of [
     assert.equal(ids.includes("m_b19"),lateOnly,level+" "+lang);
   }
 }
+
+// The original and its Reflection retelling are distinct annex books.
+for (const language of ["ru", "en", "uk", "zh"]) {
+  const ix = ["ru", "en", "uk", "zh"].indexOf(language);
+  const pair = ["a_b01", "a_b19"];
+  const titles = [
+    ["Скрипучая ступенька","The Creaking Step","Скрипуча сходинка","吱呀作响的台阶"],
+    ["Ступенька скрипучая","The Step, Creaking","Сходинка скрипуча","台阶，吱呀作响"]
+  ];
+  const byline = ["Вера Лагутина","Vera Lagutina","Віра Лагутіна","薇拉·拉古蒂娜"];
+  const witness = ["Я просто никого не перебиваю","I just don’t interrupt anyone","Я просто нікого не перебиваю","我只是不打断别人"];
+  const reply = ["Вы видите больше, чем все мы","You see more than the rest of us","Ви бачите більше, ніж усі ми","您看见的比我们谁都多"];
+  const step = ["Седьмая ступенька","The seventh step","Сьома сходинка","第七级台阶"];
+  const left = ["Левая нога","His left foot","Ліва нога","左脚"];
+  const right = ["правую ногу, а не на левую","his right leg, not his left","праву ногу, а не на ліву","右腿，不是左腿"];
+  let menu, panel, xp=0, calm=0;
+  const shelf={lib_shelf:[]};
+  L.ui={menu(t,items){menu={t,items};},note(t,x){panel={t,x};}};
+  L.game={G:{L:1,lib:{read:{},cnt:{}},notes:{},noteList:[],stats:{}},CUR:{fl:{},fs:{}},advanceTime(){},gainXP(n){xp+=n;},bodyApply(d){calm+=d.neuro;},objState(){return shelf;},placeName(){return "Shelf";}};
+  L.settings.language=language;
+  const open=()=>L.library.act({id:"annex-editions"},{},"lib",{lib:"shelf"});
+  assert.ok(L.library.pool("book").some(b=>b.id===pair[0]));
+  assert.ok(!L.library.pool("book").some(b=>b.id===pair[1]));
+  L.game.G.L=41;
+  assert.ok(pair.every(id=>L.library.pool("book").some(b=>b.id===id)));
+  for (const [j,id] of pair.entries()) {
+    const book=L.library.byId(id);
+    assert.equal(book.cat,"detective");
+    assert.ok(L.i18n.hasExact(book.t) && L.i18n.hasExact(book.a) && L.i18n.hasExact(book.x));
+    shelf.lib_shelf=[id];
+    L.game.G.L=j===0?1:41;
+    open();
+    assert.ok(menu.items[1].label.includes(titles[j][ix]));
+    menu.items[1].fn();
+    assert.ok(panel.x.includes(witness[ix]) && panel.x.includes(reply[ix]));
+    assert.equal(panel.x.indexOf(witness[ix]) < panel.x.indexOf(reply[ix]),j===1);
+    assert.ok(j===0?panel.x.includes(step[ix]) && panel.x.includes(left[ix]):panel.x.includes(right[ix]));
+    assert.equal(L.game.G.lib.cnt.detective,j+1);
+  }
+  assert.equal(calm,-20);
+  assert.ok(xp>0);
+  L.game.G=JSON.parse(JSON.stringify(L.game.G));
+  assert.equal(L.game.G.noteList.length,2);
+  const before=xp;
+  L.settings.language=["en","uk","zh","ru"][ix];
+  const swapped=["ru","en","uk","zh"].indexOf(L.settings.language);
+  for (const [j,id] of pair.entries()) {
+    const src=L.game.G.noteList.find(n=>n.src.lib===id).src;
+    const raw=L.library.noteText(src), out=L.library.readingDisplay(src,raw)||raw;
+    assert.equal(out.t,titles[j][swapped]);
+    assert.equal(out.a,byline[swapped]);
+    assert.equal(out.x.indexOf(witness[swapped])<out.x.indexOf(reply[swapped]),j===1);
+    assert.ok(j===0?out.x.includes(step[swapped]) && out.x.includes(left[swapped]):out.x.includes(right[swapped]));
+    if (L.settings.language!=="ru") assert.equal(out.speechLocale,L.settings.language);
+    shelf.lib_shelf=[id];open();menu.items[1].fn();
+  }
+  assert.equal(xp,before);
+  assert.equal(calm,-20);
+  assert.equal(L.game.G.lib.cnt.detective,2);
+  assert.equal(L.game.G.noteList.length,2);
+}
+
 for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12","p_b13","p_b14","p_b15","p_b16","p_b17","p_b18","p_b19","p_b20","p_b21","p_b22"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));
