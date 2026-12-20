@@ -178,6 +178,24 @@ const staticDocClues={
     uk:/номер три, бокс три.*Перша.*О-2.*дев’ятій ранку.*Друга.*радіо.*Відмовлено.*Четверта.*вдвічі.*п’ятниця.*вчора.*Шоста.*матері.*Відмовлено.*сплутаність.*Восьма.*Десята.*води.*Одинадцята.*четвертій ранку.*розтину.*Синягіна/s,
     zh:/三号候选人，三号隔离室.*第一天.*上午九点.*O-2.*第二天.*收音机.*未准.*第四天.*两倍.*昨天就是星期五.*第六天.*母亲.*未准.*意识混乱.*第八天.*第十天.*水.*第十一天.*凌晨四点.*解剖.*西尼亚吉娜/s
   },
+  rkb_d08:{
+    ru:/Эхо.*номер семь.*тридцать четыре.*звукорежиссёр.*кандидат нашёл программу.*снижение зрения.*собственноручно.*двух свидетелях.*Никого.*четверг утром.*полной чувствительности.*по шагам.*про море.*выбыло шесть.*не переносить.*Лаптева.*Ланской/s,
+    en:/Echo.*Subject Seven.*thirty-four.*sound engineer.*candidate found the programme.*Progressive loss.*himself.*two witnesses.*No one.*Thursday morning.*full sensitivity.*footsteps.*about the sea.*Six are no longer.*Do not copy.*Lapteva.*Lanskoy/s,
+    uk:/Відлуння.*номер сім.*тридцять чотири.*звукорежисером.*кандидат знайшов програму.*погіршення зору.*власноруч.*двох свідків.*Нікого.*четвер уранці.*повній чутливості.*за кроками.*Про море.*Вибуло шестеро.*не переносити.*Лаптєва.*Ланський/s,
+    zh:/回声.*七号.*三十四岁.*录音师.*候选人找到了计划.*视力逐渐减退.*两名见证人.*亲笔.*无人.*星期四上午.*最高灵敏度.*脚步声.*大海.*六人不再参加.*不得转录.*拉普捷娃.*兰斯科伊/s
+  },
+  rkb_d09:{
+    ru:/бокс два.*Кашина.*Ася.*двадцать два.*Ноль часов сорок.*левом предплечье.*Ноль часов пятьдесят.*Час десять.*Час двадцать пять.*Час тридцать.*поможет другим.*Час сорок.*не говорить маме.*Час пятьдесят.*звон ложки.*Два часа пять.*снаружи.*по её просьбе/s,
+    en:/room two.*Kashina.*Asya.*twenty-two.*Forty minutes past midnight.*left forearm.*Fifty minutes past midnight.*One ten.*One twenty-five.*One thirty.*help others.*One forty.*not to tell her mum.*One fifty.*clink of a spoon.*Two oh five.*outside at her request/s,
+    uk:/бокс два.*Кашина.*Ася.*двадцять два.*Нуль годин сорок.*лівому передпліччі.*Нуль годин п’ятдесят.*година десять.*година двадцять п’ять.*година тридцять.*допоможе іншим.*година сорок.*не казати мамі.*година п’ятдесят.*дзвін ложки.*Друга година п’ять.*ззовні на її прохання/s,
+    zh:/二号隔离室.*卡希娜.*阿霞.*二十二岁.*零点四十分.*左前臂.*零点五十分.*一点十分.*一点二十五分.*一点三十分.*帮到别人.*一点四十分.*别告诉妈妈.*一点五十分.*勺子.*两点零五分.*应她的要求.*从外面锁上/s
+  },
+  rkb_d10:{
+    ru:/Леонид Игнатьевич.*пятьдесят два.*он же.*девятые.*маску отдал.*двумя стенами.*сорока.*зелёное.*шесть в минуту.*Асей.*Стетоскоп.*Это тоже я.*не записывайте меня номером/s,
+    en:/Leonid Ignatyevich.*fifty-two.*Same as above.*Day nine.*given my mask.*two walls.*forty.*green.*Six pulses a minute.*Asya.*Stethoscope.*That was me too.*don’t put me down as a number/s,
+    uk:/Леонід Ігнатійович.*п’ятдесят два.*він же.*дев’ята.*Маску віддав.*двома стінами.*сорока.*зелене.*Шість спалахів за хвилину.*Асею.*Стетоскоп.*Це теж я.*не записуйте мене під номером/s,
+    zh:/列昂尼德·伊格纳季耶维奇.*五十二岁.*同上.*第九天.*面罩给了.*两堵墙.*四十.*绿光.*每分钟闪六次.*阿霞.*听诊器.*那个人也是我.*别把我记成一个编号/s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1162,7 +1180,7 @@ L.settings.language="ru";
 const arkDocs=JSON.parse(read("tools/texts_src/lib_rka.json")).items.filter(q=>q.kind==="doc");
 assert.equal(arkDocs.length,16);
 const omegaDocs=JSON.parse(read("tools/texts_src/lib_rkb.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
-assert.equal(omegaDocs.length,7);
+assert.equal(omegaDocs.length,10);
 for(const q of [...arkDocs,...omegaDocs]){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   assert.ok(staticDocClues[q.id],q.id);
@@ -1270,6 +1288,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/didn’t sign anything.*Nobody explained.*Tuesday evening.*until morning.*I watched.*without asking.*Venya has a mother.*second house from the crossing.*on Fridays.*third day.*E\. S\./s,
         uk:/нічого не підписував.*нічого не пояснювали.*у вівторок увечері.*до ранку.*при мені.*не питаючи.*У Вені є мати.*другий будинок від переправи.*щоп’ятниці.*третю добу.*Є\. С\./s,
         zh:/什么也没签.*没人向他解释.*星期二晚上.*早上才醒.*当着我的面.*没问.*韦尼亚有母亲.*从渡口数第二家.*每个星期五.*第三天.*E\. S\./s
+      }[lang]);
+      if(id==="rkb_d10") assert.match(archive().x,{
+        ru:/со второго по четвёртый.*одну ночь.*одной ручкой.*своим почерком.*Все трое спали.*об увольнении.*ни разу не спросил.*Екатерина Андреевна.*Веня не мучился.*Это неправда.*всё равно.*В пятницу/s,
+        en:/Two to Four.*one night.*one pen.*own handwriting.*All three were asleep.*resignations.*never asked.*Ekaterina Andreyevna.*Venya didn’t suffer.*not true.*anyway.*On Friday/s,
+        uk:/із другого до четвертого.*одну ніч.*однією ручкою.*своїм почерком.*Усі троє спали.*на звільнення.*жодного разу не спитав.*Єкатерина Андріївна.*Веня не мучився.*Це неправда.*Усе одно.*У п’ятницю/s,
+        zh:/二号到四号.*一个晚上.*同一支笔.*自己的笔迹.*三个人当时都睡着了.*辞职申请.*一次也没问过.*叶卡捷琳娜·安德烈耶芙娜.*韦尼亚没受苦.*不是真的.*还是写吧.*星期五写/s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
@@ -2223,5 +2247,23 @@ L.settings.language="zh";
 assert.match(L.i18n.text(L.library.byId("ks_070").t),/储罐区.*五号罐/);
 for (const id of ["rka_d12","rka_d16"]) {
   assert.match(L.i18n.text(L.library.byId(id).x),/储罐区五号罐/,id);
+}
+L.settings.language="ru";
+
+L.settings.language="uk";
+for (const [id,key] of [["ks_066","a"],["ro_p01","a"],["rkb_d08","x"]]) {
+  assert.match(L.i18n.text(L.library.byId(id)[key]),/«Відлуння»/,id);
+}
+L.settings.language="ru";
+
+L.settings.language="uk";
+for (const field of ["t","x"]) {
+  assert.match(L.i18n.text(L.library.byId("rkb_c05")[field]),/Леонід Ігнатійович Рощин/);
+}
+for (const source of [
+  "«Эхо»: Рецептура — в химическом журнале «Эхо».",
+  "«Эхо»: тетрадь прочитана целиком и легла в архив документов."
+]) {
+  assert.match(L.i18n.text(source),/^«Відлуння»/);
 }
 L.settings.language="ru";

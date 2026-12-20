@@ -82,7 +82,7 @@ L.addLocaleRows([
   ["{label}, прочитано","{label}, read","{label}, прочитано","{label}，已读"],
   ["Запись {number}: {preview}","Entry {number}: {preview}","Запис {number}: {preview}","第 {number} 条：{preview}"],
   ["«{title}», запись {number}","“{title}”, entry {number}","«{title}», запис {number}","“{title}”，第 {number} 条"],
-  ["«Эхо»: тетрадь прочитана целиком и легла в архив документов.","Echo: You’ve read the full notebook. It’s now in the document archive.","«Ехо»: зошит прочитано повністю. Його додано до архіву документів.","回声：你已读完这本笔记。它已存入文档档案。"],
+  ["«Эхо»: тетрадь прочитана целиком и легла в архив документов.","Echo: You’ve read the full notebook. It’s now in the document archive.","«Відлуння»: зошит прочитано повністю. Його додано до архіву документів.","回声：你已读完这本笔记。它已存入文档档案。"],
   ["Тетрадей: {total}, прочитано {read}.","Notebooks: {total}, read: {read}.","Зошитів: {total}, прочитано: {read}.","笔记本：{total} 本，已读 {read} 本。"]
 ]);
 })(window.LAB);
