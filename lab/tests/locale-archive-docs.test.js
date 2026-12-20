@@ -298,6 +298,18 @@ const staticDocClues={
     uk:/сміється першим.*за хвилину.*дванадцять діб.*не зайшов.*з’їв.*чотирнадцяти.*п’ятьох.*тридцять один.*стерто.*лише тоді.*ліфтовій шахті.*Чого він чекає.*три пункти з п’яти.*не закривати.*соромно.*не призначено.*одна й та сама/s,
     zh:/最先笑.*前一分钟.*十二天.*没进笼子.*吃掉了诱饵.*十四个.*五个人.*三十一号舱.*删除.*只有电梯井.*他在等什么.*五项中有三项.*不要结案.*羞愧.*未安排试验.*同一方/s
   },
+  rm_d12:{
+    ru:/людей — девять.*тварей — шесть.*одна.*восемь.*границы на срезе нет.*не прилагается.*не отвечала.*три удара, пауза, снова три.*своих от чужих.*патрульные.*восемь пуст.*не заполнять.*больше не ловить/s,
+    en:/Nine humans.*six creatures.*One.*eight.*no dividing line.*not appended.*didn’t answer.*Three knocks, a pause, three more.*your own.*stranger.*Patrollers.*eight is empty.*Leave the other pens empty.*Catch no more/s,
+    uk:/дев’ятьох людей.*шести істот.*однією.*вісім.*На зрізі межі немає.*не додається.*не відгукувалася.*Три удари, пауза, знову три.*своїх від чужих.*патрульні.*вісім порожній.*не заповнювати.*більше не ловити/s,
+    zh:/人九具.*怪物六具.*一只.*八号.*切片上没有.*不附附件.*没有回应.*三下，停一停，再敲三下.*自己人和外人.*巡逻员.*八号围栏已空.*留空.*停止捕捉/s
+  },
+  rm_d13:{
+    ru:/НБ-6.*шесть.*пятнадцать.*седьмой раздражитель.*меньше тишины.*сильнее колокола.*стучат.*звенят ключами.*смеются.*из одиночества.*никто не отвечает.*номер семь.*три раза и подождать.*А их слушают/s,
+    en:/NB-6.*six.*fifteen.*seventh stimulus.*less frightening than silence.*more frightening than the bell.*knock.*jingle their keys.*laugh.*made of loneliness.*Nobody answers him.*seventh trial.*three times and wait.*But they listen/s,
+    uk:/НБ-6.*шість.*п’ятнадцять.*сьомий подразник.*менше за тишу.*більше за дзвін.*стукають.*дзвенять ключами.*сміються.*із самотності.*ніхто не відповідає.*сьомий дослід.*тричі й зачекати.*А їх слухають/s,
+    zh:/NB-6.*六次.*十五号.*第七个刺激因素.*黑暗没有寂静可怕.*比警钟更可怕.*敲墙.*钥匙.*他们笑.*孤独做成的.*没人回应他.*第七次试验.*敲三下.*等一等.*可他们会听/s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1280,7 +1292,7 @@ for (const id of ["p_n03","p_t03","p_y04"]){
 }
 L.settings.language="ru";
 const mechanismDocs=JSON.parse(read("tools/texts_src/lib_rm.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
-assert.equal(mechanismDocs.length,11);
+assert.equal(mechanismDocs.length,13);
 for(const q of mechanismDocs){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   for(const level of [1,60,61,q.minL-1,q.minL,80,81,100]){
