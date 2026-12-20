@@ -1617,4 +1617,6 @@ L.localizedArchiveTemplates.i_d06 = function(c) {
     "结论：可靠。推荐到界线旁值班，照例两人一组。鉴定人：" + signer + "，" + post + "。本人已阅：" + a.sign + "。"
   ].join("\n\n");
 };
+// Shared by the Foothills personnel files, loaded immediately after this module.
+L.archiveStaff = {family:family, role:roleName, name:name, signature:signature, when:arkWhen, ukNames:ukNames};
 })(window.LAB);

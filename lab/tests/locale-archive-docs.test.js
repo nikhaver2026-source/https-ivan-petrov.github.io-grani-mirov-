@@ -1164,6 +1164,86 @@ for (const id of ["p_d20", "p_d21"]) {
   }
 }
 
+const foothillsCues = {
+  p_d18: {
+    ru:/третий класс.*номер 37.*выше нормы.*поёт в хоре.*задолго до звонка/s,
+    en:/third grade.*Reserve Town.*number 37.*above normal.*club choir.*long before the bell/s,
+    uk:/третьому класі.*Резервному містечку.*номер 37.*вищий за норму.*хорі клубу.*задовго до дзвінка/s,
+    zh:/三年级.*后备镇.*37.*听力优于常人.*合唱团.*离响铃还早/s
+  },
+  p_d19: {
+    ru:/Смену А.*две стены.*завязанными глазами.*без единой ошибки.*по кабелю раньше.*в любой день/s,
+    en:/Shift A.*two walls.*blindfolded.*without a single mistake.*cable back ahead of time.*on any day/s,
+    uk:/Зміни А.*дві стіни.*зав’язаними очима.*без жодної помилки.*кабелю раніше.*будь-якого дня/s,
+    zh:/甲班.*两堵墙.*蒙着眼睛.*一步也没走错.*沿电缆返回.*比规定时间还早.*哪天都可以/s
+  },
+  p_d20: {
+    ru:/В субботу в два ноль пять.*задвижку насоса.*троих новичков.*ступени.*как за фонарём.*самым тихим ходом/s,
+    en:/Saturday at 02:05.*pump valve.*three new recruits.*steps aloud.*lantern.*quietest tick/s,
+    uk:/У суботу, о 02:05.*засувку насоса.*трьох новачків.*сходинки.*ліхтарем.*найтихішим ходом/s,
+    zh:/星期六，02:05.*闸阀.*三名新人.*数着台阶.*一盏灯.*声音最轻/s
+  },
+  p_d21: {
+    ru:/В субботу, в два ноль пять.*без наряда запрещён.*Ствол пел.*не захочется, не могу.*Выговор снять.*одному.*пойдём вместе/s,
+    en:/Saturday at 02:05.*without a work order is forbidden.*shaft was singing.*can’t promise I won’t want to.*Remove the reprimand.*alone is forbidden.*go together/s,
+    uk:/У суботу, о 02:05.*без наряду заборонено.*Стовбур співав.*не захочеться, не можу.*Догану зняти.*наодинці.*підемо разом/s,
+    zh:/星期六，02:05.*没有派工单.*井筒在唱歌.*不能保证自己不会再想去.*撤销记过处分.*独自去井口.*一起去/s
+  }
+};
+const foothillsBase = L.floorNo(19,3)*512;
+for (const [id,cues] of Object.entries(foothillsCues)) for (const offset of [0,1,2,3]) {
+  const g = foothillsBase, au = L.agen.personByG(77,g+offset,"оператор","P");
+  const c = {a:[au.g,au.post,+au.f],t:[g+(offset^1),"врач",+!au.f],s:[g+(offset^2),"техник",0],
+    n1:37,wd:5,tm:605,rn:"Кладовая",e:"P"};
+  const q = L.LIB.items.find(r=>r.id===id);
+  const source = JSON.parse(read("tools/texts_src/lib_p.json")).items.find(r=>r.id===id);
+  for(const field of ["t","a","x"]) assert.equal(q[field],source[field]);
+  const state = {lib_docs:[id],libc:{[id]:c},memo:0}, saved = JSON.stringify(c);
+  let panel,menu,xp=0;
+  L.ui={menu(t,items){menu=items;},note(t,x){panel=x;}};
+  L.game={G:{seed:77,L:19,F:3,notes:{},noteList:[],stats:{},codes:{}},CUR:{key:id,fl:{objs:[],doors:[],rooms:[]},fs:{}},
+    advanceTime(){},gainXP(n){xp+=n;},objState(){return state;},placeName(){return "Test";}};
+  for (const lang of ["ru","uk","zh","en","ru"]) {
+    L.settings.language=lang;
+    L.library.act({id},{},"lib",{lib:"docs"});
+    menu[1].fn();
+    assert.match(panel,cues[lang]);
+    L.game.G=JSON.parse(JSON.stringify(L.game.G));
+    L.game.G.L=61;
+    const src=L.game.G.noteList[0].src, raw=L.library.noteText(src);
+    const entry=L.library.readingDisplay(src,raw)??raw;
+    assert.match(entry.x,cues[lang]);
+    if(lang!=="ru") assert.equal(entry.x.split("\n\n").length,q.x.split("\n\n").length);
+    assert.equal(JSON.stringify(src.c),saved);
+    assert.equal(JSON.stringify(c),saved);
+    assert.doesNotMatch(entry.x,/[{}\[\]]|undefined|null|№/);
+    if(lang!=="ru"){
+      assert.notEqual(entry.t,q.t);
+      assert.notEqual(entry.a,q.a);
+      assert.doesNotMatch(entry.t+entry.a+entry.x,lang==="uk"?/[ыэёъ]/iu:/\p{Script=Cyrillic}/u);
+      const person=L.archiveStaff.name(au.fio,lang);
+      assert.ok(entry.x.includes(person));
+      const sign=id==="p_d21"?au:L.agen.personByG(77,c.t[0],c.t[1],"P",c.t[2]?true:null);
+      assert.ok(entry.x.includes(L.archiveStaff.signature(sign,lang)));
+      if(id==="p_d18"){
+        assert.ok(entry.x.includes(L.archiveStaff.name(au.kid,lang)));
+        assert.ok(entry.x.includes(L.archiveStaff.name(au.spouse,lang)));
+        if(lang==="uk" && offset===0) assert.match(entry.x,/Христина Євгенівна Кулагіна, операторка.*Чоловік — Дорофей.*Син — Федя.*зустрічати матір.*К. Гуров/s);
+        if(lang==="uk" && offset===1) assert.match(entry.x,/Кузьма Борисович Гуров.*Дружина — Пульхерія.*Донька — Катя.*зустрічати батька.*Х. Кулагіна/s);
+        if(lang==="zh") assert.match(entry.x,au.f?/丈夫叫.*接妈妈/s:/妻子叫.*接爸爸/s);
+        if(lang==="en") assert.match(entry.x,au.f?/Husband:.*her spare time.*mother/s:/Wife:.*his spare time.*father/s);
+      }
+      if(lang==="uk" && id==="p_d19") assert.match(entry.x,au.f?/розчула.*пройшла.*повернулася/s:/розчув.*пройшов.*повернувся/s);
+      if(lang==="uk" && id==="p_d20") assert.match(entry.x,au.f?/знайшла й перекрила.*вивела.*не помітила/s:/знайшов і перекрив.*вивів.*не помітив/s);
+      if(lang==="uk" && id==="p_d21") assert.match(entry.x,au.f?/Слухала.*пішла.*не чіпала.*не підходила.*отримала/s:/Слухав.*пішов.*не чіпав.*не підходив.*отримав/s);
+    }
+    L.game.G.L=19;
+    assert.equal(xp,3);
+    assert.equal(L.game.G.noteList.length,1);
+  }
+}
+console.log("OK: Foothills personnel forms, family, night duty, language switches, signatures and archive reload");
+
 const gardenCues = {
   i_d05: {
     ru:/четверо.*кот — частично.*снизу.*раз в девяносто секунд.*не пугать.*номер 37.*третьи сутки.*подожди.*обходить.*площадь не называть.*со старшими и вдвоём.*Кот ушёл/s,
@@ -1516,6 +1596,24 @@ for(const [id,cues] of Object.entries(machineCues)){
 }
 load("js/annex_rooms.js");
 load("js/annex_var.js");
+const foothillsJobs = new Set();
+for (const [k,d] of Object.entries(L.ANNEX_ROOMS)) {
+  if (!d.era?.includes("P")) continue;
+  for (const v of [d,...(L.ANNEX_V[k]||[])]) {
+    if (v.post||d.owner) foothillsJobs.add(v.post||d.owner);
+    if (v.postf) foothillsJobs.add(v.postf);
+  }
+}
+for (const post of foothillsJobs) for (const f of [false,true]) {
+  const p=L.agen.personByG(77,foothillsBase,post,"P",f);
+  for (const lang of ["en","zh","uk"]) {
+    L.settings.language=lang;
+    const body=L.localizedArchiveTemplates.p_d20({au:p,to:p,s3:p,tm:1385,wd:0});
+    assert.doesNotMatch(body,lang==="uk"?/[ыэёъ]|працівни[кц].*?\(/iu:/[А-яЁё]|staff member|工作人员/u,post);
+    assert.ok(body.includes("23:05"));
+    if(lang==="uk" && post==="кладовщица запчастей" && f) assert.match(body,/комірниця складу запчастин/);
+  }
+}
 const posts=new Set(), roomsM=new Set(), baseM=new Set();
 for(const [k,d] of Object.entries(L.ANNEX_ROOMS)){
   if(!d.era?.includes("M")) continue;

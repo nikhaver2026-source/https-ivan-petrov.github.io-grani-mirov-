@@ -196,4 +196,211 @@ L.addTapeTranslation(["Медицинская карта практиканта 
   ["Отметка через неделю: назначение не выполняется. Практикант меняется сменами с другими дежурными, чтобы дежурить чаще. Беседа проведена. Не помогло.","Note one week later. Not following instructions. The trainee swaps shifts with other staff so that he can stand watch more often. Spoke to him about it. Didn’t help.","Запис за тиждень. Призначень не виконує. Практикант міняється змінами з іншими черговими, щоб чергувати частіше. Бесіду проведено. Не допомогло.","一周后记录。未遵医嘱。实习生为了多值几次班，跟其他值班员换班。已找他谈过话。没用。"],
   ["Отметка научного руководителя: «Пусть дежурит. Я в его годы был таким же. Кормить его будем на посту». С этого дня обеды практиканту носят на сейсмопост.","Note from the scientific director. “Let him stand watch. I was just the same at his age. We’ll feed him at the station.” From that day on, the trainee’s lunch has been brought to the seismic station.","Запис наукового керівника: «Хай чергує. Я в його віці був такий самий. Годуватимемо його на посту». Відтоді обіди практикантові носять на сейсмічний пост.","科研负责人批注：“让他值班吧。我在他这个年纪也一样。我们就在岗上给他管饭。”从这天起，实习生的午饭都有人送到地震监测岗。"],
 ]);
+
+// The Foothills use an older generation of first names, including spouses.
+var staff = L.archiveStaff;
+[
+  "Аким:Яким Антип Артемий:Артемій Афанасий:Опанас Венедикт Гавриил:Гаврило Герасим Гордей:Гордій Демьян:Дем’ян Евсей:Євсей Елизар:Єлизар Емельян:Омелян Еремей:Єремій Ерофей:Єрофій Зиновий:Зіновій Игнатий:Ігнатій",
+  "Илларион:Іларіон Ипполит:Іполит Карп:Карпо Клим Кондрат:Кіндрат Кузьма Лаврентий:Лаврентій Лука Митрофан Модест Осип Пантелей:Пантелій Парфён:Парфен Порфирий:Порфирій Прохор Родион:Родіон",
+  "Савва:Сава Самсон Сидор:Сидір Спиридон Терентий:Терентій Тихон:Тихін Трофим Устин Фаддей:Тадей Филат:Філат Фома:Хома Фрол Харитон Аверьян:Авер’ян Анисим:Онисим Аристарх Власий:Власій",
+  "Гурий:Гурій Дорофей Евграф:Євграф Ермолай:Єрмолай Ефрем:Єфрем Исай:Ісай Капитон:Капітон Корней:Корній Лукьян:Лук’ян Никанор Никодим Пахом:Пахом Поликарп:Полікарп Тарас Феофан",
+  "Агафья:Агафія Аграфена:Аграфена Акулина Анисья:Анісія Анфиса:Анфіса Василиса Глафира:Глафіра Домна Евдокия:Євдокія Ефросинья:Єфросинія Изольда:Ізольда Ираида:Іраїда Капитолина:Капітоліна Лукерья:Лукерія Майя Марфа",
+  "Матрёна:Мотря Нелли:Неллі Нонна Олимпиада:Олімпіада Пелагея Прасковья:Параска Софья:Софія Стефанида:Стефанида Татьяна:Тетяна Устинья:Устина Фаина:Фаїна Феодосия:Феодосія Фёкла:Текля Христина Эльвира:Ельвіра Элеонора:Елеонора",
+  "Юлиана:Юліана Ядвига Аделаида:Аделаїда Аполлинария:Аполлінарія Ариадна:Аріадна Бронислава:Броніслава Ванда Виринея:Вірінея Гликерия:Глікерія Евпраксия:Євпраксія Ия:Ія Калерия:Калерія Клементина Леокадия:Леокадія Мавра Магдалина",
+  "Мелания:Меланія Милица:Милиця Наина:Наїна Неонила:Неоніла Нинель:Нінель Павла Руфина:Руфіна Сусанна Фелицата:Феліцата Фотина Эмма:Емма Янина:Яніна Агния:Агнія Феврония:Февронія Евлампия:Євлампія Пульхерия:Пульхерія",
+  "Кулагина:Кулагіна Звонарёв:Звонарьов Звонарёва:Звонарьова Матусевич Дорофеев:Дорофєєв Дорофеева:Дорофєєва"
+].forEach(function(group) {
+  group.split(" ").forEach(function(pair) {
+    var words = pair.split(":");
+    if (!staff.ukNames[words[0]]) staff.ukNames[words[0]] = words[1] || words[0];
+  });
+});
+
+L.addLocaleRows([
+  ["Личное дело работника объекта","Facility Personnel File","Особова справа працівника об’єкта","设施职工个人档案"],
+  ["Характеристика для зачисления в Смену А","Reference for Admission to Shift A","Характеристика для зарахування до Зміни А","申请加入甲班的工作鉴定"],
+  ["Представление к поощрению","Recommendation for a Commendation","Подання до заохочення","嘉奖提议"],
+  ["Выписка о взыскании и его снятии","File Extract on a Reprimand and Its Withdrawal","Витяг про стягнення та його зняття","处分及撤销处分记录摘抄"],
+  ["Объект «Глубина», отдел кадров","Depths Facility, Personnel Department","Об’єкт «Глибина», відділ кадрів","“深层”设施，人事科"],
+  ["Объект «Глубина»","Depths Facility","Об’єкт «Глибина»","“深层”设施"]
+]);
+
+// Some variants store the feminine job title separately. Others retain the
+// original title even for a woman. Resolve both from the saved identity.
+var duties = Object.create(null);
+[
+  ["инженер систем жизнеобеспечения","life support systems engineer","інженер систем життєзабезпечення","інженерка систем життєзабезпечення","生命保障系统工程师"],
+  ["инженер-наладчик","commissioning engineer","інженер-налагоджувальник","інженерка-налагоджувальниця","调试工程师"],
+  ["инженер по технике безопасности","safety engineer","інженер з техніки безпеки","інженерка з техніки безпеки","安全工程师"],
+  ["инженер-энергетик","power engineer","інженер-енергетик","інженерка-енергетикиня","动力工程师"],
+  ["маркшейдер","mine surveyor","маркшейдер","маркшейдерка","矿山测量员"],
+  ["инженер по бурению","drilling engineer","інженер з буріння","інженерка з буріння","钻探工程师"],
+  ["главный механик","chief mechanic","головний механік","головна механікиня","机械总管"],
+  ["инженер-геофизик","geophysical engineer","інженер-геофізик","інженерка-геофізикиня","地球物理工程师"],
+  ["начальник смены","shift supervisor","начальник зміни","начальниця зміни","值班长"],
+  ["начальник караула","guard commander","начальник варти","начальниця варти","警卫队长"],
+  ["руководитель ночной смены","night shift supervisor","керівник нічної зміни","керівниця нічної зміни","夜班负责人"],
+  ["начальник смены операторов","operators’ shift supervisor","начальник зміни операторів","начальниця зміни операторів","操作班班长"],
+  ["старший смены эксплуатации","operations shift lead","старший зміни експлуатації","старша зміни експлуатації","运行值班长"],
+  ["начальник горизонта","level supervisor","начальник горизонту","начальниця горизонту","本层负责人"],
+  ["начальник участка","section supervisor","начальник дільниці","начальниця дільниці","工区主任"],
+  ["сменный инженер буровой","rig shift engineer","змінний інженер бурової","змінна інженерка бурової","钻机值班工程师"],
+  ["начальник ствола","shaft supervisor","начальник стовбура","начальниця стовбура","井筒主管"],
+  ["кладовщик запчастей","spare parts storekeeper","комірник складу запчастин","комірниця складу запчастин","备件库管理员","кладовщица запчастей"],
+  ["учётчик снабжения","supply clerk","обліковець постачання","обліковиця постачання","物资登记员","учётчица снабжения"],
+  ["заведующий хозяйством","facilities manager","завідувач господарства","завідувачка господарства","总务主管","заведующая хозяйством"],
+  ["раздатчик инструмента","tool attendant","видавальник інструментів","видавальниця інструментів","工具发放员","раздатчица инструмента"],
+  ["учётчик керна","core sample clerk","обліковець керна","обліковиця керна","岩芯登记员","учётчица керна"],
+  ["кладовщик продсклада","food storekeeper","комірник продовольчого складу","комірниця продовольчого складу","食品库管理员","кладовщица продсклада"],
+  ["комендант общежития","dormitory superintendent","комендант гуртожитку","комендантка гуртожитку","宿舍管理员"],
+  ["кладовщик трубного склада","pipe storekeeper","комірник складу труб","комірниця складу труб","管材库管理员","кладовщица трубного склада"],
+  ["буровой мастер","drilling supervisor","буровий майстер","бурова майстриня","钻探工长"],
+  ["помощник бурильщика","assistant driller","помічник бурильника","помічниця бурильника","副钻工"],
+  ["верховой рабочий","derrickhand","верховий робітник","верхова робітниця","井架工"],
+  ["машинист буровой установки","drill rig operator","машиніст бурової установки","машиністка бурової установки","钻机操作员"],
+  ["сменный мастер бурения","drilling shift supervisor","змінний майстер буріння","змінна майстриня буріння","钻探值班工长"],
+  ["мастер-наставник практикантов","trainee supervisor","майстер-наставник практикантів","майстриня-наставниця практикантів","实习带教师傅"],
+  ["бурильщик ночной смены","night shift driller","бурильник нічної зміни","бурильниця нічної зміни","夜班钻工"],
+  ["горный мастер","mine supervisor","гірничий майстер","гірнича майстриня","采矿工长"],
+  ["начальник участка проходки","excavation section supervisor","начальник прохідницької дільниці","начальниця прохідницької дільниці","掘进工区主任"],
+  ["сменный инженер бурения","drilling shift engineer","змінний інженер з буріння","змінна інженерка з буріння","钻探值班工程师"],
+  ["горный мастер участка крепления","ground support supervisor","гірничий майстер дільниці кріплення","гірнича майстриня дільниці кріплення","支护工区工长"],
+  ["механик участка","section mechanic","механік дільниці","механікиня дільниці","工区机械师"],
+  ["начальник подъёма","hoisting supervisor","начальник підйому","начальниця підйому","提升系统主管"],
+  ["старший геофизик","senior geophysicist","старший геофізик","старша геофізикиня","高级地球物理师"]
+].forEach(function(row) {
+  duties[row[0]] = row;
+  if (row[5]) duties[row[5]] = row;
+});
+function job(p, lang) {
+  var row = duties[p.post];
+  if (!row) return staff.role(p,lang);
+  return row[lang === "zh" ? 4 : lang === "uk" ? (p.f ? 3 : 2) : 1];
+}
+function upper(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function fileData(c, lang) {
+  var a = staff.family(c,lang);
+  a.post = job(c.au,lang);
+  a.io = staff.name(c.au.io || c.au.first,lang);
+  a.first = staff.name(c.au.first,lang);
+  a.officer = staff.signature(c.to,lang);
+  a.check = upper(job(c.to,lang)) + (lang === "zh" ? "，" : " ") + a.officer;
+  return a;
+}
+
+L.localizedArchiveTemplates.p_d18 = function(c) {
+  var lang = L.i18n.code(), a = fileData(c,lang), f = c.au.f, girl = c.au.kidF, n = c.n1 || 1;
+  if (lang === "en") {
+    var he = f ? "She" : "He", his = f ? "Her" : "His", child = girl ? "daughter" : "son";
+    return [
+      "Personnel file. " + a.person + ", " + a.post + ".",
+      "Recruited to the Depths Facility. Arrived with family. " + (f ? "Husband" : "Wife") + ": " + a.spouse + ". " + upper(child) + ": " + a.child + ", in third grade at the town school. The family lives in Reserve Town, apartment number " + n + ".",
+      "Cleared to descend in the cage and to work on the underground levels. Hearing above normal in the test at the infirmary.",
+      "Appraisal. " + he + " knows the job and carries out assignments without reminders. Well respected on the shift. " + he + " avoids needless arguments but stands up for " + (f ? "herself" : "himself") + ". No disciplinary record.",
+      "Special remarks. " + he + " sings in the club choir in " + (f ? "her" : "his") + " spare time. At the scientific director’s request, " + (f ? "she" : "he") + " joined the night watches listening to the shaft. Listens patiently, records accurately, adds nothing. " + his + " " + child + " often comes running to the cage to meet " + (girl ? "her" : "his") + (f ? " mother" : " father") + ". The shaft attendant says the child can hear the cage coming long before the bell rings.",
+      "File verified. " + a.check + "."
+    ].join("\n\n");
+  }
+  if (lang === "uk") return [
+    "Особова справа. " + a.person + ", " + a.post + ".",
+    (f ? "Прибула" : "Прибув") + " на об’єкт «Глибина» за набором разом із сім’єю. " + (f ? "Чоловік" : "Дружина") + " — " + a.spouse + ". " + (girl ? "Донька" : "Син") + " — " + a.child + ", навчається в третьому класі місцевої школи. Родина живе в Резервному містечку, у квартирі номер " + n + ".",
+    "Має допуск до спуску в кліті й до роботи на горизонтах. За результатами перевірки в медпункті слух вищий за норму.",
+    "Характеристика. Свою справу знає, доручення виконує без нагадувань. У зміні має повагу, без потреби в суперечки не вступає, але й скривдити себе не дає. Стягнень не має.",
+    "Особливі відмітки. У вільний час співає в хорі клубу. На прохання наукового керівника " + (f ? "брала" : "брав") + " участь у нічних прослуховуваннях стовбура. Слухає терпляче, записує точно, від себе нічого не додає. " + (girl ? "Донька" : "Син") + " часто прибігає до кліті зустрічати " + (f ? "матір" : "батька") + " і, за словами стовбурового, чує, що кліть іде, задовго до дзвінка.",
+    "Справу звірено. " + a.check + "."
+  ].join("\n\n");
+  if (lang === "zh") return [
+    "个人档案。" + a.person + "，" + a.post + "。",
+    "应招来到“深层”设施，家人随迁。" + (f ? "丈夫" : "妻子") + "叫" + a.spouse + "。" + (girl ? "女儿" : "儿子") + "叫" + a.child + "，在镇上的学校读三年级。全家住在后备镇，公寓门牌号为" + n + "。",
+    "获准乘罐笼下井，可在井下各层作业。医务室检查结果显示，听力优于常人。",
+    "工作鉴定。业务熟练，交办的事不用催就能办好。受班里同事敬重，不轻易与人争执，也不任人欺负。无处分记录。",
+    "特别备注。业余时间在俱乐部合唱团唱歌。应科研负责人要求，曾参与夜间监听井筒的工作。听得耐心，记得准确，从不添油加醋。" + (girl ? "女儿" : "儿子") + "常跑到罐笼旁接" + (f ? "妈妈" : "爸爸") + "。据把钩工说，离响铃还早，孩子就能听见罐笼来了。",
+    "档案已核对。" + a.check + "。"
+  ].join("\n\n");
+};
+
+L.localizedArchiveTemplates.p_d19 = function(c) {
+  var lang = L.i18n.code(), a = fileData(c,lang), f = c.au.f;
+  if (lang === "en") {
+    var he = f ? "She" : "He", who = f ? "she" : "he";
+    return [
+      "Reference. " + a.person + ", " + a.post + ". Attached to the application to join Shift A.",
+      a.io + " has worked at the facility for many years and is well known on the shift. Excellent hearing. During a test at the infirmary " + who + " could make out a whisper through two walls. " + he + " has no fear of the dark. In a training exercise in a dark mine passage, " + who + " walked the entire route blindfolded, guided by sound alone, without a single mistake. " + he + " followed the cable back ahead of time.",
+      "Calm and unhurried at work. " + he + " knows how to keep quiet when it’s time to listen. A rare skill, as the scientific director says. " + he + " gets along well with the rest of the shift and keeps a cool head in a crisis.",
+      "The family knows about the application and respects the decision.",
+      "I recommend admission. " + a.check + ".",
+      "Scientific director’s decision. “Admit. Make it clear once again that anyone may leave the Shift on any day.”"
+    ].join("\n\n");
+  }
+  if (lang === "uk") return [
+    "Характеристика. " + a.person + ", " + a.post + ". До заяви про зарахування до Зміни А.",
+    a.io + " давно працює на об’єкті. У своїй зміні " + (f ? "її" : "його") + " добре знають. Слух чудовий. Під час перевірки в медпункті " + (f ? "розчула" : "розчув") + " шепіт крізь дві стіни. Темряви не боїться. На тренуванні в темній виробці із зав’язаними очима " + (f ? "пройшла" : "пройшов") + " увесь шлях на слух без жодної помилки й " + (f ? "повернулася" : "повернувся") + " вздовж кабелю раніше призначеного часу.",
+    "У роботі " + (f ? "спокійна й некваплива" : "спокійний і неквапливий") + ". Уміє мовчати, коли треба слухати, а це, як каже науковий керівник, рідкісне вміння. З людьми в зміні ладнає, у скрутну хвилину не метушиться.",
+    "Родина про заяву знає і рішення поважає.",
+    "Рекомендую зарахувати. " + a.check + ".",
+    "Резолюція наукового керівника. «Зарахувати. Ще раз попередити, що зі Зміни можна піти будь-якого дня»."
+  ].join("\n\n");
+  if (lang === "zh") return [
+    "工作鉴定。" + a.person + "，" + a.post + "。附于加入甲班的申请书后。",
+    a.io + "在设施工作多年，班里的人都很熟悉" + (f ? "她" : "他") + "。听力极佳，在医务室做检查时，隔着两堵墙也能听清耳语。不怕黑。训练时，在漆黑的巷道里蒙着眼睛，全凭听觉走完全程，一步也没走错。随后沿电缆返回，比规定时间还早。",
+    "工作时沉着，不急不躁。知道该听的时候就得一声不响。用科研负责人的话说，这本事可不多见。跟班里的同事相处融洽，遇到难事也不慌乱。",
+    "家人知道申请的事，尊重本人的决定。",
+    "建议录取。" + a.check + "。",
+    "科研负责人批示：“录取。再提醒一次，想退出这个班，哪天都可以。”"
+  ].join("\n\n");
+};
+
+L.localizedArchiveTemplates.p_d20 = function(c) {
+  var lang = L.i18n.code(), a = fileData(c,lang), f = c.au.f;
+  var when = upper(staff.when(c,lang)), witness = job(c.s3,lang);
+  if (lang === "en") return [
+    "Recommendation for a commendation. " + a.person + ", " + a.post + ".",
+    when + ", during the night shift, the substation shut down and the lights went out on the level. In total darkness, " + a.io + " kept " + (f ? "her" : "his") + " head. A pump had started discharging slurry outside the trough. " + (f ? "She" : "He") + " located the pump valve by ear and closed it, then led three new recruits to the cage, holding their hands and counting the steps aloud.",
+    "Witness: " + a.neighbour + ", " + witness + ". “We couldn’t see a thing. " + a.first + " hardly seemed to notice it was dark. We followed that voice as if it were a lantern.”",
+    "I propose a gift of value in recognition of this act. A watch engraved with the recipient’s name and the words ‘For exceptional hearing’.",
+    a.check + ".",
+    "Scientific director’s decision. “Approved. Choose the watch with the quietest tick.”"
+  ].join("\n\n");
+  if (lang === "uk") return [
+    "Подання до заохочення. " + a.person + ", " + a.post + ".",
+    when + ", під час нічної зміни на горизонті згасло світло. Зупинилася підстанція. У цілковитій темряві " + a.io + " не " + (f ? "розгубилася. На слух знайшла й перекрила" : "розгубився. На слух знайшов і перекрив") + " засувку насоса, що почав гнати розчин повз жолоб, а потім " + (f ? "вивела" : "вивів") + " до кліті трьох новачків, тримаючи їх за руки й уголос рахуючи сходинки.",
+    (c.s3.f ? "Свідкиня" : "Свідок") + " — " + a.neighbour + ", " + witness + ". «Ми нічого не бачили. А " + a.first + " наче й не " + (f ? "помітила" : "помітив") + ", що темно. Ішли на голос, як за ліхтарем».",
+    "Пропоную нагородити цінним подарунком — іменним годинником із гравіюванням «За гострий слух».",
+    a.check + ".",
+    "Резолюція наукового керівника. «Нагородити. Вибрати годинник із найтихішим ходом»."
+  ].join("\n\n");
+  if (lang === "zh") return [
+    "嘉奖提议。" + a.person + "，" + a.post + "。",
+    when + "，正值夜班，变电站停运，本层照明全部熄灭。一片漆黑中，" + a.io + "没有慌乱。当时有台泵正把泥浆往槽外打。" + (f ? "她" : "他") + "循声找到泵的闸阀，关上阀门，随后牵着三名新人的手，一边大声数着台阶，一边把他们带到罐笼旁。",
+    "证人：" + a.neighbour + "，" + witness + "。“我们什么也看不见。可" + a.first + "好像压根儿没察觉周围一片漆黑。我们跟着那声音走，就像跟着一盏灯。”",
+    "建议颁发一份贵重的奖品，一块刻有本人姓名和‘听觉过人’四个字的手表。",
+    a.check + "。",
+    "科研负责人批示：“同意嘉奖。挑一块走起来声音最轻的表。”"
+  ].join("\n\n");
+};
+
+L.localizedArchiveTemplates.p_d21 = function(c) {
+  var lang = L.i18n.code(), a = fileData(c,lang), f = c.au.f, when = upper(staff.when(c,lang));
+  if (lang === "en") return [
+    "Extract from personnel file. " + a.person + ", " + a.post + ".",
+    "Disciplinary action. " + when + ", after the shift ended, security found " + a.io + " at the shaft mouth. Entry without a work order is forbidden. Asked what " + (f ? "she" : "he") + " was doing there at night, " + (f ? "she" : "he") + " replied, “Listening.” A formal reprimand was entered in the personnel file.",
+    "Written explanation attached to the file. “The shaft was singing. I followed the sound without thinking. I didn’t touch anything. I didn’t go near the edge. It won’t happen again. But I can’t promise I won’t want to.”",
+    "Withdrawal of reprimand. Scientific director’s decision. “Remove the reprimand. Listening is allowed. Going to the shaft mouth alone is forbidden. Next time, call me. We’ll go together.”",
+    "Copy received in person. " + a.sign + "."
+  ].join("\n\n");
+  if (lang === "uk") return [
+    "Витяг з особової справи. " + a.person + ", " + a.post + ".",
+    "Стягнення. " + when + ", після закінчення зміни охорона виявила біля гирла стовбура " + (f ? "працівницю" : "працівника") + ". Вхід туди без наряду заборонено. На запитання, що " + (f ? "вона робить уночі біля гирла, " + a.io + " відповіла: «Слухала»" : "він робить уночі біля гирла, " + a.io + " відповів: «Слухав»") + ". Оголошено догану із занесенням до особової справи.",
+    "Пояснювальна записка, долучена до справи. «Стовбур співав. Я " + (f ? "пішла" : "пішов") + " на звук, не думаючи. Нічого не " + (f ? "чіпала, до краю не підходила" : "чіпав, до краю не підходив") + ". Більше це не повториться. Але обіцяти, що не захочеться, не можу».",
+    "Зняття стягнення. Резолюція наукового керівника. «Догану зняти. Слухати не заборонено. Заборонено ходити до гирла наодинці. Наступного разу покличте мене, підемо разом».",
+    "Витяг на руки " + (f ? "отримала" : "отримав") + ". " + a.sign + "."
+  ].join("\n\n");
+  if (lang === "zh") return [
+    "个人档案摘抄。" + a.person + "，" + a.post + "。",
+    "处分。" + when + "，下班后，警卫发现" + a.io + "在井口。没有派工单，严禁进入该区域。问" + (f ? "她" : "他") + "夜里在井口做什么，回答是：“听。”给予记过处分，记入个人档案。",
+    "档案所附的情况说明：“井筒在唱歌。我想也没想就循着声音走了过去。我什么都没碰，也没靠近井沿。不会再有下次了。可我不能保证自己不会再想去。”",
+    "撤销处分。科研负责人批示：“撤销记过处分。没人说不许听。禁止的是独自去井口。下次叫上我，咱们一起去。”",
+    "摘抄件已由本人签收。" + a.sign + "。"
+  ].join("\n\n");
+};
 })(window.LAB);
