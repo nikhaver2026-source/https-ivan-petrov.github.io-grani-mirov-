@@ -133,6 +133,30 @@ const staticDocClues={
     uk:/вчотирьох.*трьох десятків.*Шість клацань, пауза. Шість, пауза.*особина жива.*номер один.*не замкнув.*вилетіла сама.*Смерті не було.*на облік лазарету/s,
     zh:/四只.*三十只.*六声，停一下。六声，停一下.*它还活着.*一号笼.*没上锁.*自己飞了出去.*它没死.*划归医务室/s
   },
+  rka_d13:{
+    ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
+    en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
+    uk:/Л-14.*першої до тринадцятої.*чотири.*не росли.*П’ята.*рвала собі стебла.*шостої до тринадцятої.*третього місяця.*вдвічі повільніше.*кроків завмирає.*голосу повертає.*музику цвіте.*залізом і дощем.*вухо.*Ночами.*Поруч не співати.*Голованов/s,
+    zh:/L-14.*第一系至第十三系.*前四系.*不生长.*第五系.*茎都扯断.*第六系至第十三系.*第三个月.*一半.*脚步声.*静止.*人声.*转向.*音乐.*开花.*铁和雨.*耳朵.*夜里.*不要在它旁边唱歌.*戈洛瓦诺夫/s
+  },
+  rka_d14:{
+    ru:/Хомяковым.*прачечной.*самец.*ладонь.*мизинца.*зелёным.*вдвое длиннее.*раньше головы.*Т-4.*прошлом месяце.*наверх.*стену прачечной.*Курилов.*не включать.*источник не установлен/s,
+    en:/Khomyakov.*laundry.*male.*palm.*little finger.*green.*twice.*before the head.*T-4.*last month.*upwards.*wall.*laundry.*Kurilov.*Omit.*source has not been identified/s,
+    uk:/Хом’яков.*пральні.*самець.*долоню.*мізинці.*зеленим.*вдвічі довші.*раніше за голову.*Т-4.*минулого місяця.*вгору.*стіну пральні.*Курилов.*не включати.*джерело не встановлено/s,
+    zh:/霍米亚科夫.*洗衣房.*雄性成虫.*手掌.*小指甲盖.*绿光.*两倍.*比头还快.*上个月.*T-4.*洗衣房.*墙体内部向上.*库里洛夫.*不得写入.*来源未查明/s
+  },
+  rka_d15:{
+    ru:/двенадцатая.*номер три.*Тишина.*самец.*сорок граммов.*Повреждений нет.*вперёд.*около двух суток.*ниже голосовых складок.*вторая пара.*не значится.*во сне.*не установлена.*гортани и уха.*Рудь.*целиком.*кличку в протокол не вносить/s,
+    en:/batch twelve.*number three.*Silence.*male.*forty grams.*No injuries.*forwards.*about two days.*Beneath the vocal folds.*second pair.*no mention.*during sleep.*No link.*larynx and ear.*Rud.*Fix whole.*Do not enter the name/s,
+    uk:/дванадцята.*номер три.*Тиша.*самець.*сорок грамів.*Ушкоджень немає.*вперед.*Близько двох діб.*Нижче голосових складок.*друга пара.*не зазначено.*уві сні.*не встановлено.*гортані й вуха.*Рудь.*цілком.*Кличку до протоколу не вносити/s,
+    zh:/第十二批.*三号.*寂静.*雄性.*四十克.*没有损伤.*朝前.*约两天.*声带下方.*第二对.*没有记载.*睡眠中.*尚未确定.*喉部和耳部.*鲁季.*整体固定.*不得将样本的名字/s
+  },
+  rka_d16:{
+    ru:/Котляр.*пять.*никто не заселял.*весь день.*кругом.*нет и впадин.*четыре пары.*двойная.*по спине.*морская.*снизу.*вид не установлен.*гибели не установлена.*Рудь.*Чибисова.*Арина.*не поднимались до вечера/s,
+    en:/Kotlyar.*tank five.*no one ever stocked.*circle.*all day.*no hollows.*Four pairs.*double.*along the back.*marine.*from below.*Species unidentified.*death undetermined.*Rud.*Chibisova.*Arina.*didn’t come up again until evening/s,
+    uk:/Котляр.*п’ятого резервуара.*ніхто риб не заселяв.*увесь день.*колом.*немає навіть западин.*чотири пари.*подвійна.*уздовж спини.*морська.*знизу.*Вид не встановлено.*загибелі не встановлено.*Рудь.*Чибісова.*Аріна.*не піднімалися до вечора/s,
+    zh:/科特利亚尔.*五号罐.*从来没人.*围成一圈.*整整一天.*连凹陷都没有.*四对.*两条侧线.*沿背部.*海鱼.*下方.*物种不明.*死因不明.*鲁季.*奇比索娃.*阿丽娜.*傍晚之前一直没再游上来/s
+  },
   rka_d11:{
     ru:/без света.*без постоянного персонала.*Трое суток.*КМ-3.*тридцати одного.*трое.*четвёртые сутки.*из рук.*не готовы.*прекратить кормление.*пение и разговоры.*исключить клички.*через месяц.*не допускать.*по всем пунктам.*сердца нет.*нельзя оставить.*Списание/s,
     en:/no light.*no permanent staff.*three days.*KM-3.*thirty-one.*three accepted.*fourth day.*technicians’ hands.*not ready.*stop feeding by hand.*No singing or talking.*stop using names.*exclude from transfer.*one month.*every point.*no heart.*can’t leave behind.*Write-off/s,
@@ -1090,6 +1114,16 @@ for (const id of ["p_n03","p_t03","p_y04"]){
   for(const s of fields) assert.ok(L.i18n.text(s).includes("安东尼娜·帕夫洛芙娜"),id);
 }
 L.settings.language="ru";
+const arkDocs=JSON.parse(read("tools/texts_src/lib_rka.json")).items.filter(q=>q.kind==="doc");
+assert.equal(arkDocs.length,16);
+for(const q of arkDocs){
+  assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
+  assert.ok(staticDocClues[q.id],q.id);
+  for(const level of [1,q.minL-1,q.minL,10,11,20,40,60,80,100]){
+    L.game={G:{L:level}};
+    assert.equal(L.library.pool("doc").some(item=>item.id===q.id),level>=q.minL && level<=10,q.id+" "+level);
+  }
+}
 const cradleResearch = JSON.parse(read("tools/texts_src/lib_rc.json")).items;
 const sporeReport = L.library.byId("rc_d12");
 assert.deepEqual(JSON.parse(JSON.stringify(sporeReport)),cradleResearch.find(item=>item.id===sporeReport.id));
@@ -1177,6 +1211,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/I’m not afraid of him.*Vika T.*third minute.*no bruise.*that very evening.*won’t tell.*heavy and warm.*three doors.*wouldn’t hear/s,
         uk:/Я його не боюся.*Віка Т.*третій хвилині.*Забою не було.*того ж вечора.*не кажуть.*важку й теплу.*трьома дверима.*не почув/s,
         zh:/我不怕它.*维卡.*第三分钟.*根本没有挫伤.*当天晚上.*不肯告诉我.*沉甸甸的，暖烘烘的.*三道门.*怕它听见/s
+      }[lang]);
+      if(id==="rka_d14") assert.match(archive().x,{
+        ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
+        en:/second sheet.*same envelope.*minus the decision.*A week later.*from the vivarium.*shared ventilation.*Berestova.*Noted.*already too late.*in time/s,
+        uk:/той самий конверт.*другий аркуш.*без резолюції.*За тиждень.*з віварію.*спільною вентиляцією.*Берестової.*Взяти до відома.*вже запізно.*встигнути/s,
+        zh:/同一个信封.*第二张纸.*去掉了批示.*一周后.*从动物房.*共用通风系统.*别列斯托娃.*知悉.*太晚了.*还来得及/s
       }[lang]);
       if(id==="rka_d11") assert.match(archive().x,{
         ru:/Через месяц.*все тридцать один.*за робота.*ладонь.*пела вполголоса.*сердце.*мотором.*мой голос.*для настройки.*моим голосом.*ничего не могу/s,
@@ -2117,4 +2157,12 @@ for(const q of L.LIB.items) {
 }
 assert.match(L.i18n.text(L.library.byId("ks_032").a),/奥尔加·拉普捷娃/);
 assert.match(L.i18n.text(L.library.byId("rka_d09").x),/奥尔加·维克托罗芙娜/);
+L.settings.language="ru";
+
+// Kotlyar’s log and the linked reports identify the same tank farm.
+L.settings.language="zh";
+assert.match(L.i18n.text(L.library.byId("ks_070").t),/储罐区.*五号罐/);
+for (const id of ["rka_d12","rka_d16"]) {
+  assert.match(L.i18n.text(L.library.byId(id).x),/储罐区五号罐/,id);
+}
 L.settings.language="ru";
