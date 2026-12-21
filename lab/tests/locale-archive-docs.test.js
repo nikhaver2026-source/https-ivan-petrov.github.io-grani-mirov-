@@ -490,6 +490,18 @@ const staticDocClues={
     uk:/чотирьох пунктах.*тяга до стовбура.*димарі.*кличуть.*Забороняю.*Підйом.*припинити.*не включати.*без її згоди.*не спальні.*з якого числа/s,
     zh:/四点.*竖井对他们有持续的吸力.*烟囱.*呼唤.*禁止.*停止“唤醒”.*不得写进.*未经本人同意.*不是卧室.*哪一天/s
   },
+  rp_d13:{
+    ru:/двадцать живых.*закрытия перевала.*Тихоновой.*не перенесут.*три особи, не двадцать.*двадцать минут.*головой вниз.*Одну.*две возвращены.*не ловить.*рыб не отправлять/s,
+    en:/twenty live.*pass closes.*Tikhonova.*will not survive.*Three specimens sent, not twenty.*Twenty minutes.*head down.*one specimen.*Two were returned.*No fish.*Do not send fish/s,
+    uk:/двадцять живих.*закриття перевалу.*Тихонової.*не переживуть.*три особини, не двадцять.*двадцять хвилин.*головою вниз.*Одну.*дві повернули.*не ловити.*риби не надсилати/s,
+    zh:/二十条活鱼.*山口封闭.*季霍诺娃.*活不到地面.*三条鱼，并非二十条.*二十分钟.*头朝下.*一条.*两条送回.*不得捕捞.*不得寄鱼/s
+  },
+  rp_d14:{
+    ru:/сорок четыре сантиметра.*первая из трёх.*Тихонова.*Ветров.*Глаз нет.*вдвое длиннее.*Годовых колец нет.*камертону.*звенят.*не установлена.*перестала.*Ф-3.*Третья.*Перестала/s,
+    en:/forty-four centimetres.*First of three.*Tikhonova.*Vetrov.*No eyes.*twice as long.*No annual.*tuning fork.*ring in a test tube.*undetermined.*stopped.*F-3.*Third.*Stopped/s,
+    uk:/сорок чотири сантиметри.*Перша з трьох.*Тихонова.*Вєтров.*Очей немає.*удвічі довша.*Річних кілець немає.*камертоном.*дзвенять.*не встановлено.*перестала.*Ф-3.*Третю.*Перестала/s,
+    zh:/四十四厘米.*三条鱼中的第一条.*季霍诺娃.*韦特罗夫.*没有眼睛.*两倍.*没有年轮.*音叉.*响声.*死因不明.*停了.*F-3.*第三条.*停了/s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1498,7 +1510,7 @@ for(const id of ["ks_017","o_n02","ro_d05","ro_d09"]){
 }
 L.settings.language="ru";
 const foothillDocs=JSON.parse(read("tools/texts_src/lib_rp.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
-assert.equal(foothillDocs.length,12);
+assert.equal(foothillDocs.length,14);
 for(const q of foothillDocs){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   for(const level of [1,10,11,q.minL-1,q.minL,20,21,40,60,61,80,81,100]){
@@ -1730,6 +1742,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/not for the Commission.*crossed out.*forty copies.*they like it.*How much.*station safe.*no one left/s,
         uk:/не для комісії.*викреслив сам.*сорока картах.*подобається.*скільки це коштує.*сейфі поста.*нікому/s,
         zh:/不交委员会.*四十份.*亲手划掉.*喜欢.*值多少钱.*保险柜.*没人/s
+      }[lang]);
+      if(id==="rp_d13") assert.match(archive().x,{
+        ru:/не его рукой.*перевале.*Стужин.*не спорила.*петь им в бидон.*не слышал.*только себя/s,
+        en:/wasn’t in his hand.*pass.*Stuzhin.*didn’t object.*singing to them.*wouldn’t hear.*alive was me/s,
+        uk:/не його рукою.*перевалі.*Стужин.*не заперечувала.*заспівала їм.*не чув.*тільки себе/s,
+        zh:/不是他的笔迹.*山口.*斯图任.*没反对.*唱歌.*怕罐笼操作员听见.*只有我自己/s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
