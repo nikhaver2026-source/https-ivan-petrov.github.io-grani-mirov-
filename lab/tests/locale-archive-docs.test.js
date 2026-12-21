@@ -478,6 +478,18 @@ const staticDocClues={
     uk:/Господар.*виловлювати його заборонено.*гідрофона.*чотирьох метрів.*Очей немає.*третього понтона.*за пів години до вдиху.*один раз.*до півночі.*хор.*не бере.*Не годувати.*Лукін/s,
     zh:/当家的.*禁止捕捞.*水听器.*四米.*没有眼睛.*第三座浮桥.*吸气前半小时.*猛拍一下.*半夜.*合唱团.*不吃.*别喂它.*卢金/s
   },
+  rp_d11:{
+    ru:/Не отправлено.*двенадцать добровольцев.*Керн.*Спуск.*дольше трёх месяцев.*вдохом.*не выявлено.*тяга к стволу.*не чаще двух раз в неделю.*ещё на полгода.*спокойнее.*Стужин/s,
+    en:/Not sent.*Twelve volunteers.*Core Samples.*Descent.*more than three months.*inhalation.*No illness.*draw towards the shaft.*no more than twice a week.*further six months.*more calmly.*Stuzhin/s,
+    uk:/Не надіслано.*дванадцятеро добровольців.*Керн.*Спуск.*понад три місяці.*вдихом.*не виявлено.*тяга до стовбура.*не частіше ніж двічі на тиждень.*ще на пів року.*спокійніше.*Стужин/s,
+    zh:/未寄出.*十二名.*岩芯.*下井.*超过三个月.*吸气.*未发现.*竖井对他们有持续的吸力.*每周最多两次.*继续观察半年.*更平静.*斯图任/s
+  },
+  rp_d12:{
+    ru:/четырёх местах.*тяга к стволу.*печной трубе.*зовут.*запрещаю.*Побудка.*прекратить.*не включать.*без его согласия.*не спальни.*с какого числа/s,
+    en:/four counts.*draw towards the shaft.*chimney.*called.*forbid.*Stop the Wake-Up.*Omit.*without their consent.*not to bedrooms.*what date/s,
+    uk:/чотирьох пунктах.*тяга до стовбура.*димарі.*кличуть.*Забороняю.*Підйом.*припинити.*не включати.*без її згоди.*не спальні.*з якого числа/s,
+    zh:/四点.*竖井对他们有持续的吸力.*烟囱.*呼唤.*禁止.*停止“唤醒”.*不得写进.*未经本人同意.*不是卧室.*哪一天/s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1486,7 +1498,7 @@ for(const id of ["ks_017","o_n02","ro_d05","ro_d09"]){
 }
 L.settings.language="ru";
 const foothillDocs=JSON.parse(read("tools/texts_src/lib_rp.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
-assert.equal(foothillDocs.length,10);
+assert.equal(foothillDocs.length,12);
 for(const q of foothillDocs){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   for(const level of [1,10,11,q.minL-1,q.minL,20,21,40,60,61,80,81,100]){
@@ -1706,6 +1718,18 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/twice.*noon.*Exactly thirty-seven.*Faina Markovna.*thirty-six point six.*Stuzhin.*thirty-six point six.*no second examination/s,
         uk:/двічі.*опівдні.*Рівно тридцять сім.*Фаїна Марківна.*тридцять шість і шість.*Стужин.*тридцять шість і шість.*не було/s,
         zh:/两次.*正午.*整整三十七度.*法伊娜·马尔科芙娜.*三十六点六度.*斯图任.*三十六点六度.*没有复查/s
+      }[lang]);
+      if(id==="rp_d11") assert.match(archive().x,{
+        ru:/Председателю.*отбирает.*раньше и сильнее.*не меньше месяца.*без слоя и без ствола.*исправлены.*изъять/s,
+        en:/Chair.*It selects.*earliest and most markedly.*at least a month.*without the stratum and without the shaft.*altered.*seize/s,
+        uk:/Голові.*відбирає.*раніше й сильніше.*щонайменше місяць.*без пласта й без стовбура.*виправлено.*вилучити/s,
+        zh:/主席亲启.*筛选.*最早.*最大.*至少一个月.*不需要地层.*不需要竖井.*改动.*收缴/s
+      }[lang]);
+      if(id==="rp_d12") assert.match(archive().x,{
+        ru:/не для комиссии.*вычеркнул сам.*сорока картах.*нравится.*сколько это стоит.*в сейфе поста.*некому/s,
+        en:/not for the Commission.*crossed out.*forty copies.*they like it.*How much.*station safe.*no one left/s,
+        uk:/не для комісії.*викреслив сам.*сорока картах.*подобається.*скільки це коштує.*сейфі поста.*нікому/s,
+        zh:/不交委员会.*四十份.*亲手划掉.*喜欢.*值多少钱.*保险柜.*没人/s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
