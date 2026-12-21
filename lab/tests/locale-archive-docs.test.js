@@ -376,6 +376,30 @@ const staticDocClues={
     uk:/А. Ланська.*номер сім.*без модуля.*двадцять хвилин.*Дванадцятий.*двома дверима.*чверть тону нижче.*Двадцять другий.*усміхалася.*Двадцять сьомий.*дев’ять секунд.*Тридцятий.*босоніж.*якої немає.*Нічого не чую.*М. Ланський/s,
     zh:/兰斯卡娅.*七号.*不戴模块.*二十分钟.*第十二次.*两道门.*低了四分之一个全音.*第二十二次.*微笑.*第二十七次.*每九秒.*第三十次.*光着脚.*不存在的墙.*什么也听不见.*兰斯科伊/s
   },
+  ro_d10:{
+    ru:/Ледяном зеркале.*сорок восемь.*криокамеру номер семь.*Слух — нет.*полное.*Лаборатории двойников.*сорок.*тихо.*дальше.*спасибо.*Зеркальном жилом секторе.*двадцать.*Обратном шлюзе.*лучше всего/s,
+    en:/Ice Mirror.*forty-eight.*cryochamber seven.*Hearing absent.*exactly.*Doubles Laboratory.*forty.*Quiet.*Onwards.*Thanks.*Mirrored Living Quarters.*twenty.*Reverse Airlock.*does best/s,
+    uk:/Крижаному дзеркалі.*сорок вісім.*кріокамери номер сім.*Слуху немає.*цілком.*Лабораторії двійників.*сорок.*Тихо.*далі.*дякую.*Дзеркальному житловому секторі.*двадцять.*Зворотному шлюзі.*найкраще/s,
+    zh:/冰镜.*四十八.*七号冷冻舱.*没有听觉.*完全吻合.*分身实验室.*四十.*安静.*继续.*谢谢.*镜面生活区.*二十.*逆向气闸.*学得最好的/s
+  },
+  ro_d11:{
+    ru:/тридцать один.*четвёртый.*только вместе.*чуть раньше.*запись.*чуть позже.*живой голос.*Седьмой называет тихий.*нет дыхания.*продолжить.*закончить.*последним/s,
+    en:/Thirty-one.*Option four.*only in conjunction.*earlier.*recording.*later.*speaking live.*Seven picks the quieter.*doesn’t breathe.*Continue calibration.*End calibration.*last/s,
+    uk:/тридцять один.*Четвертий.*лише разом.*раніше.*запис.*пізніше.*живий голос.*Сьомий обирає тихіший.*немає дихання.*Продовжити.*завершити.*останнім/s,
+    zh:/三十一次.*第四种.*只有配合.*稍早.*录音.*稍晚.*现场.*七号选了轻的.*没有呼吸.*继续校准.*结束校准.*最后一个/s
+  },
+  ro_d12:{
+    ru:/Щегол — Гнезду.*Здесь всё повторяется.*на полтона.*ни одного за двое суток.*сотой доли секунды.*не носитель.*отложить.*четыре.*по графику.*Аркадий Петрович.*не ответил.*Через сутки.*у нас пирог.*на полтона выше/s,
+    en:/Goldfinch to Nest.*Everything repeats here.*a semitone higher.*Not one in two days.*hundredth of a second.*not the wearer.*Postpone.*Four.*on schedule.*Arkady Petrovich.*didn’t answer.*A day later.*we’ve got pie.*a semitone higher/s,
+    uk:/Щиглик — Гнізду.*Тут усе повторюється.*пів тону.*Жодного за дві доби.*сотої частки секунди.*не носій.*Відкласти.*носійки номер чотири.*за графіком.*Аркадію Петровичу.*не відповів.*За добу.*у нас пиріг.*пів тону вище/s,
+    zh:/金翅雀呼叫鸟巢.*这里什么都会重复.*高了半音.*两天里一次也没有.*百分之一秒.*不是佩戴者.*推迟.*四号佩戴者按计划.*阿尔卡季·彼得罗维奇.*没有回答.*一天后.*我们有馅饼.*高了半音/s
+  },
+  ro_d13:{
+    ru:/Опыт пятый.*Опыт четвёртый.*от трёх часов назад.*Опыт третий.*Минута тишины.*сорок минут.*Опыт второй.*приём.*Через секунду.*Щегла.*Опыт первый.*видно в глазу.*Шестого опыта он не поставил.*Я бы ответил/s,
+    en:/Experiment five.*Experiment four.*backwards from three o’clock.*Experiment three.*One minute of silence.*forty minutes.*Experiment two.*Over.*One second later.*Goldfinch.*Experiment one.*see in an eye.*never tried the sixth.*I’d have answered/s,
+    uk:/П’ятий дослід.*Четвертий дослід.*від третьої години назад.*Третій дослід.*Хвилину тиші.*сорок хвилин.*Другий дослід.*прийом.*За секунду.*Щиглика.*Перший дослід.*видно в оці.*Шостого досліду він не провів.*Я б відповів/s,
+    zh:/第五次.*第四次.*从三点开始倒放.*第三次.*一分钟的寂静.*四十分钟.*第二次.*请回答.*一秒后.*金翅雀.*第一次.*看进一只眼睛.*没做第六次.*我会回答他/s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1384,7 +1408,7 @@ for(const id of ["ks_017","o_n02","ro_d05","ro_d09"]){
 }
 L.settings.language="ru";
 const reflectionDocs=JSON.parse(read("tools/texts_src/lib_ro.json")).items.filter(q=>q.kind==="doc" && (staticDocClues[q.id] || q.id==="ro_d05"));
-assert.equal(reflectionDocs.length,9);
+assert.equal(reflectionDocs.length,13);
 for(const q of reflectionDocs){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   for(const level of [1,40,41,q.minL-1,q.minL,60,61,80,81,100]){
@@ -1582,6 +1606,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/isn’t true, Mark.*thirtieth.*Not footsteps.*river.*six times a minute.*that very evening.*didn’t want to go there.*coming home.*forgive me/s,
         uk:/неправда, Марку.*тридцятому.*Не кроки.*річка.*шість разів за хвилину.*того ж вечора.*не хотіла туди.*повертався додому.*пробач/s,
         zh:/马克.*不是真的.*第三十次.*不是脚步声.*河.*每分钟六次.*当天晚上.*不想去那边.*从那边回家.*原谅我/s
+      }[lang]);
+      if(id==="ro_d11") assert.match(archive().x,{
+        ru:/тридцатом и тридцать первом.*шаги и пение.*тихой стороны.*шестеро.*громкое.*не скажу.*Тяну сеансы.*не один/s,
+        en:/thirty and thirty-one.*footsteps and singing.*quiet side.*all six.*louder sound.*won’t tell.*drawing the sessions out.*someone with him/s,
+        uk:/тридцятому й тридцять першому.*кроки та спів.*тихого боку.*шестеро.*гучний звук.*не скажу.*Затягую сеанси.*не сам/s,
+        zh:/第三十次和第三十一次.*脚步声和歌声.*安静的那一边.*六个人.*声音响.*不会告诉.*拖延校准.*别让他一个人去/s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
