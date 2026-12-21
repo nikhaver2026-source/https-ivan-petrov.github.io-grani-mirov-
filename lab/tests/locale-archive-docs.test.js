@@ -460,6 +460,24 @@ const staticDocClues={
     uk:/номер чотири.*двадцять один рік.*один сон.*не видно.*чути.*Річку.*Свої.*Другим голосом.*Ще ні.*Тата теж не кличуть.*Страшно, коли будять.*сестру.*не беруть.*Ф. Берг/s,
     zh:/第四张.*二十一岁.*同一个梦.*看不见.*听得见.*河水声.*自己人.*第二声部.*还没有.*没叫我爸.*叫醒的时候才可怕.*妹妹.*孩子不参加.*贝格/s
   },
+  rp_d08:{
+    ru:/одиннадцатое марта.*Травина.*сорок из сорока.*за час.*одиннадцати.*пятидесяти восьми до шестидесяти двух.*шестьдесят.*троих.*тридцать шесть и шесть.*Семеро.*у устья/s,
+    en:/11 March.*Travina.*Forty out of forty.*an hour.*Eleven.*fifty-eight to sixty-two.*sixty.*three people.*thirty-six point six.*Seven.*wellhead/s,
+    uk:/одинадцяте березня.*Травіна.*сорок із сорока.*за годину.*одинадцятьох.*п’ятдесяти восьми до шістдесяти двох.*шістдесят.*трьох.*тридцять шість і шість.*Семеро.*гирла/s,
+    zh:/三月十一日.*特拉维娜.*四十人.*提前一小时.*十一人.*五十八至六十二.*六十次.*三人.*三十六点六度.*七人.*井口/s
+  },
+  rp_d09:{
+    ru:/Дмитрий Ефимович.*до и после.*любой день.*Е\. Глотов.*не членом семьи.*перечёркнута.*Ефиму Петровичу.*пустой.*сорок одно.*без даты.*Глеб Андреевич.*Не имею.*Осмотреть себя не дал/s,
+    en:/Dmitry Yefimovich.*before and after.*any day.*Y\. Glotov.*Not signed by a family member.*crossed out.*Yefim Petrovich.*blank.*Forty-one.*undated.*Gleb Andreyevich.*I have none.*Wouldn’t let me examine/s,
+    uk:/Дмитро Юхимович.*до та після.*будь-якого дня.*Ю\. Глотов.*не член родини.*закреслено.*Юхимові Петровичу.*порожньою.*сорок одна.*без дати.*Гліб Андрійович.*Не маю.*Оглянути себе не дав/s,
+    zh:/德米特里·叶菲莫维奇.*下井前后.*任何一天.*Y\. 格洛托夫.*并非家属.*划去.*叶菲姆·彼得罗维奇.*留空.*四十一份.*没有日期.*格列布·安德烈耶维奇.*我没有家属.*没让我给他检查/s
+  },
+  rp_d10:{
+    ru:/Хозяин.*отлову не подлежит.*гидрофону.*четырёх метров.*Глаз нет.*третьего понтона.*за полчаса до вдоха.*один раз.*до полуночи.*хора.*не берёт.*Не кормить.*Лукин/s,
+    en:/Master.*not to be caught.*hydrophone.*four metres.*No eyes.*third pontoon.*half an hour before.*one hard slap.*until midnight.*choir.*won’t take.*Do not feed.*Lukin/s,
+    uk:/Господар.*виловлювати його заборонено.*гідрофона.*чотирьох метрів.*Очей немає.*третього понтона.*за пів години до вдиху.*один раз.*до півночі.*хор.*не бере.*Не годувати.*Лукін/s,
+    zh:/当家的.*禁止捕捞.*水听器.*四米.*没有眼睛.*第三座浮桥.*吸气前半小时.*猛拍一下.*半夜.*合唱团.*不吃.*别喂它.*卢金/s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1468,7 +1486,7 @@ for(const id of ["ks_017","o_n02","ro_d05","ro_d09"]){
 }
 L.settings.language="ru";
 const foothillDocs=JSON.parse(read("tools/texts_src/lib_rp.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
-assert.equal(foothillDocs.length,7);
+assert.equal(foothillDocs.length,10);
 for(const q of foothillDocs){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   for(const level of [1,10,11,q.minL-1,q.minL,20,21,40,60,61,80,81,100]){
@@ -1682,6 +1700,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/thirty and thirty-one.*footsteps and singing.*quiet side.*all six.*louder sound.*won’t tell.*drawing the sessions out.*someone with him/s,
         uk:/тридцятому й тридцять першому.*кроки та спів.*тихого боку.*шестеро.*гучний звук.*не скажу.*Затягую сеанси.*не сам/s,
         zh:/第三十次和第三十一次.*脚步声和歌声.*安静的那一边.*六个人.*声音响.*不会告诉.*拖延校准.*别让他一个人去/s
+      }[lang]);
+      if(id==="rp_d08") assert.match(archive().x,{
+        ru:/дважды.*полдень.*Тридцать семь ровно.*Фаина Марковна.*тридцать шесть и шесть.*Стужин.*тридцать шесть и шесть.*не было/s,
+        en:/twice.*noon.*Exactly thirty-seven.*Faina Markovna.*thirty-six point six.*Stuzhin.*thirty-six point six.*no second examination/s,
+        uk:/двічі.*опівдні.*Рівно тридцять сім.*Фаїна Марківна.*тридцять шість і шість.*Стужин.*тридцять шість і шість.*не було/s,
+        zh:/两次.*正午.*整整三十七度.*法伊娜·马尔科芙娜.*三十六点六度.*斯图任.*三十六点六度.*没有复查/s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
