@@ -237,6 +237,10 @@ function objName(o, plain) {
   if (!plain && n && o.rankLock && G.L > 100) n += ", по допуску"; /* (после 4.1) хранилище по допуску (deep_floor.js) */
   return n;
 }
+function placedName(o) {
+  var name = objName(o);
+  return o.wallFrom && !/ на стен(?:е|ах)(?:,|$)/.test(name) ? name + " на стене" : name;
+}
 function objName0(o) {
   if (!o) return "";
   if (o.type === "terminal") return TERM_N[o.sub] || "Терминал";
@@ -1369,7 +1373,7 @@ function tryMove(dir, run) {
       var fixture = objAt(nx, ny);
       if (fixture && fixture.wallFrom && touchesObject(fixture, G.x, G.y)) {
         bumpFocus({ type: "obj", ref: fixture, dir: dir });
-        sayOnce("wallfixture" + fixture.id, objName(fixture) + " на стене. " +
+        sayOnce("wallfixture" + fixture.id, placedName(fixture) + ". " +
           LAB.K(dtapW() + " — осмотреть.", "Enter — осмотреть."));
       } else wallDoorHint(dir, nx, ny);
     }
@@ -1644,7 +1648,7 @@ function roomStuff(r, brief, itemsFirst, capN) {
     objs = objs.slice().sort(function (a, b) { return Math.max(Math.abs(a.x - G.x), Math.abs(a.y - G.y)) - Math.max(Math.abs(b.x - G.x), Math.abs(b.y - G.y)); });
     more = objs.length - capN; objs = objs.slice(0, capN);
   }
-  objs = objs.map(function (o) { return objName(o) + (o.wallFrom ? " на стене" : "") + " " + relDir(o.x, o.y); });
+  objs = objs.map(function (o) { return placedName(o) + " " + relDir(o.x, o.y); });
   var npcs = CUR.fl.npcs.filter(function (n) { return n.room === r.id && game.canHear(n.x, n.y); }).map(function (n) { return npcName(n) + " " + relDir(n.x, n.y); });
   var seenF = LAB.combat ? LAB.combat.visibleFoes(8).filter(heard) : [], camF = LAB.combat && LAB.combat.isCam ? seenF.filter(LAB.combat.isCam) : [];
   var foes = seenF.filter(function (f) { return camF.indexOf(f) < 0; }).map(function (f) { return f.name + " " + relDir(f.x, f.y); });

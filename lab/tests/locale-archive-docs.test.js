@@ -2656,3 +2656,12 @@ for(const lang of ["ru","en","uk","zh"]){
   }
 }
 L.settings.language="ru";
+
+L.settings.language="uk";
+for(const [n,form] of [[1,"кредит"],[2,"кредити"],[11,"кредитів"],[14,"кредитів"],[21,"кредит"],[102,"кредити"],[114,"кредитів"]]){
+  const src=n===1||n===21?"кредит":n===2||n===102?"кредита":"кредитов";
+  assert.equal(L.i18n.text("На полу: "+n+" "+src+" рядом."),"На підлозі: "+n+" "+form+" поруч.");
+}
+L.settings.language="en";
+assert.equal(L.i18n.text("На полу: 1 кредит слева, 1 шаг. Здесь: Стул рядом."),"On the floor: 1 credit to your left, 1 step. Here: Chair nearby.");
+L.settings.language="ru";

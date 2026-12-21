@@ -190,3 +190,36 @@ for(let L=1;L<=4;L++) {
   }
 }
 console.log("OK: stair steps and gates through levels 1–4, checkpoints on level 5");
+
+// Exercise an actual lookAround utterance, including the lists before the exits.
+g.newGame();
+LAB.combat.stop();
+g.G.seed="lab-level-growth.test";
+LAB.clearFloorCache();
+enter(55,1);
+g.entered=true;
+const rootRoom=g.CUR.fl.rooms.find(r=>r && r.type==="o_rootroom");
+assert.ok(rootRoom);
+g.G.x=rootRoom.cx;
+g.G.y=rootRoom.cy;
+let ruScan;
+for(const lang of ["ru","en","uk","zh"]){
+  LAB.settings.language=lang;
+  g.lookAround();
+  const source=spoken.at(-1);
+  if(lang==="ru")ruScan=source;
+  assert.equal(source,ruScan);
+  const scan=LAB.i18n.text(source);
+  assert.doesNotMatch(scan,/на стенах на стене/);
+  assert.match(scan,{
+    ru:/Игла-жало рядом.*663 кредита.*ЭП-25.*Надписи на стенах слева.*матёрый впереди справа.*Ныряльщик впереди слева.*Выходы:.*Корневая.*Уровень 55, этаж 1/,
+    en:/Stinger needle nearby.*663 credits.*EP-25.*Writing on the walls to your left.*Seasoned amalgam priest ahead on the right.*Diver ahead on the left.*Exits:.*Root Room.*Level 55, floor 1/,
+    uk:/Голка-жало поруч.*663 кредити.*ЕП-25.*Написи на стінах ліворуч.*бувалий попереду праворуч.*Пірнальник попереду ліворуч.*Виходи:.*Коренева кімната.*Рівень 55, поверх 1/,
+    zh:/旁边有毒刺针.*663 信用点.*EP-25.*左侧6 步处有墙上的字迹.*右前方4 步处有老练的汞齐祭司.*左前方3 步处有潜水者.*出口：.*根室.*55 级，第 1 层/
+  }[lang]);
+  if(lang==="en"||lang==="zh")assert.doesNotMatch(scan,/\p{Script=Cyrillic}/u);
+  if(lang==="uk")assert.doesNotMatch(scan,/[ыэёъ]/iu);
+  assert.equal(LAB.i18n.speechCode(scan),lang);
+}
+LAB.settings.language="ru";
+console.log("OK: Root Room scan from the generated floor in four languages");

@@ -184,6 +184,42 @@ var roomBearings={
  "сзади слева":["behind you on the left","позаду ліворуч","左后方"],
  "сзади справа":["behind you on the right","позаду праворуч","右后方"]
 };
+// Room lists use commas both within the name and between objects. A bearing
+// followed by its step count (or "nearby") marks the end of an entry.
+var roomLists={
+ "На полу":["On the floor","На підлозі","地上"],
+ "Здесь":["Here","Тут","周围"],
+ "Опасность":["Danger","Небезпека","危险"],
+ "Под потолком":["Near the ceiling","Під стелею","天花板下"],
+ "Живые":["People","Люди","人员"]
+};
+function roomLabel(name,lang,i){
+ if(dict[name])return line(name);
+ var cash=/^(\d+) кредит(?:а|ов)?$/.exec(name);
+ if(cash){
+  var n=+cash[1],last=n%10,teen=n%100;
+  if(lang==="zh")return cash[1]+" 信用点";
+  if(lang==="en")return cash[1]+(n===1?" credit":" credits");
+  return cash[1]+(teen>=11&&teen<=14?" кредитів":last===1?" кредит":last>=2&&last<=4?" кредити":" кредитів");
+ }
+ var model=/^(.+) ЭП-(\d+)$/.exec(name);
+ if(model&&dict[model[1]])return line(model[1])+[" EP-"," ЕП-"," EP-"][i]+model[2];
+ return clauses(name,lang);
+}
+function roomList(s,lang,i){
+ var list=/^(На полу|Здесь|Опасность|Под потолком|Живые): (.+)([.!])$/.exec(s);
+ if(!list)return s;
+ var rest=list[2],out=[];
+ while(rest){
+  var entry=/^(.+?) (рядом|(?:впереди|сзади)(?: слева| справа)?|слева|справа)(?:, (\d+) (?:шаг|шага|шагов))?(, обесточена)?(, |$)/.exec(rest);
+  if(!entry||!!entry[3]===(entry[2]==="рядом")||/[.!?]/.test(entry[1]))return s;
+  var name=roomLabel(entry[1],lang,i),where=roomBearings[entry[2]][i],distance=entry[3]?steps(entry[3],lang):"";
+  var item=lang==="zh"?(distance?where+distance+"处":"旁边")+"有"+name:name+" "+where+(distance?", "+distance:"");
+  out.push(item+(entry[4]?[", no power",", знеструмлена","，已断电"][i]:""));
+  rest=rest.slice(entry[0].length);
+ }
+ return roomLists[list[1]][i]+(lang==="zh"?"：":": ")+out.join(lang==="zh"?"。":"; ")+(lang==="zh"?(list[3]==="!"?"！":"。"):list[3]);
+}
 function roomNavigation(s,locale,i){
  var near=/^Дверь (впереди|сзади|слева|справа)(, открыта)?\.$/.exec(s);
  if(near)return ["Door ","Двері ",""][i]+roomBearings[near[1]][i]+
@@ -222,6 +258,7 @@ function numeric(s,locale){
   if(locale==="uk")return "День "+perk[1]+", "+perk[2]+". Уміння з книжок: «"+skill+"».";
   return "Day "+perk[1]+", "+perk[2]+". Skill learned from books: "+skill+".";
  }
+ if(/^(На полу|Здесь|Опасность|Под потолком|Живые): /.test(s))return roomList(s,locale,i);
  if(s.startsWith("Выходы: ")||s.startsWith("Дверь "))return roomNavigation(s,locale,i);
  var nav=/^(До этой двери )?всего (\d+) (?:шаг|шага|шагов): (.+)\.$/i.exec(s);
  if(nav){
