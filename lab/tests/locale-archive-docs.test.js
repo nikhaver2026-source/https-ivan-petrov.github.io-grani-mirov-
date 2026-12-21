@@ -502,6 +502,18 @@ const staticDocClues={
     uk:/сорок чотири сантиметри.*Перша з трьох.*Тихонова.*Вєтров.*Очей немає.*удвічі довша.*Річних кілець немає.*камертоном.*дзвенять.*не встановлено.*перестала.*Ф-3.*Третю.*Перестала/s,
     zh:/四十四厘米.*三条鱼中的第一条.*季霍诺娃.*韦特罗夫.*没有眼睛.*两倍.*没有年轮.*音叉.*响声.*死因不明.*停了.*F-3.*第三条.*停了/s
   },
+  rp_d15:{
+    ru:/самка.*двадцать седьмой.*клетка три.*четвёртой неделе.*Стужин.*Ковылина.*Белка.*улитка.*не обнаружено.*не головой к шкафу.*к двери.*Ветрова.*не помещается/s,
+    en:/female.*Twenty-Seven.*Cage Three.*week four.*Stuzhin.*Kovylina.*Belka.*Cochlea.*No changes.*towards the door, not towards the sample cabinet.*Vetrov.*won’t fit/s,
+    uk:/самиця.*двадцять сім.*клітка три.*четвертому тижні.*Стужин.*Ковиліна.*Білка.*Завитку.*не виявлено.*не до шафи.*до дверей.*Вєтрова.*не вміщується/s,
+    zh:/雌性.*二十七号.*三号笼.*第四周.*斯图任.*科维莉娜.*别尔卡.*耳蜗.*未发现.*头朝着门.*没有.*样本柜.*韦特罗夫.*装不下/s
+  },
+  rp_d16:{
+    ru:/Дымов Савелий Кузьмич.*пятьдесят шесть.*номер одиннадцать.*в шесть часов.*ничего не слышали.*левой ушной.*остановки сердца.*не установлена.*не брались.*не проводить/s,
+    en:/Savely Kuzmich Dymov.*fifty-six.*Number Eleven.*six in the morning.*heard nothing.*left outer ear.*cardiac arrest.*No link.*no tissue samples.*No experiments/s,
+    uk:/Димов Савелій Кузьмич.*п’ятдесят шість.*номер одинадцять.*о шостій ранку.*нічого не чули.*лівій вушній.*зупинки серця.*не встановлено.*не брали.*не проводити/s,
+    zh:/萨韦利·库兹米奇·德莫夫.*五十六岁.*编号十一.*早晨六点.*什么也没听见.*左耳廓.*心脏骤停.*尚未确定.*未取组织样本.*不得进行实验/s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1509,9 +1521,10 @@ for(const id of ["ks_017","o_n02","ro_d05","ro_d09"]){
   }
 }
 L.settings.language="ru";
-const foothillDocs=JSON.parse(read("tools/texts_src/lib_rp.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
-assert.equal(foothillDocs.length,14);
+const foothillDocs=JSON.parse(read("tools/texts_src/lib_rp.json")).items.filter(q=>q.kind==="doc");
+assert.equal(foothillDocs.length,16);
 for(const q of foothillDocs){
+  assert.ok(staticDocClues[q.id],q.id);
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   for(const level of [1,10,11,q.minL-1,q.minL,20,21,40,60,61,80,81,100]){
     L.game={G:{L:level}};
@@ -1748,6 +1761,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/wasn’t in his hand.*pass.*Stuzhin.*didn’t object.*singing to them.*wouldn’t hear.*alive was me/s,
         uk:/не його рукою.*перевалі.*Стужин.*не заперечувала.*заспівала їм.*не чув.*тільки себе/s,
         zh:/不是他的笔迹.*山口.*斯图任.*没反对.*唱歌.*怕罐笼操作员听见.*只有我自己/s
+      }[lang]);
+      if(id==="rp_d16") assert.match(archive().x,{
+        ru:/без двух подписей.*Побудка.*восемь раз.*каждые сорок минут.*дать досмотреть.*не в шесть.*без двадцати пять.*девятый раз.*не утверждаю.*Не исключаю/s,
+        en:/without two signatures.*eight times.*Wake-Up.*Every forty minutes.*dream ended.*didn’t find him at six.*twenty to five.*ninth time.*not saying.*can’t rule it out/s,
+        uk:/без двох підписів.*Підйом.*вісім разів.*кожні сорок хвилин.*додивитися сон.*не о шостій.*четвертій сорок.*вдев’яте.*не стверджую.*Не виключаю/s,
+        zh:/没有两个人的签名.*唤醒.*八次.*每隔四十分钟.*梦做完.*不是早晨六点.*四点四十分.*第九次.*没说.*不排除/s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
