@@ -9,7 +9,7 @@ for(const [,f] of read("index.html").matchAll(/src="(js\/locale[^"]+\.js)"/g))lo
 load("js/library.js");
 
 function checkArchiveFields(q, lang) {
-  if (lang === "ru" || !/^(?:(?:rka|rkb|rm|rc|ri|i|o|m|p)_d|kd_)/.test(q.id)) return;
+  if (lang === "ru" || !/^(?:(?:rka|rkb|rm|ro|rc|ri|i|o|m|p)_d|kd_)/.test(q.id)) return;
   for (const key of ["t", "a", "x", "hid"]) {
     if (!q[key]) continue;
     const label = q.id + " " + lang + " " + key;
@@ -327,6 +327,30 @@ const staticDocClues={
     en:/seventy-three.*Semyon Ilyich Guryev.*sixty-eight.*Thirty-eight days.*shortly after three.*between seven and eight.*natural causes.*One grey hair.*no other samples.*Zinaida Guryeva.*seventy-four.*until she wakes/s,
     uk:/сімдесят три.*Семен Ілліч Гур’єв.*шістдесят вісім років.*тридцять вісім діб.*початку четвертої години.*між сьомою та восьмою.*Смерть природна.*одну сиву волосину.*не брати.*Зінаїда Гур’єва.*сімдесят чотири.*до її пробудження/s,
     zh:/七十三号舱.*谢苗·伊里奇·古里耶夫.*六十八岁.*三十八天.*凌晨三点刚过.*七点到八点之间.*自然死亡.*一根灰白的头发.*不得采集其他样本.*季娜伊达·古里耶娃.*七十四号舱.*醒来再通知/s
+  },
+  ro_d01:{
+    ru:/Ветрову.*двенадцать.*восемь.*четыре.*Найда.*три месяца.*тон, шорох, шаг, голос.*вывести.*не выводить.*естественной смерти.*Разрешаю.*в музей/s,
+    en:/Vetrov.*Twelve.*eight.*four.*Nayda.*three months.*Tone, rustle, footstep, voice.*withdraw.*not be withdrawn.*natural death.*Granted.*museum/s,
+    uk:/Вєтрову.*Дванадцять.*вісім.*чотири.*Найда.*три місяці.*Тон, шелест, крок, голос.*вивести.*не виводити.*природної смерті.*Дозволяю.*музею/s,
+    zh:/韦特罗夫.*十二只.*八只.*四只.*奈达.*三个月.*单音、窸窣声、脚步声、人声.*撤出试验.*不要让奈达退出.*自然死亡.*准许.*博物馆/s
+  },
+  ro_d02:{
+    ru:/Пятнадцатое сентября.*Сабурова.*сорок один.*Не отобрана.*пятьдесят шесть.*Отобран.*Девятое сентября.*две стены.*отказались.*Отобраны.*Первое сентября.*сорок.*раньше вопросов.*одну Веру.*всех, кроме неё.*тридцать девять/s,
+    en:/fifteenth of September.*Saburova.*forty-one.*Not selected.*fifty-six.*Selected.*ninth of September.*two walls.*declined.*Both selected.*first of September.*Forty.*before the questions.*Vera alone.*everyone except her.*thirty-nine/s,
+    uk:/П’ятнадцяте вересня.*Сабурова.*сорок один.*Не відібрана.*п’ятдесят шість.*Відібраний.*Дев’яте вересня.*дві стіни.*відмовилися.*Відібрані.*Перше вересня.*сорок.*раніше за запитання.*лише Віру.*усіх, крім неї.*тридцять дев’ятьох/s,
+    zh:/九月十五日.*萨布罗娃.*四十一岁.*未入选.*五十六岁.*入选.*九月九日.*两堵墙.*拒绝.*均入选.*九月一日.*四十名.*回答比提问先到.*只选了薇拉.*除了她，全选了.*三十九个/s
+  },
+  ro_d03:{
+    ru:/сорок секунд.*тридцатой секунде.*Девятое марта.*Двадцать четвёртое февраля.*Одиннадцатое февраля.*Двадцать восьмое января.*Девятнадцатое декабря.*Это она.*Двенадцатое ноября.*Настроен.*помеха.*все шестеро.*громкое/s,
+    en:/forty seconds.*thirtieth second.*ninth of March.*twenty-fourth of February.*eleventh of February.*twenty-eighth of January.*nineteenth of December.*It’s her.*twelfth of November.*In tune.*Interference.*all six drew breath.*loud sound/s,
+    uk:/сорок секунд.*тридцятій секунді.*Дев’яте березня.*Двадцять четверте лютого.*Одинадцяте лютого.*Носійка номер чотири.*Двадцять восьме січня.*Дев’ятнадцяте грудня.*Це вона.*Дванадцяте листопада.*Носійка номер один.*Налаштований.*Перешкода.*всі шестеро.*голосно/s,
+    zh:/四十秒.*第三十秒.*三月九日.*二月二十四日.*二月十一日.*一月二十八日.*十二月十九日.*是她.*十一月十二日.*音调准了.*干扰.*六个人都吸.*响的那个声音/s
+  },
+  ro_d04:{
+    ru:/тон, шорох, шаг, голос.*три часа ночи.*полночь.*скоро.*оро.*тридцать восемь.*Подожду.*не говорила.*бокс сорок.*Попугай.*Одна сказала своё.*Щегол/s,
+    en:/Tone, rustle, footstep, voice.*three in the morning.*midnight.*Soon.*Thirty-eight.*‘oon’.*I’ll wait.*never said.*Room Forty.*Parrot.*of her own.*Goldfinch/s,
+    uk:/Тон, шелест, крок, голос.*третій годині ночі.*опівночі.*Скоро.*Тридцять вісім.*«оро».*Почекаю.*не казала.*боксі сорок.*Папуго.*Одна сказала своє.*Щиглик/s,
+    zh:/单音、窸窣声、脚步声、人声.*凌晨三点.*午夜.*快了.*三十八个.*音节“了”.*我等等.*没说过.*四十号隔间.*鹦鹉.*自己的话.*金翅雀/s
   },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
@@ -1322,6 +1346,15 @@ for(const [lang,quote] of Object.entries({
   }
 }
 L.settings.language="ru";
+const reflectionDocs=JSON.parse(read("tools/texts_src/lib_ro.json")).items.filter(q=>q.kind==="doc" && (staticDocClues[q.id] || q.id==="ro_d05"));
+assert.equal(reflectionDocs.length,5);
+for(const q of reflectionDocs){
+  assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
+  for(const level of [1,40,41,q.minL-1,q.minL,60,61,80,81,100]){
+    L.game={G:{L:level}};
+    assert.equal(L.library.pool("doc").some(item=>item.id===q.id),level>=q.minL && level<=(q.era==="OM" ? 80 : 60),q.id+" "+level);
+  }
+}
 const mechanismDocs=JSON.parse(read("tools/texts_src/lib_rm.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
 assert.equal(mechanismDocs.length,16);
 for(const q of mechanismDocs){
@@ -1384,6 +1417,10 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
     if(staticDocClues[id]) {
       checkArchiveFields(q, lang);
       assert.match(entry.x,staticDocClues[id][lang]);
+      if(id==="ro_d03"){
+        const reading={ru:"Прибор: сигнал.",en:"Instrument reading. Signal.",uk:"Прилад. Сигнал.",zh:"仪器显示：信号。"}[lang];
+        assert.equal(entry.x.split(reading).length-1,6,lang);
+      }
       if(id==="o_d09"){
         // Reverse the local call sign. English letters are spaced for the reader.
         const call={ru:"Щегол",en:"Goldfinch",uk:"Щиглик",zh:"金翅雀"}[lang];
@@ -1490,6 +1527,18 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/PZ-1.*three times.*Wake me up.*tell Zina.*nothing said in sleep.*anyway.*had time to tell her.*Answer\. No/s,
         uk:/ПЗ-1.*тричі.*Розбудіть мене.*сказати Зіні.*не підлягає.*однаково.*устиг би сказати.*Відповідь — ні/s,
         zh:/PZ-1.*三次.*叫醒我.*告诉季娜.*不予执行.*还是会停.*有时间告诉她.*没来得及/s
+      }[lang]);
+      if(id==="ro_d02") assert.match(archive().x,{
+        ru:/не отпустили.*двоих отказавшихся.*лабораторию сна.*контракт продлён.*смены В.*ничего не сделал/s,
+        en:/weren’t allowed.*sleep laboratory.*two who’d refused.*contract had been extended.*Shift C.*did nothing/s,
+        uk:/не відпустили.*двох, які відмовилися.*лабораторії сну.*контракт продовжено.*зміни В.*нічого не зробив/s,
+        zh:/没能回地表.*两个拒绝.*睡眠实验室.*合同续期.*丙班.*什么也没做/s
+      }[lang]);
+      if(id==="ro_d03") assert.match(archive().x,{
+        ru:/все шесть раз.*Колыбель.*ни разу не научил выбирать.*Седьмого.*не посадил.*с тихой стороны сам/s,
+        en:/All six times.*Cradle.*never once taught them to choose.*never did put the seventh.*quiet side on his own/s,
+        uk:/Усі шість разів.*Колиска.*не навчив вибирати.*Сьомого.*не посадив.*із тихого боку сам/s,
+        zh:/六次全是.*摇篮.*从来没教过他们怎么选.*始终没让七号.*自己从安静的那边/s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
