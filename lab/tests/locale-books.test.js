@@ -12,6 +12,76 @@ for(const [,f] of read("index.html").matchAll(/<script src="([^"]+\.js)"/g)) if(
 run("js/library.js");
 // Use the real era boundaries before the per-book fixtures stub them.
 run("js/annex_gen.js");
+// The Ark editions travel to other depths. Exercise actual pool membership,
+// first read, saved source and repeat without changing a book's era.
+const arkStories=JSON.parse(read("tools/texts_src/lib_kf.json")).items;
+const storyClues={
+  kf_001:{
+    ru:/двадцать лет.*девятый вагон.*в шестом часу.*третьего купе.*незабудкой.*нафталином и гвоздикой.*половине третьего.*метроном.*Нам два.*мне один.*три куска сахару.*угля.*гвоздика.*кто не спит/s,
+    en:/twenty years.*carriage nine.*between five and six.*compartment three.*forget-me-not.*mothballs and cloves.*half past two.*metronome.*Two for us.*one glass for me.*three lumps of sugar.*coal.*cloves.*who isn’t asleep/s,
+    uk:/двадцять років.*дев’ятому вагоні.*між п’ятою й шостою.*третього купе.*незабудкою.*нафталіном і гвоздикою.*пів на третю.*метроном.*Нам дві.*мені одну.*три грудочки цукру.*вугілля.*гвоздика.*хто не спить/s,
+    zh:/二十年.*九号车厢.*五点多.*三号包厢.*勿忘我.*樟脑丸和丁香.*凌晨两点半.*节拍器.*给我们两杯.*给我一杯.*三块方糖.*煤.*丁香.*只有没睡着的人/s
+  },
+};
+for(const [id,clues] of Object.entries(storyClues)){
+  const book=arkStories.find(q=>q.id===id);
+  assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(id))),book);
+  let menu,panel,xp=0,minutes=0,neuro=0;
+  const state={lib_shelf:[id]};
+  L.ui={menu(t,items){menu=items;},note(t,x,_a,opts){panel={t,x,opts};}};
+  L.game={G:{L:1,F:2,stats:{},notes:{},noteList:[]},CUR:{fl:{},fs:{}},
+    objState:()=>state,placeName:()=>"Shelf",gainXP(n){xp+=n;},
+    advanceTime(n){minutes+=n;},bodyApply(d){neuro+=d.neuro;}};
+  const readStory=()=>{
+    L.library.act({id:"ark-book"},{},"lib",{lib:"shelf"});
+    menu[1].fn();
+  };
+  L.settings.language="ru";
+  readStory();
+  const saved=JSON.stringify(L.game.G);
+  assert.equal(xp,4+Math.min(8,Math.round(book.x.length/450)));
+  const firstXP=xp;
+  const duration=Math.max(2,Math.min(30,Math.round(book.x.length/380)));
+  assert.equal(minutes,duration);
+  assert.equal(neuro,-10);
+  assert.equal(L.game.G.stats.books,1);
+  const tr=L.i18n.text;
+  for(const level of [1,10,11,20,21,40,41,60,61,80,81,100]){
+    L.game.G=JSON.parse(saved);
+    const g=L.game.G;
+    g.L=level;
+    const expected=level<=40||book.era.includes(L.agen.eraOf(level));
+    assert.equal(L.library.pool("book").some(q=>q.id===id),expected,id+" "+level);
+    const before=JSON.stringify(g);
+    const src=g.noteList[0].src;
+    assert.deepEqual(src,{note:"lib",lib:id});
+    const original=L.library.noteText(src);
+    for(const lang of ["en","uk","zh","ru"]){
+      L.settings.language=lang;
+      const entry=L.library.readingDisplay(src,original)??original;
+      const prior=minutes;
+      readStory();
+      assert.equal(minutes-prior,duration);
+      assert.equal(xp,firstXP);
+      assert.equal(neuro,-10);
+      assert.equal(JSON.stringify(g),before);
+      assert.ok(menu[1].label.includes(tr(book.t))&&menu[1].label.includes(tr(book.a)));
+      assert.ok(panel.t.includes(tr(book.t))&&panel.x.includes(tr(book.a)));
+      assert.ok(panel.x.endsWith(entry.x));
+      assert.match(entry.x,clues[lang]);
+      if(lang==="ru")continue;
+      assert.equal(entry.speechLocale,lang);
+      assert.equal(panel.opts.speechLocale,lang);
+      for(const key of [book.t,book.a,book.x,...book.x.split("\n\n")])assert.ok(L.i18n.hasExact(key),key);
+      assert.equal(tr(book.x),book.x.split("\n\n").map(tr).join("\n\n"));
+      assert.ok(entry.x.endsWith(tr(book.x)));
+      if(level<=10)assert.equal(entry.x,tr(book.x));
+      const all=menu[1].label+panel.t+panel.x;
+      assert.doesNotMatch(all,lang==="uk"?/[ыэёъ]/iu:/\p{Script=Cyrillic}/u);
+      assert.doesNotMatch(all,/[\u200B\uFEFF\uFFFD]/u);
+    }
+  }
+}
 for (const [level,first,second] of [[10,false,false],[11,true,true],[20,true,true],[21,false,false],[61,false,true],[81,false,false]]) {
   L.game={G:{L:level}};
   const ids=L.library.pool("book").map(q=>q.id);

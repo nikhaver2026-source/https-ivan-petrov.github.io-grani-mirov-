@@ -425,6 +425,34 @@ function freshReader(language, category, count, perks = {}) {
   lab.settings.language = language;
   Object.assign(lab.game.G, { notes:{}, noteList:[], journal:[], perks, lib:{cnt:{[category]: count}} });
 }
+// Verify the complete story reaches the synthesizer, including the last clue.
+const arkMysteries=["kf_001"];
+lab.agen.eraOf=()=>"K";
+lab.game.G.L=3;
+for(const lang of ["en","uk","zh","ru"]){
+  freshReader(lang,"detective",0);
+  for(const [i,id] of arkMysteries.entries()){
+    const q=lab.library.byId(id);
+    const compact=s=>s.replace(/[^\p{L}\p{N}]/gu,"");
+    const text=compact(lab.i18n.text(q.x));
+    const first=checkVoice(readAt(id,"shelf"),lang);
+    assert.ok(compact(first).includes(text),lang+" "+id+" first");
+    const after=xp;
+    lab.game.G=JSON.parse(JSON.stringify(lab.game.G));
+    const again=checkVoice(readAt(id,"shelf"),lang);
+    assert.ok(compact(again).includes(text),lang+" "+id+" repeat");
+    archiveMenu();
+    select(it=>it.id==="archive-all");
+    const replay=checkVoice(select(it=>it.label.includes(lab.i18n.text(q.t))),lang);
+    assert.ok(compact(replay).includes(text),lang+" "+id+" archive");
+    assert.equal(lab.game.G.lastDoc,"lib:"+id);
+    assert.equal(xp,after);
+    assert.equal(lab.game.G.lib.cnt.detective,i+1);
+    assert.equal(lab.game.G.noteList.length,i+1);
+    assert.equal(lab.game.G.perks.searcher,i<2?undefined:1);
+    assert.equal(lab.game.G.journal.length,i<2?0:1);
+  }
+}
 lab.agen.eraOf = () => "M";
 lab.game.G.L = 61;
 for (const [id, category, value] of [
