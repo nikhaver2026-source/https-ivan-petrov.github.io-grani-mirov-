@@ -310,6 +310,24 @@ const staticDocClues={
     uk:/НБ-6.*шість.*п’ятнадцять.*сьомий подразник.*менше за тишу.*більше за дзвін.*стукають.*дзвенять ключами.*сміються.*із самотності.*ніхто не відповідає.*сьомий дослід.*тричі й зачекати.*А їх слухають/s,
     zh:/NB-6.*六次.*十五号.*第七个刺激因素.*黑暗没有寂静可怕.*比警钟更可怕.*敲墙.*钥匙.*他们笑.*孤独做成的.*没人回应他.*第七次试验.*敲三下.*等一等.*可他们会听/s
   },
+  rm_d14:{
+    ru:/СМ-21.*не металл.*третьего поста.*левом запястье.*ноль часов одиннадцать минут.*Роман Ворсин.*правым ухом.*Денис Бурцев.*сто шестьдесят.*нельзя.*спит.*Пустой и оставь/s,
+    en:/SM-21.*Not metal.*third post.*left wrist.*eleven minutes past midnight.*Roman Vorsin.*right ear.*Denis Burtsev.*one hundred and sixty.*Cannot notify.*Asleep.*Leave it blank/s,
+    uk:/СМ-21.*Не метал.*третього поста.*лівому зап’ястку.*одинадцять хвилин після опівночі.*Роман Ворсін.*правого вуха.*Денис Бурцев.*сто шістдесят.*неможливо.*Спить.*Порожньою й залиш/s,
+    zh:/SM-21.*不是金属.*第三岗哨.*左腕.*零点十一分.*罗曼·沃尔辛.*右耳后.*杰尼斯·布尔采夫.*一百六十号舱.*无法通知.*还在睡.*让它空着/s
+  },
+  rm_d15:{
+    ru:/восемь.*галерее два.*обе записи.*пятого уровня.*Галина Дорохова.*не установить.*одиннадцать суток.*правой руки.*три удара.*истощение.*До перевоза ела.*не знал, что надо ответить/s,
+    en:/eight.*gallery two.*Both entries.*level five.*Galina Dorokhova.*no indication.*eleven days.*right hand.*three knocks.*Exhaustion.*Before the move she ate.*didn’t know he was supposed to answer/s,
+    uk:/вісім.*другої галереї.*обидва записи.*п’ятого рівня.*Галина Дорохова.*не визначити.*одинадцять діб.*правої руки.*три удари.*виснаження.*До перевезення їла.*не знав, що треба відповісти/s,
+    zh:/八号.*二号长廊.*两条记录均保留.*第五层级.*加莉娜·多罗霍娃.*无法判断.*十一天.*右手.*三下.*衰竭.*搬走以前她还吃东西.*不知道自己该回应/s
+  },
+  rm_d16:{
+    ru:/семьдесят три.*Семён Ильич Гурьев.*шестьдесят восемь лет.*тридцать восемь суток.*начале четвёртого часа.*в восьмом часу.*Смерть естественная.*седой, один.*не брать.*Зинаида Гурьева.*семьдесят четыре.*до её пробуждения/s,
+    en:/seventy-three.*Semyon Ilyich Guryev.*sixty-eight.*Thirty-eight days.*shortly after three.*between seven and eight.*natural causes.*One grey hair.*no other samples.*Zinaida Guryeva.*seventy-four.*until she wakes/s,
+    uk:/сімдесят три.*Семен Ілліч Гур’єв.*шістдесят вісім років.*тридцять вісім діб.*початку четвертої години.*між сьомою та восьмою.*Смерть природна.*одну сиву волосину.*не брати.*Зінаїда Гур’єва.*сімдесят чотири.*до її пробудження/s,
+    zh:/七十三号舱.*谢苗·伊里奇·古里耶夫.*六十八岁.*三十八天.*凌晨三点刚过.*七点到八点之间.*自然死亡.*一根灰白的头发.*不得采集其他样本.*季娜伊达·古里耶娃.*七十四号舱.*醒来再通知/s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1291,8 +1309,21 @@ for (const id of ["p_n03","p_t03","p_y04"]){
   for(const s of fields) assert.ok(L.i18n.text(s).includes("安东尼娜·帕夫洛芙娜"),id);
 }
 L.settings.language="ru";
+// The review quotes the Watchman’s application.
+for(const [lang,quote] of Object.entries({
+  ru:"в ОКО я отвечаю за страх, но не знаю, из чего он сделан",
+  en:"I’m in charge of fear within EYE, but I don’t know what it’s made of",
+  uk:"Я відповідаю за страх у системі ОКО, але не знаю, із чого його зроблено",
+  zh:"在监控之眼内部，恐惧归我管，但我不知道恐惧是由什么做成的"
+})){
+  L.settings.language=lang;
+  for(const id of ["rm_d01","rm_d13"]){
+    assert.ok(L.i18n.text(L.library.byId(id).x).toLowerCase().includes(quote.toLowerCase()),id+" "+lang);
+  }
+}
+L.settings.language="ru";
 const mechanismDocs=JSON.parse(read("tools/texts_src/lib_rm.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
-assert.equal(mechanismDocs.length,13);
+assert.equal(mechanismDocs.length,16);
 for(const q of mechanismDocs){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   for(const level of [1,60,61,q.minL-1,q.minL,80,81,100]){
@@ -1451,8 +1482,14 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
       if(id==="rm_d08") assert.match(archive().x,{
         ru:/первых шести.*седьмого по двенадцатый.*тканями тварей.*не поют.*поют все.*Девятый чан запел первым.*запретил себе/s,
         en:/first six.*seven to twelve.*Tissue from the creatures.*don’t sing.*Every one of the others sings.*Vat nine was the first.*forbidden myself/s,
-        uk:/перших шести.*сьомого по дванадцятий.*Тканинами тварюк.*не співають.*співають усі.*Першим заспівав дев’ятий чан.*заборонив собі/s,
+        uk:/перших шести.*сьомого по дванадцятий.*Тканинами істот.*не співають.*співають усі.*Першим заспівав дев’ятий чан.*заборонив собі/s,
         zh:/前六个槽.*七号到十二号槽.*怪物的组织.*不会唱歌.*全都会唱.*最先唱起来的是九号槽.*不许自己知道/s
+      }[lang]);
+      if(id==="rm_d16") assert.match(archive().x,{
+        ru:/ПЗ-1.*трижды.*Разбудите меня.*сказать Зине.*не принимается.*всё равно.*успел бы сказать.*Ответ: нет/s,
+        en:/PZ-1.*three times.*Wake me up.*tell Zina.*nothing said in sleep.*anyway.*had time to tell her.*Answer\. No/s,
+        uk:/ПЗ-1.*тричі.*Розбудіть мене.*сказати Зіні.*не підлягає.*однаково.*устиг би сказати.*Відповідь — ні/s,
+        zh:/PZ-1.*三次.*叫醒我.*告诉季娜.*不予执行.*还是会停.*有时间告诉她.*没来得及/s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
