@@ -9,7 +9,7 @@ for(const [,f] of read("index.html").matchAll(/src="(js\/locale[^"]+\.js)"/g))lo
 load("js/library.js");
 
 function checkArchiveFields(q, lang) {
-  if (lang === "ru" || !/^(?:(?:rka|rkb|rm|ro|rc|ri|i|o|m|p)_d|kd_)/.test(q.id)) return;
+  if (lang === "ru" || !/^(?:(?:rka|rkb|rm|ro|rp|rc|ri|i|o|m|p)_d|kd_)/.test(q.id)) return;
   for (const key of ["t", "a", "x", "hid"]) {
     if (!q[key]) continue;
     const label = q.id + " " + lang + " " + key;
@@ -417,6 +417,24 @@ const staticDocClues={
     en:/hundred and ninth night.*Not a reflection.*floor to the vault and from the vault to the floor.*hundred and nine growth rings.*One for each night.*six times a minute.*Wearer Four.*first twenty-four hours.*Pruned.*Grew back.*Don’t throw.*Plant them.*L\. Y\./s,
     uk:/сто дев’ята ніч.*не відображена.*підлоги до склепіння й від склепіння до підлоги.*сто дев’ять.*одному за ніч.*шість разів за хвилину.*носійки номер чотири.*першу добу.*Підрізано.*Відросло.*не викидайте.*Посадіть.*Л\. Я\./s,
     zh:/第一百零九夜.*不是镜像.*地板流向穹顶.*穹顶流向地板.*一百零九道.*每夜一道.*每分钟六次.*四号佩戴者.*头二十四小时.*已修剪.*又长出来了.*别扔.*种下去.*L\. Y\./s
+  },
+  rp_d01:{
+    ru:/двенадцати недель.*сорок восемь.*четырёх клетках по двенадцать.*контрольная.*Стужин.*Рудая.*не стучать.*не раньше срока.*не отстранять.*двадцать три.*Кличек животным не давать/s,
+    en:/twelve weeks.*Forty-eight.*twelve to a cage.*four cages.*control cage.*Stuzhin.*Rudaya.*Do not tap.*never early.*allowed to go on.*Twenty-Three.*Do not give the animals names/s,
+    uk:/дванадцяти тижнів.*Сорок вісім.*по дванадцять.*чотирьох кліток.*контрольна.*Стужин.*Руда.*не стукати.*не раніше строку.*не усувати.*двадцять три.*Кличок тваринам не давати/s,
+    zh:/十二周.*四十八只.*四笼.*每笼十二只.*对照组.*斯图任.*鲁达娅.*不得敲击.*不得提前.*继续照料.*二十三号.*不得给动物起名字/s
+  },
+  rp_d02:{
+    ru:/шести недель.*Падежа нет.*третьих суток.*десятых суток.*начале и в конце вдоха.*не оборачиваются.*обернулись все.*понижается.*третьей недели.*к стволу.*непригодна.*не крыс, а места.*в них/s,
+    en:/six weeks.*No deaths.*day three.*day ten.*start of the inhalation.*at its end.*do not turn.*all turned.*drops.*third week.*Towards the shaft.*no use.*places, not rats.*in them now/s,
+    uk:/шести тижнів.*не зафіксовано.*третьої доби.*десятої доби.*початку вдиху.*наприкінці вдиху.*не обертаються.*обернулися всі.*знижується.*третього тижня.*До стовбура.*непридатна.*не щурів, а місця.*в них/s,
+    zh:/六周.*无死亡.*第三天.*第十天.*吸气开始.*吸气结束.*不回头.*都回过头.*降低.*第三周.*竖井.*无法.*不是大鼠.*地点.*体内/s
+  },
+  rp_d03:{
+    ru:/Двенадцать крыс.*семь тысяч триста.*сутки.*предлагаю себя.*запретить.*Опыт провести.*через сутки.*одиннадцать.*трижды, тремя.*не найдена.*мордами вниз.*к стволу.*мимо рук.*не повторять.*не пропавшей, а оставшейся/s,
+    en:/Twelve rats.*seven thousand three hundred.*twenty-four hours.*I volunteer.*forbidden.*Proceed.*after twenty-four hours.*Eleven rats.*three times by three.*not found.*pointing down.*face the shaft.*past them.*Do not repeat.*stayed behind, not as missing/s,
+    uk:/Дванадцятьох щурів.*сім тисяч триста.*добу.*пропоную себе.*заборонити.*Дослід провести.*через добу.*одинадцять.*тричі, трьома.*не знайдено.*мордами вниз.*до стовбура.*повз руки.*не повторювати.*не зниклим.*залишився/s,
+    zh:/十二只.*七千三百.*二十四小时.*我自愿去.*禁止.*进行实验.*二十四小时后.*十一只.*三个人.*三次.*未找到.*朝下.*朝向竖井.*越过那双手.*不得重复.*不算失踪.*留在了下面/s
   },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
@@ -1425,6 +1443,16 @@ for(const id of ["ks_017","o_n02","ro_d05","ro_d09"]){
   }
 }
 L.settings.language="ru";
+const foothillDocs=JSON.parse(read("tools/texts_src/lib_rp.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
+assert.equal(foothillDocs.length,3);
+for(const q of foothillDocs){
+  assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
+  for(const level of [1,10,11,q.minL-1,q.minL,20,21,40,60,61,80,81,100]){
+    L.game={G:{L:level}};
+    assert.equal(L.library.pool("doc").some(item=>item.id===q.id),
+      (level>=q.minL && level<=20) || (q.era==="PM" && level>=61 && level<=80),q.id+" "+level);
+  }
+}
 const reflectionDocs=JSON.parse(read("tools/texts_src/lib_ro.json")).items.filter(q=>q.kind==="doc");
 assert.equal(reflectionDocs.length,16);
 for(const q of reflectionDocs){
