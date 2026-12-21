@@ -168,6 +168,43 @@ var routeDirections={
  "на север":["north","на північ","向北"],"на юг":["south","на південь","向南"],
  "на восток":["east","на схід","向东"],"на запад":["west","на захід","向西"]
 };
+addRows([
+ ["Безопасная зона.","Safe zone.","Безпечна зона.","安全区。"],
+ ["Рядом ничего не слышно.","You hear nothing nearby.","Поруч нічого не чути.","附近没有任何声响。"],
+ ["В помещении пусто.","The room is empty.","У приміщенні порожньо.","房间里空无一物。"],
+ ["Выходов не видно.","No exits in sight.","Виходів не видно.","看不到出口。"]
+]);
+// Directions in game.relDir are relative to the player, unlike compass routes.
+var roomBearings={
+ "рядом":["nearby","поруч","就在旁边"],
+ "впереди":["ahead","попереду","前方"],"сзади":["behind you","позаду","后方"],
+ "слева":["to your left","ліворуч","左侧"],"справа":["to your right","праворуч","右侧"],
+ "впереди слева":["ahead on the left","попереду ліворуч","左前方"],
+ "впереди справа":["ahead on the right","попереду праворуч","右前方"],
+ "сзади слева":["behind you on the left","позаду ліворуч","左后方"],
+ "сзади справа":["behind you on the right","позаду праворуч","右后方"]
+};
+function roomNavigation(s,locale,i){
+ var near=/^Дверь (впереди|сзади|слева|справа)(, открыта)?\.$/.exec(s);
+ if(near)return ["Door ","Двері ",""][i]+roomBearings[near[1]][i]+
+  (near[2]?[", open.",", відчинені.","有一扇开着的门。"][i]:[".",".","有门。"][i]);
+ if(!/^Выходы: [^.]+\.$/.test(s))return s;
+ var exits=s.slice("Выходы: ".length,-1).split("; "),out=[];
+ var states={"открытая":["open","відчинені","开着"],"закрыта":["closed","зачинені","关着"],"заперта":["locked","замкнені","已上锁"]};
+ for(var k=0;k<exits.length;k++){
+  var m=/^(дверь|проход в коридор) ([а-я ]+)(?:, (\d+) (?:шаг|шага|шагов))?(?:, (открытая|закрыта|заперта))?$/.exec(exits[k]);
+  if(!m||!roomBearings[m[2]]||(m[1]==="дверь")!==!!m[4])return s;
+  var where=roomBearings[m[2]][i], distance=m[3]?steps(m[3],locale):"";
+  if(locale==="zh"){
+   var place=distance?where+distance+"处":"旁边";
+   out.push(place+(m[4]?"的门"+states[m[4]][i]:"有通往走廊的通道"));
+  }else{
+   var what=m[4]?["door","двері"][i]:["passage to the corridor","прохід у коридор"][i];
+   out.push(what+" "+where+(distance?", "+distance:"")+(m[4]?", "+states[m[4]][i]:""));
+  }
+ }
+ return ["Exits: ","Виходи: ","出口："][i]+out.join(locale==="zh"?"。":"; ")+(locale==="zh"?"。":".");
+}
 function numeric(s,locale){
  var i=codes.indexOf(locale)-1;
  // Journal entries stay in Russian in the save and follow the active language on replay.
@@ -185,6 +222,7 @@ function numeric(s,locale){
   if(locale==="uk")return "День "+perk[1]+", "+perk[2]+". Уміння з книжок: «"+skill+"».";
   return "Day "+perk[1]+", "+perk[2]+". Skill learned from books: "+skill+".";
  }
+ if(s.startsWith("Выходы: ")||s.startsWith("Дверь "))return roomNavigation(s,locale,i);
  var nav=/^(До этой двери )?всего (\d+) (?:шаг|шага|шагов): (.+)\.$/i.exec(s);
  if(nav){
   var tail=nav[3], more=/, и дальше$/.test(tail);
@@ -241,6 +279,15 @@ function text(s){
  if(s.includes(" № ")){
   var sign=/^(.+) № (\d+)$/.exec(s);
   if(sign && dict[sign[1]])return line(sign[1])+(lang==="zh"?sign[2]+"号":(lang==="uk"?" номер ":" number ")+sign[2]);
+ }
+ // A numbered plaque can contain several sentences inside one pair of quotes.
+ if(s.includes("Помещение ")){
+  s=s.replace(/Табличка: «Помещение (\d+)\. ([^.«»]+)\. ([^«»]+)»\.?/g,function(all,n,name,warning){
+   if(!dict[name]||!dict[warning]||!/[!?]$/.test(warning))return all;
+   if(lang==="zh")return "铭牌：“"+n+"号房间。"+line(name)+"。"+line(warning)+"”";
+   if(lang==="uk")return "Табличка: «Приміщення "+n+". "+line(name)+". "+line(warning)+"»";
+   return "Plaque: “Room "+n+". "+line(name)+". "+line(warning)+"”";
+  });
  }
  var num=numeric(s,lang);
  if(num!==s)return num;

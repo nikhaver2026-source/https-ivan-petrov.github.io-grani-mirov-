@@ -2612,3 +2612,47 @@ for (const lang of ["ru","en","uk","zh"]) {
   for(const id of ["rkb_d09","rkb_d16"]) assert.equal(record(id).split(consent).length,2,id+" "+lang);
 }
 L.settings.language="ru";
+load("js/lore.js");
+load("js/b3.js");
+load("js/office.js");
+const rootRoom = L.ROOMS.o_rootroom;
+const rootLogs = L.LORE.logs.o_rootroom;
+const exits = "Выходы: дверь впереди, 6 шагов, закрыта; проход в коридор впереди справа, 6 шагов.";
+const plaque = "Дверь впереди, открыта. Табличка: «Помещение 6. Корневая. Корень не резать!».";
+for(const lang of ["ru","en","uk","zh"]){
+  L.settings.language=lang;
+  const tr=L.i18n.text;
+  const name={ru:"Корневая",en:"Root Room",uk:"Коренева кімната",zh:"根室"}[lang];
+  assert.equal(tr(rootRoom.n),name);
+  for(const k of [0,1]){
+    const ref={note:"pclog",rt:"o_rootroom",r:rootRoom.n,k,o:""};
+    const entry=L.office.noteText(ref);
+    const old=L.office.refOld({id:"log:root",...entry});
+    assert.equal(JSON.stringify(L.office.noteText(JSON.parse(JSON.stringify(old)))),JSON.stringify(entry));
+    assert.ok(tr(entry.t).endsWith(name));
+    assert.equal(tr(entry.x),[tr(rootLogs[k]),tr(rootLogs[1-k])].join(" "));
+    assert.match(tr(entry.x),{ru:/пение.*обе стороны/,en:/singing.*both ways/,uk:/спів.*обидва боки/,zh:/歌声.*两个方向/}[lang]);
+    assert.match(tr(entry.x),{ru:/два сантиметра/,en:/two centimetres longer/,uk:/два сантиметри довшим/,zh:/还长两厘米/}[lang]);
+  }
+  assert.match(tr(plaque),{ru:/впереди, открыта.*6.*не резать!/,en:/ahead, open.*6.*Do not cut the root!/,uk:/попереду, відчинені.*6.*Корінь не різати!/,zh:/前方.*开着.*6.*严禁切断树根！/}[lang]);
+  const look=tr(exits+" Помещение: "+rootRoom.n+". "+rootRoom.desc+" Уровень 55, этаж 1.");
+  assert.ok(look.startsWith(tr(exits)) && look.includes(name));
+  assert.match(look,{ru:/тёплая река.*55.*1/,en:/warm river.*55.*1/,uk:/тепла річка.*55.*1/,zh:/温暖的河流.*55.*1/}[lang]);
+  if(lang==="en"||lang==="zh")assert.doesNotMatch(look+tr(plaque),/\p{Script=Cyrillic}/u);
+  if(lang==="ru")continue;
+  for(const [dx,dy,en,uk,zh] of [
+    [0,0,"nearby","поруч","旁边"],[0,-1,"ahead","попереду","前方"],[0,1,"behind you","позаду","后方"],
+    [-1,0,"to your left","ліворуч","左侧"],[1,0,"to your right","праворуч","右侧"],
+    [-1,-1,"ahead on the left","попереду ліворуч","左前方"],[1,-1,"ahead on the right","попереду праворуч","右前方"],
+    [-1,1,"behind you on the left","позаду ліворуч","左后方"],[1,1,"behind you on the right","позаду праворуч","右后方"]
+  ]){
+    const bearing=dx||dy?L.dirWord(dx,dy)+", 21 шаг":"рядом";
+    for(const [state,english,ukrainian,chinese] of [["открытая","open","відчинені","开着"],["закрыта","closed","зачинені","关着"],["заперта","locked","замкнені","已上锁"]]){
+      const result=tr("Выходы: дверь "+bearing+", "+state+"; проход в коридор "+bearing+".");
+      assert.equal(result.split({en,uk,zh}[lang]).length,3,result);
+      assert.ok(result.includes({en:english,uk:ukrainian,zh:chinese}[lang]),result);
+      assert.equal(result.split({en:"21 steps",uk:"21 крок",zh:"21 步"}[lang]).length,dx||dy?3:1,result);
+    }
+  }
+}
+L.settings.language="ru";
