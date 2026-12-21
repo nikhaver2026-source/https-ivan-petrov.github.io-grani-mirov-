@@ -352,6 +352,30 @@ const staticDocClues={
     uk:/Тон, шелест, крок, голос.*третій годині ночі.*опівночі.*Скоро.*Тридцять вісім.*«оро».*Почекаю.*не казала.*боксі сорок.*Папуго.*Одна сказала своє.*Щиглик/s,
     zh:/单音、窸窣声、脚步声、人声.*凌晨三点.*午夜.*快了.*三十八个.*音节“了”.*我等等.*没说过.*四十号隔间.*鹦鹉.*自己的话.*金翅雀/s
   },
+  ro_d06:{
+    ru:/Сабурова В. А.*сорок один.*первой.*Голоса-помощника нет.*Как тихо.*си, чуть ниже.*клавесин.*без камертона.*полчаса.*шесть часов.*жалко пианиста.*Трава тоже звучит.*готова.*Одна страница/s,
+    en:/V. A. Saburova.*forty-one.*version one.*No voice assistant.*How quiet.*below B natural.*harpsichord.*half an hour.*without a tuning fork.*six hours.*sorry for the pianist.*Grass makes a sound too.*Ready.*one page/s,
+    uk:/Сабурова В. А.*сорок один.*першої.*Голосу-помічника немає.*Як тихо.*Сі, трохи нижче.*клавесин.*без камертона.*пів години.*шість годин.*шкода піаніста.*Трава теж звучить.*готова.*Одна сторінка/s,
+    zh:/萨布罗娃.*四十一岁.*第一版.*没有语音助手.*好安静.*西音略低.*羽管键琴.*不用音叉.*半小时.*六个小时.*心疼弹琴的人.*草也会发出声音.*校准.*一页乐谱/s
+  },
+  ro_d07:{
+    ru:/Щеглов А. П.*пятьдесят.*третьей.*Выключить нельзя.*почерку на ключе.*Не с вами.*одного.*переносную станцию.*одиннадцатые.*женский голос.*до сорока.*не слышит.*Запрещено.*Разрешено/s,
+    en:/A. P. Shcheglov.*fifty.*version three.*can’t be switched off.*telegraph key.*not talking to you.*one person.*portable radio.*Day eleven.*woman’s voice.*forty.*can’t hear.*Forbidden.*Permitted/s,
+    uk:/Щеглов А. П.*п’ятдесят.*третьої.*Вимкнути неможливо.*телеграфному ключі.*Не з вами.*одного.*переносну радіостанцію.*Одинадцята.*жіночий голос.*до сорока.*не чують.*Заборонено.*Дозволено/s,
+    zh:/谢格洛夫.*五十岁.*第三版.*关不掉.*敲电键.*没跟您说话.*一个人.*便携式电台.*第十一天.*女人的声音.*数到四十.*听不到.*禁止.*准许/s
+  },
+  ro_d08:{
+    ru:/Ясенева Л. Ф.*пятьдесят два.*четвёртой.*не переставлять.*к Ядру.*через неделю.*шесть раз в минуту.*Не страшно.*не фиксируют.*мужу.*не отправлено.*одно своё.*готова.*подшито/s,
+    en:/L. F. Yaseneva.*fifty-two.*version four.*not to move.*to the Core.*A week later.*six times a minute.*doesn’t scare me.*detect no breathing.*husband.*not sent.*one seed of her own.*Ready.*filed/s,
+    uk:/Ясенева Л. Ф.*п’ятдесят два.*четвертої.*не переставляти.*до Ядра.*Через тиждень.*шість разів за хвилину.*Не страшно.*не фіксують.*чоловікові.*не надіслано.*одна своя насінина.*готова.*підшито/s,
+    zh:/亚谢涅娃.*五十二岁.*第四版.*别挪.*通往核心.*一周后.*每分钟六次.*我不怕.*没有检测到.*丈夫.*没有寄出.*一粒自家的种子.*校准.*归档/s
+  },
+  ro_d09:{
+    ru:/А. Ланская.*номер семь.*без модуля.*двадцать минут.*двенадцатый.*двумя дверями.*на четверть тона ниже.*двадцать второй.*улыбалась.*двадцать седьмой.*девять секунд.*тридцатый.*босые.*которой нет.*ничего не слышу.*М. Ланской/s,
+    en:/A. Lanskaya.*Seven.*without a module.*twenty minutes.*Session twelve.*two doors.*quarter tone flat.*Session twenty-two.*smiling.*Session twenty-seven.*nine seconds.*Session thirty.*Bare feet.*wall that isn’t there.*can’t hear anything.*M. Lanskoy/s,
+    uk:/А. Ланська.*номер сім.*без модуля.*двадцять хвилин.*Дванадцятий.*двома дверима.*чверть тону нижче.*Двадцять другий.*усміхалася.*Двадцять сьомий.*дев’ять секунд.*Тридцятий.*босоніж.*якої немає.*Нічого не чую.*М. Ланський/s,
+    zh:/兰斯卡娅.*七号.*不戴模块.*二十分钟.*第十二次.*两道门.*低了四分之一个全音.*第二十二次.*微笑.*第二十七次.*每九秒.*第三十次.*光着脚.*不存在的墙.*什么也听不见.*兰斯科伊/s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1346,8 +1370,21 @@ for(const [lang,quote] of Object.entries({
   }
 }
 L.settings.language="ru";
+// Check the separate paragraph read aloud as well as the complete archived entry.
+L.settings.language="uk";
+for(const id of ["ks_017","o_n02","ro_d05","ro_d09"]){
+  const q=L.library.byId(id);
+  const line=q.x.split("\n\n").find(s=>s.includes("М. Ланской") || s.includes("Марк Ланской"));
+  assert.ok(line,id);
+  for(const part of [q.x,line]){
+    const translated=L.i18n.text(part);
+    assert.ok(translated.includes("Ланський"),id);
+    assert.doesNotMatch(translated,/Ланськой/u,id);
+  }
+}
+L.settings.language="ru";
 const reflectionDocs=JSON.parse(read("tools/texts_src/lib_ro.json")).items.filter(q=>q.kind==="doc" && (staticDocClues[q.id] || q.id==="ro_d05"));
-assert.equal(reflectionDocs.length,5);
+assert.equal(reflectionDocs.length,9);
 for(const q of reflectionDocs){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   for(const level of [1,40,41,q.minL-1,q.minL,60,61,80,81,100]){
@@ -1539,6 +1576,12 @@ for (const [id,fixture] of [["ro_d05","docs"],["rc_c01","cage"],...Object.keys(s
         en:/All six times.*Cradle.*never once taught them to choose.*never did put the seventh.*quiet side on his own/s,
         uk:/Усі шість разів.*Колиска.*не навчив вибирати.*Сьомого.*не посадив.*із тихого боку сам/s,
         zh:/六次全是.*摇篮.*从来没教过他们怎么选.*始终没让七号.*自己从安静的那边/s
+      }[lang]);
+      if(id==="ro_d09") assert.match(archive().x,{
+        ru:/неправда, Марк.*тридцатом.*Не шаги.*река.*шесть раз в минуту.*в тот же вечер.*не хотела туда.*возвращался домой.*прости/s,
+        en:/isn’t true, Mark.*thirtieth.*Not footsteps.*river.*six times a minute.*that very evening.*didn’t want to go there.*coming home.*forgive me/s,
+        uk:/неправда, Марку.*тридцятому.*Не кроки.*річка.*шість разів за хвилину.*того ж вечора.*не хотіла туди.*повертався додому.*пробач/s,
+        zh:/马克.*不是真的.*第三十次.*不是脚步声.*河.*每分钟六次.*当天晚上.*不想去那边.*从那边回家.*原谅我/s
       }[lang]);
       if(id==="rka_d14") assert.match(archive().x,{
         ru:/тот же конверт.*второй лист.*без резолюции.*Через неделю.*из вивария.*общей вентиляции.*Берестовой.*к сведению.*уже поздно.*успеть/s,
