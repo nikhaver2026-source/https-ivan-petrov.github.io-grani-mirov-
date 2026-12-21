@@ -400,6 +400,24 @@ const staticDocClues={
     uk:/П’ятий дослід.*Четвертий дослід.*від третьої години назад.*Третій дослід.*Хвилину тиші.*сорок хвилин.*Другий дослід.*прийом.*За секунду.*Щиглика.*Перший дослід.*видно в оці.*Шостого досліду він не провів.*Я б відповів/s,
     zh:/第五次.*第四次.*从三点开始倒放.*第三次.*一分钟的寂静.*四十分钟.*第二次.*请回答.*一秒后.*金翅雀.*第一次.*看进一只眼睛.*没做第六次.*我会回答他/s
   },
+  ro_d14:{
+    ru:/Найда.*самка.*десяти лет.*восемь лет.*хвостом.*четыре минуты.*Ланской.*шагов.*не слышал.*нерв сохранён.*старость.*не изготовлен.*устного согласия.*не вносится/s,
+    en:/Nayda.*female.*ten years.*eight years.*tail.*Four minutes.*Lanskoy.*no other footsteps.*nerve intact.*Old age.*No specimen.*verbal consent.*not entered/s,
+    uk:/Найда.*самиця.*десяти років.*вісім років.*хвостом.*чотири хвилини.*Ланський.*кроків.*не чув.*нерв збережений.*старість.*не виготовлено.*усної згоди.*не вноситься/s,
+    zh:/奈达.*雌性.*十岁.*八年.*尾巴.*四分钟.*兰斯科伊.*没听到.*别的脚步声.*听神经完好.*年老.*未给计划博物馆制作标本.*口头同意.*不记入/s
+  },
+  ro_d15:{
+    ru:/сорок три.*девяносто процентов.*левой ключицей.*под правой.*сердце справа.*печень слева.*не выдохнутый.*сорока.*ни один.*в колбу.*в ладонь.*в столовой.*просто слышат/s,
+    en:/Forty-Three.*Ninety per cent.*left collarbone.*double’s right.*Heart on the right.*liver on the left.*never let out.*forty.*Not one.*flask.*palm.*canteen.*just hear it/s,
+    uk:/сорок три.*дев’яносто відсотків.*лівою ключицею.*під правою.*Серце праворуч.*печінка ліворуч.*не було видиху.*сорока.*не підійшов жоден.*колби.*долоню.*їдальні.*просто чують/s,
+    zh:/四十三号.*百分之九十.*左锁骨下.*右锁骨下.*心脏在右.*肝脏在左.*没有呼出来.*四十种.*一种也不合适.*培养瓶.*捂着嘴.*食堂.*只是听见了/s
+  },
+  ro_d16:{
+    ru:/сто девятая ночь.*не отражённая.*из пола в свод и из свода в пол.*сто девять.*по одному за ночь.*шесть раз в минуту.*номер четыре.*первые сутки.*Подрезано.*Отросло.*не выбрасывайте.*Посадите.*Л\. Я\./s,
+    en:/hundred and ninth night.*Not a reflection.*floor to the vault and from the vault to the floor.*hundred and nine growth rings.*One for each night.*six times a minute.*Wearer Four.*first twenty-four hours.*Pruned.*Grew back.*Don’t throw.*Plant them.*L\. Y\./s,
+    uk:/сто дев’ята ніч.*не відображена.*підлоги до склепіння й від склепіння до підлоги.*сто дев’ять.*одному за ніч.*шість разів за хвилину.*носійки номер чотири.*першу добу.*Підрізано.*Відросло.*не викидайте.*Посадіть.*Л\. Я\./s,
+    zh:/第一百零九夜.*不是镜像.*地板流向穹顶.*穹顶流向地板.*一百零九道.*每夜一道.*每分钟六次.*四号佩戴者.*头二十四小时.*已修剪.*又长出来了.*别扔.*种下去.*L\. Y\./s
+  },
   rka_d13:{
     ru:/Л-14.*первой по тринадцатую.*четыре.*не росли.*Пятая.*рвала себе стебли.*шестой по тринадцатую.*третьему месяцу.*вдвое медленнее.*шаги замирает.*голос поворачивает.*музыку цветёт.*железом и дождём.*ухо.*по ночам.*Рядом не петь.*Голованов/s,
     en:/L-14.*one to thirteen.*four failed.*fifth.*tearing its own stems.*six to thirteen.*third month.*half as fast.*footsteps it goes still.*towards a voice.*Music makes it flower.*iron and rain.*ear.*At night.*Do not sing near it.*Golovanov/s,
@@ -1407,8 +1425,8 @@ for(const id of ["ks_017","o_n02","ro_d05","ro_d09"]){
   }
 }
 L.settings.language="ru";
-const reflectionDocs=JSON.parse(read("tools/texts_src/lib_ro.json")).items.filter(q=>q.kind==="doc" && (staticDocClues[q.id] || q.id==="ro_d05"));
-assert.equal(reflectionDocs.length,13);
+const reflectionDocs=JSON.parse(read("tools/texts_src/lib_ro.json")).items.filter(q=>q.kind==="doc");
+assert.equal(reflectionDocs.length,16);
 for(const q of reflectionDocs){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
   for(const level of [1,40,41,q.minL-1,q.minL,60,61,80,81,100]){
@@ -1416,7 +1434,7 @@ for(const q of reflectionDocs){
     assert.equal(L.library.pool("doc").some(item=>item.id===q.id),level>=q.minL && level<=(q.era==="OM" ? 80 : 60),q.id+" "+level);
   }
 }
-const mechanismDocs=JSON.parse(read("tools/texts_src/lib_rm.json")).items.filter(q=>q.kind==="doc" && staticDocClues[q.id]);
+const mechanismDocs=JSON.parse(read("tools/texts_src/lib_rm.json")).items.filter(q=>q.kind==="doc");
 assert.equal(mechanismDocs.length,16);
 for(const q of mechanismDocs){
   assert.deepEqual(JSON.parse(JSON.stringify(L.library.byId(q.id))),q);
