@@ -367,10 +367,11 @@ function drawMap() {
   if (LAB.combat) LAB.combat.visibleFoes(12).forEach(function (f) { c.fillStyle = f.calm ? "#999" : "#f44"; c.fillRect(f.x * cs + 1, f.y * cs + 1, cs - 3, cs - 3); });
   c.fillStyle = "#ffd84a"; c.fillRect(G().x * cs, G().y * cs, cs - 1, cs - 1);
 }
-LAB.showCaption = function (text) {
+LAB.showCaption = function (text, speech) {
   var el = $("caption");
   if (!el) return;
   el.textContent = text;
+  el._labReplay = speech ? { text: el.textContent, speech: speech } : null;
 };
 
 /* ════════ ЭКРАНЫ ════════ */

@@ -1013,7 +1013,7 @@ var Speech = {
     }
     var live = LAB.desktop ? null : document.getElementById("liveRegion"); /* на компьютере чтец экрана не дублирует речь игры */
     if (live) { live.textContent = ""; var tt = text; requestAnimationFrame(function () { live.textContent = tt; }); }
-    if (LAB.showCaption) LAB.showCaption(text);
+    if (LAB.showCaption) LAB.showCaption(text, { prelocalized: true, speechLocale: speechLocale });
     if (!settings.speech) return;
     var now = Date.now(), full = text.replace(/\s+/g, " ").trim(), self = this;
     /* то же самое уже звучит или ждёт — второй раз не нужно */
@@ -1127,7 +1127,10 @@ var Speech = {
       later.forEach(function (l) {
         Array.prototype.push.apply(self.queue, self._items(l, Date.now(), l.keep ? 30000 : 0));
       });
-      if (later.length && LAB.showCaption) LAB.showCaption(later[later.length - 1].text);
+      if (later.length && LAB.showCaption) {
+        var last = later[later.length - 1];
+        LAB.showCaption(last.text, { prelocalized: true, speechLocale: last.speechLocale });
+      }
     }
   },
   /* Синтезатор сбоит раз за разом — говорит другой. */

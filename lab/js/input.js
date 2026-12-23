@@ -317,7 +317,10 @@ function gameGesture(g) {
 function repeatLast() {
   var el = document.getElementById("caption");
   var t = el ? el.textContent : "";
-  if (t) LAB.say(t); else LAB.say("Нечего повторять.");
+  if (t) {
+    var replay = el._labReplay;
+    LAB.say(t, replay && replay.text === t ? replay.speech : undefined);
+  } else LAB.say("Нечего повторять.");
 }
 
 /* ── КЛАВИАТУРА (компьютер, сборка для Windows) ──

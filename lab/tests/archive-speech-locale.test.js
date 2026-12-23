@@ -1038,3 +1038,45 @@ for (const era of new Set(cageCards.map(q=>q.era))) {
   }
   console.log("OK: "+era+" cage cards and authors reach each selected voice after reload");
 }
+
+vm.runInContext(fs.readFileSync(path.join(__dirname, "../js", "input.js"), "utf8"),ctx);
+lab.settings.language="uk";
+let caption={textContent:""};
+ctx.document.getElementById=id=>id==="caption"?caption:null;
+const phrase="Над російською літерою «ё» бракувало двох крапок: вийшла «е».";
+const source=lab.library.byId("c_e05");
+assert.ok(lab.i18n.text(source.x).includes(phrase));
+lab.say(phrase,{speechLocale:"uk",prelocalized:true});
+const original=finish();
+assert.ok(original.length);
+assert.ok(original.every(c=>c.voice==="uk"&&c.locale==="uk"));
+assert.equal(caption.textContent,phrase);
+lab.input.repeat();
+const replay=finish();
+assert.deepEqual(replay.map(c=>c.input),original.map(c=>c.input));
+assert.ok(replay.length && replay.every(c=>c.voice==="uk"&&c.locale==="uk"),
+  "Repeat must preserve the original Ukrainian voice and not relocalize the caption");
+
+lab.input.repeat();
+assert.ok(finish().every(c=>c.voice==="uk"&&c.locale==="uk"));
+lab.showCaption("Здесь не было русского перевода. Шёпот, съём и выход.");
+lab.input.repeat();
+const fallback=finish();
+assert.ok(fallback.length && fallback.every(c=>c.voice==="ru"&&c.locale===null));
+
+// An event held while a note is being read becomes the next repeatable caption.
+speech.noteReading = true;
+speech.reading = true;
+lab.say("Читаємо далі.", {note:true, prelocalized:true, speechLocale:"uk"});
+lab.say(phrase, {prelocalized:true, speechLocale:"uk"});
+assert.equal(speech.later.length,1);
+const deferred=finish();
+assert.ok(deferred.some(c=>c.locale==="uk"&&c.input.includes("«ё»")));
+assert.equal(caption.textContent,phrase);
+lab.input.repeat();
+assert.deepEqual(finish().map(c=>c.input),original.map(c=>c.input));
+// Only replay metadata matching the displayed text can be reused.
+caption.textContent="Шёпот, съём и выход.";
+lab.input.repeat();
+assert.ok(finish().every(c=>c.voice==="ru"&&c.locale===null));
+console.log("OK: global repeat retains the caption's locale, including deferred speech and fallback");

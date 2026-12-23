@@ -182,6 +182,154 @@ for (const language of ["ru", "en", "uk", "zh"]) {
   assert.equal(L.game.G.noteList.length,2);
 }
 
+// The annex sound books keep their sound sequences and archive identities.
+
+for (const [id, markers, missing] of [
+  ["a_b03", {
+    ru: /кап:.*Шур-шур:.*Тук-тук:.*бабушкин комод.*Мама!/s,
+    en: /Plip:.*Scritch, scratch:.*Thump, thump:.*Grandma’s chest of drawers.*Mum!/s,
+    uk: /кап:.*Шурх-шурх:.*Тук-тук:.*бабусин комод.*Мамо!/s,
+    zh: /滴答.*沙沙.*怦怦.*奶奶的抽屉柜.*妈妈！/s
+  }, [61,81]],
+  ["a_b04", {
+    ru: /Звонец скальный.*эхо.*Чечётка карнизная.*связка ключей.*гони отару вниз.*Вьюрок ледниковый.*нисходящая трель.*возможно, это вы/s,
+    en: /Rock bellbird.*echo.*Ledge redpoll.*bunch of keys.*drive the flock down.*Glacier finch.*falling trill.*It might be you/s,
+    uk: /Скельний дзвінець.*луна.*Карнизна чечітка.*в’язка ключів.*жени отару вниз.*Льодовиковий в’юрок.*спадна трель.*можливо, це ви/s,
+    zh: /岩铃鸟.*回响.*岩檐朱顶雀.*一串钥匙.*把羊赶下山.*冰川雀.*由高到低.*那个来人也许就是你/s
+  }, [61]]
+]) {
+  const book=L.library.byId(id);
+  const shelf={lib_shelf:[id]};
+  const tr=L.i18n.text;
+  for(const language of ["ru","en","uk","zh"]){
+    let menu,panel,xp=0;
+    L.settings.language=language;
+    L.ui={menu(t,items){menu=items;},note(t,x,a,opts){panel={t,x,opts};}};
+    L.game={G:{L:1,stats:{},notes:{},noteList:[]},CUR:{fl:{},fs:{}},
+      objState:()=>shelf,placeName:()=>"Shelf",gainXP(n){xp+=n;},
+      advanceTime(){},bodyApply(){}};
+    for(const level of [1,11,21,41,61,81]){
+      L.game.G.L=level;
+      assert.equal(L.library.pool("book").some(q=>q.id===id),!missing.includes(level),id+" "+level);
+    }
+    L.game.G.L=1;
+    const readAnnex=()=>L.library.act({id:"annex-sound"},{},"lib",{lib:"shelf"});
+    readAnnex();
+    assert.ok(menu[1].label.includes(tr(book.t))&&menu[1].label.includes(tr(book.a)));
+    menu[1].fn();
+    assert.match(panel.x,markers[language]);
+    assert.ok(xp>0);
+    const firstXP=xp;
+    L.game.G=JSON.parse(JSON.stringify(L.game.G));
+    assert.equal(L.game.G.noteList.length,1);
+    const src=L.game.G.noteList[0].src;
+    assert.deepEqual(src,{note:"lib",lib:id});
+    for(const lang of ["ru","en","uk","zh"]){
+      L.settings.language=lang;
+      const original=L.library.noteText(src);
+      const localized=L.library.readingDisplay(src,original)??original;
+      assert.equal(localized.t,tr(book.t));
+      assert.equal(localized.a,tr(book.a));
+      assert.equal(localized.x.replace(/\s+/g," "),tr(book.x).replace(/\s+/g," "));
+      assert.match(localized.x,markers[lang]);
+      assert.equal(tr(book.x),book.x.split("\n\n").map(tr).join("\n\n"));
+      if(lang!=="ru"){
+        for(const key of [book.t,book.a,book.x,...book.x.split("\n\n")])assert.ok(L.i18n.hasExact(key),key);
+        assert.equal(localized.speechLocale,lang);
+      }
+      readAnnex(); menu[1].fn();
+      assert.ok(panel.x.replace(/\s+/g," ").endsWith(localized.x.replace(/\s+/g," ")));
+      if(lang!=="ru")assert.equal(panel.opts.speechLocale,lang);
+      assert.equal(L.game.G.noteList.length,1);
+      assert.equal(xp,firstXP);
+    }
+  }
+}
+// Annex poetry and science fiction: speech locale and saved source must survive a switch.
+{
+  const expected = {"a_b02":[["Тетрадь в клетку","Squared Notebook","Зошит у клітинку","方格笔记本"],["Римма Осокина","Rimma Osokina","Римма Осокіна","丽玛·奥索金娜"],["«Ночной гость». Всю ночь стучался дождь в окно, и в дом впустили мы его. Он сел у печки, как давно ушедший сын, — и ничего не говорил, а только пел по вёдрам, кружкам и тазам, и каждый гвоздь в стене звенел, как будто вторил голосам. А утром — солнце, тишина, и лишь в ведёрке на крыльце дрожит последняя волна и солнце плавает в кольце.\n\n«Как узнают дом». Дом узнаешь не глазами: по скрипучей половице, по тому, как пахнет пламя, по негромкой песне спицы, по шагам отца в прихожей, по ворчанью старой печки. Он тебя узнает тоже — по шагам у самой речки. Сколько б ты ни шёл по свету, дом услышит издалёка, и калитка песню эту запоёт тебе с порога.\n\n«Ночью». Ты спишь. Я слушаю дыханье, как сторож слушает прибой. Весь мир — одно твоё молчанье и тёплый ветер над тобой. А если ты проснёшься ночью и позовёшь — я буду тут, как в книге, где последней строчкой всегда кого-то очень ждут. Пусть где-то спорят и торопят, пусть ночь гудит, как провода, — я сторожу твой тихий шёпот и не уйду. И никогда.","“Night Visitor.” All night the rain knocked at the pane, so we let it in. It sat by the stove like a son long gone. Not a word from it. It only sang across pails and mugs and basins, and every nail in the wall rang back, as if to join the voices. In the morning: sun, silence. Only in the little pail on the porch does the last ripple tremble, with the sun afloat inside its ring.\n\n“How You Know Home.” You know home without your eyes: by the creak of a board, the smell of a flame, the soft song of a knitting needle, your father’s steps in the hall, the old stove grumbling. Home knows you too, by your footfall down by the river. However far the world has taken you, home will hear you from afar, and at the threshold the little gate will sing this song to you.\n\n“At Night.” You sleep. I listen to your breathing as a watchman listens to the surf. The whole world is your silence and the warm wind above you. If you wake in the night and call, I’ll be here, as in a book whose last line always finds someone still waiting. Let people elsewhere argue and hurry; let the night hum like wires. I’ll keep watch over your quiet whisper. I won’t leave. Not ever.","«Нічний гість». Усю ніч дощ стукав у вікно, і ми впустили його до хати. Він сів біля печі, мов син, що давно пішов. І ні слова не сказав, тільки співав по відрах, кухлях і тазах, а кожен цвях у стіні дзвенів, ніби підхоплював голоси. А вранці — сонце, тиша. Лиш у відерці на ґанку тремтить остання хвиля, і сонце плаває в її кільці.\n\n«Як упізнають дім». Дім упізнаєш не очима: за скрипом мостини, за запахом полум’я, за тихою піснею спиці, за батьковими кроками в передпокої, за бурчанням старої печі. Він тебе теж упізнає — за кроками біля самої річки. Хоч скільки світом ти ходи, дім почує здалеку, і хвіртка заспіває тобі з порога цю пісню.\n\n«Уночі». Ти спиш. Я слухаю твоє дихання, як сторож слухає прибій. Увесь світ — твоє мовчання й теплий вітер над тобою. А як прокинешся вночі й покличеш, я буду тут, як у книжці, де в останньому рядку на когось завжди дуже чекають. Хай десь сперечаються й кваплять, хай ніч гуде, мов дроти, — я стережу твій тихий шепіт і не піду. Ніколи.","《夜客》。雨敲了一夜的窗，我们便放它进屋。它坐在炉边，像个离家已久的儿子，一句话也不说，只在桶里、杯里、盆里唱歌。墙上每一颗钉子都响起来，仿佛在应和。清晨，阳光，寂静。只有门廊的小桶里还颤着最后一道涟漪，太阳浮在波纹的圆圈里。\n\n《怎样认出家》。认出家不用眼睛：凭地板的吱呀声，凭火苗的气味，凭织针低低的歌，凭父亲在过道里的脚步，凭老炉子的嘟囔。家也认得你，凭你在河边的脚步。不管你在世上走过多远，家远远地就会听见你，院门会在门槛边把这支歌唱给你。\n\n《夜里》。你睡了。我听着你的呼吸，像守夜人听着海浪拍岸。整个世界只剩你的沉默，和你身上拂过的暖风。要是你夜里醒来，喊一声，我就在这儿，像一本书的最后一行，总有个人被深深地等候。任别处争吵催促，任夜像电线一样低鸣，我守着你轻轻的耳语，不会走。永远不会。"]],"a_b08":[["Маяк на обратной стороне","Beacon on the Far Side","Маяк на зворотному боці","月背灯塔"],["Всеволод Корх","Vsevolod Korkh","Всеволод Корх","弗谢沃洛德·科尔赫"],["Смотритель Ефимов жил на маяке у кратера Безмолвия шестой год. Маяк стоял на краю Луны, там, где кончаются карты, и светил кораблям, идущим от дальних рудников: три вспышки, пауза, три вспышки. Звука в пустоте нет, и Ефимов сам придумал маяку голос. Каждый вечер он прижимал ладонь к тёплой стене башни и чувствовал, как гудит в ней лампа. «Работаешь, старик», — говорил он. Башня молча работала.\n\nОднажды ночью — а ночь на Луне длится две недели — лампа погасла. Запасной не было: грузовик с запчастями опаздывал на месяц. Ефимов отключил всё, что можно, чтобы сберечь батареи, надел скафандр и сидел в темноте, слушая единственное, что было слышно, — своё дыхание в шлеме и редкие щелчки остывающего металла. Где-то в черноте шёл корабль, и на нём не знали, что маяк ослеп.\n\nТогда Ефимов взял ручной фонарь, поднялся на вершину башни и стал светить сам: три вспышки, пауза, три вспышки. Руки мёрзли даже сквозь перчатки, батарея садилась, а он считал вслух, чтобы не сбиться, и его голос звучал только для него самого. Через одиннадцать часов корабль прошёл мимо скал, мигнул в ответ бортовыми огнями и ушёл к Земле.\n\nЧерез месяц с грузовиком пришло письмо. Капитан писал: «Ваш маяк в ту ночь светил как-то иначе. Не ровно, а будто живой. Штурман клянётся, что видел, как он дышит». Ефимов прочёл письмо вслух — башне, конечно. Новая лампа загудела под ладонью. «Слышишь, старик, — сказал смотритель, — нас похвалили». И ему показалось, что башня гудит чуть громче обычного.","Yefimov was in his sixth year as keeper of the beacon at Silence Crater. It stood on the edge of the Moon, where the charts ran out, and signalled ships coming in from the distant mines: three flashes, a pause, three flashes. There is no sound in a vacuum, so Yefimov made up a voice for his beacon. Every evening he pressed his palm against the tower’s warm wall and felt the hum of the lamp. “Still working, old friend,” he would say. The tower worked on in silence.\n\nOne night—and on the Moon a night lasts two weeks—the lamp went out. There was no spare. The cargo hauler bringing parts was a month late. Yefimov shut down everything he could to save the batteries, put on his suit and sat in the dark. The only sounds were his breathing inside the helmet and the odd tick of cooling metal. Out there in the black, a ship was on its way. No one aboard knew the beacon had gone dark.\n\nSo Yefimov took a hand torch, climbed to the top of the tower and sent the signal himself: three flashes, a pause, three flashes. His hands grew cold even through the gloves, the battery was running down, and he counted out loud to keep his place. His voice was for his ears alone. Eleven hours later the ship cleared the rocks, blinked its running lights in reply and headed for Earth.\n\nA month later a letter came with the hauler. The captain wrote: “Your beacon shone differently that night. Not as steadily. It was almost as if it were alive. The navigator swears he saw it breathing.” Naturally, Yefimov read the letter aloud to the tower. The new lamp hummed beneath his palm. “Hear that, old friend?” the keeper said. “They liked our work.” And the tower seemed to hum a little louder than usual.","Доглядач Єфімов шостий рік жив на маяку біля кратера Безмовності. Маяк стояв на краю Місяця, там, де кінчаються карти, і світив кораблям, що йшли з далеких копалень: три спалахи, пауза, три спалахи. У порожнечі звуку немає, тож Єфімов сам вигадав маякові голос. Щовечора він притискав долоню до теплої стіни вежі й відчував, як у ній гуде лампа. «Працюєш, старий», — казав він. Вежа мовчки працювала.\n\nОднієї ночі — а ніч на Місяці триває два тижні — лампа згасла. Запасної не було: вантажівка із запчастинами запізнювалася на місяць. Єфімов вимкнув усе, що міг, аби зберегти заряд, надягнув скафандр і сидів у темряві. Було чути тільки власне дихання в шоломі та поодинокі клацання металу, що холонув. Десь у пітьмі летів корабель, і на борту не знали, що маяк осліп.\n\nТоді Єфімов узяв ручний ліхтарик, піднявся на верхівку вежі й сам почав подавати сигнал: три спалахи, пауза, три спалахи. Руки мерзли навіть у рукавицях, батарея сідала, а він рахував уголос, щоб не збитися. Свій голос чув тільки він. Через одинадцять годин корабель минув скелі, блимнув у відповідь бортовими вогнями й полетів до Землі.\n\nЧерез місяць вантажівка привезла листа. Капітан писав: «Ваш маяк тієї ночі світив якось інакше. Не рівно, а наче живий. Штурман запевняє, що бачив, як він дихає». Єфімов прочитав листа вголос — вежі, звісно. Нова лампа загуділа під долонею. «Чуєш, старий, — сказав доглядач. — Нас похвалили». І йому здалося, що вежа гуде трохи голосніше, ніж завжди.","这是叶菲莫夫住在寂静陨石坑旁灯塔里的第六年。灯塔立在月球的边沿，再往前，地图上就没路了。它给从远处矿区驶来的飞船打信号：闪三下，停一停，再闪三下。真空里没有声音，叶菲莫夫就自己给灯塔想了个声音。每天晚上，他把手掌贴在温热的塔壁上，感受灯在里面嗡嗡振动。“还在干活呀，老伙计。”他说。灯塔一声不吭地干着活。\n\n有一夜——月球上的一夜有两个星期那么长——灯灭了。没有备用灯，送零件的货船已经晚了一个月。叶菲莫夫关掉能关的一切，好省下电池的电，穿上航天服，坐在黑暗里。能听到的只有头盔里自己的呼吸，还有金属冷却时偶尔发出的一两声轻响。漆黑中有一艘飞船正驶来，船上没人知道灯塔已经瞎了。\n\n于是叶菲莫夫拿了把手电筒，爬上塔顶，自己打起信号：闪三下，停一停，再闪三下。隔着手套，手还是冻得发僵，电池也快没电了。他怕数错，就大声数，只有自己听得见。十一小时后，飞船绕过岩石，闪了闪舷灯作答，驶向地球。\n\n一个月后，货船带来一封信。船长写道：“那天夜里，你的灯塔亮得跟平时不一样。不那么稳，倒像是活的。领航员发誓说，他看见它在呼吸。”叶菲莫夫把信念出了声，当然，是念给塔听的。新灯在他掌下嗡嗡作响。“听见没，老伙计？”守塔人说，“他们夸咱们呢。”他觉得，灯塔的嗡鸣比平时响了一点。"]]};
+  for (const [start,language] of ["ru","en","uk","zh"].entries()) {
+    let menu,panel,xp=0,calm=0;
+    const shelf={lib_shelf:[]};
+    L.ui={menu(t,items){menu=items;},note(t,x,_a,opts){panel={t,x,opts};}};
+    L.game={G:{L:1,lib:{read:{},cnt:{}},notes:{},noteList:[],stats:{}},CUR:{fl:{},fs:{}},advanceTime(){},gainXP(n){xp+=n;},bodyApply(d){calm+=d.neuro;},objState(){return shelf;},placeName(){return "Shelf";}};
+    const open=()=>L.library.act({id:"annex-far-side"},{},"lib",{lib:"shelf"});
+    function readEdition(id,i) {
+      const [titles,names,bodies]=expected[id];
+      shelf.lib_shelf=[id];
+      open();assert.ok(menu[1].label.includes(titles[i]) && menu[1].label.includes(names[i]));
+      menu[1].fn();
+      assert.ok(panel.t.includes(titles[i]));
+      assert.ok(panel.x.replace(/\s+/gu," ").includes(bodies[i].replace(/\s+/gu," ")), `${id} ${i} body: ${panel.x.slice(0,180)} … ${panel.x.slice(-260)}`);
+      if(i!==0) assert.equal(panel.opts.speechLocale,["ru","en","uk","zh"][i]);
+    }
+    L.settings.language=language;
+    for(const id of Object.keys(expected)) {
+      assert.ok(L.library.pool("book").some(b=>b.id===id));
+      const b=L.library.byId(id);
+      assert.ok([b.t,b.a,b.x,...b.x.split("\n\n")].every(key=>L.i18n.hasExact(key)));
+      assert.equal(L.i18n.text(b.x),b.x.split("\n\n").map(t=>L.i18n.text(t)).join("\n\n"));
+      readEdition(id,start);
+    }
+    assert.equal(L.game.G.noteList.length,2);
+    assert.ok(xp>0);assert.equal(calm,-22);
+    const firstXP=xp;
+    L.game.G=JSON.parse(JSON.stringify(L.game.G));
+    const next=(start+1)%4;
+    L.settings.language=["ru","en","uk","zh"][next];
+    for(const [id,[titles,names,bodies]] of Object.entries(expected)){
+      const src=L.game.G.noteList.find(n=>n.src.lib===id).src;
+      const raw=L.library.noteText(src),out=L.library.readingDisplay(src,raw)||raw;
+      assert.equal(out.t,titles[next]);assert.equal(out.a,names[next]);assert.equal(out.x.replace(/\s+/gu," "),bodies[next].replace(/\s+/gu," "));
+      readEdition(id,next);
+    }
+    assert.equal(xp,firstXP);assert.equal(calm,-22);assert.equal(L.game.G.noteList.length,2);
+  }
+}
+// Two annex volumes: exact authored rows and language-neutral saved source.
+{
+ const expected = {"a_b09":[["Как писать письма, которых ждут","How to Write Letters People Look Forward To","Як писати листи, на які чекають","怎样写一封让人盼着收到的信"],["Изольда Перова","Izolda Perova","Ізольда Перова","伊佐尔达·佩罗娃"],["Урок первый. Начинайте не с себя. «У меня всё хорошо» — самая пустая фраза на свете: её пишут и счастливые, и несчастные. Начните с того, что вы увидели или услышали сегодня. С воробья на подоконнике, с соседа, который опять поёт в ванной, с запаха свежего хлеба в булочной. Тот, кому вы пишете, ждёт не отчёта. Он хочет хотя бы на минуту оказаться рядом с вами.\n\nУрок второй. Пишите звуками. Глаза читателя заняты вашими строчками, а слух его свободен — займите и его. Скрип калитки, гудок поезда вдалеке, дождь по стеклу, ворчание закипающего чайника. Одна такая подробность стоит страницы описаний. Вот хороший пример из письма моряка матери: «Ночью было так тихо, что я слышал, как ты меня ждёшь».\n\nУрок третий. Заканчивайте вопросом. Письмо без вопроса — как дверь без ручки: на него трудно ответить. Спросите о чём-нибудь маленьком и настоящем: зацвела ли черёмуха под окном, нашлась ли кошка, удался ли пирог. И никогда не пишите «не жди ответа». Ответа ждут всегда, даже когда говорят, что не ждут.\n\nНа полях этой страницы кто-то написал карандашом: «Про погоду писать нечего, про работу нельзя, про то, где я, тоже нельзя. Остаются звуки. Хорошо, что их у нас много». Чуть ниже, другим почерком, приписано: «Напиши ей про кота. Про кота можно». А в самом низу, совсем мелко, третьей рукой: «Написал про кота. Она ответила длинным письмом. Спасибо».","Lesson one. Don’t start with yourself. “I’m doing fine” is the emptiest phrase in the world: happy people write it, and so do unhappy people. Start with something you saw or heard today. The sparrow on the windowsill, the neighbour singing in the bathroom again, the smell of fresh bread at the bakery. The person you’re writing to isn’t waiting for a report. They just want to be there beside you, even for a minute.\n\nLesson two. Write in sounds. Your reader’s eyes are busy with your words, but their ears are free. Give them something to hear. The creak of a gate, a distant train whistle, rain on glass, the grumble of a kettle coming to the boil. One detail like that is worth a page of description. Here’s a good example from a sailor’s letter to his mother: “It was so quiet last night I could hear you waiting for me.”\n\nLesson three. End with a question. A letter without a question is like a door without a handle: it’s hard to answer. Ask about something small and real. Has the bird cherry outside the window blossomed? Did the cat turn up? Did the pie come out well? And never write, “Don’t expect a reply.” People always wait for one, even when they say they don’t.\n\nSomeone wrote in pencil in the margin of this page: “Nothing to say about the weather. Can’t write about work or where I am. That leaves sounds. Good thing we have plenty of those.” A little lower, in a different hand: “Tell her about the cat. You can write about the cat.” And at the very bottom, in a third hand, quite tiny: “I wrote about the cat. She sent a long letter back. Thanks.”","Урок перший. Не починайте із себе. «У мене все добре» — найпорожніша фраза на світі: її пишуть і щасливі, і нещасні. Почніть із того, що сьогодні побачили або почули. З горобця на підвіконні, із сусіда, який знову співає у ванній, із запаху свіжого хліба в пекарні. Той, кому ви пишете, чекає не звіту. Він хоче хоча б на хвилину опинитися поруч із вами.\n\nУрок другий. Пишіть звуками. Очі читача зайняті вашими рядками, а слух вільний — дайте йому щось почути. Рипіння хвіртки, далекий гудок потяга, дощ по шибці, бурчання чайника, що от-от закипить. Одна така подробиця варта цілої сторінки описів. Ось вдалий приклад із листа моряка до матері: «Уночі було так тихо, що я чув, як ти на мене чекаєш».\n\nУрок третій. Закінчуйте запитанням. Лист без запитання — як двері без ручки: на нього важко відповісти. Запитайте про щось мале й справжнє: чи зацвіла черемха під вікном, чи знайшлася кішка, чи вдався пиріг. І ніколи не пишіть «не чекай відповіді». Відповіді чекають завжди, навіть коли кажуть, що не чекають.\n\nНа полях цієї сторінки хтось написав олівцем: «Про погоду писати нічого, про роботу не можна, про те, де я, теж не можна. Лишаються звуки. Добре, що їх у нас багато». Трохи нижче іншим почерком дописано: «Напиши їй про кота. Про кота можна». А в самому низу, зовсім дрібно, третьою рукою: «Написав про кота. Вона відповіла довгим листом. Дякую».","第一课。别从自己说起。“我一切都好”是世上最空洞的一句话：过得好的人这么写，过得不好的人也这么写。从今天看到或听到的事写起吧。比如窗台上的麻雀、又在浴室里唱歌的邻居，或者面包店里新出炉的面包香。收信人等的不是一份汇报。哪怕只有一分钟，对方也想像是坐在你身边。\n\n第二课。把声音写进信里。读信人的眼睛忙着看你写的字，耳朵却还空着，也给耳朵一点东西吧。小门的吱呀声、远处火车的汽笛、雨点打在玻璃上的声音、快烧开的水壶咕嘟作响。一个这样的细节，抵得上一整页描写。一个水手写给母亲的信里有句好话：“夜里静得很，我都能听见你在等我。”\n\n第三课。结尾问个问题。没有问题的信就像没有把手的门，让人不知道怎么回。问一件小小的、实实在在的事：窗外的稠李开花了吗？猫找到了吗？馅饼烤得怎么样？千万别写“不用等回信”。人总会等回信的，嘴上说不等也一样。\n\n这页的空白处有人用铅笔写道：“天气没什么可写，工作不能写，人在哪儿也不能写。只剩下声音了。还好我们这儿声音多。”稍往下，有人用另一种笔迹补了一句：“写信告诉她猫的事吧。猫可以写。”最底下还有第三种笔迹，字小得很：“写了猫的事。她回了我一封很长的信。谢谢。”"]],"a_b10":[["Загадки для долгой дороги","Riddles for the Long Road","Загадки для довгої дороги","长途路上的谜语"],["Собрал Евсей Кривоносов","Collected by Yevsey Krivonosov","Зібрав Євсей Кривоносов","叶夫谢伊·克里沃诺索夫辑录"],["От собирателя. Эти загадки я записывал в поездах, на переправах и у костров, от попутчиков, которые не называли своих имён. Загадывайте их в дороге, когда за окном темно и говорить больше не о чем. Загадка первая: без языка, а отвечает, без рук, а всё назад отдаёт, в лесу живёт и в горах живёт, а увидеть его никто не может. Загадка вторая: чем больше из неё берёшь, тем больше она становится.\n\nЗагадка третья: её нельзя увидеть и нельзя потрогать, но стоит назвать её по имени — и её уже нет. Загадка четвёртая: ходят всю жизнь, а с места не сходят, стучат, а в дверь не просятся. Загадка пятая: один говорит, двое глядят, двое слушают. Загадка шестая: сам не видит, а другим дорогу кажет. Загадка седьмая: по крыше ходит, а ног не имеет, в окно стучит, а войти не смеет. Загадка восьмая: днём и ночью стучит, а никто ему не отворяет.\n\nОтгадки. Первая — эхо. Вторая — яма. Третья — тишина. Четвёртая — часы. Пятая — язык, глаза и уши. Шестая — фонарь, хотя один старый моряк уверял меня, что маяк, и я не стал с ним спорить. Седьмая — дождь. Восьмая — сердце. Если на восьмую вы ответили «часы», не огорчайтесь: так отвечает почти каждый. Часы и сердце — родня, только сердце не нужно заводить.","A note from the collector. I wrote these riddles down on trains, at crossings and by campfires, from fellow travellers who never gave their names. Ask them on the road when it’s dark outside and there’s nothing left to talk about. First riddle: it has no tongue yet it answers, no hands yet it gives everything back. It lives in the woods and in the mountains, but no one can see it. Second riddle: the more you take out of it, the bigger it gets.\n\nThird riddle: you can’t see it or touch it, but say its name and it’s gone. Fourth riddle: it goes its whole life without moving from its spot, and it ticks without asking to come in. Fifth riddle: one speaks, two look and two listen. Sixth riddle: it cannot see, yet it shows others the way. Seventh riddle: it walks the roof without feet and knocks at the window but dares not enter. Eighth riddle: it knocks night and day, but no one opens the door.\n\nAnswers. First, an echo. Second, a hole. Third, silence. Fourth, a clock. Fifth, the tongue, the eyes and the ears. Sixth, a lantern, though an old sailor swore it was a lighthouse, and I didn’t argue. Seventh, rain. Eighth, the heart. If you said “a clock” to the eighth one, don’t worry. Almost everyone does. Clocks and hearts are kin, except you don’t have to wind a heart.","Від збирача. Ці загадки я записував у потягах, на переправах і біля вогнищ від попутників, які не називали своїх імен. Загадуйте їх у дорозі, коли за вікном темно й говорити більше нема про що. Перша загадка: без язика, а відповідає, без рук, а все назад віддає, у лісі живе й у горах живе, а побачити його ніхто не може. Друга загадка: що більше з неї береш, то більшою вона стає.\n\nТретя загадка: її не можна побачити й не можна торкнутися, але варто назвати її на ім’я — і її вже немає. Четверта загадка: ходить усе життя, а з місця не рушає, стукає, а у двері не проситься. П’ята загадка: один говорить, двоє дивляться, двоє слухають. Шоста загадка: сам не бачить, а іншим дорогу показує. Сьома загадка: по даху ходить, а ніг не має, у вікно стукає, а зайти не сміє. Восьма загадка: вдень і вночі стукає, а ніхто йому не відчиняє.\n\nВідгадки. Перша — відлуння. Друга — яма. Третя — тиша. Четверта — годинник. П’ята — язик, очі й вуха. Шоста — ліхтар, хоча один старий моряк запевняв мене, що маяк, і я не став із ним сперечатися. Сьома — дощ. Восьма — серце. Якщо на восьму ви відповіли «годинник», не засмучуйтеся: так відповідає майже кожен. Годинник і серце — рідня, тільки серце не треба заводити.","编者的话。这些谜语是我在火车上、渡口和篝火旁记下来的，都是同行的旅人讲的，他们没留下姓名。赶路时，如果窗外一片漆黑，话又说完了，就出几道吧。第一道：没有舌头却会回答，没有双手却什么都能还给你。它住在树林里，也住在山里，可谁也看不见它。第二道：从它里面拿走的越多，它就变得越大。\n\n第三道：看不见，也摸不着，可只要喊出它的名字，它就不见了。第四道：一辈子都在走，却从不挪地方；敲得响，却不是来叫门的。第五道：一个说，两个看，两个听。第六道：自己看不见，却能给别人指路。第七道：没有脚，却在屋顶上走；敲窗户，却不敢进来。第八道：白天黑夜都在敲，却没人给它开门。\n\n谜底。第一道是回声。第二道是坑。第三道是寂静。第四道是钟。第五道是舌头、眼睛和耳朵。第六道是提灯，不过有个老水手硬说是灯塔，我没有跟他争。第七道是雨。第八道是心脏。第八道要是答了“钟”，也别懊恼，几乎人人都这么答。钟和心脏是亲戚，只不过心脏不用上发条。"]]};
+ for (const [start, language] of ["ru","en","uk","zh"].entries()) {
+  let menu,panel,xp=0,neuro=0;
+  const shelf={lib_shelf:[]};
+  L.ui={menu(t,items){menu=items;},note(t,x,_a,opts){panel={t,x,opts};}};
+  L.game={G:{L:1,lib:{read:{},cnt:{}},notes:{},noteList:[],stats:{}},CUR:{fl:{},fs:{}},
+    advanceTime(){},gainXP(n){xp+=n;},bodyApply(d){neuro+=d.neuro;},objState(){return shelf;},placeName(){return "Shelf";}};
+  const normalized=s=>s.replace(/\s+/gu," ");
+  function readEdition(id,i) {
+    const [titles,names,bodies]=expected[id];
+    shelf.lib_shelf=[id];
+    L.library.act({id:"annex-letters-road"},{},"lib",{lib:"shelf"});
+    assert.ok(menu[1].label.includes(titles[i]) && menu[1].label.includes(names[i]));
+    menu[1].fn();
+    assert.ok(panel.t.includes(titles[i]));
+    assert.ok(normalized(panel.x).includes(normalized(bodies[i])), id+" "+i);
+    if(i!==0) assert.equal(panel.opts.speechLocale,["ru","en","uk","zh"][i]);
+  }
+  L.settings.language=language;
+  for(const id of Object.keys(expected)){
+    assert.ok(L.library.pool("book").some(b=>b.id===id));
+    const b=L.library.byId(id);
+    for(const k of [b.t,b.a,b.x,...b.x.split("\n\n")]) assert.ok(L.i18n.hasExact(k),id);
+    assert.equal(L.i18n.text(b.x),b.x.split("\n\n").map(t=>L.i18n.text(t)).join("\n\n"));
+    readEdition(id,start);
+  }
+  assert.equal(L.game.G.noteList.length,2);
+  assert.ok(xp>0);assert.equal(neuro,-26);
+  const initialXP=xp;
+  L.game.G=JSON.parse(JSON.stringify(L.game.G));
+  const next=(start+1)%4;
+  L.settings.language=["ru","en","uk","zh"][next];
+  for(const [id,[titles,names,bodies]] of Object.entries(expected)){
+    const src=L.game.G.noteList.find(n=>n.src.lib===id).src;
+    const raw=L.library.noteText(src),out=L.library.readingDisplay(src,raw)||raw;
+    assert.equal(out.t,titles[next]);assert.equal(out.a,names[next]);
+    assert.equal(normalized(out.x),normalized(bodies[next]));
+    readEdition(id,next);
+  }
+  assert.equal(xp,initialXP);assert.equal(neuro,-26);assert.equal(L.game.G.noteList.length,2);
+ }
+}
 for(const id of ["c_b01","c_b02","c_b03","c_b04","c_b05","c_b06","c_b07","c_b08","c_b09","c_b10","c_b11","c_b12","c_b13","c_b14","c_b15","c_b16","c_b17","c_b18","c_b19","c_b20","c_b21","c_b22","c_b23","c_b24","i_b01","i_b02","i_b03","i_b04","i_b05","i_b06","i_b07","i_b08","i_b09","i_b10","i_b11","i_b12","i_b13","i_b14","i_b15","i_b16","i_b17","i_b18","i_b19","i_b20","i_b21","i_b22","o_b01","o_b02","o_b03","o_b04","o_b05","o_b06","o_b07","o_b08","o_b09","o_b10","o_b11","o_b12","o_b13","o_b14","o_b15","o_b16","o_b17","o_b18","o_b19","o_b20","o_b21","o_b22","o_b23","o_b24","m_b01","m_b02","m_b03","m_b04","m_b05","m_b06","m_b07","m_b08","m_b09","m_b10","m_b11","m_b12","m_b13","m_b14","m_b15","m_b16","m_b17","m_b18","m_b19","m_b20","m_b21","m_b22","m_b23","m_b24","p_b01","p_b02","p_b03","p_b04","p_b05","p_b06","p_b07","p_b08","p_b09","p_b10","p_b11","p_b12","p_b13","p_b14","p_b15","p_b16","p_b17","p_b18","p_b19","p_b20","p_b21","p_b22"]){
   const book = L.LIB.items.find(q=>q.id===id);
   const post = L.LIB.items.find(q=>q.kind==="photo" && q.x.includes("Назовёт седьмой"));

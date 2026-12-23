@@ -241,8 +241,60 @@ function roomNavigation(s,locale,i){
  }
  return ["Exits: ","Виходи: ","出口："][i]+out.join(locale==="zh"?"。":"; ")+(locale==="zh"?"。":".");
 }
+/* Exact generated pressure-puzzle sentences, including the same tank letters
+   in the condition, controls and feedback. Internal tank IDs stay unchanged. */
+function valveSentence(s,lang,i){
+ var id=function(x){return i===1?x:"ABCD"["АБВГ".indexOf(x)];};
+ var tank=function(x){return ["tank "+id(x),"бак "+id(x),id(x)+" 罐"][i];};
+ var end=i===2?"。":".", join=i===2?"，":", ";
+ var names=function(s){return s.replace(/[АБВГ]/g,id);};
+ var effects=function(s){return s.replace(/в баке ([АБВГ]) (плюс|минус) (\d+)/g,function(_,t,sign,n){
+  return [tank(t)+" "+(sign==="плюс"?"plus":"minus")+" "+n,"у баку "+id(t)+" "+(sign==="плюс"?"плюс":"мінус")+" "+n,tank(t)+(sign==="плюс"?" 加 ":" 减 ")+n][i];
+ });};
+ var m=/^Баки: ([АБВГ](?:, [АБВГ])+)\.$/.exec(s);
+ if(m)return ["Tanks: ","Баки: ","罐："][i]+names(m[1])+end;
+ m=/^(Давление по манометрам сейчас|Нужно): (в баке [АБВГ] — \d+(?:(?:, | и )в баке [АБВГ] — \d+)*)\.$/.exec(s);
+ if(m)return (m[1]==="Нужно"?["Target pressure: ","Потрібний тиск: ","目标压力："]:["Current gauge readings: ","Поточні покази манометрів: ","当前压力读数："])[i]+m[2].split(/, | и /).map(function(t){var x=/в баке ([АБВГ]) — (\d+)/.exec(t);return tank(x[1])+": "+x[2];}).join(join)+end;
+ m=/^Клапаны: (клапан \d+ — в баке .+)\.$/.exec(s);
+ if(m)return ["Valves: ","Клапани: ","阀门："][i]+m[1].replace(/клапан (\d+) — /g,function(_,n){return ["valve "+n+": ","клапан "+n+": ","阀门 "+n+"："][i];}).split("; ").map(effects).join(i===2?"；":"; ")+end;
+ m=/^Если давление нигде не упадёт ниже нуля, но хотя бы в одном баке превысит (\d+), сработает аварийный сброс: все клапаны закроются, а давление вернётся к исходному\.$/.exec(s);
+ if(m)return ["If no tank would go below zero but any tank would go above "+m[1]+", the system resets: all valves close and pressure returns to its starting values.","Якщо тиск у жодному баку не впаде нижче нуля, але в будь-якому перевищить "+m[1]+", спрацює аварійне скидання: усі клапани закриються, а тиск повернеться до початкових значень.","如果没有罐的压力会降到零以下，但有罐的压力会超过 "+m[1]+"，系统就会紧急复位：所有阀门关闭，压力恢复到初始值。"][i];
+ m=/^Клапан (\d+): (в баке .+) — (открыт|закрыт)$/.exec(s);
+ if(m)return ["Valve "+m[1]+": ","Клапан "+m[1]+": ","阀门 "+m[1]+"："][i]+effects(m[2])+" — "+(m[3]==="открыт"?["open","відкрито","开启"]:["closed","закрито","关闭"])[i];
+ m=/^Клапан (\d+) (открыт|закрыт)\.$/.exec(s);
+ if(m)return ["Valve "+m[1]+" "+(m[2]==="открыт"?"opened":"closed")+".","Клапан "+m[1]+(m[2]==="открыт"?" відкрито.":" закрито."),"阀门 "+m[1]+(m[2]==="открыт"?" 已开启。":" 已关闭。")][i];
+ m=/^Давление: ((?:[АБВГ] — \d+)(?:, [АБВГ] — \d+)*)\.$/.exec(s);
+ if(m)return ["Pressure: ","Тиск: ","压力："][i]+m[1].replace(/([АБВГ]) — (\d+)/g,function(_,t,n){return tank(t)+": "+n;})+end;
+ m=/^Давление: ((?:бак [АБВГ] — \d+, нужно \d+)(?:; бак [АБВГ] — \d+, нужно \d+)*)\.$/.exec(s);
+ if(m)return ["Pressure: ","Тиск: ","压力："][i]+m[1].replace(/бак ([АБВГ]) — (\d+), нужно (\d+)/g,function(_,t,n,g){return tank(t)+": "+n+["; target ","; потрібно ","，目标 "][i]+g;})+end;
+ m=/^Давление в баках: ((?:[АБВГ] \d+ из \d+)(?:, [АБВГ] \d+ из \d+)*)$/.exec(s);
+ if(m)return ["Tank pressure: ","Тиск у баках: ","各罐压力："][i]+m[1].replace(/([АБВГ]) (\d+) из (\d+)/g,function(_,t,n,g){return tank(t)+": "+n+[" of "," із "," / "][i]+g;});
+ m=/^Открыт(?:ы)? клапан(?:ы)? (\d+(?:(?:, | и )\d+)*)\.$/.exec(s);
+ if(m)return ["Open valves: ","Відкриті клапани: ","已开启阀门："][i]+m[1].replace(/ и /g,join)+end;
+ m=/^Клапан не (закрыть|открыть): в баке ([АБВГ]) всего (\d+), ниже нуля давление не опустить\.$/.exec(s);
+ if(m)return ["Cannot "+(m[1]==="закрыть"?"close":"open")+" the valve: "+tank(m[2])+" has only "+m[3]+". Pressure cannot go below zero.","Не можна "+(m[1]==="закрыть"?"закрити":"відкрити")+" клапан: у баку "+id(m[2])+" лише "+m[3]+". Тиск не може впасти нижче нуля.","无法"+(m[1]==="закрыть"?"关闭":"开启")+"阀门："+tank(m[2])+"的压力只有 "+m[3]+"，不能降到零以下。"][i];
+ m=/^Бак ([АБВГ]): давление (\d+) при пределе (\d+)\.$/.exec(s);
+ if(m)return [tank(m[1])+": pressure "+m[2]+", limit "+m[3]+".",tank(m[1])+": тиск "+m[2]+", межа "+m[3]+".",tank(m[1])+"：压力 "+m[2]+"，上限 "+m[3]+"。"][i];
+ m=/^Бак ([АБВГ]): давление (\d+), а нужно (\d+)\.$/.exec(s);
+ if(m)return [tank(m[1])+": pressure "+m[2]+", target "+m[3]+".",tank(m[1])+": тиск "+m[2]+", потрібно "+m[3]+".",tank(m[1])+"：压力 "+m[2]+"，目标 "+m[3]+"。"][i];
+ return s;
+}
 function numeric(s,locale){
  var i=codes.indexOf(locale)-1;
+ var valve=valveSentence(s,locale,i); if(valve!==s)return valve;
+ var attempts=/^Осталось попыток: (\d+)\.$/.exec(s);
+ if(attempts)return ["Attempts remaining: "+attempts[1]+".","Залишилося спроб: "+attempts[1]+".","剩余尝试次数："+attempts[1]+"。"][i];
+ // Sliding board instructions: preserve generated counts and tile positions.
+ var grid=/^На щите управления рамка: (\d+) ряда по (\d+) ячейки\.$/.exec(s);
+ if(grid)return ["The control panel has a board with "+grid[1]+" rows of "+grid[2]+" cells each.","На щиті керування рамка: "+grid[1]+" ряди по "+grid[2]+" клітинки.","控制面板上的棋盘有"+grid[1]+"行，每行"+grid[2]+"格。"][i];
+ var lim=/^Лимит сдвигов: (\d+)\.$/.exec(s);
+ if(lim)return ["Move limit: "+lim[1]+".","Ліміт ходів: "+lim[1]+".","步数上限："+lim[1]+"。"][i];
+ var board=/^(Сейчас: |Нужно: |Рамка в начальном положении: )((?:ряд \d+ — (?:\d+|пусто)(?:, (?:\d+|пусто))*(?:; |(?=\.)))+)\.$/.exec(s);
+ if(board){
+  var lead={"Сейчас: ":["Current layout: ","Поточне розташування: ","当前布局："],"Нужно: ":["Target layout: ","Потрібне розташування: ","目标布局："],"Рамка в начальном положении: ":["Starting layout: ","Початкове розташування: ","初始布局："]}[board[1]][i];
+  var rows=board[2].replace(/ряд (\d+) — /g,function(_,n){return ["row "+n+": ","ряд "+n+": ","第"+n+"行："][i];}).replace(/пусто/g,["empty","порожньо","空"][i]);
+  return lead+rows+(locale==="zh"?"。":".");
+ }
  // Journal entries stay in Russian in the save and follow the active language on replay.
  var blueprint=/^День (\d+), (\d\d:\d\d) — Схема: «(.+)» — Схема — из книги «(.+)»\.$/.exec(s);
  if(blueprint && dict[blueprint[3]] && dict[blueprint[4]]){
