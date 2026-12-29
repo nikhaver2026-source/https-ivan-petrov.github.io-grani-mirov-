@@ -39,12 +39,11 @@ adb shell input keyevent 66
 sleep 2
 adb shell input keyevent 66
 sleep 3
-adb shell input keyevent 19
 sleep 2
 snap oldgame
 adb shell am force-stop "$pkg"
 adb install -r signed.apk
-adb shell dumpsys package "$pkg" | grep -F 'versionName=1.4.0 Release'
+adb shell dumpsys package "$pkg" | grep -F 'versionName=1.5.0 Release'
 adb shell am start -W -n "$pkg/com.lapa.resonance.MainActivity"
 sleep 12
 adb shell pidof "$pkg" || { adb logcat -b crash -d |tail -10;exit 1; }
@@ -55,7 +54,14 @@ snap selection
 adb shell input keyevent 66
 sleep 3
 snap resumed
-adb shell input swipe 370 1500 370 430 4800
+adb shell input swipe 890 1250 220 1250 130
+sleep 1
+adb shell input keyevent 21 21 21 21 21 21 21 21 21 21 21 21
+sleep 2
+snap platform
+adb shell input keyevent 21 21 21 21 21 21 21 21 21 21 21 21
+sleep 1
+adb shell input keyevent 19 19 19 19 19 19 19 19 19 19
 sleep 1
 snap door
 adb shell input keyevent 66
@@ -69,12 +75,12 @@ if ! tesseract --list-langs 2>/dev/null |grep -q rus; then
  sudo apt-get -qq install -y tesseract-ocr-rus tesseract-ocr >/dev/null 2>&1 || true
 fi
 if tesseract --list-langs 2>/dev/null |grep -q rus; then
- for k in oldmenu oldgame upgraded selection resumed door chapter;do tesseract "$k.png" "$k" -l rus --psm 6 2>/dev/null || true;done
+ for k in oldmenu oldgame upgraded selection resumed platform door chapter;do tesseract "$k.png" "$k" -l rus --psm 6 2>/dev/null || true;done
  python3 - <<'PY'
 from pathlib import Path
-for k in ['oldmenu','oldgame','upgraded','selection','resumed','door','chapter']:
+for k in ['oldmenu','oldgame','upgraded','selection','resumed','platform','door','chapter']:
  s=Path(k+'.txt').read_text().lower()
- print('UI_CHECK',k, 'menu', 'настройк' in s, 'continue', 'продолж' in s, 'forest','опушк' in s,'door','дверь' in s,'lift','проходн' in s,'gestures','двойной тап' in s)
+ print('UI_CHECK',k, 'menu', 'настройк' in s, 'continue', 'продолж' in s, 'forest','опушк' in s,'door','дверь' in s,'stop','остановк' in s,'bus','подножк' in s or 'нулевой рейс' in s,'gestures','двойной тап' in s)
  assert 'не удалось открыть' not in s
 PY
 fi
