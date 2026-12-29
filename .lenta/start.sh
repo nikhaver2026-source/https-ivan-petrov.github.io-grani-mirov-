@@ -32,6 +32,30 @@ s=open('device.xml').read()
 print('WebView:', 'WebView' in s,'menu:', 'Настройки' in s,'main:', 'история' in s,'error:', 'Не удалось открыть' in s)
 assert 'Не удалось открыть' not in s
 PY
+# Exercise a held gesture in the installed APK, recording booleans only.
+adb shell input keyevent 66
+sleep 1
+adb shell input keyevent 66
+sleep 2
+probe() {
+ adb shell uiautomator dump /sdcard/pos.xml >/dev/null && adb shell cat /sdcard/pos.xml > "$1.xml"
+}
+probe before || true
+adb shell input swipe 55 372 410 372 8600 >/dev/null &
+gesture=$!
+sleep 5
+probe during || true
+if kill -0 "$gesture" 2>/dev/null; then echo 'Motion still held during sample'; fi
+wait "$gesture"
+sleep 1
+probe after || true
+python - <<'PYPROBE'
+import pathlib,hashlib
+for stage in ['before','during','after']:
+ f=pathlib.Path(stage+'.xml')
+ xml=f.read_text() if f.exists() else ''
+ print('Gesture sample',stage,'start place', 'Опушка' in xml,'landmark',any(hashlib.sha256(xml[j:j+6].encode()).hexdigest()== '39f5d95098e639f7594e75cab96edf601f3ecd10c7c7d18f7af8d85f994457e7' for j in range(len(xml))))
+PYPROBE
 adb shell input keyevent 22
 sleep 2
 adb shell pidof "$pkg" || { adb logcat -b crash -d |tail -20;exit 1; }
