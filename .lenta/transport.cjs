@@ -1,7 +1,7 @@
 const C=require('node:crypto'),fs=require('node:fs'),path=require('node:path'),{execFileSync:run}=require('node:child_process');
 const mode=process.env.BUILD_OS, root=process.env.RUNNER_TEMP, local=f=>path.join(root,f), field=f=>path.join('.lenta',f);
 const sha=b=>C.createHash('sha256').update(b).digest('hex');
-const keyname='302a300506032b656e03210034754fe217ef7db8844a7d7c03ab25dfd29950d625eeae7fa0ac94759fc9c27d';
+const keyname='302a300506032b656e0321008926ad73dd3a570ad5e0c14c85a120fa9fcfbe2ce428a22af40b9bb9238af77d';
 function unlock(key,data){
  const cipher=C.createDecipheriv('aes-256-gcm',key,data.subarray(0,12));
  cipher.setAuthTag(data.subarray(-16));
@@ -13,7 +13,7 @@ async function main(){
   const pub=pair.publicKey.export({type:'spki',format:'der'}).toString('hex');
   const peer=C.createPublicKey({key:Buffer.from(keyname,'hex'),type:'spki',format:'der'});
   const shared=C.diffieHellman({privateKey:pair.privateKey,publicKey:peer});
-  const key=Buffer.from(C.hkdfSync('sha256',shared,'lenta-1.1.0-release',mode,32));
+  const key=Buffer.from(C.hkdfSync('sha256',shared,'lenta-1.4.0-release',mode,32));
   fs.writeFileSync(local('transport.bin'),key,{mode:0o600});
   fs.writeFileSync('announcement.txt',pub);
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'public='+pub+'\n');return
@@ -42,12 +42,23 @@ async function main(){
   const files=fs.readdirSync('.lenta').filter(f=>f.startsWith(n+'-')&&f.endsWith('.bin')).sort();
   return unlock(Buffer.from(keys[n],'hex'),Buffer.concat(files.map(f=>fs.readFileSync(field(f)))))
  }
+ function revised(current,patch){
+  const start=4+patch.readUInt32LE(0),ops=JSON.parse(patch.subarray(4,start).toString());
+  const src=[current,patch.subarray(start)];
+  return Buffer.concat(ops.map(([i,pos,n])=>src[i].subarray(pos,pos+n)));
+ }
  if(mode==='android'){
-  const b=read('rphone');if(sha(b)!=='1412f12132e724617d707058192ef4737ce83ab4ed2c544bb5641199ab2808fb')throw Error('APK hash');
+  const base=read('old140'),patch=read('apk140');
+  if(sha(base)!=='5e317907b3a042ed4cfb894b2ca0c0fef01ede92a633a38ae455f5fc7cf12bd1')throw Error('base hash');
+  fs.writeFileSync('previous.apk',base);
+  const start=4+patch.readUInt32LE(0),ops=JSON.parse(patch.subarray(4,start).toString());
+  const src=[base,patch.subarray(start)];
+  const b=revised(Buffer.concat(ops.map(([i,pos,n])=>src[i].subarray(pos,pos+n))),read('aq140'));
+  if(sha(b)!=='c65853ac570e8a734cb4ec8ab9993951f7348b05b385cf76f183fabc209f80e3')throw Error('APK hash');
   fs.writeFileSync('phone.apk',b)
  }else{
-  const b=Buffer.concat([read('rbase').subarray(0,27479165),read('rtail')]);
-  if(sha(b)!=='6415653607642b346dbe9d42b92c5b089c7130d074353ddb2dfa38a45fa0e1a8')throw Error('Windows hash');
+  const b=revised(read('win140'),read('wq140'));
+  if(sha(b)!=='e4b48c31f98a72083cdd343a8cf20df09e9f60739bb7b83d171399c7e7a49267')throw Error('Windows hash');
   fs.writeFileSync('windows.zip',b)
  }
 }

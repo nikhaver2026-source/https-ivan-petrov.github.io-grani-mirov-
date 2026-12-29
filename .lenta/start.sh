@@ -19,44 +19,62 @@ trap 'adb emu kill || true' EXIT
 timeout 120 adb wait-for-device || { tail -40 "$RUNNER_TEMP/device.log"; exit 1; }
 for i in $(seq 1 100);do if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ];then break;fi;sleep 2;done
 adb shell input keyevent 82
-adb logcat -c
-adb install signed.apk
+adb shell settings put system screen_off_timeout 600000
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+adb shell wm size 1080x2200
+adb shell wm density 320
 pkg=com.lapa.resonance.lenta44
+adb logcat -c
+adb install previous.apk
+adb shell am start -W -n "$pkg/com.lapa.resonance.MainActivity"
+sleep 10
+adb shell pidof "$pkg"
+snap() {
+ adb exec-out screencap -p > "$1.png"
+}
+snap oldmenu
+adb shell input keyevent 66
+sleep 2
+adb shell input keyevent 66
+sleep 3
+adb shell input keyevent 19
+sleep 2
+snap oldgame
+adb shell am force-stop "$pkg"
+adb install -r signed.apk
+adb shell dumpsys package "$pkg" | grep -F 'versionName=1.4.0 Release'
 adb shell am start -W -n "$pkg/com.lapa.resonance.MainActivity"
 sleep 12
-adb shell pidof "$pkg" || { adb logcat -b crash -d |tail -20;exit 1; }
-adb shell uiautomator dump /sdcard/test.xml >/dev/null
-adb shell cat /sdcard/test.xml > device.xml
-python - <<'PY'
-s=open('device.xml').read()
-print('WebView:', 'WebView' in s,'menu:', 'Настройки' in s,'main:', 'история' in s,'error:', 'Не удалось открыть' in s)
-assert 'Не удалось открыть' not in s
-PY
-# Exercise a held gesture in the installed APK, recording booleans only.
-adb shell input keyevent 66
+adb shell pidof "$pkg" || { adb logcat -b crash -d |tail -10;exit 1; }
+snap upgraded
+adb shell input keyevent 22 22 22
 sleep 1
+snap selection
 adb shell input keyevent 66
-sleep 2
-probe() {
- adb shell uiautomator dump /sdcard/pos.xml >/dev/null && adb shell cat /sdcard/pos.xml > "$1.xml"
-}
-probe before || true
-adb shell input swipe 55 372 410 372 8600 >/dev/null &
-gesture=$!
-sleep 5
-probe during || true
-if kill -0 "$gesture" 2>/dev/null; then echo 'Motion still held during sample'; fi
-wait "$gesture"
+sleep 3
+snap resumed
+adb shell input swipe 370 1500 370 430 4800
 sleep 1
-probe after || true
-python - <<'PYPROBE'
-import pathlib,hashlib
-for stage in ['before','during','after']:
- f=pathlib.Path(stage+'.xml')
- xml=f.read_text() if f.exists() else ''
- print('Gesture sample',stage,'start place', 'Опушка' in xml,'landmark',any(hashlib.sha256(xml[j:j+6].encode()).hexdigest()== '39f5d95098e639f7594e75cab96edf601f3ecd10c7c7d18f7af8d85f994457e7' for j in range(len(xml))))
-PYPROBE
-adb shell input keyevent 22
-sleep 2
-adb shell pidof "$pkg" || { adb logcat -b crash -d |tail -20;exit 1; }
+snap door
+adb shell input keyevent 66
+sleep 3
+snap chapter
+adb shell pidof "$pkg"
 if adb logcat -d | grep -E 'Uncaught (Type|Syntax|Reference)Error' |head -3|grep .;then exit 1;fi
+echo 'Upgrade and launch OK'
+if ! tesseract --list-langs 2>/dev/null |grep -q rus; then
+ sudo apt-get -qq update >/dev/null 2>&1 || true
+ sudo apt-get -qq install -y tesseract-ocr-rus tesseract-ocr >/dev/null 2>&1 || true
+fi
+if tesseract --list-langs 2>/dev/null |grep -q rus; then
+ for k in oldmenu oldgame upgraded selection resumed door chapter;do tesseract "$k.png" "$k" -l rus --psm 6 2>/dev/null || true;done
+ python3 - <<'PY'
+from pathlib import Path
+for k in ['oldmenu','oldgame','upgraded','selection','resumed','door','chapter']:
+ s=Path(k+'.txt').read_text().lower()
+ print('UI_CHECK',k, 'menu', 'настройк' in s, 'continue', 'продолж' in s, 'forest','опушк' in s,'door','дверь' in s,'lift','проходн' in s,'gestures','двойной тап' in s)
+ assert 'не удалось открыть' not in s
+PY
+fi

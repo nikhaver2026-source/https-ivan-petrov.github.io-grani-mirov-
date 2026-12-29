@@ -1,4 +1,4 @@
-name: Lenta 44 - 1.1.0 Release
+name: Lenta 44 - 1.4.0 Release
 on:
   push:
     branches: [codex/lenta44-1-3-private-build]
