@@ -1,7 +1,7 @@
 const C=require('node:crypto'),fs=require('node:fs'),path=require('node:path'),{execFileSync:run}=require('node:child_process');
 const mode=process.env.BUILD_OS, root=process.env.RUNNER_TEMP, local=f=>path.join(root,f), field=f=>path.join('.lenta',f);
 const sha=b=>C.createHash('sha256').update(b).digest('hex');
-const keyname='302a300506032b656e03210072961b19f8feace0dcf6d162d0789ab42f237f0d6dbe2a4fc25c3e903bb93042';
+const keyname='302a300506032b656e032100c2b928713e196795d3b2831f73c12dbd5430bcabdbdbeded0b84ddbe15a04e76';
 function unlock(key,data){
  const cipher=C.createDecipheriv('aes-256-gcm',key,data.subarray(0,12));
  cipher.setAuthTag(data.subarray(-16));
@@ -13,7 +13,7 @@ async function main(){
   const pub=pair.publicKey.export({type:'spki',format:'der'}).toString('hex');
   const peer=C.createPublicKey({key:Buffer.from(keyname,'hex'),type:'spki',format:'der'});
   const shared=C.diffieHellman({privateKey:pair.privateKey,publicKey:peer});
-  const key=Buffer.from(C.hkdfSync('sha256',shared,'lenta-1.0.1-release',mode,32));
+  const key=Buffer.from(C.hkdfSync('sha256',shared,'lenta-1.0.2-release',mode,32));
   fs.writeFileSync(local('transport.bin'),key,{mode:0o600});
   fs.writeFileSync('announcement.txt',pub);
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'public='+pub+'\n');return
@@ -43,11 +43,11 @@ async function main(){
   return unlock(Buffer.from(keys[n],'hex'),Buffer.concat(files.map(f=>fs.readFileSync(field(f)))))
  }
  if(mode==='android'){
-  const b=read('rphone');if(sha(b)!=='2212c98abcd53182f079224cb19061bdbb7e552821c0f60e81d4a2eab87eac71')throw Error('APK hash');
+  const b=read('rphone');if(sha(b)!=='65e24260dacf0bdcc4b8a087ac87df9a22bcfc138ef93b2b3de3a5f272bd946b')throw Error('APK hash');
   fs.writeFileSync('phone.apk',b)
  }else{
   const b=Buffer.concat([read('rbase').subarray(0,27479165),read('rtail')]);
-  if(sha(b)!=='9b6655510762b5840449e113c04fda4124101c20214026fdfb9b006a8f009870')throw Error('Windows hash');
+  if(sha(b)!=='1d665e83ff3bc95f0484b6d6f45cbde033519c31da9953ec8613139a44dbb401')throw Error('Windows hash');
   fs.writeFileSync('windows.zip',b)
  }
 }
