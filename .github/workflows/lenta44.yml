@@ -55,3 +55,4 @@ jobs:
         if: matrix.platform == 'windows'
         run: ./.lenta/windows.ps1
 # Full package comparison
+# Correct the coat room, crypt and greenhouse directions

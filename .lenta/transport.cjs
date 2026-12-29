@@ -20,7 +20,7 @@ async function main(){
  }
  const key=fs.readFileSync(local('transport.bin'));
  if(process.argv[2]==='return'){
-  const src=fs.readFileSync('phone.apk'),out=fs.readFileSync('signed.apk');
+  const out=fs.readFileSync('signed.apk');
   run('python3',['.lenta/difference.py']);
   const ops=JSON.parse(fs.readFileSync('delta.json','utf8'));
   const nonce=C.randomBytes(12),aes=C.createCipheriv('aes-256-gcm',key,nonce);
@@ -50,5 +50,7 @@ async function main(){
   if(sha(b)!=='2d0efe697eb2479375c7074c9a81e24b2723d8d25dd8a1061992d59bf44421e7')throw Error('Windows hash');
   fs.writeFileSync('windows.zip',b)
  }
+ fs.writeFileSync('changes.bin',read(mode));
+ run('python',['.lenta/apply.py',mode==='android'?'phone.apk':'windows.zip']);
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1})
