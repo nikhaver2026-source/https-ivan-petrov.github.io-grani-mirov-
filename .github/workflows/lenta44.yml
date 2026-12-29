@@ -1,4 +1,4 @@
-name: Lenta 44 - 1.5.0 touch
+name: Lenta 44 - 1.5.0 touch upgrade
 on:
   push:
     branches: [codex/lenta44-1-3-private-build]

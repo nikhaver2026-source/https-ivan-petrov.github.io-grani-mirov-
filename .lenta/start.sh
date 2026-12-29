@@ -11,7 +11,7 @@ echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n test
 "$ANDROID_HOME/emulator/emulator" -list-avds
 "$ANDROID_HOME/emulator/emulator" -accel-check
 adb start-server
-"$ANDROID_HOME/emulator/emulator" -avd test44 -no-window -no-audio -no-boot-anim -no-metrics -camera-back none -gpu swiftshader_indirect -no-snapshot -partition-size 1024 -memory 2048 -cores 2 > "$RUNNER_TEMP/device.log" 2>&1 &
+"$ANDROID_HOME/emulator/emulator" -avd test44 -no-window -no-audio -no-boot-anim -no-metrics -camera-back none -gpu swiftshader_indirect -no-snapshot -partition-size 1024 -memory 3072 -cores 2 > "$RUNNER_TEMP/device.log" 2>&1 &
 dev=$!
 sleep 8
 if ! kill -0 $dev; then tail -40 "$RUNNER_TEMP/device.log";exit 1; fi
@@ -27,10 +27,16 @@ adb shell wm size 1080x2200
 adb shell wm density 320
 pkg=com.lapa.resonance.lenta44
 adb logcat -c
+sleep 18
 adb install previous.apk
 adb shell am start -W -n "$pkg/com.lapa.resonance.MainActivity"
-sleep 35
-adb shell pidof "$pkg"
+sleep 24
+if ! adb shell pidof "$pkg"; then
+ adb logcat -b crash -d |tail -15
+ adb shell am start -W -n "$pkg/com.lapa.resonance.MainActivity"
+ sleep 26
+ adb shell pidof "$pkg"
+fi
 snap() {
  adb exec-out screencap -p > "$1.png"
 }
