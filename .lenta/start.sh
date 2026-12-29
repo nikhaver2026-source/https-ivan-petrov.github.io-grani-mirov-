@@ -34,10 +34,14 @@ adb shell pidof "$pkg"
 snap() {
  adb exec-out screencap -p > "$1.png"
 }
+doubletap() { adb shell 'input tap 520 1200; input tap 520 1200'; }
+swipes() {
+ adb shell "for i in \$(seq 1 $1); do input swipe $2 $3 $4 $5 110; sleep 0.08; done"
+}
 snap oldmenu
-adb shell input keyevent 66
+doubletap
 sleep 4
-adb shell input keyevent 66
+doubletap
 sleep 5
 snap oldgame
 adb shell am force-stop "$pkg"
@@ -47,23 +51,23 @@ adb shell am start -W -n "$pkg/com.lapa.resonance.MainActivity"
 sleep 30
 adb shell pidof "$pkg" || { adb logcat -b crash -d |tail -10;exit 1; }
 snap upgraded
-adb shell input keyevent 22 22 22
+swipes 3 220 1250 890 1250
 sleep 1
 snap selection
-adb shell input keyevent 66
+doubletap
 sleep 3
 snap resumed
 adb shell input swipe 890 1250 220 1250 130
 sleep 1
-adb shell input keyevent 21 21 21 21 21 21 21 21 21 21 21 21
+swipes 12 890 1250 220 1250
 sleep 2
 snap platform
-adb shell input keyevent 21 21 21 21 21 21 21 21 21 21 21 21
+swipes 12 890 1250 220 1250
 sleep 1
-adb shell input keyevent 19 19 19 19 19 19 19 19 19 19
+swipes 10 540 1450 540 650
 sleep 1
 snap door
-adb shell input keyevent 66
+doubletap
 sleep 3
 snap chapter
 adb shell pidof "$pkg"
