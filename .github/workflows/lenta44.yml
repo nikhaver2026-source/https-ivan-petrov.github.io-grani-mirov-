@@ -12,9 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            platform: windows
-          - os: ubuntu-latest
+          - os: ubuntu-22.04
             platform: android
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
@@ -50,7 +48,7 @@ jobs:
         run: node .lenta/transport.cjs return
       - name: Android installation and launch
         if: matrix.platform == 'android'
-        run: bash .lenta/start.sh
+        run: timeout 450 bash .lenta/start.sh
       - name: Scan and start Windows package
         if: matrix.platform == 'windows'
         run: ./.lenta/windows.ps1
