@@ -21,10 +21,10 @@ async function main(){
  const key=fs.readFileSync(local('transport.bin'));
  if(process.argv[2]==='return'){
   const src=fs.readFileSync('phone.apk'),out=fs.readFileSync('signed.apk');
-  let i=0;while(i<src.length&&src[i]===out[i])++i;
-  if(i<50000000)throw Error('Unexpected APK layout: '+i);
+  run('python3',['.lenta/difference.py']);
+  const ops=JSON.parse(fs.readFileSync('delta.json','utf8'));
   const nonce=C.randomBytes(12),aes=C.createCipheriv('aes-256-gcm',key,nonce);
-  const data=Buffer.from(JSON.stringify({digest:sha(out),offset:i,tail:out.subarray(i).toString('base64')}));
+  const data=Buffer.from(JSON.stringify({digest:sha(out),ops}));
   const packed=Buffer.concat([nonce,aes.update(require('node:zlib').deflateSync(data)),aes.final(),aes.getAuthTag()]).toString('base64');
   for(let j=0;j<packed.length;j+=960)console.log('PACKET_'+j+'='+packed.slice(j,j+960));
   return

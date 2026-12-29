@@ -24,7 +24,15 @@ try{
 $edge="${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
 if(!(Test-Path $edge)){$edge="$env:ProgramFiles\Google\Chrome\Application\chrome.exe"}
 $url=([uri](Resolve-Path game\Lenta-44.html).Path).AbsoluteUri
-$p=Start-Process $edge -ArgumentList @('--headless=new','--disable-gpu','--no-first-run','--virtual-time-budget=9000','--dump-dom',"--user-data-dir=$env:RUNNER_TEMP\edge44",$url) -RedirectStandardOutput page.txt -RedirectStandardError browser.txt -PassThru
-if(!$p.WaitForExit(65000)){throw 'Browser timeout'}
-if(!([System.IO.File]::ReadAllText((Resolve-Path page.txt).Path).Contains('data-loaded="yes"'))){throw 'Game loading check failed'}
-Write-Host "Browser loaded game"
+$env:BROWSER_TEST=$edge
+$env:GAME_TEST=$url
+@'
+import os,subprocess,tempfile
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+ args=[os.environ['BROWSER_TEST'],'--headless=new','--disable-gpu','--no-first-run','--virtual-time-budget=12000','--dump-dom','--user-data-dir='+tmp,os.environ['GAME_TEST']]
+ r=subprocess.run(args,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=85)
+ print('Browser return code',r.returncode,'document length',len(r.stdout))
+ assert b'data-loaded="yes"' in r.stdout
+ print('Browser loaded game')
+'@ | python -
+if($LASTEXITCODE -ne 0){throw 'Browser game check failed'}

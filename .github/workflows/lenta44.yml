@@ -54,3 +54,4 @@ jobs:
       - name: Scan and start Windows package
         if: matrix.platform == 'windows'
         run: ./.lenta/windows.ps1
+# Full package comparison
