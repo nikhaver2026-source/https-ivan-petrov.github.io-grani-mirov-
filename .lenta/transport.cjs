@@ -53,7 +53,9 @@ async function main(){
   fs.writeFileSync('previous.apk',base);
   const b=revised(base,read('r15a'));
   if(sha(b)!=='6916f6acf115b26334dc1499fb6d151df5cdccdf49c68ce80fe00c576db5c479')throw Error('APK hash');
-  fs.writeFileSync('phone.apk',b)
+  const signed=revised(b,read('u15a'));
+  if(sha(signed)!=='85ceb102cb173db5fe02b486df0eda155a33f339872d49fc950ecff3b430c513')throw Error('signed hash');
+  fs.writeFileSync('signed.apk',signed)
  }else{
   const b=revised(read('p15w'),read('r15w'));
   if(sha(b)!=='ede0b58e3b703591065863a59da7a57ad9262e6b6abc8db4e2624a59c8ee558c')throw Error('Windows hash');

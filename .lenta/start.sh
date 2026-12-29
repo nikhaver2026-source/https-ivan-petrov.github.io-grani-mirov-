@@ -29,23 +29,22 @@ pkg=com.lapa.resonance.lenta44
 adb logcat -c
 adb install previous.apk
 adb shell am start -W -n "$pkg/com.lapa.resonance.MainActivity"
-sleep 10
+sleep 35
 adb shell pidof "$pkg"
 snap() {
  adb exec-out screencap -p > "$1.png"
 }
 snap oldmenu
 adb shell input keyevent 66
-sleep 2
+sleep 4
 adb shell input keyevent 66
-sleep 3
-sleep 2
+sleep 5
 snap oldgame
 adb shell am force-stop "$pkg"
 adb install -r signed.apk
 adb shell dumpsys package "$pkg" | grep -F 'versionName=1.5.0 Release'
 adb shell am start -W -n "$pkg/com.lapa.resonance.MainActivity"
-sleep 12
+sleep 30
 adb shell pidof "$pkg" || { adb logcat -b crash -d |tail -10;exit 1; }
 snap upgraded
 adb shell input keyevent 22 22 22
@@ -71,7 +70,7 @@ adb shell pidof "$pkg"
 if adb logcat -d | grep -E 'Uncaught (Type|Syntax|Reference)Error' |head -3|grep .;then exit 1;fi
 echo 'Upgrade and launch OK'
 if ! tesseract --list-langs 2>/dev/null |grep -q rus; then
- sudo apt-get -qq update >/dev/null 2>&1 || true
+ sudo apt-get -qq install -y tesseract-ocr-rus tesseract-ocr >/dev/null 2>&1 || sudo apt-get -qq update >/dev/null 2>&1 || true
  sudo apt-get -qq install -y tesseract-ocr-rus tesseract-ocr >/dev/null 2>&1 || true
 fi
 if tesseract --list-langs 2>/dev/null |grep -q rus; then
@@ -80,7 +79,7 @@ if tesseract --list-langs 2>/dev/null |grep -q rus; then
 from pathlib import Path
 for k in ['oldmenu','oldgame','upgraded','selection','resumed','platform','door','chapter']:
  s=Path(k+'.txt').read_text().lower()
- print('UI_CHECK',k, 'menu', 'настройк' in s, 'continue', 'продолж' in s, 'forest','опушк' in s,'door','дверь' in s,'stop','остановк' in s,'bus','подножк' in s or 'нулевой рейс' in s,'gestures','двойной тап' in s)
+ print('UI_CHECK',k,repr(s[:190]), 'menu', 'настройк' in s, 'continue', 'продолж' in s, 'forest','опушк' in s,'door','дверь' in s,'stop','остановк' in s,'bus','подножк' in s or 'нулевой рейс' in s,'gestures','двойной тап' in s)
  assert 'не удалось открыть' not in s
 PY
 fi
